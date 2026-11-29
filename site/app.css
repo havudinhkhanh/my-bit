@@ -8004,3 +8004,26 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 
 /* 🔔 thông báo trong app: vuốt lên để tắt – trình duyệt không được coi cú vuốt trên thẻ là cuộn trang (iPhone hay cướp cử chỉ → vuốt không ăn) */
 .nb-c{touch-action:none;overscroll-behavior:contain}
+
+/* 🏝 viên ghim điện thoại: ô lật kiểu Dynamic Island (app.js lvwTick) – bề rộng cố định (thanh trên không giật), khung mới trượt lên + mờ dần khung cũ */
+.lvw-rot{display:none}
+@media (max-width:979px){
+  .lvw.lvw-pin .lvw-pi>b,.lvw.lvw-pin .lvw-pi>.lvw-c,.lvw.lvw-pin .lvw-pi>.lvw-day{display:none!important}
+  .lvw.lvw-pin .lvw-rot{display:block;position:relative;width:112px;height:20px;overflow:hidden;
+    -webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+  .lvw-rot .lr-f{position:absolute;inset:0;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:.8125rem;font-variant-numeric:tabular-nums;animation:lrIn .46s cubic-bezier(.32,.72,0,1) .1s both}
+  .lvw-rot .lr-f.lr-st{animation:none}
+  .lvw-rot .lr-f.lr-out{animation:lrOut .24s cubic-bezier(.4,0,1,1) both}
+  .lvw-rot .lr-f>b{font-weight:650;color:var(--ink);overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .lvw-rot .lr-f>i{font-style:normal;font-size:.6875rem;font-weight:650}
+  .lvw-rot .lr-f>span:not(.lvw-c):not(.lvw-day){font-weight:650}
+  .lvw-rot .lr-f>small{color:var(--ink-3);font-size:.6875rem}
+  .lvw-rot .lr-f>.eic,.lvw-rot .lr-f>.mi{width:14px;height:14px;margin:0;flex:none}
+  @keyframes lrIn{from{transform:translateY(80%) scale(.96);opacity:0}to{transform:none;opacity:1}}
+  @keyframes lrOut{to{transform:translateY(-80%) scale(.96);opacity:0}}
+  .lvw.lr-up .lvw-pill,.lvw.lr-dn .lvw-pill{outline:3px solid transparent;outline-offset:0}
+  .lvw.lr-up .lvw-pill{animation:lrFlU .9s ease}.lvw.lr-dn .lvw-pill{animation:lrFlD .9s ease}
+  @keyframes lrFlU{30%{outline-color:color-mix(in srgb,var(--up) 40%,transparent)}}
+  @keyframes lrFlD{30%{outline-color:color-mix(in srgb,var(--down) 40%,transparent)}}
+}
+@media (prefers-reduced-motion:reduce){.lvw-rot .lr-f,.lvw.lr-up .lvw-pill,.lvw.lr-dn .lvw-pill{animation:none!important}.lvw-rot .lr-f.lr-out{display:none}}

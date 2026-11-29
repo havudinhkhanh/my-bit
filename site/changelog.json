@@ -98,6 +98,14 @@
      "te": "Swipe up to dismiss in-app notifications works on iPhone again",
      "d": "Safari hay coi cú vuốt trên thẻ thông báo là cuộn trang rồi huỷ cử chỉ, nên vuốt không tắt được. Giờ thẻ giữ trọn cú vuốt.",
      "de": "Safari used to treat the swipe as a page scroll and cancel it; the card now keeps the gesture."
+    },
+    {
+     "c": "imp",
+     "a": "live",
+     "t": "Viên lệnh ghim trên điện thoại lật nội dung như Dynamic Island",
+     "te": "Pinned live pill on phones flips content like a Dynamic Island",
+     "d": "Mỗi ~4 giây viên lật sang khung kế: tổng quan (⧗ chờ · 📌 mở · lời/lỗ đang mở) → từng lệnh (mã · Long/Short · % ròng, lệnh chờ còn bao lâu) → lời/lỗ đã chốt hôm nay. Lời/lỗ đổi thì viên loé xanh / đỏ. Bề rộng cố định nên thanh trên không bị xô.",
+     "de": "Every ~4 s the pill flips: overview (pending · open · open P&L) → each trade (symbol · side · net %, time left for pending) → today's realised P&L. It glows green / red when P&L changes; fixed width so the bar doesn't shift."
     }
    ]
   },
