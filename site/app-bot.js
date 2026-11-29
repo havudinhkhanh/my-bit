@@ -1285,8 +1285,8 @@ async function viewScalp() { const H0 = location.hash;
         const nAvg = n / P.length;
         S3 = [{ name: `${bi("Số lệnh mỗi", "Trades per")} ${U}`, bars: true, color: css("--ink-3"), pts: P.map((g) => ({ x: lab(g.k), y: g.n, tip: g.n ? `${lab(g.k)} · ${g.n} ${bi("lệnh", "trades")} · ${bi("thắng", "won")} ${g.w}/${g.n} · ${sg$(g.v)}` : `${lab(g.k)} · ${bi("không có lệnh", "no trades")}`, tc: g.v >= 0 ? "up" : "down" })) },
           { name: `${bi("TB lệnh /", "Avg trades /")} ${U} ${bi("cả khoảng", "whole range")} ${nf(nAvg, 1)}`, color: css("--brass") || css("--brand"), width: 1.2, dash: "3 3", pts: P.map((g) => ({ x: lab(g.k), y: +nAvg.toFixed(2) })) }];
-        S3o = { hl: [{ y: +nAvg.toFixed(2), color: css("--brass") || css("--brand"), label: `${bi("TB", "Avg")} ${nf(nAvg, 1)} ${bi("lệnh", "trades")}`, nol: 1, at: "l" }] };
-        S2o = { hl: [{ y: +(cn / n).toFixed(3), color: css("--ink-2"), label: `${bi("TB cả khoảng", "Range avg")} ${sg$(cn / n)}`, nol: 1, at: "l" }] };      // nhãn số ngay trên đường nét đứt (đường đã vẽ bằng chuỗi số → hline chỉ ghi chữ)
+        S3o = { hl: [{ y: +nAvg.toFixed(2), color: css("--brass") || css("--brand"), nol: 1 }] };      // chỉ thẻ số trên trục trái (đường nét đứt + chú thích đã nói là TB) – Jason 29/11: bỏ chữ "TB …" đè trong biểu đồ
+        S2o = { hl: [{ y: +(cn / n).toFixed(3), color: css("--ink-2"), nol: 1 }] };      // nhãn số ngay trên đường nét đứt (đường đã vẽ bằng chuỗi số → hline chỉ ghi chữ)
         sum = `<div class="lv-kp lv-kp8">${[
           kp(`${bi("Số", "No. of")} ${U}`, nf(P.length, 0), "", `${bi("có lệnh", "with trades")} ${Pa.length} · ${bi("lời", "up")} ${up.length}${Pa.length ? ` (${nf(up.length / Pa.length * 100, 0)}%)` : ""}`),
           kp(`${bi("TB / ", "Avg / ")}${U}`, sg$(cn / P.length), cls(cn), `${bi("kỳ có lệnh", "active")} ${Pa.length ? sg$(cn / Pa.length) : "—"}`, bi("Chia cho mọi kỳ trong khoảng (kể cả kỳ không có lệnh); dòng dưới chỉ tính kỳ có lệnh", "Over every period; below: active periods only")),

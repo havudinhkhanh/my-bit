@@ -72,8 +72,8 @@
      "a": "chart",
      "t": "Đường mốc nét đứt có thẻ giá trị trên trục trái",
      "te": "Dashed reference lines show their value on the left axis",
-     "d": "Đỉnh tài sản, sụt sâu nhất, TB mỗi lệnh, TB số lệnh…: thẻ số cùng màu đường nằm ngay trên trục, đọc được mốc là bao nhiêu; nhãn trục trùng chỗ tự ẩn cho khỏi đè.",
-     "de": "Equity peak, max drawdown, averages…: a value tag in the line's colour sits on the axis; overlapping axis labels hide automatically."
+     "d": "Đỉnh tài sản, sụt sâu nhất, TB mỗi lệnh, TB số lệnh…: thẻ số cùng màu đường nằm ngay trên trục, đọc được mốc là bao nhiêu; nhãn trục trùng chỗ tự ẩn cho khỏi đè. Đường trung bình chỉ còn thẻ số, bỏ chữ \"TB …\" đè trong biểu đồ.",
+     "de": "Equity peak, max drawdown, averages…: a value tag in the line's colour sits on the axis; overlapping axis labels hide automatically. Average lines keep just the tag, without the overlapping \"Avg …\" text."
     }
    ]
   },
