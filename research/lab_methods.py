@@ -187,7 +187,7 @@ def dowwf(D):
     return _out(D, W)
 
 
-def _idset(D, regime=False, top=40, size=0.1, hold=60, edge=False, risk=None, cap=0.15, gross=1.0, mom=False, fast=False, reprice=False, drift=False):
+def _idset(D, regime=False, top=40, size=0.1, hold=60, edge=False, risk=None, cap=0.15, gross=1.0, mom=False, fast=False, reprice=False, drift=False, exact=False):
     """Mẫu hình của trang "Cơ hội hôm nay" (app/analysis/ideas.py – CÙNG hàm detect, không viết lại) trên nến NGÀY: hồi Fibonacci, phá đỉnh/thủng đáy 55 nến,
     bán/mua quá mức, SMC quét thanh khoản / Order Block. Tín hiệu đóng nến ngày d → vào lệnh giá mở ngày d+1, mỗi lệnh 10% vốn (tối đa 10 lệnh cùng lúc).
     Thoát theo đúng luật trang: chạm mục tiêu 1 → chốt nửa, dời cắt lỗ về giá vào; chạm mục tiêu 2 hoặc cắt lỗ → đóng; quá 60 ngày → đóng.
@@ -198,13 +198,15 @@ def _idset(D, regime=False, top=40, size=0.1, hold=60, edge=False, risk=None, ca
     risk=0.01: cỡ lệnh theo rủi ro (mất đúng 1% vốn nếu chạm cắt lỗ, tối đa `cap` mỗi lệnh, tổng ≤ `gross`) – như trang đo bằng R; ưu tiên loại lãi TB đi tới cao hơn.
     mom=True: Long chỉ khi coin nằm nửa trên về lợi suất 14 ngày trong nhóm `top`, Short chỉ khi ở nửa dưới (thay lọc BTC bằng đà tương đối).
     fast=True: giữ tối đa 20 ngày, lệnh đã chốt nửa không chiếm chỗ. reprice=True: bỏ lệnh nếu giá mở đã ra ngoài (cắt lỗ, mục tiêu 1) – như trang.
-    drift=True: tỉ trọng trôi theo giá từ lúc vào (giữ đúng số coin, không cân lại mỗi ngày)."""
+    drift=True: tỉ trọng trôi theo giá từ lúc vào (giữ đúng số coin, không cân lại mỗi ngày).
+    exact=True: trả thêm phần chỉnh lời/lỗ theo ngày để khớp ĐÚNG giá cắt lỗ / mục tiêu như trang đo (giá mở nếu đã nhảy qua) thay vì giá mở hôm sau –
+    chỉ để nghiên cứu: bot theo tỉ trọng ngày không làm được (cần lệnh chờ trên sàn) → không có công tắc."""
     import bisect
     import os, sys
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if root not in sys.path: sys.path.insert(0, root)
     from app.analysis import ideas as IDS
-    nr = getattr(D, "nreal", D.nd); W = np.zeros((D.nd, D.S))
+    nr = getattr(D, "nreal", D.nd); W = np.zeros((D.nd, D.S)); X = np.zeros(D.nd)
     if fast: hold = 20
     use = np.nonzero((D.rank[:nr] < top).any(0))[0]
     b = D.ix.get("BTCUSDT"); btc = pd.Series(D.C[:nr, b]) if b is not None else None
@@ -274,13 +276,22 @@ def _idset(D, regime=False, top=40, size=0.1, hold=60, edge=False, risk=None, ca
             W[d, j] += sd * sz * dr
             hi, lo = D.H[d, j], D.L[d, j]
             if not (np.isfinite(hi) and np.isfinite(lo)): nxt.append(p); continue
-            if (sd == 1 and lo <= st) or (sd == -1 and hi >= st): continue      # cắt lỗ (hoặc hoà vốn sau khi đã chốt nửa) → đóng từ mai
-            if not h1 and ((sd == 1 and hi >= t1) or (sd == -1 and lo <= t1)): p = [j, sd, e, e, t1, t2, sz / 2, d0, True]
-            if p[8] and ((sd == 1 and hi >= t2) or (sd == -1 and lo <= t2)): continue
+            o0, o1 = D.O[d, j], (D.O[d + 1, j] if d + 1 < D.nd else np.nan)
+
+            def fix(q, lv, worse):      # chỉnh phần q đóng ĐÚNG giá lv trong ngày d (giá mở nếu đã nhảy qua) thay vì giá mở ngày d+1
+                if exact and np.isfinite(o0) and np.isfinite(o1) and o0 > 0:
+                    F = o0 if worse(o0) else lv
+                    X[d] += sd * q * dr * (F - o1) / o0
+            if (sd == 1 and lo <= st) or (sd == -1 and hi >= st):      # cắt lỗ (hoặc hoà vốn sau khi đã chốt nửa) → đóng từ mai
+                fix(sz, st, (lambda x: x <= st) if sd == 1 else (lambda x: x >= st)); continue
+            if not h1 and ((sd == 1 and hi >= t1) or (sd == -1 and lo <= t1)):
+                fix(sz / 2, t1, (lambda x: x >= t1) if sd == 1 else (lambda x: x <= t1)); p = [j, sd, e, e, t1, t2, sz / 2, d0, True]
+            if p[8] and ((sd == 1 and hi >= t2) or (sd == -1 and lo <= t2)):
+                fix(p[6], t2, (lambda x: x >= t2) if sd == 1 else (lambda x: x <= t2)); continue
             if d - d0 >= hold: continue
             nxt.append(p)
         pos = nxt
-    return W
+    return (W, X) if exact else W
 
 
 def idsetd(D):
@@ -311,6 +322,14 @@ def idsetdm(D):
 def idsetdf(D):
     return _out(D, _idset(D, fast=True, reprice=True, drift=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội.",
                 note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
+
+
+def idsetdx(D):
+    W, X = _idset(D, edge=True, risk=0.01, reprice=True, drift=True, exact=True)
+    o = _out(D, W, note="Chỉ để nghiên cứu: khớp đúng giá cắt lỗ / mục tiêu như trang Cơ hội đo – bot theo tỉ trọng ngày không làm được nên không có công tắc.",
+             note_en="Research only: fills exactly at stop / target like the Opportunities page measures – the daily-weight bot can't do this, so no switch.")
+    o["g"] = o["g"] + X; o["W"] = None
+    return o
 
 
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
@@ -377,6 +396,9 @@ METHODS = [
     dict(id="idsetdf", fn=idsetdf, name="Mẫu hình trang Cơ hội – vòng quay nhanh 20 ngày (khung ngày)", name_en="Opportunities-page setups, fast 20-day turnover (daily)", hold="giữ vài ngày – 3 tuần · Long + Short", hold_en="holds days–3 weeks · long + short",
          desc="Như bản gốc nhưng giữ tối đa 20 ngày, lệnh đã chốt nửa không chiếm chỗ của tín hiệu mới, và bỏ lệnh nếu giá mở đã ra ngoài vùng cắt lỗ – mục tiêu 1.",
          desc_en="Like the original but holds at most 20 days, half-closed runners don't take a slot, and entries are skipped if the open is outside stop – target 1.", src=[SRC["opp"]]),
+    dict(id="idsetdx", fn=idsetdx, name="Mẫu hình trang Cơ hội – khớp đúng giá như trang đo (nghiên cứu)", name_en="Opportunities-page setups, exact fills as the page measures (research)", hold="giữ vài ngày – vài tuần · Long + Short", hold_en="holds days–weeks · long + short",
+         desc="Giống bản \"có lợi thế, cỡ lệnh theo rủi ro\" nhưng chốt / cắt lỗ ĐÚNG giá mục tiêu / cắt lỗ trong ngày (giá mở nếu đã nhảy qua) như số liệu trang Cơ hội. Trả lời câu hỏi: lợi thế trang báo có thật khi gộp thành danh mục không. Chỉ để nghiên cứu – cần lệnh chờ trên sàn nên không có công tắc.",
+         desc_en="Same as 'edge-filtered, risk-sized' but exits EXACTLY at the target / stop intraday (open if gapped), like the page's stats. Answers whether the page's edge holds as a portfolio. Research only – needs resting exchange orders, so no switch.", src=[SRC["opp"]]),
     dict(id="macdmt", fn=macdmt, name="BTC: MACD hai khung (ngày + giờ)", name_en="BTC two-timeframe MACD (daily + hourly)", hold="giữ vài giờ · chỉ Long", hold_en="holds hours · long only",
          desc="Chỉ BTC. Khi xu hướng theo nến ngày đang lên và nến giờ vừa bật tăng trở lại (MACD cắt lên) thì mua; giữ chừng nào nến giờ còn xanh, gặp nến giờ đỏ đầu tiên là bán. Bài gốc không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
          desc_en="BTC only. When the daily trend is up and the hourly chart turns up again (MACD cross), buy; hold while hourly candles stay green and sell at the first red one. The source ignores fees – here every entry and exit pays full costs.", src=[SRC["mtf"]]),

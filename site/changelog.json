@@ -25,8 +25,8 @@
      "go": "#/bot/scalp",
      "t": "Mẫu hình Cơ hội hôm nay vào Phòng thử nghiệm",
      "te": "Opportunity setups added to the Lab",
-     "d": "6 phương pháp mới chạy đúng mẫu hình và luật thoát khung ngày của trang Cơ hội: tất cả tín hiệu, chỉ thuận BTC, chỉ loại đang có lợi thế (tính đi tới, không nhìn trước), cỡ lệnh theo rủi ro 1% như trang đo bằng R, lọc theo đà tương đối 14 ngày, và vòng quay nhanh 20 ngày. Có công tắc sàn thử; tiền thật chỉ mở khi kiểm chứng cả giai đoạn có lời.",
-     "de": "6 new methods run the Opportunities page's daily setups and exit rules: all signals, BTC-trend only, edge-filtered (walk-forward, no look-ahead), 1%-risk sizing like the page's R, 14-day relative momentum filter, and a fast 20-day turnover. Paper switch available; real money only unlocks if the full-period test is profitable."
+     "d": "7 phương pháp mới chạy đúng mẫu hình và luật thoát khung ngày của trang Cơ hội: tất cả tín hiệu, chỉ thuận BTC, chỉ loại đang có lợi thế (tính đi tới, không nhìn trước), cỡ lệnh theo rủi ro 1% như trang đo bằng R, lọc theo đà tương đối 14 ngày, vòng quay nhanh 20 ngày, và 1 bản chỉ để nghiên cứu khớp đúng giá cắt lỗ / mục tiêu như trang đo. Có công tắc sàn thử; tiền thật chỉ mở khi kiểm chứng cả giai đoạn có lời.",
+     "de": "7 new methods run the Opportunities page's daily setups and exit rules: all signals, BTC-trend only, edge-filtered (walk-forward, no look-ahead), 1%-risk sizing like the page's R, 14-day relative momentum filter, a fast 20-day turnover, plus a research-only version filled exactly at stop / target like the page measures. Paper switch available; real money only unlocks if the full-period test is profitable."
     },
     {
      "c": "imp",
