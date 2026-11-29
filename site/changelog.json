@@ -114,6 +114,14 @@
      "te": "Removed the \"MyBit\" text from the top bar",
      "d": "Chỉ còn chấm nhỏ (bấm về trang chủ); chỗ trống nhường cho giờ cập nhật, tên trang và viên lệnh ghim.",
      "de": "Only a small dot remains (tap for home); the space goes to the update time, page title and pinned trades pill."
+    },
+    {
+     "c": "fix",
+     "a": "live",
+     "t": "Viên lệnh đã ghim không còn bóng đổ nổi",
+     "te": "Pinned live pill no longer casts a floating shadow",
+     "d": "Khi có lệnh đang mở, viên từng mang bóng đổ của dạng viên nổi; giờ viên ghim luôn phẳng như nút tìm / chuông bên cạnh.",
+     "de": "With open trades the pill used the floating-pill shadow; pinned it now stays flat like the search / bell buttons."
     }
    ]
   },
