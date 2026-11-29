@@ -187,12 +187,15 @@ def dowwf(D):
     return _out(D, W)
 
 
-def _idset(D, regime=False, top=40, size=0.1, hold=60):
+def _idset(D, regime=False, top=40, size=0.1, hold=60, edge=False):
     """Mẫu hình của trang "Cơ hội hôm nay" (app/analysis/ideas.py – CÙNG hàm detect, không viết lại) trên nến NGÀY: hồi Fibonacci, phá đỉnh/thủng đáy 55 nến,
     bán/mua quá mức, SMC quét thanh khoản / Order Block. Tín hiệu đóng nến ngày d → vào lệnh giá mở ngày d+1, mỗi lệnh 10% vốn (tối đa 10 lệnh cùng lúc).
     Thoát theo đúng luật trang: chạm mục tiêu 1 → chốt nửa, dời cắt lỗ về giá vào; chạm mục tiêu 2 hoặc cắt lỗ → đóng; quá 60 ngày → đóng.
     Khác trang ở 1 điểm: khung ngày chỉ biết giá đóng/mở theo ngày → lệnh thoát ở giá mở hôm SAU ngày chạm (không đúng giá cắt lỗ / mục tiêu).
-    regime=True: chỉ Long khi BTC trên MA200, chỉ Short khi BTC dưới MA200 (gần với lọc "có lợi thế" của trang)."""
+    regime=True: chỉ Long khi BTC trên MA200, chỉ Short khi BTC dưới MA200.
+    edge=True: giống lọc "có lợi thế" của trang nhưng KHÔNG nhìn trước – mỗi (mẫu hình, chiều, BTC trên/dưới MA200) chỉ được vào khi các lệnh CÙNG LOẠI
+    đã biết kết quả trước ngày tín hiệu (đủ 60 ngày, chấm bằng ideas.simulate trên mọi coin) có ≥ 100 lệnh, lãi TB ≥ 0,05R và 365 ngày gần nhất vẫn dương."""
+    import bisect
     import os, sys
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if root not in sys.path: sys.path.insert(0, root)
@@ -201,7 +204,7 @@ def _idset(D, regime=False, top=40, size=0.1, hold=60):
     use = np.nonzero((D.rank[:nr] < top).any(0))[0]
     b = D.ix.get("BTCUSDT"); btc = pd.Series(D.C[:nr, b]) if b is not None else None
     bup = (btc > btc.rolling(200, min_periods=200).mean()).values if btc is not None else np.ones(nr, bool)
-    sigs = []
+    sigs, known = [], {}      # known[key] = [(ngày biết kết quả, R)] – để lọc lợi thế đi tới (walk-forward)
     for j in use:
         ok = np.isfinite(D.C[:nr, j]); i0 = int(np.argmax(ok)) if ok.any() else nr
         if nr - i0 < 150: continue
@@ -209,15 +212,39 @@ def _idset(D, regime=False, top=40, size=0.1, hold=60):
                            "close": D.C[i0:nr, j].astype(float), "volume": D.Q[i0:nr, j].astype(float)}).ffill()
         try: got = IDS.detect(df, "d")
         except Exception: continue  # noqa: BLE001
+        if edge:
+            try:
+                for r in IDS.simulate(df, got, horizon=hold):
+                    i = r["i"] + i0
+                    known.setdefault((r["setup"], r["side"], bool(bup[i])), []).append((i + hold, float(r["R"])))
+            except Exception: pass  # noqa: BLE001
         for g in got:
             i = g["i"] + i0
             if i + 1 >= D.nd or not (D.rank[min(i + 1, D.nd - 1), j] < top): continue
             if regime and (bool(bup[i]) != (g["side"] == 1)): continue
-            sigs.append((i, j, g["side"], g["e"], g["s"], g["t1"], g["t2"]))
+            sigs.append((i, j, g["side"], g["e"], g["s"], g["t1"], g["t2"], g["setup"]))
+    if edge:
+        for v in known.values(): v.sort()
+        KT = {k: [x[0] for x in v] for k, v in known.items()}
+
+        def has_edge(i, key):
+            v = known.get(key)
+            if not v: return False
+            n = bisect.bisect_left(KT[key], i)      # chỉ lệnh đã biết kết quả TRƯỚC ngày tín hiệu
+            if n < 100: return False
+            R = np.array([x[1] for x in v[:n]])
+            if R.mean() < 0.05: return False
+            rec = R[bisect.bisect_left(KT[key], i - 365):]
+            return len(rec) < 30 or rec.mean() > 0
+        sigs = [x for x in sigs if has_edge(x[0], (x[7], x[2], bool(bup[x[0]])))]
     sigs.sort()
     pos = []      # [j, side, e, stop, t1, t2, size, d_in, hit1]
     k = 0
     for d in range(1, D.nd):
+        while k < len(sigs) and sigs[k][0] < d:      # tín hiệu đóng nến d-1 → vào giá mở ngày d (có tỉ trọng ngay ngày d)
+            i, j, sd, e, s0, t1, t2, _ = sigs[k]; k += 1
+            if i == d - 1 and len(pos) < int(round(1 / size)) and not any(p[0] == j for p in pos):
+                pos.append([j, sd, e, s0, t1, t2, size, d, False])
         nxt = []
         for p in pos:
             j, sd, e, st, t1, t2, sz, d0, h1 = p
@@ -230,10 +257,6 @@ def _idset(D, regime=False, top=40, size=0.1, hold=60):
             if d - d0 >= hold: continue
             nxt.append(p)
         pos = nxt
-        while k < len(sigs) and sigs[k][0] < d:
-            i, j, sd, e, s0, t1, t2 = sigs[k]; k += 1
-            if i == d - 1 and len(pos) < int(round(1 / size)) and not any(p[0] == j for p in pos):
-                pos.append([j, sd, e, s0, t1, t2, size, d, False])
     return W
 
 
@@ -245,6 +268,11 @@ def idsetd(D):
 def idsetdr(D):
     return _out(D, _idset(D, regime=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội.",
                 note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
+
+
+def idsetde(D):
+    return _out(D, _idset(D, edge=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội. Chỉ loại có lợi thế, tính đi tới.",
+                note_en="Exits at the next day's open after the stop / target is touched (daily bars). Edge-filtered walk-forward.")
 
 
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
@@ -297,8 +325,11 @@ METHODS = [
          desc="Đúng các mẫu hình trang Cơ hội hôm nay quét trên nến ngày của 40 coin lớn: hồi về vùng Fibonacci, phá đỉnh / thủng đáy 55 nến có khối lượng, bán / mua quá mức, SMC quét thanh khoản & Order Block. Mỗi tín hiệu 10% vốn (tối đa 10 lệnh), chạm mục tiêu 1 chốt nửa và dời cắt lỗ về giá vào, chạm mục tiêu 2 hoặc cắt lỗ thì đóng.",
          desc_en="The exact Opportunities-page setups on daily candles of the top 40 coins: Fibonacci pullbacks, 55-bar breakouts with volume, oversold / overbought, SMC liquidity sweeps & order blocks. 10% per signal (max 10), half off at target 1 with stop to entry, rest at target 2 or stop.", src=[SRC["opp"]]),
     dict(id="idsetdr", fn=idsetdr, name="Mẫu hình trang Cơ hội – chỉ thuận BTC (khung ngày)", name_en="Opportunities-page setups, with the BTC regime only (daily)", hold="giữ vài ngày – vài tuần · Long hoặc Short theo BTC", hold_en="holds days–weeks · long or short with BTC",
-         desc="Như trên nhưng chỉ Long khi BTC trên đường trung bình 200 ngày và chỉ Short khi BTC dưới – gần với lọc \"có lợi thế\" của trang.",
-         desc_en="Same as above but long only when BTC is above its 200-day average and short only below it – close to the page's 'has an edge' filter.", src=[SRC["opp"]]),
+         desc="Như trên nhưng chỉ Long khi BTC trên đường trung bình 200 ngày và chỉ Short khi BTC dưới.",
+         desc_en="Same as above but long only when BTC is above its 200-day average and short only below it.", src=[SRC["opp"]]),
+    dict(id="idsetde", fn=idsetde, name="Mẫu hình trang Cơ hội – chỉ loại có lợi thế (khung ngày)", name_en="Opportunities-page setups, edge-filtered (daily)", hold="giữ vài ngày – vài tuần · Long + Short", hold_en="holds days–weeks · long + short",
+         desc="Như trên nhưng chỉ vào lệnh loại đang \"có lợi thế\" như trang lọc – tính đi tới, không nhìn trước: mỗi loại (mẫu hình, chiều, BTC trên/dưới trung bình 200 ngày) phải có ≥ 100 lệnh cùng loại ĐÃ biết kết quả trước ngày tín hiệu, lãi TB ≥ 0,05R và 1 năm gần nhất vẫn dương.",
+         desc_en="Same setups, but only types that currently 'have an edge' like the page's filter – computed walk-forward with no look-ahead: each type (setup, side, BTC above/below its 200-day average) needs ≥ 100 same-type trades already resolved before the signal, avg ≥ 0.05R and a positive last year.", src=[SRC["opp"]]),
     dict(id="macdmt", fn=macdmt, name="BTC: MACD hai khung (ngày + giờ)", name_en="BTC two-timeframe MACD (daily + hourly)", hold="giữ vài giờ · chỉ Long", hold_en="holds hours · long only",
          desc="Chỉ BTC. Khi xu hướng theo nến ngày đang lên và nến giờ vừa bật tăng trở lại (MACD cắt lên) thì mua; giữ chừng nào nến giờ còn xanh, gặp nến giờ đỏ đầu tiên là bán. Bài gốc không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
          desc_en="BTC only. When the daily trend is up and the hourly chart turns up again (MACD cross), buy; hold while hourly candles stay green and sell at the first red one. The source ignores fees – here every entry and exit pays full costs.", src=[SRC["mtf"]]),
