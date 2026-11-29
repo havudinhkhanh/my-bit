@@ -9223,7 +9223,8 @@ function tctBind() {
 }
 (() => { const a = document.getElementById("app"); if (!a) return; let q = 0; const DT = matchMedia("(min-width:980px)");
   // chỉ dựng lại khi tiêu đề trang thật sự đổi (sang trang khác / trang vẽ lại) – máy tính & trang không có tiêu đề: chỉ 1 lần tìm, không dựng gì
-  new MutationObserver((ms) => { if (q || DT.matches || !moEl(ms)) return; q = requestAnimationFrame(() => { q = 0; const h = document.querySelector("#app .ph h1"); if (h !== TCT.h) tctBind(); }); }).observe(a, { childList: true, subtree: true });
+  new MutationObserver((ms) => { if (q || DT.matches || !moEl(ms)) return; q = requestAnimationFrame(() => { q = 0; const h = document.querySelector("#app .ph h1"); if (h !== TCT.h) tctBind();
+    else if (!TCT.on && TCT.h && document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)")) tctSet(true); }); }).observe(a, { childList: true, subtree: true });      // đường dẫn chèn SAU tiêu đề (vd trang Lên kế hoạch lệnh) → vẫn gộp lên thanh trên
   let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(TCT.rt); TCT.rt = setTimeout(tctBind, 200); });      // iPhone: thanh địa chỉ co giãn khi cuộn chỉ đổi chiều cao → bỏ qua
   setInterval(() => { if (TCT.on && !document.hidden) tctSet(true); }, 1000);      // trạng thái mini theo kịp số liệu (chỉ khi đang hiện – rẻ)
   document.getElementById("topCt")?.addEventListener("click", (e) => { const X = document.documentElement.classList.contains("cr-mg") && navCtx(CUR_TAB);

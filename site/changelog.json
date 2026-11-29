@@ -168,8 +168,8 @@
      "a": "ui",
      "t": "Điện thoại: tên trang luôn nằm trên thanh trên, bỏ hàng đường dẫn",
      "te": "Phone: page name always sits in the top bar; breadcrumb row removed",
-     "d": "Như bản máy tính: thanh trên hiện tên trang (vd \"Bot Phản Xạ ⌄\") kèm trạng thái ngay từ đầu trang, không còn \"Bot ›\" phía trước và không còn hàng đường dẫn riêng bên dưới. Chạm tên trang để chuyển sang trang khác cùng nhóm.",
-     "de": "Like desktop: the top bar shows the page name (e.g. \"Reflex Bot ⌄\") with status from the start; no group prefix and no separate breadcrumb row. Tap the name to switch pages in the group."
+     "d": "Như bản máy tính: thanh trên hiện tên trang (vd \"Bot Phản Xạ ⌄\") kèm trạng thái ngay từ đầu trang, không còn \"Bot ›\" phía trước và không còn hàng đường dẫn riêng bên dưới. Chạm tên trang để chuyển sang trang khác cùng nhóm. Sửa thêm: trang mà đường dẫn vẽ sau tiêu đề (vd Lên kế hoạch lệnh) cũng gộp đúng.",
+     "de": "Like desktop: the top bar shows the page name (e.g. \"Reflex Bot ⌄\") with status from the start; no group prefix and no separate breadcrumb row. Tap the name to switch pages in the group. Also fixed pages whose breadcrumb is drawn after the title (e.g. Trade planner)."
     },
     {
      "c": "fix",
