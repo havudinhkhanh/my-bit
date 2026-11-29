@@ -47,7 +47,7 @@
 <script>/* màn hình mở app: chỉ khi mở từ màn hình chính (PWA); app vẽ xong trang đầu thì tắt, tối đa 10 giây */(function(){var s=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(!s)return;var d=document.documentElement;d.classList.add("pwa");var t0=Date.now();window.__splashOut=function(){var e=document.getElementById("splash");if(!e||e.classList.contains("out"))return;setTimeout(function(){e.classList.add("out");setTimeout(function(){e.remove()},400)},Math.max(0,450-(Date.now()-t0)))};setTimeout(window.__splashOut,10000)})()</script>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#/"><span class="brand-dot" id="brandDot"></span>MyBit</a>
+    <a class="brand" href="#/" aria-label="MyBit – trang chủ" title="MyBit – trang chủ"><span class="brand-dot" id="brandDot"></span><span class="brand-tx">MyBit</span></a>
     <nav class="topnav" id="topNav" aria-label="Vị trí trang"></nav>
     <span class="upd" id="upd" aria-live="polite"></span>
     <button type="button" class="top-ct" id="topCt" tabindex="-1" aria-hidden="true" title="Lên đầu trang"><b class="tct-t"></b><span class="tct-s"></span></button>

@@ -106,6 +106,14 @@
      "te": "Pinned live pill on phones flips content like a Dynamic Island",
      "d": "Mỗi ~4 giây viên lật sang khung kế: tổng quan (⧗ chờ · 📌 mở · lời/lỗ đang mở) → từng lệnh (mã · Long/Short · % ròng, lệnh chờ còn bao lâu) → lời/lỗ đã chốt hôm nay. Lời/lỗ đổi thì viên loé xanh / đỏ. Bề rộng cố định nên thanh trên không bị xô.",
      "de": "Every ~4 s the pill flips: overview (pending · open · open P&L) → each trade (symbol · side · net %, time left for pending) → today's realised P&L. It glows green / red when P&L changes; fixed width so the bar doesn't shift."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Bỏ chữ \"MyBit\" trên thanh trên cùng",
+     "te": "Removed the \"MyBit\" text from the top bar",
+     "d": "Chỉ còn chấm nhỏ (bấm về trang chủ); chỗ trống nhường cho giờ cập nhật, tên trang và viên lệnh ghim.",
+     "de": "Only a small dot remains (tap for home); the space goes to the update time, page title and pinned trades pill."
     }
    ]
   },

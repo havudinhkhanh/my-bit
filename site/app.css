@@ -8027,3 +8027,7 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   @keyframes lrFlD{30%{outline-color:color-mix(in srgb,var(--down) 40%,transparent)}}
 }
 @media (prefers-reduced-motion:reduce){.lvw-rot .lr-f,.lvw.lr-up .lvw-pill,.lvw.lr-dn .lvw-pill{animation:none!important}.lvw-rot .lr-f.lr-out{display:none}}
+
+/* thanh trên: bỏ chữ "MyBit" (chiếm chỗ, không có công dụng – Jason 29/11); giữ chấm nhỏ làm nút về trang chủ, chỗ trống nhường cho giờ cập nhật / tên trang / viên lệnh */
+.top-in>.brand .brand-tx{display:none}
+.top-in>.brand{gap:0;min-width:20px;min-height:34px;justify-content:center}
