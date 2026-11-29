@@ -649,7 +649,7 @@
   // 🎥 DOLLY ZOOM: lúc rượt (rình con trỏ / tia laser / đuổi chuột) "máy quay lùi ra xa" – mèo thu nhỏ còn 80% (êm 0,6 giây), sân chạy rộng ra tương đối;
   //    xong việc thì đợi một nhịp rồi zoom vào lại. Chỉ đổi lớp hiển thị (CSS scale, card đồ hoạ tự làm), không vẽ lại khung lớn hơn
   const VZ = 0.8;
-  function zoomSet(on, delay = 0) { clearTimeout(S.vzT); const go = () => { S.vzT = 0; const z = on ? VZ : 1; if ((S.vz || 1) === z || !S.el || RM.matches) return; S.vz = z; S.vzAt = now(); S.el.style.setProperty("--vz", z); }; if (delay) S.vzT = setTimeout(go, delay); else go(); }
+  function zoomSet(on, delay = 0) { clearTimeout(S.vzT); const go = () => { S.vzT = 0; const z = on ? VZ : 1; if ((S.vz || 1) === z || !S.el || RM.matches) return; S.vz = z; S.vzAt = now(); S.el.style.setProperty("--vz", z); S.el.__say?._ap?.(); }; if (delay) S.vzT = setTimeout(go, delay); else go(); }
   let TRC = null; addEventListener("resize", () => (TRC = null), { passive: true });
   function track() { const t = performance.now(); if (TRC && t - TRC.t < 400) return TRC.v; const v = track0(); TRC = { t, v }; return v; }      // nhớ 0,4 giây: rê chuột / rình gọi liên tục → trước mỗi lần rê là bắt trình duyệt tính lại bố cục (giật)
   function track0() {
@@ -918,10 +918,10 @@
     if (!S.el || S.away || hiddenNow()) return false;
     const b = S.el.querySelector(".mun-say"); if (!b.hidden && prio < (b._p || 0)) return false;
     b._p = prio; b.className = "mun-say " + cls; b.querySelector(".tx").innerHTML = html; b.hidden = false; b.classList.remove("out");
-    b._lx = null; b._tx = null;
+    b._lx = null; b._ly = null; b._tx = null;
     // đo bề rộng bóng nói bằng ResizeObserver (báo ngay sau lượt tính bố cục bình thường, trước khi vẽ) – trước: đọc offsetWidth ngay sau khi gán chữ
     //   = bắt trình duyệt tính lại bố cục CẢ TRANG giữa chừng (trang danh mục / bot nặng: 20–70 ms trên máy yếu) mỗi lần na nói
-    if (!b._ro && window.ResizeObserver) { b._ro = new ResizeObserver((en) => { const e = en[en.length - 1], w = e.borderBoxSize?.[0]?.inlineSize ?? e.target.getBoundingClientRect().width; if (w && w !== b._bw) { b._bw = w; b._lx = b._tx = null; b._ap?.(); } }); b._ro.observe(b); }
+    if (!b._ro && window.ResizeObserver) { b._ro = new ResizeObserver((en) => { const e = en[en.length - 1], w = e.borderBoxSize?.[0]?.inlineSize ?? e.target.getBoundingClientRect().width, h = e.borderBoxSize?.[0]?.blockSize ?? e.target.getBoundingClientRect().height; if (h) b._bh = h; if (w && w !== b._bw) { b._bw = w; b._lx = b._tx = null; } b._ap?.(); }); b._ro.observe(b); }
     else if (!b._ro) b._bw = b.offsetWidth;
     // 🌙 ánh sáng ấm trên iPhone: lớp ấm chừa dải thanh trên cùng (để Safari tô đúng màu vùng giờ/pin) → bóng nói bị thảy lên dải đó trông trắng bệch.
     //   Theo dõi phần bóng nói lọt vào dải (IntersectionObserver – không đọc bố cục mỗi khung) rồi tự phủ ấm đúng phần đó (--nlc)
@@ -936,7 +936,11 @@
     //   chỉ ghi style khi giá trị thật sự đổi (trước: ghi left + --tx mỗi khung khi mèo dời → bóng nói tính lại bố cục liên tục = giật lúc rê chuột lên mèo đang nói)
     // dời ngang bằng translate (lớp hiển thị, không tính lại bố cục) thay vì left
     b._ap = () => { if (b.hidden || !S.el || !b._bw) return; const bw = b._bw, x = S.x, cw = 345 * S.s, cx = x + cw / 2, left = Math.max(8, Math.min(VW - bw - 8, cx - bw / 2));
-      const L = Math.round(left - x), T = Math.round(Math.max(12, Math.min(bw - 12, cx - left))); if (b._lx !== L) { b._lx = L; b.style.translate = L + "px 0"; } if (b._tx !== T) { b._tx = T; b.style.setProperty("--tx", T + "px"); } };
+      // mèo đang ở cao (đứng trên bảng Thêm / leo thang): bóng nói phía trên lọt khỏi mép trên màn hình / thanh trên cùng → kéo bóng nói XUỐNG cho vừa (đè lên đầu mèo, bỏ mũi nhọn)
+      //   thay vì lật xuống dưới chân (che mất hàng đầu của bảng). Tính từ số đã có (VH, bottom do vòng leo thang ghi) – không đọc bố cục. (Jason 29/11: "vẫn bị che")
+      const H = document.documentElement, lim = Math.max(8, (parseFloat(H.style.getPropertyValue("--top-h")) || 0) + 6), bh = b._bh || 0, sb = parseFloat(S.el.style.bottom) || 0,
+        top = VH - sb - 290 * S.s * (S.vz || 1) - 8 - bh, Y = bh > 0 && top < lim ? Math.round(Math.min(lim - top, 290 * S.s * (S.vz || 1) + bh)) : 0;
+      const L = Math.round(left - x), T = Math.round(Math.max(12, Math.min(bw - 12, cx - left))); if (b._lx !== L || b._ly !== Y) { b._lx = L; b._ly = Y; b.style.translate = L + "px " + Y + "px"; b.classList.toggle("cl", Y > 0); } if (b._tx !== T) { b._tx = T; b.style.setProperty("--tx", T + "px"); } };
     b._ap();      // canh lề lại mỗi lần mèo dời (gọi từ setT) – trước: vòng lặp mỗi khung suốt lúc bóng nói hiện = thêm 60 lần dựng khung/giây dù mèo đứng yên
     clearTimeout(S.sayTm); if (ms) S.sayTm = setTimeout(() => sayOut(), ms);
     return true;
@@ -1204,7 +1208,7 @@
         if (Math.abs(a) > 0.004) K.tilt = Math.max(-4, Math.min(4, K.tilt + (S.face || 1) * a * 120));
         K.tilt *= 0.9; body(K.z, K.tilt); if (Math.abs(a) > 0.002) calm = 0;
       }
-      if (b !== last) { if (S.el.style.bottom !== b + "px") S.el.style.bottom = b + "px"; last = b; calm = 0; TRC = null; } else calm++;
+      if (b !== last) { if (S.el.style.bottom !== b + "px") S.el.style.bottom = b + "px"; last = b; calm = 0; TRC = null; S.el.__say?._ap?.(); } else calm++;
       if ((gone || ms.classList.contains("out")) && b <= nb && (!phys || Math.abs(K.z) + Math.abs(K.w) < 0.05)) {      // bảng đã xuống tới thanh điều hướng (và hết nhún) → đứng lại trên thanh
         body(0, 0); S.ride = 0; S.perch = null; TRC = null; S.el.classList.remove("mperch"); S.busy = false; place(S.x); sched(idle, rnd(3e3, 6e3)); return; }
       if (!set && calm > 10 && (!phys || Math.abs(K.z) + Math.abs(K.w) < 0.05)) { set = true; body(0, 0); play("sit"); S.busy = false; TRC = null; place(S.x); if (S.cfg.talk !== "q" && Math.random() < 0.75) say(pick(Math.random() < 0.6 ? "ride" : "perch"), 2600, 1); sched(idle, rnd(4e3, 7e3)); }
@@ -1699,6 +1703,7 @@ html.nl-ios[data-nl]:not(.ovl-on) .mun-say::before{content:"";position:absolute;
 .mun-say>b{display:block;font-size:.6875rem;font-weight:700;letter-spacing:.02em;color:#a8874a;margin-bottom:1px}
 .mun-say::after{content:"";position:absolute;top:100%;left:var(--tx,50%);margin-left:-6px;border:6px solid transparent;border-top-color:var(--surface);filter:drop-shadow(0 1px 0 rgba(0,0,0,.05))}
 .mun-say.out{opacity:0;transform:translateY(4px) scale(.96);transition:opacity .2s,transform .2s}
+.mun-say.cl{z-index:6}.mun-say.cl::after{display:none}
 .mun-say.nt{max-width:min(300px,calc(100vw - 16px));width:min(300px,calc(100vw - 16px));padding:9px 11px 10px;overflow:hidden}
 .mun-say .q{display:block;font-style:italic;color:var(--ink-2);margin-bottom:6px}
 .mun-say .nc{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start;padding:8px 9px;border-radius:calc(var(--mn-r,10px) - 3px);background:color-mix(in srgb,var(--ink) 5%,transparent)}
