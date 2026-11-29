@@ -8066,3 +8066,6 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 /* "Kế hoạch nhanh" (trang coin, cột phải): chữ cùng cỡ với danh sách đánh giá ngay trên (13.5–14px) thay cỡ đoạn văn chung 15px – trước nhìn to hơn hẳn khối bên cạnh (Jason 29/11) */
 .panel.qplan p{font-size:.875rem;line-height:1.55;margin:0 0 8px}
 .panel.qplan p:last-child{margin-bottom:0}
+/* rãnh thanh chọn có ĐỆM ĐỀU 4 phía (3px) – trước .bseg không đệm → viên trắng đang chọn chạm sát mép rãnh (dưới / trái), nhất là thanh xuống 2 hàng
+   ("Từ đầu" chạm đáy – Jason 29/11); khoảng giữa các nút 2px, giữa 2 hàng 3px; bo rãnh = bo nút + đệm */
+:is(.bseg,.dseg,.seg,.sc-om,.sc-sub2).gseg:not(#_v5){padding:3px!important;gap:3px 2px!important;border-radius:calc(var(--r-ctl,7px) + 3px)!important}

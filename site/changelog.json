@@ -154,6 +154,14 @@
      "t": "Kế hoạch nhanh (trang coin): chữ cùng cỡ với khối đánh giá bên trên",
      "te": "Quick plan (coin page): text matches the checklist above",
      "de": "Paragraphs now use the same 14px size as the neighbouring list."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thanh chọn có đệm đều 4 phía – mục đang chọn không còn chạm mép",
+     "te": "Segmented controls get even padding – the selected item no longer touches the edge",
+     "d": "Ví dụ thanh khoảng thời gian (24 giờ … Từ đầu) xuống 2 hàng: \"Từ đầu\" từng sát đáy rãnh; giờ mọi thanh chọn cách mép 3px đều nhau.",
+     "de": "E.g. the two-row time range bar: the selected item used to sit on the bottom edge; all segmented bars now have an even 3px inset."
     }
    ]
   },
