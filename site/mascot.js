@@ -61,7 +61,9 @@
   let HZ = 60; const DTS = [];      // tần số màn hình đo được
   // 🐢 CHẾ ĐỘ NHẸ (máy yếu): mỗi lần mèo đổi hình, trình duyệt phải dựng lại lớp hình cả trang – máy cũ không kịp → mèo khựng, trang ì.
   //    Bật khi máy ít nhân / ít RAM, hoặc tự đo thấy khung hình hay trễ: động tác tại chỗ ~12 hình/giây, đi / chạy 30 hình/giây đều nhịp.
-  let ECO = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4; const JK = { n: 0, j: 0 };
+  const ECO0 = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4; let ECO = ECO0; const JK = { n: 0, j: 0, scr: 0 };
+  // lúc anh đang cuộn / vuốt, Safari điện thoại dồn khung → không tính là "máy yếu" (trước: cuộn vài lần là bật chế độ nhẹ VĨNH VIỄN → mèo 30 hình/giây, giật – Jason 29/11/2026)
+  ["scroll", "touchmove", "wheel"].forEach((ev) => addEventListener(ev, () => { JK.scr = performance.now(); }, { passive: true, capture: true }));
   function mk(t, p) { let cx = 0, cy = 0, ar = 0; const n = p.length / 2; for (let i = 0; i < n; i++) { cx += p[2 * i]; cy += p[2 * i + 1]; const j = (i + 1) % n; ar += p[2 * i] * p[2 * j + 1] - p[2 * j] * p[2 * i + 1]; } return { t, p, n, cx: cx / n, cy: cy / n, ar: Math.abs(ar / 2) }; }
   // ================================================================ biến hình: ghép đa giác cùng loại gần nhau, dàn đều số điểm, chọn điểm đầu khớp nhất; đa giác lẻ thì thu / nở từ tâm
   // chia lại viền theo ĐỘ DÀI (điểm cách đều ~3 đơn vị): viền từ video có điểm thưa chỗ thẳng, dày chỗ cong, mỗi khung một kiểu → khớp điểm theo thứ tự
@@ -582,7 +584,9 @@
   function loop(t) {
     if (!S.el) { A.on = false; return; }
     // tần số màn hình: đo từ MỌI khung (kể cả khung nghỉ) – trước đo lẫn khoảng nghỉ → ra 30 Hz → không nghỉ khung nào
-    { const d = A.lt ? (t - A.lt) / 1000 : 0; A.lt = t; if (!ECO && d > 0 && d < 0.5 && DTS.length >= 90) { JK.n++; if (d > 2.2 / HZ) JK.j++; if (JK.n >= 240) { if (JK.j / JK.n > 0.15) ECO = true; JK.n = JK.j = 0; } }      // > 15% khung trễ gấp đôi → máy không theo kịp
+    { const d = A.lt ? (t - A.lt) / 1000 : 0; A.lt = t;
+      // chế độ nhẹ tự bật khi > 25% khung trễ gấp đôi trong 240 khung KHÔNG cuộn, và tự TẮT lại khi < 6% (trước: bật 1 lần là giữ tới hết phiên) – máy yếu thật (ít nhân / ít RAM) thì luôn nhẹ
+      if (!ECO0 && d > 0 && d < 0.5 && DTS.length >= 90 && t - JK.scr > 400 && !document.hidden) { JK.n++; if (d > 2.2 / HZ) JK.j++; if (JK.n >= 240) { const r = JK.j / JK.n; if (!ECO && r > 0.25) ECO = true; else if (ECO && r < 0.06) ECO = false; JK.n = JK.j = 0; } }
     if (d > 0 && d < 0.05 && DTS.length < 90) { DTS.push(d); if (DTS.length === 90) { const m = DTS.slice().sort((x, y) => x - y)[45]; HZ = Math.max(30, Math.min(144, Math.round(1 / m))); } } }
     if (A.skipN > 0 && !A.snap) { A.skipN--; requestAnimationFrame(loop); return; }
     const dt = A.last ? Math.min(0.1, (t - A.last) / 1000) : 0; A.last = t; A.ct += dt;      // nhịp vẽ thưa (15–30/giây) vẫn đúng thời gian thật

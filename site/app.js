@@ -87,6 +87,11 @@ const css = (v) => { const k = (document.documentElement.dataset.theme || "") + 
 const enc = encodeURIComponent;
 const lsGet = (k, d) => { try { const v = localStorage.getItem("mybit_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem("mybit_" + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } };
+// ⚡ bộ theo dõi DOM chỉ phản ứng khi có PHẦN TỬ được thêm / gỡ (bỏ qua giá trực tiếp đổi chữ mỗi nhịp – mỗi lần đổi chữ là 1 bản ghi thay nút chữ):
+//    trước: giá nhảy ~10 lần/giây → 6 bộ theo dõi chạy lại mỗi khung (đo đọc vị trí, quét cả trang) → mèo & cuộn giật trên điện thoại (Jason 29/11/2026)
+//    sel: với thay đổi thuộc tính (class / aria-selected) chỉ tính khi phần tử khớp sel (vd. nút tab) – lớp nháy xanh/đỏ của ô giá không tính
+const MO_TAB = "[role=tab],.sc-tabs>*,.sc-env>*,.bseg>*,.sc-sub2>*,.seg>*,.gseg>*,.sc-om>*,.tabs a";
+const moEl = (ms, sel) => { for (const m of ms) { if (m.type === "childList") { for (const n of m.addedNodes) if (n.nodeType === 1) return true; for (const n of m.removedNodes) if (n.nodeType === 1) return true; } else if (m.type === "attributes" ? (m.attributeName === "aria-selected" || !sel || m.target.matches?.(sel)) : true) return true; } return false; };
 const fmtT = (t) => { const d = new Date(t * 1000); return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`; };
 const fmtD = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(2, 4)}` : "—");
 
@@ -1206,7 +1211,7 @@ function pcApply() {
 }
 (function uxObs() {
   const A = document.getElementById("app"); if (!A) return; let rq = 0;
-  new MutationObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; try { uxStrip(A); pcApply(); } catch (e) { /* bỏ qua */ } }); }).observe(A, { childList: true, subtree: true });
+  new MutationObserver((ms) => { if (!rq && moEl(ms)) rq = requestAnimationFrame(() => { rq = 0; try { uxStrip(A); pcApply(); } catch (e) { /* bỏ qua */ } }); }).observe(A, { childList: true, subtree: true });
 })();
 // điện thoại: cuộn xuống → ẩn nút ☰ Bảng phụ (đỡ che nội dung), cuộn lên → hiện lại
 //   lớp gắn THẲNG vào nút (trước gắn vào body → mỗi lần đổi hướng cuộn trình duyệt tính lại kiểu dáng CẢ trang ~25 ms = giật); nút không hiện (điện thoại cảm ứng) → bỏ qua
@@ -1713,7 +1718,7 @@ function navRoute() {
   const mark = (el) => { const l = el.scrollLeft > 2, r = el.scrollLeft + el.clientWidth < el.scrollWidth - 2; el.classList.toggle("ovx-l", l); el.classList.toggle("ovx-r", r); };
   const SEL = ".sc-tabs, .bseg, .sc-evf, .sc-sub2, .tabs, .subtabs, .seg, .sc-om, .sc-snav, .botseg, .nt-cs, .cl-chips";      // + thanh khung thời gian biểu đồ (.seg), hàng phương pháp… (trước thiếu → không mờ mép, không kéo được)
   const scan = () => document.querySelectorAll(SEL).forEach((el) => { if (isX(el)) { mark(el); if (!el.__ovx) { el.__ovx = 1; el.addEventListener("scroll", () => mark(el), { passive: true }); } } else el.classList.remove("ovx-l", "ovx-r"); });
-  new MutationObserver(() => { clearTimeout(scan.t); scan.t = setTimeout(scan, 120); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver((ms) => { if (!moEl(ms)) return; clearTimeout(scan.t); scan.t = setTimeout(scan, 120); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("resize", () => { clearTimeout(scan.t); scan.t = setTimeout(scan, 120); });
   if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   addEventListener("wheel", (e) => {
@@ -7571,7 +7576,7 @@ function popList(inp) {
 function initPop() {
   const strip = () => $$("input[list]").forEach((i) => { i.dataset.dl = i.getAttribute("list"); i.removeAttribute("list"); i.setAttribute("autocomplete", "off"); });
   strip(); let rq = 0;
-  new MutationObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; strip(); }); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver((ms) => { if (!rq && moEl(ms)) rq = requestAnimationFrame(() => { rq = 0; strip(); }); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener("focusin", (e) => { const i = e.target.closest?.("input[data-dl]"); if (i && !i.readOnly) popList(i); });
   document.addEventListener("input", (e) => { const i = e.target.closest?.("input[data-dl]"); if (i && e.isTrusted) popList(i); });
   document.addEventListener("focusout", (e) => { if (POP.host && e.target === POP.host) setTimeout(() => { if (document.activeElement !== POP.host) popClose(); }, 0); });
@@ -9064,7 +9069,7 @@ const RAILQ0 = () => matchMedia("(min-width:980px)").matches;
     if (of && of.classList.contains("stuck") !== os) of.classList.toggle("stuck", os); if (H.classList.contains("ofl-stuck") !== os) H.classList.toggle("ofl-stuck", os); };
   addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(chk); }, { passive: true }); addEventListener("resize", () => { if (!q) q = requestAnimationFrame(chk); }); addEventListener("hashchange", () => setTimeout(chk, 300));
   // trang tự làm mới / đổi tab con (vẽ lại hàng lọc, thanh tab) → xét lại ngay trạng thái "đang dính" (không chờ lần cuộn kế) – trước: đứng yên thì 2 thanh dính mất nền, chữ đè lên nhau
-  const ap = document.getElementById("app"); if (ap) new MutationObserver(() => { if (!q && scrollY > 0) q = requestAnimationFrame(chk); }).observe(ap, { childList: true, subtree: true }); }
+  const ap = document.getElementById("app"); if (ap) new MutationObserver((ms) => { if (!q && moEl(ms) && scrollY > 0) q = requestAnimationFrame(chk); }).observe(ap, { childList: true, subtree: true }); }
 // cuộn khỏi đầu trang → thanh trên có viền tóc + bóng nhẹ (chỉ đổi lớp khi qua ngưỡng, không làm gì mỗi khung cuộn)
 { let on = false, q = 0; addEventListener("scroll", () => { if (q) return; q = requestAnimationFrame(() => { q = 0; const v = scrollY > 6; if (v !== on) { on = v; document.documentElement.classList.toggle("top-sc", v); } }); }, { passive: true }); }
 // 🧱 #app tách lớp vẽ (isolation – xem app.css) → menu thả xuống trong trang không nổi lên trên thanh tab / viên lệnh được.
@@ -9100,7 +9105,7 @@ function tctBind() {
 }
 (() => { const a = document.getElementById("app"); if (!a) return; let q = 0; const DT = matchMedia("(min-width:980px)");
   // chỉ dựng lại khi tiêu đề trang thật sự đổi (sang trang khác / trang vẽ lại) – máy tính & trang không có tiêu đề: chỉ 1 lần tìm, không dựng gì
-  new MutationObserver(() => { if (q || DT.matches) return; q = requestAnimationFrame(() => { q = 0; const h = document.querySelector("#app .ph h1"); if (h !== TCT.h) tctBind(); }); }).observe(a, { childList: true, subtree: true });
+  new MutationObserver((ms) => { if (q || DT.matches || !moEl(ms)) return; q = requestAnimationFrame(() => { q = 0; const h = document.querySelector("#app .ph h1"); if (h !== TCT.h) tctBind(); }); }).observe(a, { childList: true, subtree: true });
   let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(TCT.rt); TCT.rt = setTimeout(tctBind, 200); });      // iPhone: thanh địa chỉ co giãn khi cuộn chỉ đổi chiều cao → bỏ qua
   setInterval(() => { if (TCT.on && !document.hidden) tctSet(true); }, 1000);      // trạng thái mini theo kịp số liệu (chỉ khi đang hiện – rẻ)
   document.getElementById("topCt")?.addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); })();
@@ -9937,7 +9942,7 @@ setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => chgBadge().c
     }
   };
   let t = 0; const later = () => { clearTimeout(t); t = setTimeout(mark, 120); };
-  const go = () => { const app = document.getElementById("app"); if (!app) return setTimeout(go, 300); new MutationObserver(later).observe(app, { childList: true, subtree: true }); later(); };
+  const go = () => { const app = document.getElementById("app"); if (!app) return setTimeout(go, 300); new MutationObserver((ms) => { if (moEl(ms)) later(); }).observe(app, { childList: true, subtree: true }); later(); };
   go(); PL.addEventListener?.("change", () => { show(); later(); });
 })();
 
@@ -10026,7 +10031,7 @@ setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => chgBadge().c
   const later = () => { clearTimeout(t); t = setTimeout(build, 80); };
   addEventListener("hashchange", later); PL.addEventListener?.("change", later);
   const go = () => { const app = document.getElementById("app"), nav = document.getElementById("tabs"); if (!app || !nav) return setTimeout(go, 300);
-    new MutationObserver(later).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
+    new MutationObserver((ms) => { if (moEl(ms, MO_TAB)) later(); }).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
     new MutationObserver(later).observe(nav, { attributes: true, subtree: true, attributeFilter: ["class"] });
     const bn = document.getElementById("bellN"); if (bn) new MutationObserver(later).observe(bn, { childList: true, attributes: true, characterData: true, subtree: true });
     later(); };

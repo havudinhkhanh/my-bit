@@ -2,6 +2,24 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.11.29",
+   "t": "Mượt hơn trên điện thoại",
+   "te": "Smoother on phones",
+   "s": "Na hết giật, trang có giá trực tiếp bớt nặng.",
+   "se": "Na no longer stutters; pages with live prices are lighter.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "perf",
+     "hi": 1,
+     "t": "Na hết giật trên điện thoại · trang có giá trực tiếp nhẹ hơn hẳn",
+     "te": "Na no longer stutters on phones · pages with live prices are much lighter",
+     "d": "Hai nguyên nhân: (1) mỗi lần giá nhảy, vài bộ theo dõi trang chạy lại – có cái đọc vị trí cuộn nên bắt trình duyệt tính lại bố cục mỗi khung; giờ chỉ chạy khi trang thật sự thêm / bớt phần tử (đo: JS giảm ~25%, bỏ hẳn ~400 ms/8 giây). (2) Na tự bật 'chế độ nhẹ' (30 hình/giây) khi thấy khung bị trễ – lúc anh cuộn trang cũng tính là trễ và bật luôn tới hết phiên; giờ không tính lúc đang cuộn, và tự tắt khi máy chạy mượt lại.",
+     "de": "Two causes: (1) every price tick re-ran several page observers, one forcing a layout read each frame – now they only run when elements are added/removed. (2) Na switched to 'light mode' (30 fps) on late frames, counting scrolling too, for the rest of the session; scrolling no longer counts and light mode turns off again when things are smooth."
+    }
+   ]
+  },
+  {
    "v": "2026.11.28",
    "t": "Gọn hơn trên điện thoại",
    "te": "Tidier on phones",
