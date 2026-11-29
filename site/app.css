@@ -8075,3 +8075,17 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 
 /* hàng lọc Lệnh đang dính: lớp nền phía trên phủ HẾT khe tới thanh tab (khe = khoảng tự nhiên, app.js --oflg) – trước chỉ phủ 8px → chữ bên dưới lộ qua khe (Jason 29/11) */
 #app .sc-body>.sc-ofl.stuck::before{top:calc(-1 * var(--oflg,8px) - 2px)!important}
+/* điện thoại: tên trang đã ở thanh trên → bỏ tiêu đề lớn lặp lại trong trang (giữ dòng phụ "Cập nhật …" nhỏ) */
+@media (max-width:979px){
+  html.cr-mg #app>.ph:not(.stk)>h1{display:none}
+  html.cr-mg #app>.ph:not(.stk){margin-bottom:6px}
+}
+/* Cơ hội hôm nay – ô tóm tắt trên điện thoại: chữ số vừa phải (trước ~24px, "dưới MA200" vỡ 2 dòng), ô gọn hơn */
+@media (max-width:640px){
+  .opp-sum .os-g:not(#_o){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .opp-sum .os-g>div:not(#_o){padding:8px 9px!important}
+  .opp-sum .os-g b:not(#_o){font-size:1.0625rem!important;line-height:1.25;display:block}
+  .opp-sum .os-g small:not(#_o){font-size:.6875rem;line-height:1.3;margin-top:2px}
+  .opp-sum .os-g i:not(#_o){font-size:.6875rem}
+  .opp-sum .os-top{font-size:.875rem;line-height:1.5}
+}

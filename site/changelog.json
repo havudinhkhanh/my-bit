@@ -210,6 +210,14 @@
      "te": "Tab bar and Trades filter row no longer shift when scrolling past the top",
      "d": "Khi dính, hàng lọc cách thanh tab đúng bằng khoảng cách lúc chưa dính – 2 thanh đi cùng nhau và dừng cùng lúc, không trượt lệch vài điểm ảnh. Khe giữa 2 thanh khi dính được phủ màu nền – chữ bên dưới không lộ qua.",
      "de": "The stuck gap now equals the natural gap, so both bars move and stop together. The gap between the two stuck bars is filled so content no longer shows through."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Điện thoại: bỏ tiêu đề lớn lặp lại trong trang; ô tóm tắt Cơ hội hôm nay chữ vừa hơn",
+     "te": "Phone: no repeated big page title; smaller text in the Opportunities summary",
+     "d": "Tên trang đã ở thanh trên nên tiêu đề lớn trong trang ẩn đi (giữ dòng \"Cập nhật …\"). 6 ô tóm tắt Cơ hội hôm nay chữ số ~17px thay 24px, ô gọn hơn.",
+     "de": "The page name lives in the top bar, so the in-page big title hides (update line kept). The six Opportunities tiles use ~17px values instead of 24px."
     }
    ]
   },
