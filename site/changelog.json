@@ -208,8 +208,8 @@
      "a": "bot",
      "t": "Thanh tab & hàng lọc Lệnh không còn xê dịch khi cuộn qua đầu trang",
      "te": "Tab bar and Trades filter row no longer shift when scrolling past the top",
-     "d": "Khi dính, hàng lọc cách thanh tab đúng bằng khoảng cách lúc chưa dính – 2 thanh đi cùng nhau và dừng cùng lúc, không trượt lệch vài điểm ảnh.",
-     "de": "The stuck gap now equals the natural gap, so both bars move and stop together."
+     "d": "Khi dính, hàng lọc cách thanh tab đúng bằng khoảng cách lúc chưa dính – 2 thanh đi cùng nhau và dừng cùng lúc, không trượt lệch vài điểm ảnh. Khe giữa 2 thanh khi dính được phủ màu nền – chữ bên dưới không lộ qua.",
+     "de": "The stuck gap now equals the natural gap, so both bars move and stop together. The gap between the two stuck bars is filled so content no longer shows through."
     }
    ]
   },

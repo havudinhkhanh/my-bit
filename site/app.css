@@ -8072,3 +8072,6 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   html.hz-open .top-ct.has-s .tct-s::after{transform:translateY(2px) rotate(-135deg)}
 }
 @media (prefers-reduced-motion:reduce){html.hz-open #app .sc-hero.hz2{animation:none}}
+
+/* hàng lọc Lệnh đang dính: lớp nền phía trên phủ HẾT khe tới thanh tab (khe = khoảng tự nhiên, app.js --oflg) – trước chỉ phủ 8px → chữ bên dưới lộ qua khe (Jason 29/11) */
+#app .sc-body>.sc-ofl.stuck::before{top:calc(-1 * var(--oflg,8px) - 2px)!important}
