@@ -8074,3 +8074,16 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 :root{--g-thumb-sh:0 0 0 .5px color-mix(in srgb,var(--ink) 9%,transparent),0 1px 2px rgba(15,23,42,.08),0 3px 10px -3px rgba(15,23,42,.18)}
 :root:not([data-theme=light]){--g-thumb:color-mix(in srgb,var(--ink) 17%,var(--surface));--g-thumb-sh:0 0 0 .5px color-mix(in srgb,var(--ink) 14%,transparent),0 2px 8px -2px rgba(0,0,0,.55)}
 .gseg>.on,.gseg>[aria-selected=true],.gseg>[aria-current=page],.th-seg>button[aria-checked="true"],.acp-tabs a.on{font-weight:650}
+
+/* 📌 Bot Phản Xạ trên điện thoại: hàng tiêu đề lớn + thẻ trạng thái ẩn khỏi trang (tên & trạng thái đã ở thanh trên); chạm dòng trạng thái → thẻ thả xuống */
+@media (max-width:979px){
+  html.hz-m #app>.ph:not(.stk){display:none!important}
+  html.hz-m:not(.hz-open) #app .sc-hero.hz2{display:none!important}
+  html.hz-open #app .sc-hero.hz2{position:fixed!important;top:calc(var(--toph,46px) + 6px);left:8px;right:8px;z-index:1250;margin:0!important;max-height:calc(100vh - var(--toph,46px) - 110px);overflow:auto;
+    box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 10%,transparent),0 18px 44px -14px rgba(0,0,0,.38)!important;animation:hzDrop .26s cubic-bezier(.32,.72,0,1)}
+  @keyframes hzDrop{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+  html.hz-m .top-ct.has-s .tct-s{cursor:pointer}
+  html.hz-m .top-ct.has-s .tct-s::after{content:"";flex:none;width:4px;height:4px;margin:0 0 2px 5px;border:solid currentColor;border-width:0 1.3px 1.3px 0;transform:rotate(45deg);opacity:.6;transition:transform .2s}
+  html.hz-open .top-ct.has-s .tct-s::after{transform:translateY(2px) rotate(-135deg)}
+}
+@media (prefers-reduced-motion:reduce){html.hz-open #app .sc-hero.hz2{animation:none}}

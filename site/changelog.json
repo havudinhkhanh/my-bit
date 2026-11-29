@@ -186,6 +186,14 @@
      "te": "Selected item in segmented bars stands out more",
      "d": "Bóng mềm 2 lớp (vẫn phẳng, không lồi) + chữ đậm hơn; giao diện tối viên sáng hơn rãnh rõ rệt – lướt qua là thấy tab nào đang chọn.",
      "de": "Soft two-layer shadow (still flat) and bolder text; in dark mode the selected item is clearly lighter."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "t": "Bot Phản Xạ trên điện thoại: thẻ trạng thái ghim lên thanh trên, nội dung lên cao hơn",
+     "te": "Reflex Bot on phones: status card pinned to the top bar, content moves up",
+     "d": "Bỏ hàng tiêu đề lớn và thẻ \"Đang chạy · 520 thị trường…\" khỏi trang – tên & trạng thái đã ở thanh trên. Chạm dòng trạng thái (⌄) để thả thẻ xuống: công tắc, ⏸, ⓘ, ⋯ dùng như cũ; chạm ra ngoài để đóng. Thanh tab nằm ngay dưới thanh trên.",
+     "de": "The big title row and the status card leave the page – name and status are in the top bar. Tap the status line (⌄) to drop the card down with all controls; tap outside to close."
     }
    ]
   },

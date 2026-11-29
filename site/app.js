@@ -9192,12 +9192,17 @@ function tctSub() {
   const c = ["ok", "warn", "bad", "off"].find((k) => s.classList.contains(k)) || "off", d = H.querySelector(".hz2-c"), dt = d ? String(d.textContent).split("·").pop().trim() : "";
   return `<i class="tct-d ${c}"></i><span class="tct-x">${esc(s.textContent.trim())}${dt ? ` · ${esc(dt)}` : ""}</span>`;
 }
+document.addEventListener("click", (e) => { const R0 = document.documentElement; if (!R0.classList.contains("hz-open") || e.target.closest?.("#app .sc-hero.hz2, #topCt, .ios-menu, .sc-menu, .msheet, dialog")) return; R0.classList.remove("hz-open"); }, true);
+addEventListener("hashchange", () => document.documentElement.classList.remove("hz-open"));
 // 🔗 GỘP HÀNG ĐƯỜNG DẪN VÀO THANH TRÊN (điện thoại, Jason 29/11/2026 "nhập lại làm 1"): cuộn xuống → thanh trên hiện "Nhóm › Trang ▾" + trạng thái,
 //    hàng "Bot › Bot Phản Xạ ‹ ›" ẩn đi (nội dung thêm ~44px; thanh tab dính ngay dưới thanh trên). Chạm tên trang = mở danh sách trang cùng nhóm (như ▾ của đường dẫn).
 //    Lên đầu trang → hàng đường dẫn (cả ‹ ›) hiện lại như cũ.
 // (đã bỏ tiền tố "Nhóm ›" trên thanh trên – Jason 29/11 muốn chỉ tên trang như bản máy tính)
 function tctMerge(on) { const R = document.documentElement, cr = on && !CRQ.matches ? document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)") : null, mg = !!cr;
   const el = document.getElementById("topCt"), tt = el?.querySelector(".tct-t"); if (tt) { const p = ""; if (tt.dataset.p !== p) tt.dataset.p = p; }
+  // 📌 trang Bot Phản Xạ (điện thoại): thẻ trạng thái "Đang chạy · 520 thị trường…" GHIM vào dòng trạng thái trên thanh trên – trong trang ẩn đi (cùng hàng tiêu đề lớn),
+  //    chạm dòng trạng thái = thẻ thả xuống ngay dưới thanh trên (công tắc, ⏸, ⓘ, ⋯ dùng được như cũ) – Jason 29/11 "chuyển thành pin, tối ưu hiển thị nhiều nội dung"
+  const hz = mg && !!document.querySelector("#app .sc-hero.hz2"); if (R.classList.contains("hz-m") !== hz) { R.classList.toggle("hz-m", hz); if (!hz) R.classList.remove("hz-open"); }
   if (R.classList.contains("cr-mg") === mg) return; R.classList.toggle("cr-mg", mg); el?.setAttribute("aria-haspopup", mg ? "menu" : "false");
   try { stickH(); } catch (e) { /* bỏ qua */ } requestAnimationFrame(() => dispatchEvent(new Event("scroll"))); const lw = document.getElementById("lvw"); if (lw && MOB.matches) setTimeout(() => lvwPlace(lw), 30); }
 function tctSet(on) {
@@ -9227,7 +9232,9 @@ function tctBind() {
     else if (!TCT.on && TCT.h && document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)")) tctSet(true); }); }).observe(a, { childList: true, subtree: true });      // đường dẫn chèn SAU tiêu đề (vd trang Lên kế hoạch lệnh) → vẫn gộp lên thanh trên
   let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(TCT.rt); TCT.rt = setTimeout(tctBind, 200); });      // iPhone: thanh địa chỉ co giãn khi cuộn chỉ đổi chiều cao → bỏ qua
   setInterval(() => { if (TCT.on && !document.hidden) tctSet(true); }, 1000);      // trạng thái mini theo kịp số liệu (chỉ khi đang hiện – rẻ)
-  document.getElementById("topCt")?.addEventListener("click", (e) => { const X = document.documentElement.classList.contains("cr-mg") && navCtx(CUR_TAB);
+  document.getElementById("topCt")?.addEventListener("click", (e) => { const R0 = document.documentElement;
+    if (R0.classList.contains("hz-m") && e.target.closest(".tct-s")) { R0.classList.toggle("hz-open"); navigator.vibrate?.(5); return; }      // chạm dòng trạng thái → thẻ trạng thái bot thả xuống
+    const X = R0.classList.contains("cr-mg") && navCtx(CUR_TAB);
     if (X) { navMenu(e.currentTarget, navGName(X.cur), X.items.filter((x) => x.gi === X.cur.gi), X.cur.a); return; }      // đã gộp đường dẫn: tên trang ▾ = chọn trang cùng nhóm
     scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); })();
 
