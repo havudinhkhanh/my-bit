@@ -9,6 +9,26 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "port",
+     "hi": 1,
+     "go": "#/portfolio",
+     "t": "Danh mục mới: diễn biến tài sản, thẻ vị thế, phân bổ & kịch bản",
+     "te": "New Portfolio: equity history, position cards, allocation & scenarios",
+     "d": "Tổng quan có biểu đồ tổng tài sản (24 giờ / 7 ngày / 30 ngày / tất cả) và thay đổi 24 giờ, 7 ngày. Mỗi vị thế thành 1 thẻ gọn (giá hiện tại, khối lượng, cắt lỗ, funding, thanh khoản còn cách thanh lý bao xa) thay cho bảng 10 cột phải kéo ngang. Thêm phần phơi nhiễm theo coin và \"nếu thị trường ±10–20%\" thì lãi/lỗ bao nhiêu. Kiểm soát rủi ro gọn thành 4 thanh đo + 3 giới hạn; form nhập tay gập lại.",
+     "de": "Overview gets a total-equity chart (24h / 7d / 30d / all) with 24h and 7d change. Each position is a compact card (price, size, stop, funding, distance to liquidation) instead of a 10-column table. New per-coin exposure and \"if the market moves ±10–20%\" P&L. Risk controls condensed into 4 meters + 3 limits; manual entry forms are collapsed."
+    },
+    {
+     "c": "new",
+     "a": "port",
+     "f": "futures",
+     "go": "#/portfolio",
+     "t": "Kịch bản lãi/lỗ theo từng coin",
+     "te": "Per-coin scenario P&L",
+     "d": "Bảng lãi/lỗ từng coin khi thị trường −20%, −10%, +10%, +20% (vị thế futures lỗ tối đa bằng ký quỹ).",
+     "de": "P&L per coin if the market moves −20%, −10%, +10%, +20% (futures losses capped at margin)."
+    },
+    {
      "c": "new",
      "a": "res",
      "hi": 1,
