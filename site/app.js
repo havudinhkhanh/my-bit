@@ -9188,7 +9188,7 @@ function tctSub() {
 function tctMerge(on) { const R = document.documentElement, cr = on && !CRQ.matches ? document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)") : null, mg = !!cr;
   const el = document.getElementById("topCt"), tt = el?.querySelector(".tct-t"); if (tt) { const X = mg && navCtx(CUR_TAB), p = X ? navGName(X.cur) : ""; if (tt.dataset.p !== p) tt.dataset.p = p; }
   if (R.classList.contains("cr-mg") === mg) return; R.classList.toggle("cr-mg", mg); el?.setAttribute("aria-haspopup", mg ? "menu" : "false");
-  try { stickH(); } catch (e) { /* bỏ qua */ } const lw = document.getElementById("lvw"); if (lw && MOB.matches) setTimeout(() => lvwPlace(lw), 30); }
+  try { stickH(); } catch (e) { /* bỏ qua */ } requestAnimationFrame(() => dispatchEvent(new Event("scroll"))); const lw = document.getElementById("lvw"); if (lw && MOB.matches) setTimeout(() => lvwPlace(lw), 30); }
 function tctSet(on) {
   const R = document.documentElement, el = document.getElementById("topCt"); if (!el) return;
   if (on) { const t = (TCT.h?.firstChild?.textContent || TCT.h?.textContent || "").trim(), sub = tctSub(); setT(el.querySelector(".tct-t"), t); if (sub !== TCT.sub) { TCT.sub = sub; el.querySelector(".tct-s").innerHTML = sub; } el.classList.toggle("has-s", !!sub); }
