@@ -7973,7 +7973,7 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
    → nội dung không giật), thanh tab dính lên sát thanh trên (--stick bỏ chiều cao đường dẫn) */
 @media (max-width:979px){
   #app>.crumb[data-nd]{transition:opacity .16s ease,visibility 0s linear 0s}
-  html.cr-mg #app>.crumb[data-nd]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear .12s}
+  html.cr-mg #app>.crumb[data-nd]{display:none!important}
   html.cr-mg .top-ct .tct-t{display:flex;align-items:center;gap:0;max-width:100%;font-size:.9375rem;font-weight:620;letter-spacing:-.005em}
   html.cr-mg .top-ct .tct-t[data-p]:not([data-p=""])::before{content:attr(data-p) "\00a0\00a0›\00a0\00a0";font-weight:450;color:var(--ink-3);flex:none}
   html.cr-mg .top-ct .tct-t::after{content:"";flex:none;width:5px;height:5px;margin:0 2px 3px 7px;border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:rotate(45deg);opacity:.45}

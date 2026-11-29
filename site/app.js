@@ -9195,13 +9195,15 @@ function tctSub() {
 // 🔗 GỘP HÀNG ĐƯỜNG DẪN VÀO THANH TRÊN (điện thoại, Jason 29/11/2026 "nhập lại làm 1"): cuộn xuống → thanh trên hiện "Nhóm › Trang ▾" + trạng thái,
 //    hàng "Bot › Bot Phản Xạ ‹ ›" ẩn đi (nội dung thêm ~44px; thanh tab dính ngay dưới thanh trên). Chạm tên trang = mở danh sách trang cùng nhóm (như ▾ của đường dẫn).
 //    Lên đầu trang → hàng đường dẫn (cả ‹ ›) hiện lại như cũ.
-// (tên nhóm lấy từ navGName – textContent nút đường dẫn có cả số thứ tự nhóm "4Bot")
+// (đã bỏ tiền tố "Nhóm ›" trên thanh trên – Jason 29/11 muốn chỉ tên trang như bản máy tính)
 function tctMerge(on) { const R = document.documentElement, cr = on && !CRQ.matches ? document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)") : null, mg = !!cr;
-  const el = document.getElementById("topCt"), tt = el?.querySelector(".tct-t"); if (tt) { const X = mg && navCtx(CUR_TAB), p = X ? navGName(X.cur) : ""; if (tt.dataset.p !== p) tt.dataset.p = p; }
+  const el = document.getElementById("topCt"), tt = el?.querySelector(".tct-t"); if (tt) { const p = ""; if (tt.dataset.p !== p) tt.dataset.p = p; }
   if (R.classList.contains("cr-mg") === mg) return; R.classList.toggle("cr-mg", mg); el?.setAttribute("aria-haspopup", mg ? "menu" : "false");
   try { stickH(); } catch (e) { /* bỏ qua */ } requestAnimationFrame(() => dispatchEvent(new Event("scroll"))); const lw = document.getElementById("lvw"); if (lw && MOB.matches) setTimeout(() => lvwPlace(lw), 30); }
 function tctSet(on) {
   const R = document.documentElement, el = document.getElementById("topCt"); if (!el) return;
+  // 📱 trang có đường dẫn: tên trang LUÔN nằm trên thanh trên (như bản máy tính), cả khi chưa cuộn – hàng "Nhóm › Trang ‹ ›" bỏ hẳn (Jason 29/11: "như bản web, xoá Bot đi, chỉ hiện Bot Phản Xạ")
+  if (!on && !CRQ.matches && TCT.h && document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)")) on = true;
   if (on) { const t = (TCT.h?.firstChild?.textContent || TCT.h?.textContent || "").trim(), sub = tctSub(); setT(el.querySelector(".tct-t"), t); if (sub !== TCT.sub) { TCT.sub = sub; el.querySelector(".tct-s").innerHTML = sub; } el.classList.toggle("has-s", !!sub); }
   tctMerge(on);
   if (on === TCT.on) return; TCT.on = on; R.classList.toggle("tct-on", on); el.setAttribute("aria-hidden", String(!on)); el.tabIndex = on ? 0 : -1;

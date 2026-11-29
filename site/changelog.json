@@ -162,6 +162,14 @@
      "te": "Segmented controls get even padding – the selected item no longer touches the edge",
      "d": "Ví dụ thanh khoảng thời gian (24 giờ … Từ đầu) xuống 2 hàng: \"Từ đầu\" từng sát đáy rãnh; giờ mọi thanh chọn cách mép 3px đều nhau.",
      "de": "E.g. the two-row time range bar: the selected item used to sit on the bottom edge; all segmented bars now have an even 3px inset."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Điện thoại: tên trang luôn nằm trên thanh trên, bỏ hàng đường dẫn",
+     "te": "Phone: page name always sits in the top bar; breadcrumb row removed",
+     "d": "Như bản máy tính: thanh trên hiện tên trang (vd \"Bot Phản Xạ ⌄\") kèm trạng thái ngay từ đầu trang, không còn \"Bot ›\" phía trước và không còn hàng đường dẫn riêng bên dưới. Chạm tên trang để chuyển sang trang khác cùng nhóm.",
+     "de": "Like desktop: the top bar shows the page name (e.g. \"Reflex Bot ⌄\") with status from the start; no group prefix and no separate breadcrumb row. Tap the name to switch pages in the group."
     }
    ]
   },
