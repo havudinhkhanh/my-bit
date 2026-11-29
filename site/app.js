@@ -711,7 +711,10 @@ function lineSvg(series, opt = {}) {
 }
 function lineDraw(series, opt, W, H, cx) {
   const pr = 10, pt = 10, pb = 20;
-  const all = series.filter((s) => !s.off).flatMap((s) => s.pts.map((p) => p.y)).filter(isNum).concat(opt.hlines ? opt.hlines.map((h) => h.y) : []);
+  // 🧱 opt.stack: các đường có stk (cột / vùng) CHỒNG lên nhau – phần dương chồng lên trên 0, phần âm chồng xuống dưới 0 (mỗi điểm tách riêng) → thấy ngay lời / lỗ đến từ đâu
+  if (opt.stack) { const n0 = Math.max(...series.map((x) => x.pts.length)), P = new Array(n0).fill(0), N = new Array(n0).fill(0);
+    series.forEach((se) => { if (!se.stk || se.off) return; se._b = []; se._t = []; se.pts.forEach((p, i) => { const v = isNum(p.y) ? p.y : 0, b = v >= 0 ? P[i] : N[i]; se._b[i] = b; se._t[i] = b + v; if (v >= 0) P[i] += v; else N[i] += v; }); }); }
+  const all = series.filter((s) => !s.off).flatMap((s) => (s._t ? s._t.concat(s._b) : s.pts.map((p) => p.y))).filter(isNum).concat(opt.hlines ? opt.hlines.map((h) => h.y) : []);
   if (!all.length) all.push(0);
   let mn = Math.min(...all), mx = Math.max(...all);
   if (opt.zero) { mn = Math.min(mn, 0); mx = Math.max(mx, 0); }
@@ -727,7 +730,7 @@ function lineDraw(series, opt, W, H, cx) {
   const pl = Math.max(30, Math.min(70, Math.max(...tv.map((v) => String(fmt(v)).length)) * 6.2 + 10));
   const n = Math.max(...series.map((s) => s.pts.length));
   // có cột (bars): chia ô đều, mỗi điểm nằm GIỮA ô → cột đầu / cuối không lấn sang trục giá bên trái hay mép phải
-  const band = series.some((se) => se.bars), cw = W - pl - pr;
+  const band = series.some((se) => se.bars), cw = W - pl - pr;      // cột (kể cả cột chồng): chia ô đều
   const X = band ? (i) => pl + (i + 0.5) / Math.max(1, n) * cw : (i) => pl + (i / Math.max(1, n - 1)) * cw;
   const Y = (v) => pt + (1 - (TF(v) - tmn) / (tmx - tmn)) * (H - pt - pb);
   let s = `<svg class="svgchart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label || "biểu đồ")}">`;
@@ -736,6 +739,16 @@ function lineDraw(series, opt, W, H, cx) {
   (opt.hlines || []).forEach((h) => { s += `${h.nol ? "" : `<line x1="${pl}" x2="${W - pr}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.color || "var(--ink-3)"}" stroke-dasharray="4 3"/>`}${h.label ? `<text x="${h.at === "l" ? pl + 4 : W - pr - 2}" y="${Y(h.y) - 4}" text-anchor="${h.at === "l" ? "start" : "end"}" style="fill:${h.color || "var(--ink-3)"};paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${esc(h.label)}</text>` : ""}`; });      // viền nền quanh chữ → đọc được cả khi đè lên cột
   series.forEach((se) => {
     if (se.off) return;
+    if (se._t && se.bars) {      // cột chồng: mỗi khúc từ đáy (tổng các đường trước) tới đỉnh; khúc ngoài cùng bo góc nhẹ
+      const bw = Math.max(1, Math.min(cw / n * 0.72, cw / n - 2));
+      se.pts.forEach((p, i) => { if (!isNum(p.y) || !p.y) return; const ya = Y(se._b[i]), yb = Y(se._t[i]); s += `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Math.min(ya, yb).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.6, Math.abs(yb - ya)).toFixed(1)}" rx="${Math.min(2.5, bw / 4).toFixed(1)}" fill="${se.color}" fill-opacity="${se.op ?? 0.9}"/>`; });
+      return;
+    }
+    if (se._t && se.area) {      // vùng chồng: viền trên = đỉnh khúc, nền mờ tới đáy khúc
+      const top = se._t.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`), bot = se._b.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).reverse();
+      s += `<polygon points="${top.concat(bot).join(" ")}" fill="${se.color}" fill-opacity="${se.op ?? 0.3}" stroke="none"/><polyline fill="none" stroke="${se.color}" stroke-width="${se.width || 1.6}" stroke-linejoin="round" points="${top.join(" ")}"/>`;
+      return;
+    }
     if (se.dots) { se.pts.forEach((p, i) => { if (isNum(p.y)) s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3.4" fill="${p.c || se.color}" stroke="var(--surface)" stroke-width="1.2"/>`; }); return; }
     if (se.bars) {
       const bw = Math.max(1, band ? Math.min(cw / n * 0.82, cw / n - 2) : cw / n - 1);

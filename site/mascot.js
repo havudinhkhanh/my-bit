@@ -61,7 +61,9 @@
   let HZ = 60; const DTS = [];      // tần số màn hình đo được
   // 🐢 CHẾ ĐỘ NHẸ (máy yếu): mỗi lần mèo đổi hình, trình duyệt phải dựng lại lớp hình cả trang – máy cũ không kịp → mèo khựng, trang ì.
   //    Bật khi máy ít nhân / ít RAM, hoặc tự đo thấy khung hình hay trễ: động tác tại chỗ ~12 hình/giây, đi / chạy 30 hình/giây đều nhịp.
-  const ECO0 = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4; let ECO = ECO0; const JK = { n: 0, j: 0, scr: 0 };
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // máy yếu thật = ít nhân / ít RAM – trừ iPhone / iPad: Safari báo số nhân thấp (chống dò vân tay) dù chip rất mạnh → trước bị xếp "máy yếu", mèo 30 hình/giây suốt (giật)
+  const ECO0 = !IOS && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4); let ECO = ECO0; const JK = { n: 0, j: 0, scr: 0 };
   // lúc anh đang cuộn / vuốt, Safari điện thoại dồn khung → không tính là "máy yếu" (trước: cuộn vài lần là bật chế độ nhẹ VĨNH VIỄN → mèo 30 hình/giây, giật – Jason 29/11/2026)
   ["scroll", "touchmove", "wheel"].forEach((ev) => addEventListener(ev, () => { JK.scr = performance.now(); }, { passive: true, capture: true }));
   function mk(t, p) { let cx = 0, cy = 0, ar = 0; const n = p.length / 2; for (let i = 0; i < n; i++) { cx += p[2 * i]; cy += p[2 * i + 1]; const j = (i + 1) % n; ar += p[2 * i] * p[2 * j + 1] - p[2 * j] * p[2 * i + 1]; } return { t, p, n, cx: cx / n, cy: cy / n, ar: Math.abs(ar / 2) }; }
@@ -584,9 +586,10 @@
   function loop(t) {
     if (!S.el) { A.on = false; return; }
     // tần số màn hình: đo từ MỌI khung (kể cả khung nghỉ) – trước đo lẫn khoảng nghỉ → ra 30 Hz → không nghỉ khung nào
+    if (S.cfg?.eco === "smooth") ECO = false; else if (S.cfg?.eco === "light") ECO = true;      // anh chọn tay trong menu na → không tự đo
     { const d = A.lt ? (t - A.lt) / 1000 : 0; A.lt = t;
       // chế độ nhẹ tự bật khi > 25% khung trễ gấp đôi trong 240 khung KHÔNG cuộn, và tự TẮT lại khi < 6% (trước: bật 1 lần là giữ tới hết phiên) – máy yếu thật (ít nhân / ít RAM) thì luôn nhẹ
-      if (!ECO0 && d > 0 && d < 0.5 && DTS.length >= 90 && t - JK.scr > 400 && !document.hidden) { JK.n++; if (d > 2.2 / HZ) JK.j++; if (JK.n >= 240) { const r = JK.j / JK.n; if (!ECO && r > 0.25) ECO = true; else if (ECO && r < 0.06) ECO = false; JK.n = JK.j = 0; } }
+      if (S.cfg?.eco !== "smooth" && S.cfg?.eco !== "light" && !ECO0 && d > 0 && d < 0.5 && DTS.length >= 90 && t - JK.scr > 400 && !document.hidden) { JK.n++; if (d > 2.2 / HZ) JK.j++; if (JK.n >= 240) { const r = JK.j / JK.n; if (!ECO && r > 0.25) ECO = true; else if (ECO && r < 0.06) ECO = false; JK.n = JK.j = 0; } }
     if (d > 0 && d < 0.05 && DTS.length < 90) { DTS.push(d); if (DTS.length === 90) { const m = DTS.slice().sort((x, y) => x - y)[45]; HZ = Math.max(30, Math.min(144, Math.round(1 / m))); } } }
     if (A.skipN > 0 && !A.snap) { A.skipN--; requestAnimationFrame(loop); return; }
     const dt = A.last ? Math.min(0.1, (t - A.last) / 1000) : 0; A.last = t; A.ct += dt;      // nhịp vẽ thưa (15–30/giây) vẫn đúng thời gian thật
@@ -635,8 +638,10 @@
     return { id: null, polys: polys.map((q) => mk(q.t, q.p)), eye: eyeMix(m.eA, m.eB, u), eyeK: m.eA && m.eB ? 1 : Math.abs(u - 0.5) * 2, pe: u < 0.5 ? m.pA : m.pB };
   }
   // ================================================================ hành vi
-  const cfgOf = () => { const u = typeof window.munCfg === "function" ? window.munCfg() : (typeof UIP !== "undefined" && UIP.mun) || {};      // bật / ít nói / tắt theo TỪNG THIẾT BỊ (app.js munCfg) const pro = typeof can === "function" ? can("mascot_pro") || (typeof ME !== "undefined" && ME?.eff_plan === "pro") : false;
-    let skin = u.skin || "classic"; if (SKINS.find((x) => x.k === skin)?.tier === "pro" && !pro) skin = "classic"; return { on: u.on !== false, talk: u.talk || "n", skin, size: ["s", "m", "l"].includes(u.size) ? u.size : "l", snd: u.snd !== false }; };
+  // bật / ít nói / tắt theo TỪNG THIẾT BỊ (app.js munCfg) · eco: "auto" (tự đo) | "smooth" (luôn mượt) | "light" (luôn nhẹ)
+  const cfgOf = () => { const u = typeof window.munCfg === "function" ? window.munCfg() : (typeof UIP !== "undefined" && UIP.mun) || {};
+    const pro = typeof can === "function" ? can("mascot_pro") || (typeof ME !== "undefined" && ME?.eff_plan === "pro") : false;      // trước: dòng này nằm lẫn trong chú thích (không chạy)
+    let skin = u.skin || "classic"; if (SKINS.find((x) => x.k === skin)?.tier === "pro" && !pro) skin = "classic"; return { on: u.on !== false, talk: u.talk || "n", skin, size: ["s", "m", "l"].includes(u.size) ? u.size : "l", snd: u.snd !== false, eco: ["smooth", "light"].includes(u.eco) ? u.eco : "auto" }; };
   const SZ = { s: [0.165, 0.2], m: [0.2, 0.24], l: [0.235, 0.28] };
   const mob = () => MOB.matches;      // điện thoại: ngồi yên vẫy đuôi chỉ dùng khung chính 24/giây (đúng nhịp video) → nửa số lần vẽ, đỡ máy
   const scale = () => (SZ[S.cfg.size] || SZ.l)[mob() ? 0 : 1];
@@ -1336,6 +1341,14 @@
     const cl = CLO.test(tx); if (!cl && !ORD.test(tx)) return;
     S.ordAt = now(); if (Math.random() < 0.7) meow(1); say(pick(cl ? "close" : "order"), 3000, 2);
   }
+  // 📊 đo độ mượt ngay trên máy anh: 8 giây đếm nhịp vẽ của trình duyệt + thời gian vẽ mèo → hiện kết quả trong bong bóng (chụp gửi em để dò lỗi giật)
+  function perfTest() {
+    say(L("Đứng yên 8 giây, na đang đo…", "Hold still 8 s, measuring…"), 8000, 2); const D = [], t0 = performance.now(); let last = t0, d0 = A.dc || 0;
+    const f = (t) => { D.push(t - last); last = t; if (t - t0 < 8000) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f);
+    const done = () => { const s = D.slice(1).sort((a, b) => a - b), q = (p) => s[Math.floor(p * (s.length - 1))] || 0, fps = s.length / ((last - t0) / 1000), slow = s.filter((x) => x > 2.2 * (1000 / HZ)).length;
+      const txt = `${L("Khung hình", "Frames")}: ${fps.toFixed(0)}/s · ${L("trễ", "late")} ${(slow / Math.max(1, s.length) * 100).toFixed(0)}% · p90 ${q(0.9).toFixed(0)}ms · max ${q(1).toFixed(0)}ms | ${L("Vẽ mèo", "Cat draw")}: ${(A.dms || 0).toFixed(1)}ms · ${((A.dc || 0) - d0)} ${L("lần/8s", "draws/8s")} · HZ ${HZ} · ECO ${ECO ? 1 : 0}${ECO0 ? "*" : ""} · ${L("chế độ", "mode")} ${S.cfg.eco || "auto"} · ${navigator.hardwareConcurrency || "?"} ${L("nhân", "cores")} · DPR ${devicePixelRatio}`;
+      say(txt, 20000, 2); try { console.log("[na perf]", txt); } catch (e) { /* bỏ qua */ } };
+  }
   function menu() {
     if (typeof iosMenuClose === "function" && document.getElementById("iosMenu")) iosMenuClose();
     const R = S.el.querySelector(".mun-c").getBoundingClientRect(), vw = document.documentElement.clientWidth, W = Math.min(260, vw - 16), left = Math.max(8, Math.min(vw - W - 8, R.left + R.width / 2 - W / 2));
@@ -1357,6 +1370,8 @@
       ${it("sleep", "😴", L("Cho đi ngủ 30 phút", "Nap for 30 min"), L("không đi, không nói", "no walking, no talking"))}
       ${it("quiet", S.cfg.talk === "q" ? "💬" : "🤫", S.cfg.talk === "q" ? L("Nói chuyện bình thường", "Talk normally") : L("Ít nói thôi", "Talk less"), S.cfg.talk === "q" ? "" : L("chỉ đáp khi anh gọi", "only answers when poked"))}
       ${it("snd", S.cfg.snd ? "🔇" : "🔊", S.cfg.snd ? L("Tắt tiếng kêu", "Mute meows") : L("Bật tiếng kêu", "Unmute meows"), L("meo meo khi bật loa", "meows when sound is on"))}
+      ${it("eco", "⚡", L("Chuyển động: ", "Motion: ") + ({ auto: L("Tự động", "Auto"), smooth: L("Luôn mượt", "Always smooth"), light: L("Tiết kiệm pin", "Battery saver") })[S.cfg.eco || "auto"], L("chạm để đổi Tự động → Luôn mượt → Tiết kiệm pin", "tap to cycle Auto → Smooth → Battery saver"))}
+      ${it("perf", "📊", L("Đo độ mượt 8 giây", "Measure smoothness (8 s)"), L("chụp màn hình kết quả gửi em", "screenshot the result"))}
       ${it("size", "📏", L("Cỡ: ", "Size: ") + ({ s: L("Nhỏ", "Small"), m: L("Vừa", "Medium"), l: L("Lớn", "Large") })[S.cfg.size || "l"], L("chạm để đổi Nhỏ → Vừa → Lớn", "tap to cycle Small → Medium → Large"))}
       ${it("skin", "🎩", L("Đổi bộ đồ…", "Change outfit…"), L("Cài đặt › Mèo na", "Settings › na"))}
       ${it("off", "🙈", L("Cất na đi", "Hide na"), L("bật lại trong Tài khoản", "turn back on in Account"))}</div>`;
@@ -1365,6 +1380,8 @@
     const setU = async (f) => { if (window.munPatch) { const u = {}; f(u); window.munPatch(u); MUN.apply(); return; } const u = { ...(UIP.mun || {}) }; f(u); UIP = { ...UIP, mun: u }; await uiSave(); MUN.apply(); };      // cài đặt na lưu riêng từng thiết bị
     m.querySelectorAll("[data-mun]").forEach((b) => (b.onclick = async () => { const k = b.dataset.mun; iosMenuClose();
       if (k === "size") await setU((u) => (u.size = { s: "m", m: "l", l: "s" }[S.cfg.size || "l"]));
+      else if (k === "eco") { await setU((u) => (u.eco = { auto: "smooth", smooth: "light", light: "auto" }[S.cfg.eco || "auto"])); if (S.cfg.eco === "auto") ECO = ECO0; say(({ auto: L("Na tự xem máy mà chỉnh.", "I'll adapt to the device."), smooth: L("Chạy hết cỡ. Nóng máy đừng trách.", "Full speed. Don't blame me if it gets warm."), light: L("Đi chậm cho đỡ pin.", "Slower, to save battery.") })[S.cfg.eco], 2600, 2); }
+      else if (k === "perf") perfTest();
       else if (k === "snd") { await setU((u) => (u.snd = !S.cfg.snd)); if (S.cfg.snd) { unlock(); setTimeout(() => meow(2), 120); } else say(L("Hừ. Im thì im.", "Hmph. Silent it is."), 2500, 2); }
       else if (k === "mouse") setTimeout(() => chase(true), 250);
       else if (k === "stairs") setTimeout(() => stairs(true), 250);

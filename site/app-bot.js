@@ -245,6 +245,7 @@ function lvEqBind() {
   $$("#lvEqBox [data-lvr]").forEach((b) => (b.onclick = () => { window.__lvRng = b.dataset.lvr; lsSet("lvrng", b.dataset.lvr); window.__lvEqRedraw?.(); }));
   $$("#lvEqBox [data-lvm]").forEach((b) => (b.onclick = () => { window.__lvMd = b.dataset.lvm; lsSet("lvmd", b.dataset.lvm); window.__lvEqRedraw?.(); }));
   $$("#lvEqBox [data-lvc]").forEach((b) => (b.onclick = () => { window.__lvCm = b.dataset.lvc; lsSet("lvcm", b.dataset.lvc); window.__lvEqRedraw?.(); }));
+  $$("#lvEqBox [data-lvs]").forEach((b) => (b.onclick = () => { window.__lvSm = b.dataset.lvs; lsSet("lvsm", b.dataset.lvs); window.__lvEqRedraw?.(); }));
   // ô ngày: chỉ áp dụng khi bấm Xem / Enter / rời khỏi cả 2 ô – gõ từng phần (ngày, tháng, 4 số năm) không làm vẽ lại & mất con trỏ
   const ok = (v) => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= "2020-01-01" && v <= "2099-12-31");
   const apply = () => { const A = $("#lvA"), B = $("#lvB"); if (!A || !B) return; if (!ok(A.value) || !ok(B.value)) { toast(bi("Ngày chưa đúng – năm cần đủ 4 số", "Invalid date – the year needs 4 digits")); return; } const c = lsGet("lvcus", {}) || {}; if (c.a === (A.value || null) && c.b === (B.value || null)) return; lsSet("lvcus", { a: A.value || null, b: B.value || null }); window.__lvDraft = null; window.__lvEqRedraw?.(); };
@@ -1303,7 +1304,34 @@ async function viewScalp() { const H0 = location.hash;
         + `<p class="sc-more-l"><a class="btn sm" href="#/bot/journal/${LVE}">${bi("Sổ lệnh đầy đủ →", "Full trade book →")}</a></p>`;
     }
     window.__lvDk = DK.eq || DK.cum ? DK : null; setTimeout(() => window.lvDock?.(), 0);
-    return `${bar}<div class="sc-g2">${panel(bi("Tài sản futures", "Futures equity"), `${eqP}<p class="faint sc-cap">${bi("Gồm lãi/lỗ đang mở · chấm = lúc đóng lệnh (rê chuột để xem coin & lời/lỗ). <b>Lời/lỗ thật</b> = tài sản thay đổi trừ tiền nạp/rút ví futures; <b>%</b> và <b>Sụt từ đỉnh</b> tính kiểu quỹ đầu tư (nối % từng đoạn giữa các lần nạp/rút) nên nạp thêm tiền không làm số đẹp giả.", "Includes unrealized P/L · dots = trade closes (hover for coin & P/L). <b>Real P/L</b> = equity change minus futures-wallet transfers; <b>%</b> and <b>Drawdown</b> are time-weighted, so deposits don't flatter the numbers.")}</p>`)}${panel(bi("⚖️ Lời/lỗ cộng dồn", "⚖️ Cumulative P/L"), cumP, `${TR.length} ${bi("lệnh trong khoảng", "trades in range")}`)}</div>`;
+    // ---- 3) 🧩 LỜI/LỖ ĐẾN TỪ ĐÂU: 🤖 bot tự chạy hay ✋ lệnh tay (Jason 29/11/2026) – cột chồng theo kỳ / vùng chồng cộng dồn, cùng khoảng thời gian đang xem
+    //    phần dương chồng lên trên 0, phần âm chồng xuống dưới 0 → kỳ nào bot gánh, kỳ nào lệnh tay kéo lùi nhìn là thấy; chấm = tổng của kỳ
+    const smd = (window.__lvSm || lsGet("lvsm", "p")) === "c" ? "c" : "p";
+    const segS = `<div class="bseg">${[["p", bi("Theo kỳ", "Per period")], ["c", bi("Cộng dồn", "Cumulative")]].map(([k, t]) => `<button type="button" data-lvs="${k}" class="${k === smd ? "on" : ""}">${t}</button>`).join("")}</div>`;
+    let srcP;
+    if (!TR.length) srcP = segS + empty(bi("Không có lệnh nào đóng trong khoảng này.", "No trades closed in this range."));
+    else {
+      const t0 = Math.max(a || 0, TR[0].tm - 0), span = b - t0, U = span <= 45 * 864e5 ? "d" : span <= 220 * 864e5 ? "w" : "m";
+      const key = (tm) => { const d = vnD(tm); if (U === "d") return d; if (U === "m") return d.slice(0, 7); const x = Date.parse(d + "T00:00:00Z"); return new Date(x - ((new Date(x).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
+      const K = []; for (let x = t0; x <= b + 864e5 - 1; x += 864e5) { const k = key(Math.min(x, b)); if (K[K.length - 1] !== k) K.push(k); }
+      const G = Object.fromEntries(K.map((k) => [k, { b: 0, m: 0, nb: 0, nm: 0 }]));
+      for (const r of TR) { const o = G[key(r.tm)]; if (!o) continue; if (r.strat === "man") { o.m += r.pnl || 0; o.nm++; } else { o.b += r.pnl || 0; o.nb++; } }
+      const lab = (k) => (U === "m" ? `${k.slice(5, 7)}/${k.slice(2, 4)}` : `${k.slice(8, 10)}/${k.slice(5, 7)}`);
+      let cb = 0, cmn = 0; const PB = [], PM = [], PT = [];
+      for (const k of K) { const o = G[k]; cb += o.b; cmn += o.m; const vb = smd === "c" ? cb : o.b, vm = smd === "c" ? cmn : o.m, x = lab(k);
+        PB.push({ x, y: +vb.toFixed(2), tip: smd === "p" && o.nb ? `${o.nb} ${bi("lệnh", "trades")}` : "" }); PM.push({ x, y: +vm.toFixed(2), tip: smd === "p" && o.nm ? `${o.nm} ${bi("lệnh", "trades")}` : "" }); PT.push({ x, y: smd === "p" && !(o.nb + o.nm) ? null : +(vb + vm).toFixed(2) }); }      // kỳ không có lệnh: không chấm tổng (đỡ rối)
+      const cB = css("--floor") || "#137FB0", cM = css("--brass") || css("--brand"), sh = smd === "c" ? { area: 1, op: 0.28, width: 1.8 } : { bars: 1, op: 0.92 };
+      const S3 = [{ name: bi("🤖 Bot tự chạy", "🤖 Bot"), color: cB, stk: 1, ...sh, pts: PB }, { name: bi("✋ Lệnh tay", "✋ Manual"), color: cM, stk: 1, ...sh, pts: PM },
+        smd === "c" ? { name: bi("Tổng", "Total"), color: css("--ink"), width: 2, pts: PT } : { name: bi("Tổng kỳ", "Period total"), dots: true, color: css("--ink"), pts: PT.map((p) => ({ ...p, c: css("--ink") })) }];
+      const tot = cb + cmn, nB = TR.filter((r) => r.strat !== "man").length, nM = TR.length - nB;
+      const shr = (v) => (tot > 0 && v > 0 && cb >= 0 && cmn >= 0 ? ` <small>${nf(v / tot * 100, 0)}%</small>` : "");
+      const kq = (t, v, c, sub) => `<span><i>${t}</i><b class="${c}">${v}</b>${sub ? `<small>${sub}</small>` : ""}</span>`;
+      const who = tot > 0 && cb > 0 && cmn < 0 ? bi("Bot gánh – lệnh tay đang kéo lùi", "Bot carries – manual trades drag") : tot > 0 && cmn > 0 && cb < 0 ? bi("Lệnh tay gánh – bot đang kéo lùi", "Manual carries – bot drags") : tot > 0 && cb > 0 && cmn > 0 ? bi("Cả hai cùng có lời", "Both profitable") : tot < 0 && cb < 0 && cmn < 0 ? bi("Cả hai cùng lỗ", "Both losing") : "";
+      const sum3 = `<div class="lv-kp k3">${kq(bi("🤖 Bot tự chạy", "🤖 Bot"), sg$(cb) + shr(cb), cls(cb), `${nB} ${bi("lệnh", "trades")}`)}${kq(bi("✋ Lệnh tay", "✋ Manual"), sg$(cmn) + shr(cmn), cls(cmn), `${nM} ${bi("lệnh", "trades")}`)}${kq(bi("Tổng", "Total"), sg$(tot), cls(tot), who)}</div>`;
+      srcP = segS + sum3 + lineSvg(S3, { h: 210, dec: 2, zero: true, stack: 1, label: bi("Lời/lỗ theo nguồn", "P/L by source") });
+    }
+    return `${bar}<div class="sc-g2">${panel(bi("Tài sản futures", "Futures equity"), `${eqP}<p class="faint sc-cap">${bi("Gồm lãi/lỗ đang mở · chấm = lúc đóng lệnh (rê chuột để xem coin & lời/lỗ). <b>Lời/lỗ thật</b> = tài sản thay đổi trừ tiền nạp/rút ví futures; <b>%</b> và <b>Sụt từ đỉnh</b> tính kiểu quỹ đầu tư (nối % từng đoạn giữa các lần nạp/rút) nên nạp thêm tiền không làm số đẹp giả.", "Includes unrealized P/L · dots = trade closes (hover for coin & P/L). <b>Real P/L</b> = equity change minus futures-wallet transfers; <b>%</b> and <b>Drawdown</b> are time-weighted, so deposits don't flatter the numbers.")}</p>`)}${panel(bi("⚖️ Lời/lỗ cộng dồn", "⚖️ Cumulative P/L"), cumP, `${TR.length} ${bi("lệnh trong khoảng", "trades in range")}`)}</div>
+      ${panel(bi("🧩 Lời/lỗ đến từ đâu", "🧩 Where the P/L comes from"), `${srcP}<p class="faint sc-cap">${bi("Lời/lỗ đã đóng (sau phí & funding) tách theo nguồn: 🤖 lệnh bot tự mở · ✋ lệnh anh tự mở hoặc can thiệp (đóng tay / giữ thêm). Phần lời chồng lên trên 0, phần lỗ chồng xuống dưới 0; chấm = tổng của kỳ. Bấm chú thích để ẩn / hiện từng nguồn.", "Closed P/L (after fees & funding) by source: 🤖 bot-opened trades · ✋ trades you opened or intervened in. Gains stack above 0, losses below; dot = period total. Click the legend to hide / show a source.")}</p>`, `${bi("theo", "by")} ${(() => { const s0 = b - Math.max(a || 0, TR[0]?.tm || b); return s0 <= 45 * 864e5 ? bi("ngày", "day") : s0 <= 220 * 864e5 ? bi("tuần", "week") : bi("tháng", "month"); })()}`)}`;
   };
   const lvEqChart = `<div id="lvEqBox">${lvEqHtml()}</div>`;
   window.__lvEqRedraw = () => { const b2 = $("#lvEqBox"); if (b2) { b2.style.minHeight = b2.offsetHeight + "px"; b2.innerHTML = lvEqHtml(); lvEqBind(); setTimeout(() => { b2.style.minHeight = ""; }, 600); } };      // giữ chiều cao trong lúc vẽ lại biểu đồ → trang không co rồi giãn (giật)

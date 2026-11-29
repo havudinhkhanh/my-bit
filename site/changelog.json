@@ -9,6 +9,23 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "t": "🧩 Lời/lỗ đến từ đâu: biểu đồ chồng 🤖 bot · ✋ lệnh tay",
+     "te": "🧩 Where the P/L comes from: stacked chart 🤖 bot · ✋ manual",
+     "d": "Bot Phản Xạ › Tổng quan (Binance thật), dưới 2 biểu đồ tài sản: Theo kỳ = cột chồng mỗi ngày / tuần / tháng (lời chồng lên trên 0, lỗ chồng xuống dưới, chấm = tổng kỳ) · Cộng dồn = vùng chồng. Ô số: bot bao nhiêu, lệnh tay bao nhiêu, mỗi bên mấy % tổng lời, ai đang gánh. Cùng khoảng thời gian đang chọn; bấm chú thích để ẩn / hiện từng nguồn.",
+     "de": "Reflex Bot › Overview (live): Per period = stacked columns per day / week / month (gains above 0, losses below, dot = total) · Cumulative = stacked area. Tiles show bot vs manual totals, each share of profit and who carries. Uses the selected time range; click the legend to toggle a source."
+    },
+    {
+     "c": "fix",
+     "a": "mascot",
+     "t": "Na: iPhone không còn bị xếp 'máy yếu' (30 hình/giây) · thêm 'Chuyển động: Tự động / Luôn mượt / Tiết kiệm pin' và 'Đo độ mượt 8 giây' trong menu Na",
+     "te": "Na: iPhones are no longer treated as 'weak devices' (30 fps) · new 'Motion: Auto / Always smooth / Battery saver' and 'Measure smoothness' in Na's menu",
+     "d": "Safari trên iPhone báo số nhân CPU thấp để chống dò vân tay → Na tưởng máy yếu và chạy chế độ nhẹ suốt. Giờ bỏ qua với iPhone / iPad; vẫn tự giảm khi thật sự trễ khung. Giữ tay lên Na → 'Đo độ mượt' để xem số khung / giây ngay trên máy.",
+     "de": "Safari on iPhone reports few CPU cores (anti-fingerprinting), so Na assumed a weak device and stayed in light mode. iPhones/iPads are now exempt; Na still adapts on real frame drops. Long-press Na → 'Measure smoothness' to see fps on your device."
+    },
+    {
      "c": "fix",
      "a": "perf",
      "hi": 1,

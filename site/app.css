@@ -7950,3 +7950,5 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   .tabs a.on[data-r="market"] svg path{stroke-width:2.7}
   .tabs a.on[data-r="botdays"] svg rect{fill:currentColor}.tabs a.on[data-r="botdays"] svg path{stroke:var(--fsx)}
 }
+.lv-kp.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.lv-kp.k3{grid-template-columns:1fr 1fr}.lv-kp.k3>span:last-child{grid-column:span 2}}
