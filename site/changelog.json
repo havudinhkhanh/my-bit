@@ -194,6 +194,14 @@
      "te": "Reflex Bot on phones: status card pinned to the top bar, content moves up",
      "d": "Bỏ hàng tiêu đề lớn và thẻ \"Đang chạy · 520 thị trường…\" khỏi trang – tên & trạng thái đã ở thanh trên. Chạm dòng trạng thái (⌄) để thả thẻ xuống: công tắc, ⏸, ⓘ, ⋯ dùng như cũ; chạm ra ngoài để đóng. Thanh tab nằm ngay dưới thanh trên. Thẻ thả xuống nằm trong dòng trang và dính dưới thanh trên: thanh tab & hàng lọc dính ngay dưới thẻ, không bị đè.",
      "de": "The big title row and the status card leave the page – name and status are in the top bar. Tap the status line (⌄) to drop the card down with all controls; tap outside to close. The dropped card sits in the page flow and sticks under the top bar; tabs and filters stick below it instead of being covered."
+    },
+    {
+     "c": "imp",
+     "a": "perf",
+     "t": "Dọn giao diện cũ không còn dùng – tệp kiểu nhẹ hơn ~46 KB",
+     "te": "Removed obsolete UI styles – stylesheet ~46 KB lighter",
+     "d": "Bỏ ~640 khối kiểu của các màn hình đã gỡ từ lâu (bàn làm việc chia ô, xuất PDF cũ, thư viện chiến lược cũ, thanh tin…) – kiểm bằng so ảnh 36 màn hình trước/sau (điện thoại & máy tính, sáng & tối) không lệch điểm ảnh nào. Viên lệnh ghim trên điện thoại thôi vẽ dòng chạy đã bị ẩn.",
+     "de": "About 640 style blocks from long-removed screens are gone – verified with pixel-identical before/after screenshots of 36 views (phone & desktop, light & dark)."
     }
    ]
   },

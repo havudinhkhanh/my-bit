@@ -9223,7 +9223,7 @@ function tctSet(on) {
 function tctW() { const ti = document.querySelector(".top-in"), el = document.getElementById("topCt"); if (!ti || !el) return; const L = ti.getBoundingClientRect().left + 12; let R = ti.getBoundingClientRect().right;
   for (const b of ti.querySelectorAll(":scope > .iconbtn, :scope > .ticker, :scope > .search, :scope > .toplv, :scope > button:not(.top-ct)")) { const r = b.getBoundingClientRect(); if (r.width && r.left > L + 40) R = Math.min(R, r.left); }
   const v = Math.max(80, Math.round(R - L - 10)) + "px"; if (el.style.maxWidth !== v) el.style.maxWidth = v;
-  const np = parseFloat(v) < 175, H = document.documentElement; if (H.classList.contains("tct-np") !== np) H.classList.toggle("tct-np", np); }      // chật (viên lệnh ghim) → bỏ "Nhóm ›", giữ tên trang
+}
 function tctBind() {
   TCT.io?.disconnect(); TCT.h = null; const h = document.querySelector("#app .ph h1");
   if (!h || RAILQ0()) { tctSet(false); return; } TCT.h = h;
@@ -9432,7 +9432,8 @@ function lvwHold(el, D, P) {
 function lvwTick(now) {
   const el = document.getElementById("lvw"); if (!el || !LVS.d) return; LVW.k = (LVW.k || 0) + 1;
   const I = lvwItems(LVS.d), A = [...(LVW.tab === "paper" ? I.paper : I.live.length ? I.live : I.paper)], tk = el.querySelector(".lvw-tk");
-  if (tk && (now || LVW.k % 4 === 0)) { if (!A.length) tk.textContent = ""; else { const x = A[Math.floor(LVW.k / 4) % A.length], m = LVW.px[x.sym] || x.m, u = x.st === "open" ? ((R) => (R ? R.pct * 100 : null))(lvwNet(x, m)) : null;      // % ròng như thẻ lệnh
+  // điện thoại, viên ghim: dòng chạy cũ bị ẩn (đã có ô lật) → khỏi vẽ
+  if (tk && !(MOB.matches && el.classList.contains("lvw-pin")) && (now || LVW.k % 4 === 0)) { if (!A.length) tk.textContent = ""; else { const x = A[Math.floor(LVW.k / 4) % A.length], m = LVW.px[x.sym] || x.m, u = x.st === "open" ? ((R) => (R ? R.pct * 100 : null))(lvwNet(x, m)) : null;      // % ròng như thẻ lệnh
     tk.innerHTML = `${esc(x.sym)} <b class="${x.side > 0 ? "up" : "down"}">${x.side > 0 ? "L" : "S"}</b>${u != null ? ` <span class="${cls(u)}">${u >= 0 ? "+" : ""}${nf(u, 2)}%</span>` : x.st === "wait" ? " ⏳" : ""}${x.b && x.b > Date.now() ? ` <small>${lvsLeft(x.b - Date.now())}</small>` : ""}`; tk.classList.remove("tk-in"); void tk.offsetWidth; tk.classList.add("tk-in"); } }
   // 🏝 điện thoại, viên GHIM trên thanh trên (Jason 29/11 "dynamic hơn, nội dung phong phú hơn"): ô chữ cố định bề rộng, LẬT kiểu Dynamic Island mỗi ~4 giây:
   //    tổng quan (sàn · ⧗ chờ · 📌 mở · lời/lỗ đang mở) → từng lệnh (mã · Long/Short · % ròng | đang chờ: còn bao lâu) → lời/lỗ đã chốt hôm nay. Lời/lỗ đổi → viên loé xanh / đỏ
