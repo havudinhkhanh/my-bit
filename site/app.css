@@ -7986,12 +7986,8 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   html.has-toplv .toplv{display:block;flex:none;height:34px;margin-left:auto}
   html.has-toplv .top-in>.upd{display:none!important}
   /* :root:not(#_p) = đủ mạnh để thắng kiểu "viên nóng" (.lvw-hot – bóng đổ nổi + nền xanh, viết theo theme) – viên đã ghim là 1 nút trên thanh, không bóng nổi (Jason 29/11) */
-  :root:not(#_p) .lvw.lvw-pin:not(.drag) .lvw-pill{height:34px!important;padding:0 10px 0 9px!important;gap:6px!important;border-radius:6px!important;border:0!important;
-    /* cùng chất liệu với nút tìm / chuông bên cạnh (nền kính mờ nhạt + viền tóc trong) – trước nền trắng nổi bóng, lệch tông với hàng nút */
-    background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18)),color-mix(in srgb,var(--ink) 7.5%,transparent)!important;color:var(--ink-2);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 .5px color-mix(in srgb,var(--ink) 10%,transparent),0 1px 2px rgba(0,0,0,.06)!important;font-size:.8125rem;-webkit-backdrop-filter:none;backdrop-filter:none}
-  :root[data-theme="dark"]:not(#_p) .lvw.lvw-pin:not(.drag) .lvw-pill{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.03)),color-mix(in srgb,var(--ink) 11%,transparent)!important;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3)!important}
+  :root:not(#_p) .lvw.lvw-pin:not(.drag) .lvw-pill{height:34px!important;padding:0 10px 0 9px!important;gap:6px!important;border-radius:10px!important;border:0!important;
+    background:var(--fill)!important;color:var(--ink-2);box-shadow:none!important;font-size:.8125rem;-webkit-backdrop-filter:none;backdrop-filter:none}
   .lvw.lvw-pin .lvw-n,.lvw.lvw-pin .lvw-min,.lvw.lvw-pin .lvw-nt,.lvw.lvw-pin .lvw-day small,.lvw.lvw-pin .lvw-sub,.lvw.lvw-pin .lvw-tk,.lvw.lvw-pin [data-lvw-m="dot"]{display:none!important}
   .lvw.lvw-pin .lvw-pi{gap:5px!important}
   /* số lệnh: GIỮ biểu tượng để phân biệt ⧗ đang chờ khớp với 📌 đang mở (trước bỏ biểu tượng → 2 vòng "1" giống hệt nhau, Jason 29/11: "2 số 1 là sao") */
@@ -8032,3 +8028,10 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 /* thanh trên: bỏ chữ "MyBit" (chiếm chỗ, không có công dụng – Jason 29/11); giữ chấm nhỏ làm nút về trang chủ, chỗ trống nhường cho giờ cập nhật / tên trang / viên lệnh */
 .top-in>.brand .brand-tx{display:none}
 .top-in>.brand{gap:0;min-width:20px;min-height:34px;justify-content:center}
+
+/* thanh trên (điện thoại): nút PHẲNG – nền tô nhạt, không dải sáng / viền trong / bóng đổ (kiểu cũ "lồi" – Jason 29/11), bo 10px như bản máy tính; viên lệnh ghim cùng kiểu */
+@media (max-width:979px){
+  :root:not(#_p) .top-in>.iconbtn{background:var(--fill)!important;box-shadow:none!important;border:0!important;border-radius:10px!important}
+  :root:not(#_p) .top-in>.iconbtn:hover,:root:not(#_p) .top-in>.iconbtn:active{background:var(--fill-h)!important}
+  :root:not(#_p) .lvw.lvw-pin:not(.drag) .lvw-pill:active{background:var(--fill-h)!important}
+}

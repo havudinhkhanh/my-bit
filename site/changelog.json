@@ -118,10 +118,10 @@
     {
      "c": "fix",
      "a": "live",
-     "t": "Viên lệnh đã ghim không còn bóng đổ nổi",
-     "te": "Pinned live pill no longer casts a floating shadow",
-     "d": "Khi có lệnh đang mở, viên từng mang bóng đổ của dạng viên nổi; giờ viên ghim luôn phẳng như nút tìm / chuông bên cạnh.",
-     "de": "With open trades the pill used the floating-pill shadow; pinned it now stays flat like the search / bell buttons."
+     "t": "Thanh trên điện thoại: nút & viên lệnh ghim phẳng, bỏ kiểu lồi",
+     "te": "Phone top bar: flat buttons and pinned pill, no more bulging style",
+     "d": "Nút tìm, chuông, ảnh và viên lệnh ghim dùng nền tô nhạt phẳng, bo 10px, không dải sáng, viền trong hay bóng đổ – gọn như bản máy tính. Viên ghim cũng không còn bóng đổ khi có lệnh đang mở.",
+     "de": "Search, bell, avatar and the pinned pill use a flat tinted fill with 10px corners – no highlight, inner border or drop shadow, like desktop."
     }
    ]
   },
