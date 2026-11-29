@@ -7969,3 +7969,13 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 /* số đếm trong thanh lọc (Đang mở ①, chip thông báo…): CÙNG kiểu với số trên tab chính (Lệnh ⑦) – nền đậm, chữ sáng, đọc rõ cả khi đang chọn.
    Trước: nút đang chọn đảo thành vòng xám nhạt (--sel-ink), chưa chọn thì vàng mờ 70% → 3 kiểu số khác nhau trên cùng màn hình (Jason 29/11: "sau 1 ở đang mở lại viền xám") */
 :is(.bseg,.gseg) button .sc-bdg:not(#_b),:is(.bseg,.gseg) button.on .sc-bdg:not(#_b),.gseg>.on .sc-bdg:not(#_b),.nt-c .sc-bdg:not(#_b),.nt-c.on .sc-bdg:not(#_b){background:var(--sel)!important;color:var(--sel-ink)!important;opacity:1!important;box-shadow:none!important;border:0!important;font-weight:600;font-variant-numeric:tabular-nums}
+/* 🔗 điện thoại: cuộn xuống → hàng đường dẫn gộp vào thanh trên (app.js tctMerge). Thanh trên: "Nhóm › Trang ⌄" + trạng thái; hàng đường dẫn mờ đi (vẫn giữ chỗ ở đầu trang
+   → nội dung không giật), thanh tab dính lên sát thanh trên (--stick bỏ chiều cao đường dẫn) */
+@media (max-width:979px){
+  #app>.crumb[data-nd]{transition:opacity .16s ease,visibility 0s linear 0s}
+  html.cr-mg #app>.crumb[data-nd]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear .12s}
+  html.cr-mg .top-ct .tct-t{display:flex;align-items:center;gap:0;max-width:100%}
+  html.cr-mg .top-ct .tct-t[data-p]:not([data-p=""])::before{content:attr(data-p) "\00a0›\00a0";font-weight:500;color:var(--ink-3);flex:none}
+  html.cr-mg .top-ct .tct-t::after{content:"";flex:none;width:6px;height:6px;margin:0 2px 3px 7px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);opacity:.55}
+  #app .sc-tbar,#app .sc-body>.sc-ofl{transition:top .2s cubic-bezier(.2,.8,.2,1)}
+}

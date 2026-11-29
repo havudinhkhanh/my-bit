@@ -74,6 +74,14 @@
      "te": "Dashed reference lines show their value on the left axis",
      "d": "Đỉnh tài sản, sụt sâu nhất, TB mỗi lệnh, TB số lệnh…: thẻ số cùng màu đường nằm ngay trên trục, đọc được mốc là bao nhiêu; nhãn trục trùng chỗ tự ẩn cho khỏi đè. Đường trung bình chỉ còn thẻ số, bỏ chữ \"TB …\" đè trong biểu đồ.",
      "de": "Equity peak, max drawdown, averages…: a value tag in the line's colour sits on the axis; overlapping axis labels hide automatically. Average lines keep just the tag, without the overlapping \"Avg …\" text."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Điện thoại: cuộn xuống, đường dẫn gộp vào thanh trên – bớt 1 hàng",
+     "te": "Phone: on scroll the breadcrumb merges into the top bar – one row less",
+     "d": "Thanh trên hiện \"Nhóm › Trang ⌄\" kèm trạng thái, hàng \"Bot › Bot Phản Xạ ‹ ›\" ẩn đi nên không còn lặp tên trang; thanh tab dính sát lên. Chạm tên trang để chuyển sang trang khác cùng nhóm; lên đầu trang thì hàng đường dẫn hiện lại.",
+     "de": "The top bar shows \"Group › Page ⌄\" with the status and the breadcrumb row hides, so the page name no longer repeats; the tab bar sticks right below. Tap the page name to switch pages in the group; the breadcrumb returns at the top."
     }
    ]
   },

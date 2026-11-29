@@ -2519,7 +2519,7 @@ function stickH() {
   const safe = top ? parseFloat(getComputedStyle(top).top) || 0 : 0;
   const h = (top?.offsetHeight || 51) + safe, tbs = tb && getComputedStyle(tb).position === "sticky" ? tb.offsetHeight : 0;
   // thanh điều hướng (‹ › · nhóm › trang) dính ngay dưới thanh đầu → mọi thứ dính khác (tab Bot Phản Xạ, khung bên…) lùi xuống thêm đúng chiều cao của nó
-  const cr = document.querySelector("#app > .crumb[data-nd]"), crh = cr && getComputedStyle(cr).position === "sticky" ? cr.offsetHeight : 0;
+  const cr = document.querySelector("#app > .crumb[data-nd]"), crh = cr && !d.classList.contains("cr-mg") && getComputedStyle(cr).position === "sticky" ? cr.offsetHeight : 0;      // đã gộp vào thanh trên → không chừa chỗ
   // chỉ ghi khi đổi: iPhone cuộn → thanh địa chỉ co giãn → "resize" liên tục; ghi lại biến trên <html> (dù cùng giá trị) bắt tính lại kiểu cả trang → thanh dính nháy
   const sv = (k, v) => { if (d.style.getPropertyValue(k) !== v) d.style.setProperty(k, v); };
   sv("--toph", h + "px"); sv("--stick0", h + tbs + "px"); sv("--stick", h + tbs + crh + "px");
@@ -9106,6 +9106,8 @@ function lvwBounds() {
   let L = 8, R = W - 8, T = Math.max(8, (hd && hd.bottom > 0 ? hd.bottom : 0) + 8), B = H - 8;
   if (!mob) { L = (parseFloat(getComputedStyle(document.body).getPropertyValue("--rail")) || 0) + 10; const pn = document.body.classList.contains("pn-on") && document.getElementById("pnav")?.getBoundingClientRect(); if (pn && pn.width > 40 && pn.left > W / 2) R = pn.left - 10; }
   const tb = mob && document.getElementById("tabs")?.getBoundingClientRect(); if (tb && tb.height && tb.top < H && tb.top > H / 2) B = tb.top - 8;
+  // điện thoại, đường dẫn đã gộp vào thanh trên: viên lệnh ghim mép trên không đè lên thanh tab / hàng lọc đang dính → nằm ngay dưới chúng
+  if (mob && document.documentElement.classList.contains("cr-mg")) for (const e of document.querySelectorAll("#app .stuck")) { const r = e.getBoundingClientRect(); if (r.height && r.top < H / 3) T = Math.max(T, r.bottom + 8); }
   return { L, R, T, B, W, H };
 }
 function lvwPlace(el, anim = true) {
@@ -9179,9 +9181,18 @@ function tctSub() {
   const c = ["ok", "warn", "bad", "off"].find((k) => s.classList.contains(k)) || "off", d = H.querySelector(".hz2-c"), dt = d ? String(d.textContent).split("·").pop().trim() : "";
   return `<i class="tct-d ${c}"></i><span class="tct-x">${esc(s.textContent.trim())}${dt ? ` · ${esc(dt)}` : ""}</span>`;
 }
+// 🔗 GỘP HÀNG ĐƯỜNG DẪN VÀO THANH TRÊN (điện thoại, Jason 29/11/2026 "nhập lại làm 1"): cuộn xuống → thanh trên hiện "Nhóm › Trang ▾" + trạng thái,
+//    hàng "Bot › Bot Phản Xạ ‹ ›" ẩn đi (nội dung thêm ~44px; thanh tab dính ngay dưới thanh trên). Chạm tên trang = mở danh sách trang cùng nhóm (như ▾ của đường dẫn).
+//    Lên đầu trang → hàng đường dẫn (cả ‹ ›) hiện lại như cũ.
+// (tên nhóm lấy từ navGName – textContent nút đường dẫn có cả số thứ tự nhóm "4Bot")
+function tctMerge(on) { const R = document.documentElement, cr = on && !CRQ.matches ? document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)") : null, mg = !!cr;
+  const el = document.getElementById("topCt"), tt = el?.querySelector(".tct-t"); if (tt) { const X = mg && navCtx(CUR_TAB), p = X ? navGName(X.cur) : ""; if (tt.dataset.p !== p) tt.dataset.p = p; }
+  if (R.classList.contains("cr-mg") === mg) return; R.classList.toggle("cr-mg", mg); el?.setAttribute("aria-haspopup", mg ? "menu" : "false");
+  try { stickH(); } catch (e) { /* bỏ qua */ } const lw = document.getElementById("lvw"); if (lw && MOB.matches) setTimeout(() => lvwPlace(lw), 30); }
 function tctSet(on) {
   const R = document.documentElement, el = document.getElementById("topCt"); if (!el) return;
   if (on) { const t = (TCT.h?.firstChild?.textContent || TCT.h?.textContent || "").trim(), sub = tctSub(); setT(el.querySelector(".tct-t"), t); if (sub !== TCT.sub) { TCT.sub = sub; el.querySelector(".tct-s").innerHTML = sub; } el.classList.toggle("has-s", !!sub); }
+  tctMerge(on);
   if (on === TCT.on) return; TCT.on = on; R.classList.toggle("tct-on", on); el.setAttribute("aria-hidden", String(!on)); el.tabIndex = on ? 0 : -1;
 }
 function tctBind() {
@@ -9199,7 +9210,9 @@ function tctBind() {
   new MutationObserver((ms) => { if (q || DT.matches || !moEl(ms)) return; q = requestAnimationFrame(() => { q = 0; const h = document.querySelector("#app .ph h1"); if (h !== TCT.h) tctBind(); }); }).observe(a, { childList: true, subtree: true });
   let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(TCT.rt); TCT.rt = setTimeout(tctBind, 200); });      // iPhone: thanh địa chỉ co giãn khi cuộn chỉ đổi chiều cao → bỏ qua
   setInterval(() => { if (TCT.on && !document.hidden) tctSet(true); }, 1000);      // trạng thái mini theo kịp số liệu (chỉ khi đang hiện – rẻ)
-  document.getElementById("topCt")?.addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); })();
+  document.getElementById("topCt")?.addEventListener("click", (e) => { const X = document.documentElement.classList.contains("cr-mg") && navCtx(CUR_TAB);
+    if (X) { navMenu(e.currentTarget, navGName(X.cur), X.items.filter((x) => x.gi === X.cur.gi), X.cur.a); return; }      // đã gộp đường dẫn: tên trang ▾ = chọn trang cùng nhóm
+    scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); })();
 
 // 📏 thanh trên cùng TỰ CO: dải trạng thái bot / viên ghim / băng giá chiếm nhiều chỗ → ẩn dần mục phụ (thẻ giá trực tiếp → sàn → Thật → dữ liệu → "x giờ trước")
 //    cho tới khi vừa – ô tìm & chuông không bao giờ bị đẩy ra ngoài màn hình (trước: màn 1.366px tràn ngang ~95px)
