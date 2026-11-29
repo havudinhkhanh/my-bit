@@ -696,6 +696,12 @@ function niceTicks(mn, mx, n) {
 }
 // mẫu màu trong chú thích: đường nét đứt → mẫu cũng nét đứt (trước đây luôn vẽ vạch liền)
 const LEGOFF = new Map();      // đường đang ẩn của từng biểu đồ (khoá = bộ tên đường)
+// đường cong đơn điệu (Fritsch–Carlson) qua các điểm [x,y]: mượt như biểu đồ app tài chính mà KHÔNG vọt quá điểm thật (không bịa đỉnh / đáy)
+const monoP = (p) => { const n = p.length; if (n < 3) return p.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join("");
+  const d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / ((p[i + 1][0] - p[i][0]) || 1e-9));
+  m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (!d[i]) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b; if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; } }
+  let o = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`; for (let i = 0; i < n - 1; i++) { const dx = (p[i + 1][0] - p[i][0]) / 3; o += `C${(p[i][0] + dx).toFixed(1)},${(p[i][1] + m[i] * dx).toFixed(1)} ${(p[i + 1][0] - dx).toFixed(1)},${(p[i + 1][1] - m[i + 1] * dx).toFixed(1)} ${p[i + 1][0].toFixed(1)},${p[i + 1][1].toFixed(1)}`; } return o; };
 const legSw = (x) => { const c = x.color || css("--brand"); return x.dash ? `background:repeating-linear-gradient(90deg,${c} 0 4px,transparent 4px 7px);width:16px` : `background:${c}`; };
 function lineSvg(series, opt = {}) {
   const all = series.flatMap((s) => s.pts.map((p) => p.y)).filter(isNum);
@@ -706,7 +712,7 @@ function lineSvg(series, opt = {}) {
   const tg = series.filter((x) => x.name).length > 1, lk = tg ? opt.legKey || series.map((x) => x.name || "").join("|") : "", off = tg ? LEGOFF.get(lk) || new Set() : null;
   if (tg) { LEGOFF.set(lk, off); if (series.every((x, i) => !x.name || off.has(i))) off.clear(); }
   const la = (i) => (tg ? ` data-li="${i}" role="button" tabindex="0" aria-pressed="${!off.has(i)}" class="${off.has(i) ? "off" : ""}" title="${esc(bi("Bấm để ẩn / hiện đường này", "Click to hide / show this line"))}"` : lv ? ` data-li="${i}"` : "");
-  const legend = series.map((x, i) => (x.name ? (lv ? `<span${la(i)}><small><i style="${legSw(x)}"></i>${esc(x.name)}</small><b class="lgv ${cls(lastY(x))}">${esc(lf(lastY(x)))}</b></span>` : `<span${la(i)}><i style="${legSw(x)}"></i>${esc(x.name)}</span>`) : "")).join("");
+  const legend = series.map((x, i) => (x.name ? (lv ? `<span${la(i)}><small><i style="${legSw(x)}"></i>${x.ic || ""}${esc(x.name)}</small><b class="lgv ${cls(lastY(x))}">${esc(lf(lastY(x)))}</b></span>` : `<span${la(i)}><i style="${legSw(x)}"></i>${x.ic || ""}${esc(x.name)}</span>`) : "")).join("");
   return svgMount((W, H, cx) => { if (lv) cx.leg = { fmt: lf, label: lv.label || "", tip: !!lv.tip, last: series.map(lastY) }; return lineDraw(off && off.size ? series.map((x, i) => (off.has(i) ? { ...x, off: 1 } : x)) : series, opt, W, H, cx); }, { h: opt.h || 180, legend: legend ? `<div class="leg${lv ? " leg-v" : ""}${tg ? " leg-tg" : ""}"${tg ? ` data-lk="${esc(lk)}"` : ""}${lv ? ` style="--n:${series.filter((x) => x.name).length}"` : ""}>${lv ? `<em class="lgx">${esc(lv.label || "")}</em>` : ""}${legend}</div>` : "" });
 }
 function lineDraw(series, opt, W, H, cx) {
@@ -741,12 +747,12 @@ function lineDraw(series, opt, W, H, cx) {
     if (se.off) return;
     if (se._t && se.bars) {      // cột chồng: mỗi khúc từ đáy (tổng các đường trước) tới đỉnh; khúc ngoài cùng bo góc nhẹ
       const bw = Math.max(1, Math.min(cw / n * 0.72, cw / n - 2));
-      se.pts.forEach((p, i) => { if (!isNum(p.y) || !p.y) return; const ya = Y(se._b[i]), yb = Y(se._t[i]); s += `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Math.min(ya, yb).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.6, Math.abs(yb - ya)).toFixed(1)}" rx="${Math.min(2.5, bw / 4).toFixed(1)}" fill="${se.color}" fill-opacity="${se.op ?? 0.9}"/>`; });
+      se.pts.forEach((p, i) => { if (!isNum(p.y) || !p.y) return; const ya = Y(se._b[i]), yb = Y(se._t[i]); s += `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Math.min(ya, yb).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.6, Math.abs(yb - ya)).toFixed(1)}" rx="${Math.min(2.5, bw / 4).toFixed(1)}" fill="${se.color}" fill-opacity="${se.op ?? 0.9}" stroke="var(--surface)" stroke-width="${bw > 6 ? 1 : 0.5}"/>`; });      // viền màu nền = khe mảnh giữa 2 khúc chồng
       return;
     }
     if (se._t && se.area) {      // vùng chồng: viền trên = đỉnh khúc, nền mờ tới đáy khúc
-      const top = se._t.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`), bot = se._b.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).reverse();
-      s += `<polygon points="${top.concat(bot).join(" ")}" fill="${se.color}" fill-opacity="${se.op ?? 0.3}" stroke="none"/><polyline fill="none" stroke="${se.color}" stroke-width="${se.width || 1.6}" stroke-linejoin="round" points="${top.join(" ")}"/>`;
+      const T2 = se._t.map((v, i) => [X(i), Y(v)]), B2 = se._b.map((v, i) => [X(i), Y(v)]).reverse(), tp = monoP(T2), bp = monoP(B2).replace(/^M/, "L");
+      s += `<path d="${tp}${bp}Z" fill="${se.color}" fill-opacity="${se.op ?? 0.3}" stroke="none"/><path d="${tp}" fill="none" stroke="${se.color}" stroke-width="${se.width || 1.6}" stroke-linejoin="round" stroke-linecap="round"/>`;
       return;
     }
     if (se.dots) { se.pts.forEach((p, i) => { if (isNum(p.y)) s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3.4" fill="${p.c || se.color}" stroke="var(--surface)" stroke-width="1.2"/>`; }); return; }
@@ -3468,7 +3474,9 @@ function ocAlt(base, env, I0) {
 }
 function ocEnvLbl(env) { const lv = window.__scCache?.d?.[1]?.data?.live?.env || window.__scCache?.d?.[0]?.data?.cfg?.lv_env; return env === "paper" ? bi("Sàn thử", "Paper") : lv === "demo" ? "Binance Demo" : bi("Tiền thật", "Real"); }
 // biểu tượng tài khoản dùng chung cả trang: sàn thử = bình thí nghiệm · tiền thật / demo = đồng xu – nét đơn sắc theo màu chữ (thay emoji màu 🧪 💵 💰 🟡)
-const EIC = { paper: '<svg class="eic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3"/><path d="M7.2 15h9.6"/></svg>',
+const EIC = { bot: '<svg class="eic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg>',
+  hand: '<svg class="eic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>',
+  paper: '<svg class="eic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3"/><path d="M7.2 15h9.6"/></svg>',
   live: '<svg class="eic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.6 1.4 5.6 4.2 0 1.3-1.2 2.1-2.8 2.1-1.3 0-2.4-.6-2.9-1.5M12 6.3v1.5M12 16.2v1.5"/></svg>' };
 function ocEnvSw() {
   const A = OCC.alt || {}, cur = OCC.info?.env || "paper";

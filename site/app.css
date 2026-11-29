@@ -7952,3 +7952,9 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 }
 .lv-kp.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:640px){.lv-kp.k3{grid-template-columns:1fr 1fr}.lv-kp.k3>span:last-child{grid-column:span 2}}
+/* thẻ trải hết bề ngang lưới 2 cột (vd. "Lời/lỗ đến từ đâu" dưới Tài sản + Lời/lỗ cộng dồn) – trước nằm NGOÀI lưới → dính sát thẻ trên trên điện thoại */
+.sc-g2>.panel.sc-span{grid-column:1/-1}
+/* biểu tượng đơn sắc trong chú thích biểu đồ (robot / bàn tay) */
+.leg .eic{width:13px;height:13px;margin:0 3px 0 0;vertical-align:-2px;color:var(--ink-2)}
+.lv-kp i .eic{width:14px;height:14px;vertical-align:-2.5px;margin-right:5px;color:var(--ink-2)}
+.sc-cap .eic{width:12px;height:12px;vertical-align:-1.5px;margin-right:3px}
