@@ -122,6 +122,38 @@
      "te": "Phone top bar: flat buttons and pinned pill, no more bulging style",
      "d": "Nút tìm, chuông, ảnh và viên lệnh ghim dùng nền tô nhạt phẳng, bo 10px, không dải sáng, viền trong hay bóng đổ – gọn như bản máy tính. Viên ghim cũng không còn bóng đổ khi có lệnh đang mở.",
      "de": "Search, bell, avatar and the pinned pill use a flat tinted fill with 10px corners – no highlight, inner border or drop shadow, like desktop."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Nút & thanh chọn phẳng, sáng hơn trên toàn trang",
+     "te": "Flat, lighter buttons and segmented controls everywhere",
+     "d": "Bỏ kiểu \"kính lồi\" (dải sáng mép trên, viền trong, bóng): nút nền tô nhạt phẳng; rãnh thanh chọn nhạt hơn, mục đang chọn là nền trắng phẳng viền tóc. Áp cho mọi nút, thanh tab, thanh lọc, Sáng/Tối, Hồ sơ/Cài đặt.",
+     "de": "No more glossy bulging style: flat tinted buttons; lighter segmented tracks with a flat white selected item. Applies to every button, tab bar and filter bar."
+    },
+    {
+     "c": "new",
+     "a": "chart",
+     "t": "Đường giá trị hiện tại trên biểu đồ lời/lỗ & tài sản",
+     "te": "Current-value line on P&L and equity charts",
+     "d": "Nét chấm cùng màu chạy ngang + thẻ số trên trục trái tại giá trị mới nhất, như biểu đồ giao dịch – Lời/lỗ cộng dồn, Tài sản futures, Tài sản của bot, sàn thử.",
+     "de": "A dotted line in the series colour plus an axis tag at the latest value, like trading charts."
+    },
+    {
+     "c": "fix",
+     "a": "live",
+     "t": "Viên lệnh ghim không còn cắt mã coin",
+     "te": "Pinned pill no longer truncates the symbol",
+     "d": "Mã coin luôn hiện đủ; mã dài thì Long/Short rút thành L/S. Lệnh chờ hiện ⧗ + thời gian còn lại.",
+     "de": "The symbol always shows in full; long symbols use L/S."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Kế hoạch nhanh (trang coin): chữ cùng cỡ với khối đánh giá bên trên",
+     "te": "Quick plan (coin page): text matches the checklist above",
+     "de": "Paragraphs now use the same 14px size as the neighbouring list."
     }
    ]
   },
