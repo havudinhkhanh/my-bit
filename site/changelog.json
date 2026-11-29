@@ -66,6 +66,14 @@
      "te": "Filter-bar counts (Open ①…) match the tab badges",
      "d": "Hết vòng xám nhạt khi đang chọn: số đếm luôn nền đậm chữ sáng, giống số ở tab Lệnh, cả khi chọn hay không, sáng / tối.",
      "de": "No more faint grey ring when selected: counts are always solid like the Trades tab badge, selected or not, light or dark."
+    },
+    {
+     "c": "imp",
+     "a": "chart",
+     "t": "Đường mốc nét đứt có thẻ giá trị trên trục trái",
+     "te": "Dashed reference lines show their value on the left axis",
+     "d": "Đỉnh tài sản, sụt sâu nhất, TB mỗi lệnh, TB số lệnh…: thẻ số cùng màu đường nằm ngay trên trục, đọc được mốc là bao nhiêu; nhãn trục trùng chỗ tự ẩn cho khỏi đè.",
+     "de": "Equity peak, max drawdown, averages…: a value tag in the line's colour sits on the axis; overlapping axis labels hide automatically."
     }
    ]
   },

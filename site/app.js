@@ -741,8 +741,14 @@ function lineDraw(series, opt, W, H, cx) {
   const Y = (v) => pt + (1 - (TF(v) - tmn) / (tmx - tmn)) * (H - pt - pb);
   let s = `<svg class="svgchart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label || "biểu đồ")}">`;
   (opt.bands || []).forEach((b) => { const y1 = Y(Math.min(mx, b.hi)), y2 = Y(Math.max(mn, b.lo)); if (y2 > y1) s += `<rect x="${pl}" width="${W - pl - pr}" y="${y1}" height="${y2 - y1}" fill="${b.color}" opacity="${b.op ?? 0.1}"/>`; });
-  tv.forEach((v) => { const y = Y(v).toFixed(1); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="g${Math.abs(v) < 1e-12 && !lg ? " z" : ""}"/><text x="${pl - 6}" y="${+y + 3.5}" text-anchor="end" class="ya">${esc(fmt(v))}</text>`; });
+  // 🏷 đường ngang tham chiếu (đỉnh, TB, sụt sâu nhất…): thẻ GIÁ TRỊ nằm trên trục trái, cùng màu đường – đọc được mốc là bao nhiêu (trước chỉ có chữ "đỉnh" ở mép phải,
+  //   đường nét đứt trông cụt – Jason 29/11). Nhãn trục trùng chỗ thẻ thì ẩn bớt cho khỏi đè.
+  const HT = (opt.hlines || []).filter((h) => h.tag !== 0 && isNum(h.y) && h.y >= mn && h.y <= mx).map((h) => ({ h, y: Y(h.y) }));
+  tv.forEach((v) => { const y = Y(v).toFixed(1), hid = HT.some((t) => Math.abs(t.y - y) < 12); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="g${Math.abs(v) < 1e-12 && !lg ? " z" : ""}"/>${hid ? "" : `<text x="${pl - 6}" y="${+y + 3.5}" text-anchor="end" class="ya">${esc(fmt(v))}</text>`}`; });
   (opt.hlines || []).forEach((h) => { s += `${h.nol ? "" : `<line x1="${pl}" x2="${W - pr}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.color || "var(--ink-3)"}" stroke-dasharray="4 3"/>`}${h.label ? `<text x="${h.at === "l" ? pl + 4 : W - pr - 2}" y="${Y(h.y) - 4}" text-anchor="${h.at === "l" ? "start" : "end"}" style="fill:${h.color || "var(--ink-3)"};paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${esc(h.label)}</text>` : ""}`; });      // viền nền quanh chữ → đọc được cả khi đè lên cột
+  HT.forEach(({ h, y }) => { const t = String(h.tv ?? (Math.abs(h.y - Math.round(h.y)) > 1e-9 && (opt.dec ?? 1) < 1 ? nf(h.y, 1) : fmt(h.y))),      // số đếm (dec 0) mà mốc lẻ (TB 9,5 lệnh) → giữ 1 số lẻ, không làm tròn thành 10
+    w = Math.min(pl - 2, t.length * 6.3 + 9), c = h.color || "var(--ink-3)";
+    s += `<g class="hl-tag"><rect x="${(pl - 2 - w).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="${w.toFixed(1)}" height="16" rx="4" style="fill:${c}"/><text x="${(pl - 2 - w / 2).toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" class="ya" style="fill:var(--surface);font-weight:600">${esc(t)}</text></g>`; });
   series.forEach((se) => {
     if (se.off) return;
     if (se._t && se.bars) {      // cột chồng: mỗi khúc từ đáy (tổng các đường trước) tới đỉnh; khúc ngoài cùng bo góc nhẹ

@@ -1214,7 +1214,7 @@ async function viewScalp() { const H0 = location.hash;
         : { name: bi("Tài sản futures (USDT)", "Futures equity (USDT)"), color: css("--brand"), width: 2, pts: A.map(([m, v]) => ({ x: fx(m * 60000), y: v })) };
       const S = [main, { name: bi("Đóng lệnh", "Trade close"), dots: true, color: css("--ink-2"), pts: mk.map((y, i) => ({ x: "", y, c: mc[i], tip: tip[i], tc: mc[i] === css("--up") ? "up" : "down" })) }];
       if (FLAT.some((v) => v != null)) S.push({ name: bi("Nạp (xanh) / rút (cam)", "Deposit (blue) / withdraw (orange)"), dots: true, color: "#3B82F6", pts: FLAT.map((y, i) => ({ x: "", y: y == null ? null : yv(i), c: FLC[i] })) });
-      const hl = md === "eq" ? [{ y: Math.max(...A.map((q) => q[1])), color: "var(--ink-3)", label: bi("đỉnh", "peak") }] : md === "dd" && mdd < 0 ? [{ y: mdd, color: css("--down"), label: `${bi("sụt sâu nhất", "max DD")} ${nf(mdd, 2)}%` }] : [];
+      const hl = md === "eq" ? [{ y: Math.max(...A.map((q) => q[1])), color: "var(--ink-3)", label: bi("đỉnh", "peak") }] : md === "dd" && mdd < 0 ? [{ y: mdd, color: css("--down"), tv: nf(mdd, 2) + "%", label: bi("sụt sâu nhất", "max DD") }] : [];
       const nW = TR.filter((h) => h.pnl > 0).length;
       // vốn: điểm tài sản ĐẦU TIÊN có trong máy chủ = tiền nạp ban đầu (vốn gốc); khoảng xem bắt đầu muộn hơn → "tài sản đầu kỳ"
       const first = Math.min(EQDY[0]?.[0] ?? Infinity, EQHR[0]?.[0] ?? Infinity, EQ5[0]?.[0] ?? Infinity), atStart = A[0][0] - first <= 1440, cap = E0 + net, roc = cap > 0 ? pl / cap * 100 : null;
@@ -1285,7 +1285,7 @@ async function viewScalp() { const H0 = location.hash;
         const nAvg = n / P.length;
         S3 = [{ name: `${bi("Số lệnh mỗi", "Trades per")} ${U}`, bars: true, color: css("--ink-3"), pts: P.map((g) => ({ x: lab(g.k), y: g.n, tip: g.n ? `${lab(g.k)} · ${g.n} ${bi("lệnh", "trades")} · ${bi("thắng", "won")} ${g.w}/${g.n} · ${sg$(g.v)}` : `${lab(g.k)} · ${bi("không có lệnh", "no trades")}`, tc: g.v >= 0 ? "up" : "down" })) },
           { name: `${bi("TB lệnh /", "Avg trades /")} ${U} ${bi("cả khoảng", "whole range")} ${nf(nAvg, 1)}`, color: css("--brass") || css("--brand"), width: 1.2, dash: "3 3", pts: P.map((g) => ({ x: lab(g.k), y: +nAvg.toFixed(2) })) }];
-        S3o = { hl: [{ y: +nAvg.toFixed(2), color: css("--ink-2"), label: `${bi("TB", "Avg")} ${nf(nAvg, 1)} ${bi("lệnh", "trades")}`, nol: 1, at: "l" }] };
+        S3o = { hl: [{ y: +nAvg.toFixed(2), color: css("--brass") || css("--brand"), label: `${bi("TB", "Avg")} ${nf(nAvg, 1)} ${bi("lệnh", "trades")}`, nol: 1, at: "l" }] };
         S2o = { hl: [{ y: +(cn / n).toFixed(3), color: css("--ink-2"), label: `${bi("TB cả khoảng", "Range avg")} ${sg$(cn / n)}`, nol: 1, at: "l" }] };      // nhãn số ngay trên đường nét đứt (đường đã vẽ bằng chuỗi số → hline chỉ ghi chữ)
         sum = `<div class="lv-kp lv-kp8">${[
           kp(`${bi("Số", "No. of")} ${U}`, nf(P.length, 0), "", `${bi("có lệnh", "with trades")} ${Pa.length} · ${bi("lời", "up")} ${up.length}${Pa.length ? ` (${nf(up.length / Pa.length * 100, 0)}%)` : ""}`),
