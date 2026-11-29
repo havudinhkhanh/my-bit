@@ -49,6 +49,15 @@
      "te": "\"Where the P/L comes from\": monochrome icons, cleaner stacked chart",
      "d": "Robot / bàn tay đơn sắc thay biểu tượng màu; vùng cộng dồn bo cong mượt, bỏ đường tổng đè lên mép trên (mép trên đã là tổng); cột chồng có khe mảnh giữa 2 nguồn. Thẻ này không còn dính sát thẻ phía trên trên điện thoại.",
      "de": "Monochrome robot / hand icons; smooth cumulative areas without the redundant total line on top; thin gaps between stacked segments. The card no longer touches the one above on phones."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Biểu tượng đơn sắc khắp trang: viền khi thường, đặc khi đang chọn",
+     "te": "Monochrome icons everywhere: outline by default, filled when selected",
+     "d": "Mọi biểu tượng màu (🧪 💰 ⚡ 🤖 📈 ⚠ …, cả trong tên phương pháp và thông báo) đổi thành nét mảnh cùng một bộ, theo màu chữ, sáng / tối đều rõ. Ở tab, nút, chip đang chọn biểu tượng chuyển sang dạng đặc. Chấm trạng thái xanh / vàng / đỏ vẫn giữ màu vì mang nghĩa; mặt cười của Na giữ nguyên.",
+     "de": "All colour emoji icons (🧪 💰 ⚡ 🤖 📈 ⚠ …, including method names and notifications) become one consistent line-icon set that follows the text colour. Selected tabs, buttons and chips show the filled version. Green / yellow / red status dots keep their meaning colours; Na's faces stay as they are."
     }
    ]
   },

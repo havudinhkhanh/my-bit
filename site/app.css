@@ -762,7 +762,7 @@ table.flt tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
 .ntf.sev3 .nb b{color:var(--down)}
 .lockp{border-style:dashed;background:color-mix(in srgb,var(--brand) 4%,var(--surface))}
 .lockp.sm{margin-top:10px}
-#tabs a.locked{opacity:.55}#tabs a.locked::after{content:"🔒";font-size:.6875rem;margin-left:2px}
+#tabs a.locked{opacity:.55}#tabs a.locked::after{content:"";display:inline-block;width:.7rem;height:.7rem;margin-left:3px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
 .admt input,.admt select{font-size:.75rem;padding:2px 4px}
 .admt tr.pend td{background:color-mix(in srgb,var(--ref) 10%,transparent)}
 th.brand{color:var(--brand)}
@@ -7958,3 +7958,11 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 .leg .eic{width:13px;height:13px;margin:0 3px 0 0;vertical-align:-2px;color:var(--ink-2)}
 .lv-kp i .eic{width:14px;height:14px;vertical-align:-2.5px;margin-right:5px;color:var(--ink-2)}
 .sc-cap .eic{width:12px;height:12px;vertical-align:-1.5px;margin-right:3px}
+
+/* ◐ biểu tượng đơn sắc thay emoji màu (app.js: miH / miScan) – viền mặc định, ĐẶC khi nằm trong nút / tab / chip đang chọn */
+.mi{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.mi:not(.eic){display:inline-block;width:1.1em;height:1.1em;vertical-align:-.19em;flex:none}
+:is(.on,.sel,.cur,[aria-selected="true"],[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"]),:checked+*)>.mi .mi-b,:is(.on,.sel,.cur,[aria-selected="true"],[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"]),:checked+*)>:is(span,i,b,em,small,strong)>.mi .mi-b{fill:currentColor;mask:var(--mk,none)}
+:is(.on,.sel,.cur,[aria-selected="true"],[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"]),:checked+*)>.mi .mi-i,:is(.on,.sel,.cur,[aria-selected="true"],[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"]),:checked+*)>:is(span,i,b,em,small,strong)>.mi .mi-i{display:none}
+:is(.on,.sel,.cur,[aria-selected="true"],[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"]),:checked+*)>.mi.mi-nb,:is(.on,.sel,.cur,[aria-selected="true"],[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"]),:checked+*)>:is(span,i,b,em,small,strong)>.mi.mi-nb{stroke-width:2.7}
+.mi-dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--c,currentColor);vertical-align:.04em;margin:0 .12em;flex:none;font-style:normal}
