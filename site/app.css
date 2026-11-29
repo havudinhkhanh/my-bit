@@ -4111,7 +4111,7 @@ body.pn-sheet .pn-in{position:relative}
 .btn.danger{border-color:transparent!important;background:color-mix(in srgb,var(--down) 14%,var(--surface))!important;color:var(--down)!important}
 /* chip / nhóm nút chọn / tab con: nền tô; đang chọn = tô đặc */
 .chip,.nt-c,.ntp-ab,.bseg button,.bpre button,.bchips button,.seg button,.subtabs button,.lvw-seg button,.fd-sz button,.dj-seg a,.dj-seg button{border-color:transparent!important;background:var(--fill)!important;color:var(--ink-2)}
-.chip:hover,.nt-c:hover,.ntp-ab:hover,.bseg button:hover,.bpre button:hover,.bchips button:hover,.seg button:hover,.subtabs button:hover,.lvw-seg button:hover,.fd-sz button:hover{background:var(--fill-h)!important;color:var(--ink)}
+@media (hover:hover){.chip:hover,.nt-c:hover,.ntp-ab:hover,.bseg button:hover,.bpre button:hover,.bchips button:hover,.seg button:hover,.subtabs button:hover,.lvw-seg button:hover,.fd-sz button:hover{background:var(--fill-h)!important;color:var(--ink)}}      /* chỉ máy có chuột: iPhone giữ trạng thái "rê" sau khi chạm → nút không được chọn vẫn nền xám (Jason 29/11) */
 .chip.on,.nt-c.on,.bseg button.on,.bpre button.on,.bchips button.on,.seg button.on,.subtabs button.on,.lvw-seg button.on,.fd-sz button.on,.dj-seg .on{border-color:transparent!important}
 .chip.on i,.nt-c.on i,.bseg button.on i,.lvw-seg button.on i{color:inherit!important;opacity:.75}
 /* ô nhập / chọn: nền tô, viền chỉ hiện khi đang gõ */
@@ -4193,7 +4193,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid color-
 .sc-tabs>button.on::after{display:none!important}
 .sc-tabs>button.on *{color:inherit!important}
 .sc-tabs>button.on .sc-bdg,.sc-tabs>button.on i{background:var(--sel-ink)!important;color:var(--sel)!important}
-.sc-tabs>button:not(.on):hover{background:var(--fill)!important}
+@media (hover:hover){.sc-tabs>button:not(.on):hover{background:var(--fill)!important}}      /* chỉ máy có chuột: iPhone giữ trạng thái "rê" sau khi chạm → nút không được chọn vẫn nền xám (Jason 29/11) */
 .dtabs button{border-bottom-color:transparent!important;border-radius:9px}
 .dtabs button.on{background:var(--sel)!important;color:var(--sel-ink)!important;border-bottom-color:transparent!important}
 .dtabs button.on *{color:inherit!important}
@@ -4269,7 +4269,7 @@ kbd,.cbt button,.cd-tg,.star,.cal-nb,.mhelp,.nextstep,.sc-pre,.lb-tg,.lb-slot,.l
 /* thanh trên cùng: nút vuông đều nhau, biểu tượng nằm chính giữa */
 .top-in>.iconbtn:not(.langbtn){width:34px;min-width:34px;height:34px;padding:0!important;place-items:center;background:transparent}
 .top-in>.iconbtn:not(.langbtn) svg{display:block}
-.top-in>.iconbtn:hover{background:var(--fill)!important}
+@media (hover:hover){.top-in>.iconbtn:hover{background:var(--fill)!important}}      /* chỉ máy có chuột: iPhone giữ trạng thái "rê" sau khi chạm → nút không được chọn vẫn nền xám (Jason 29/11) */
 .langbtn{display:inline-flex!important;align-items:center;gap:5px;height:34px;padding:0 9px!important;font:650 12px/1 "Be Vietnam Pro",system-ui,sans-serif!important;letter-spacing:.03em}
 .langbtn svg{flex:none;opacity:.8}
 .langbtn[aria-expanded="true"],#theme[aria-expanded="true"]{background:var(--fill-h,var(--fill))!important}
@@ -5313,7 +5313,7 @@ html.lb-lock{overflow:visible!important;scrollbar-gutter:stable}html.lb-lock bod
 /* nút kính */
 .btn:not(.primary):not(.danger):not(.pri),.gib,.iconbtn,.ntp-set,.ntp-x,.cv-fsb,.oc-ch,.occ-x,.occ-go,.occ-tg button{background:var(--g-btn),var(--fill)!important;box-shadow:var(--g-btn-sh)!important;
   transition:background-color .2s ease,transform .22s var(--g-spring),box-shadow .2s ease!important}
-.btn:not(.primary):not(.danger):not(.pri):hover,.gib:hover,.iconbtn:hover,.cv-fsb:hover,.oc-ch:hover,.occ-x:hover,.occ-go:hover,.occ-tg button:hover{background:var(--g-btn),var(--fill-h)!important}
+@media (hover:hover){.btn:not(.primary):not(.danger):not(.pri):hover,.gib:hover,.iconbtn:hover,.cv-fsb:hover,.oc-ch:hover,.occ-x:hover,.occ-go:hover,.occ-tg button:hover{background:var(--g-btn),var(--fill-h)!important}}      /* chỉ máy có chuột: iPhone giữ trạng thái "rê" sau khi chạm → nút không được chọn vẫn nền xám (Jason 29/11) */
 .btn:active,.gib:active,.iconbtn:active,.cv-fsb:active,.oc-ch:active,.occ-x:active,.occ-tg button:active{transform:scale(.94)}
 /* nhóm nút biểu tượng (vd. đầu bảng thông báo): 1 viên kính chứa nhiều nút tròn */
 .gbar{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--g-btn),var(--fill);box-shadow:var(--g-btn-sh)}
@@ -5334,7 +5334,7 @@ background:linear-gradient(180deg,color-mix(in srgb,#E8B931 30%,var(--surface)),
 /* (độ ưu tiên cao hơn mọi kiểu "đang chọn" cũ – kể cả kiểu dùng :not(#_)) */
 .gseg:not(#_g):not(#_h)>button,.gseg:not(#_g):not(#_h)>a{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 .gseg:not(#_g):not(#_h)>button.on,.gseg:not(#_g):not(#_h)>a.on,.gseg:not(#_g):not(#_h)>[aria-selected=true],.gseg:not(#_g):not(#_h)>[aria-current=page]{color:var(--ink)!important}
-.gseg:not(#_g):not(#_h)>:not(.on):not([aria-selected=true]):not([aria-current=page]):hover{color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 5%,transparent)!important}
+@media (hover:hover){.gseg:not(#_g):not(#_h)>:not(.on):not([aria-selected=true]):not([aria-current=page]):hover{color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 5%,transparent)!important}}      /* chỉ máy có chuột: iPhone giữ trạng thái "rê" sau khi chạm → nút không được chọn vẫn nền xám (Jason 29/11) */
 /* 🫧 v4: thanh bên – viên kính trượt tới mục đang mở (thay khối đen đặc v3), rê chuột = kính mờ nhẹ */
 @media (min-width:980px){
   :where(.tabs.gnav){position:relative;isolation:isolate}
@@ -8050,7 +8050,7 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   --g-btn:linear-gradient(transparent,transparent);--g-btn-sh:none;
   --btn-f:color-mix(in srgb,var(--ink) 8%,transparent);--btn-fh:color-mix(in srgb,var(--ink) 12%,transparent)}
 :is(.btn:not(.primary):not(.danger):not(.pri),.gib,.iconbtn,.ntp-set,.ntp-x,.cv-fsb,.oc-ch,.occ-x,.occ-go,.occ-tg button):not(#_v5){background:var(--btn-f)!important;box-shadow:none!important;border-color:transparent!important}
-:is(.btn:not(.primary):not(.danger):not(.pri),.gib,.iconbtn,.cv-fsb,.oc-ch,.occ-x,.occ-go,.occ-tg button):not(#_v5):hover{background:var(--btn-fh)!important}
+@media (hover:hover){:is(.btn:not(.primary):not(.danger):not(.pri),.gib,.iconbtn,.cv-fsb,.oc-ch,.occ-x,.occ-go,.occ-tg button):not(#_v5):hover{background:var(--btn-fh)!important}}      /* chỉ máy có chuột: iPhone giữ trạng thái "rê" sau khi chạm → nút không được chọn vẫn nền xám (Jason 29/11) */
 .gbar:not(#_v5){background:var(--btn-f);box-shadow:none}
 .gbar:not(#_v5) .gib{background:transparent!important}
 @media (max-width:979px){

@@ -170,6 +170,14 @@
      "te": "Phone: page name always sits in the top bar; breadcrumb row removed",
      "d": "Như bản máy tính: thanh trên hiện tên trang (vd \"Bot Phản Xạ ⌄\") kèm trạng thái ngay từ đầu trang, không còn \"Bot ›\" phía trước và không còn hàng đường dẫn riêng bên dưới. Chạm tên trang để chuyển sang trang khác cùng nhóm.",
      "de": "Like desktop: the top bar shows the page name (e.g. \"Reflex Bot ⌄\") with status from the start; no group prefix and no separate breadcrumb row. Tap the name to switch pages in the group."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "iPhone: tab / nút vừa chạm không còn kẹt nền xám",
+     "te": "iPhone: tapped tabs / buttons no longer keep a grey background",
+     "d": "Safari giữ trạng thái \"rê chuột\" sau khi chạm nên tab vừa rời (vd Tổng quan) vẫn nền xám. Hiệu ứng rê giờ chỉ bật trên máy có chuột.",
+     "de": "Safari keeps the hover state after a tap; hover effects now apply only on devices with a mouse."
     }
    ]
   },
