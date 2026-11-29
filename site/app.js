@@ -2522,7 +2522,8 @@ function stickH() {
   const safe = top ? parseFloat(getComputedStyle(top).top) || 0 : 0;
   const h = (top?.offsetHeight || 51) + safe, tbs = tb && getComputedStyle(tb).position === "sticky" ? tb.offsetHeight : 0;
   // thanh điều hướng (‹ › · nhóm › trang) dính ngay dưới thanh đầu → mọi thứ dính khác (tab Bot Phản Xạ, khung bên…) lùi xuống thêm đúng chiều cao của nó
-  const cr = document.querySelector("#app > .crumb[data-nd]"), crh = cr && !d.classList.contains("cr-mg") && getComputedStyle(cr).position === "sticky" ? cr.offsetHeight : 0;      // đã gộp vào thanh trên → không chừa chỗ
+  const cr = document.querySelector("#app > .crumb[data-nd]"), hzc = d.classList.contains("hz-open") ? document.querySelector("#app .sc-hero.hz2") : null,
+    crh = (cr && !d.classList.contains("cr-mg") && getComputedStyle(cr).position === "sticky" ? cr.offsetHeight : 0) + (hzc ? hzc.offsetHeight + 8 : 0);      // thẻ trạng thái bot đang thả xuống (dính) → thanh tab dính ngay DƯỚI nó, không bị đè      // đã gộp vào thanh trên → không chừa chỗ
   // chỉ ghi khi đổi: iPhone cuộn → thanh địa chỉ co giãn → "resize" liên tục; ghi lại biến trên <html> (dù cùng giá trị) bắt tính lại kiểu cả trang → thanh dính nháy
   const sv = (k, v) => { if (d.style.getPropertyValue(k) !== v) d.style.setProperty(k, v); };
   sv("--toph", h + "px"); sv("--stick0", h + tbs + "px"); sv("--stick", h + tbs + crh + "px");
@@ -9192,8 +9193,13 @@ function tctSub() {
   const c = ["ok", "warn", "bad", "off"].find((k) => s.classList.contains(k)) || "off", d = H.querySelector(".hz2-c"), dt = d ? String(d.textContent).split("·").pop().trim() : "";
   return `<i class="tct-d ${c}"></i><span class="tct-x">${esc(s.textContent.trim())}${dt ? ` · ${esc(dt)}` : ""}</span>`;
 }
-document.addEventListener("click", (e) => { const R0 = document.documentElement; if (!R0.classList.contains("hz-open") || e.target.closest?.("#app .sc-hero.hz2, #topCt, .ios-menu, .sc-menu, .msheet, dialog")) return; R0.classList.remove("hz-open"); }, true);
-addEventListener("hashchange", () => document.documentElement.classList.remove("hz-open"));
+// thẻ thả xuống nằm TRONG dòng trang và dính dưới thanh trên (position:sticky) → đẩy thanh tab xuống; chiều cao thẻ đổi (mở ⓘ, vẽ lại) → tính lại chỗ dính
+const HZD = { ro: null, el: null };
+function hzSync() { const on = document.documentElement.classList.contains("hz-open"), h = on ? document.querySelector("#app .sc-hero.hz2") : null;
+  if (h !== HZD.el) { HZD.ro?.disconnect(); HZD.el = h; if (h && window.ResizeObserver) { HZD.ro = new ResizeObserver(() => { stickH(); dispatchEvent(new Event("scroll")); }); HZD.ro.observe(h); } }
+  try { stickH(); } catch (e) { /* bỏ qua */ } requestAnimationFrame(() => dispatchEvent(new Event("scroll"))); }
+document.addEventListener("click", (e) => { const R0 = document.documentElement; if (!R0.classList.contains("hz-open") || e.target.closest?.("#app, #topCt, .ios-menu, .sc-menu, .msheet, dialog, .lvw")) return; R0.classList.remove("hz-open"); hzSync(); }, true);
+addEventListener("hashchange", () => { document.documentElement.classList.remove("hz-open"); hzSync(); });
 // 🔗 GỘP HÀNG ĐƯỜNG DẪN VÀO THANH TRÊN (điện thoại, Jason 29/11/2026 "nhập lại làm 1"): cuộn xuống → thanh trên hiện "Nhóm › Trang ▾" + trạng thái,
 //    hàng "Bot › Bot Phản Xạ ‹ ›" ẩn đi (nội dung thêm ~44px; thanh tab dính ngay dưới thanh trên). Chạm tên trang = mở danh sách trang cùng nhóm (như ▾ của đường dẫn).
 //    Lên đầu trang → hàng đường dẫn (cả ‹ ›) hiện lại như cũ.
@@ -9229,11 +9235,12 @@ function tctBind() {
 (() => { const a = document.getElementById("app"); if (!a) return; let q = 0; const DT = matchMedia("(min-width:980px)");
   // chỉ dựng lại khi tiêu đề trang thật sự đổi (sang trang khác / trang vẽ lại) – máy tính & trang không có tiêu đề: chỉ 1 lần tìm, không dựng gì
   new MutationObserver((ms) => { if (q || DT.matches || !moEl(ms)) return; q = requestAnimationFrame(() => { q = 0; const h = document.querySelector("#app .ph h1"); if (h !== TCT.h) tctBind();
-    else if (!TCT.on && TCT.h && document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)")) tctSet(true); }); }).observe(a, { childList: true, subtree: true });      // đường dẫn chèn SAU tiêu đề (vd trang Lên kế hoạch lệnh) → vẫn gộp lên thanh trên
+    else if (!TCT.on && TCT.h && document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)")) tctSet(true);
+    if (HZD.el && !HZD.el.isConnected) hzSync(); }); }).observe(a, { childList: true, subtree: true });      // đường dẫn chèn SAU tiêu đề (vd trang Lên kế hoạch lệnh) → vẫn gộp lên thanh trên
   let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(TCT.rt); TCT.rt = setTimeout(tctBind, 200); });      // iPhone: thanh địa chỉ co giãn khi cuộn chỉ đổi chiều cao → bỏ qua
   setInterval(() => { if (TCT.on && !document.hidden) tctSet(true); }, 1000);      // trạng thái mini theo kịp số liệu (chỉ khi đang hiện – rẻ)
   document.getElementById("topCt")?.addEventListener("click", (e) => { const R0 = document.documentElement;
-    if (R0.classList.contains("hz-m") && e.target.closest(".tct-s")) { R0.classList.toggle("hz-open"); navigator.vibrate?.(5); return; }      // chạm dòng trạng thái → thẻ trạng thái bot thả xuống
+    if (R0.classList.contains("hz-m") && e.target.closest(".tct-s")) { R0.classList.toggle("hz-open"); navigator.vibrate?.(5); hzSync(); return; }      // chạm dòng trạng thái → thẻ trạng thái bot thả xuống
     const X = R0.classList.contains("cr-mg") && navCtx(CUR_TAB);
     if (X) { navMenu(e.currentTarget, navGName(X.cur), X.items.filter((x) => x.gi === X.cur.gi), X.cur.a); return; }      // đã gộp đường dẫn: tên trang ▾ = chọn trang cùng nhóm
     scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); })();
