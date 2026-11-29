@@ -202,6 +202,14 @@
      "te": "Removed obsolete UI styles – stylesheet ~46 KB lighter",
      "d": "Bỏ ~640 khối kiểu của các màn hình đã gỡ từ lâu (bàn làm việc chia ô, xuất PDF cũ, thư viện chiến lược cũ, thanh tin…) – kiểm bằng so ảnh 36 màn hình trước/sau (điện thoại & máy tính, sáng & tối) không lệch điểm ảnh nào. Viên lệnh ghim trên điện thoại thôi vẽ dòng chạy đã bị ẩn.",
      "de": "About 640 style blocks from long-removed screens are gone – verified with pixel-identical before/after screenshots of 36 views (phone & desktop, light & dark)."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "t": "Thanh tab & hàng lọc Lệnh không còn xê dịch khi cuộn qua đầu trang",
+     "te": "Tab bar and Trades filter row no longer shift when scrolling past the top",
+     "d": "Khi dính, hàng lọc cách thanh tab đúng bằng khoảng cách lúc chưa dính – 2 thanh đi cùng nhau và dừng cùng lúc, không trượt lệch vài điểm ảnh.",
+     "de": "The stuck gap now equals the natural gap, so both bars move and stop together."
     }
    ]
   },

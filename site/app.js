@@ -9167,7 +9167,10 @@ const lvwPinned = () => !!LVW.pin || (MOB.matches && LVW.pos?.e === "t");
     const H = document.documentElement; if (H.classList.contains("sub-stuck") !== any) H.classList.toggle("sub-stuck", any);
     // hàng lọc lệnh (Tất cả · Đang mở · Đã đóng · Hụt · So sánh) dính NGAY DƯỚI thanh tab: vị trí dính = đáy thanh tab + 8px; dính rồi thì phủ nền tràn ngang như thanh tab
     const tb = document.querySelector("#app .sc-tbar"), of = document.querySelector("#app .sc-body > .sc-ofl");
-    if (tb) { const v = Math.round((parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + 8) + "px"; if (H.style.getPropertyValue("--oflt") !== v) H.style.setProperty("--oflt", v);
+    // khoảng cách khi dính = ĐÚNG khoảng cách tự nhiên giữa 2 hàng (đo lúc chưa dính) – trước cố định 8px trong khi tự nhiên 16px → cuộn qua đầu trang
+    //   hàng lọc trượt thêm 8px so với thanh tab rồi mới dừng = 2 thanh "dịch mấy pixel" khi cuộn lên xuống (Jason 29/11)
+    if (tb && of && !tb.classList.contains("stuck") && !of.classList.contains("stuck")) { const g = Math.round(of.getBoundingClientRect().top - tb.getBoundingClientRect().bottom); if (g >= 0 && g < 40) H.__oflG = g; }
+    if (tb) { const v = Math.round((parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + (H.__oflG ?? 8)) + "px"; if (H.style.getPropertyValue("--oflt") !== v) H.style.setProperty("--oflt", v);
       for (const k of ["--sbL", "--sbR"]) { const x = tb.style.getPropertyValue(k); if (x && H.style.getPropertyValue(k + "0") !== x) H.style.setProperty(k + "0", x); } }
     const os = !!of && of.getBoundingClientRect().top <= (parseFloat(H.style.getPropertyValue("--oflt")) || 0) + 0.5 && scrollY > 0;
     if (of && !of.__seen) { of.__seen = 1; if (os) { of.classList.add("stk-now"); requestAnimationFrame(() => requestAnimationFrame(() => of.classList.remove("stk-now"))); } }
