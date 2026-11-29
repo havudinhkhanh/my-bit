@@ -20,3 +20,18 @@ Bản chia 7 phần + chỉ coin + nghịch biến động (chẩn đoán): Shar
 → Thêm `xmomr` ĐĂNG KÝ TRƯỚC, không dò: chỉ coin · điểm = trung bình thứ hạng 7/14/28 ngày · 7 phần theo thứ · nghịch biến động · tối đa 5%/mã.
 Đổi luật trạng thái: trượt cổng kiểm lịch sử thì chuyển "loại" kể cả đang theo dõi; đã loại vẫn chấm lại mỗi lượt, qua lại cổng thì quay về theo dõi (tính lại từ đầu).
 Việc còn để ngỏ: mặt nạ "chỉ coin" chuẩn từ exchangeInfo; chấm từ 2021 (LAB_START=2021-01); thêm cổng độ bền (7 phần, kẹp ±30%, trễ 1 ngày, tỉ trọng 5 mã lớn nhất) – chờ Jason quyết.
+
+## 29/11/2026 – lượt tìm định kỳ
+Tìm (13 lượt tìm, 9 nguồn mở được): arXiv q-fin 2026 (2611.01951 "The Cryptocurrency Trend Factor Revisited", 2604.26747 "Constrained LLM Agents", 2512.22476 "AutoQuant", 2601.07664 "Crypto Pricing with Hidden Factors", 2607.09426 "The Quarter-Hour Effect"); Quantpedia (mọi bài crypto 05/2025 → 11/2026); Concretum (mùa vụ của bám xu hướng trong ngày BTC); Robot Wealth (YOLO / carry); Unravel; Artemis ("BTC Regime-Gated Alt Factor Strategy"); GitHub crypto-stat-arb; OI / tỉ lệ Long/Short (không ra nghiên cứu độc lập nào).
+Thêm 1 ứng viên: `macdmt` – BTC MACD hai khung (https://quantpedia.com/how-to-design-a-simple-multi-timeframe-trend-strategy-on-bitcoin/, Gemini 12/2018 → 11/2025, bản 3: Sharpe 1,07, Calmar 0,87, KHÔNG tính phí). Tham số đúng theo bài (12, 26, 9), dùng giá mở từng giờ của BTC, trừ 6 bps mỗi chiều. Vào/ra trong ngày → không có ma trận W, chưa có công tắc.
+  Kiểm nhìn trước trên dữ liệu ngẫu nhiên (seed 3 / 5 / 11): trước phí +0,044 / −0,083 / +0,052 %/ngày (t = 1,2 / −2,4 / 1,2) – không có lợi thế giả; ~170–200 lệnh/năm.
+Vào QUEUE (thiếu dữ liệu / thiếu luật): "Monday Asia Open Effect" của Concretum (luật vào/ra của tổ hợp không công bố); dòng lệnh đầu mỗi 15 phút → hướng giá 4–12 giờ (arXiv 2607.09426, cần aggTrades 10 giây, bài chưa có chiến lược sau phí; riêng phần dự báo 10 giây chỉ ~0,5 bps/lệnh, bằng 1/10 phí taker → bỏ).
+Bỏ & vì sao:
+- CTREND "Revisited" (2611.01951): bản sửa đủ lỗi của nhân tố xu hướng 28 chỉ báo chỉ còn Sharpe 0,01 trên toàn bộ coin, sau phí âm; số liệu dừng 06/2022; cần vốn hoá → không đáng viết lại.
+- Constrained LLM Agents (2604.26747): nhân tố tốt nhất không công bố công thức, lời nằm ở coin nhỏ (bản theo vốn hoá "kém"), bảng phí mâu thuẫn (0,1% phí → +1,6%/năm).
+- AutoQuant (2512.22476): tự nhận "no alpha claim"; BTC sau 2024 thua mua-rồi-giữ; xác suất khớp quá khứ 0,586.
+- Artemis BTC regime-gated: 5 tín hiệu chế độ BTC không công bố, 7 mã chọn sau khi biết kết quả, 112 cấu hình dò trên cùng mẫu (Monte Carlo trung vị Sharpe 0,77).
+- Quantpedia "Pre-Holiday Drift" cho BTC: tự bài chỉ Sharpe > 0,6 (dưới cổng 1,0), đo trên ETF BITO, vài lệnh/năm → không thêm cho có.
+- crypto-stat-arb (GitHub): đảo chiều phần dư so với BTC theo giờ trên 12 cặp – trùng hướng đã thử (đảo chiều 1 ngày, lệch nhịp BTC), mẫu ngắn & mô tả không khớp, tham số từ lưới dò.
+- Quantpedia xoay vòng BTC ↔ NASDAQ / vàng, "Halving clock": cần tài sản ngoài crypto hoặc không có kiểm chứng.
+- Không đọc được: Unravel "Cross-Sectional Alpha Factors" (chuyển tên miền, bị chặn), Robot Wealth YOLO (trả tiền), "Cryptocurrency momentum has (not) its moments" (Springer chặn) → thử lại lượt sau.

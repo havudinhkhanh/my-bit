@@ -104,6 +104,29 @@ def seas2123(D):
                 note=f"Trước phí: {g[D.ev0:].mean() * 100:+.3f}%/ngày; phí 2 chiều 0,12%/ngày.", note_en=f"Before costs: {g[D.ev0:].mean() * 100:+.3f}%/day; round-trip cost 0.12%/day.")
 
 
+def macdmt(D):
+    """MACD hai khung trên BTC (Quantpedia 11/2025, bản 3 "D1H1 + thoát"): MACD(12, 26, 9) nến NGÀY đang trên đường tín hiệu (tính tới hết hôm trước) VÀ MACD nến GIỜ vừa cắt lên
+    → mua ở giá đóng nến giờ đó; giữ khi nến giờ còn xanh, bán ở giá đóng của nến giờ ĐỎ đầu tiên. Chỉ Long, toàn bộ vốn, lệnh thị trường. Tham số đúng theo bài, không dò.
+    Giá đóng nến giờ i = giá mở giờ i+1 (D.btc_oh) → mọi quyết định chỉ dùng giá đã có tại lúc khớp."""
+    b = D.ix["BTCUSDT"]; nd = D.nd; o = D.btc_oh.ravel(); n = len(o); cl = np.append(o[1:], np.nan)      # cl[i]: giá đóng nến giờ i
+    def macd_up(x):
+        x = pd.Series(x); m = x.ewm(span=12, adjust=False).mean() - x.ewm(span=26, adjust=False).mean(); return (m - m.ewm(span=9, adjust=False).mean()).values
+    hh = macd_up(cl); dd = macd_up(D.C[:, b].astype(float)); dup = np.zeros(nd, bool); dup[1:] = dd[:-1] > 0      # xu hướng ngày: chỉ dùng nến ngày ĐÃ đóng
+    g = np.zeros(nd); c = np.zeros(nd); f = np.zeros(nd); hrs = np.zeros(nd); tr = np.zeros(nd); fee = 0.0006; Fb = np.nan_to_num(D.F[:, b].astype(float)); pos = False; ntr = 0
+    for i in range(40, n - 1):
+        d = i // 24
+        if pos:      # đang giữ trong nến i: vào/giữ từ o[i], tới cl[i]
+            if not np.isfinite(cl[i]): pos = False; c[d] += fee; tr[d] += 1; continue
+            g[d] += cl[i] / o[i] - 1; hrs[d] += 1; f[d] -= Fb[d] / 24
+            if cl[i] < o[i]: pos = False; c[d] += fee; tr[d] += 1      # nến đỏ → bán ở giá đóng nến này
+        elif dup[d] and np.isfinite(hh[i]) and np.isfinite(hh[i - 1]) and hh[i] > 0 >= hh[i - 1] and np.isfinite(o[i + 1]):
+            pos = True; d1 = (i + 1) // 24; c[d1] += fee; tr[d1] += 1; ntr += 1      # mua ở giá đóng nến i = giá mở nến i+1
+    sl = slice(D.ev0, getattr(D, "nreal", nd)); k = max(1, sl.stop - sl.start)
+    return dict(g=g, c=c, f=f, expo=hrs / 24, turn=tr,
+                note=f"Trước phí: {g[sl].mean() * 100:+.3f}%/ngày · phí {c[sl].mean() * 100:.3f}%/ngày · khoảng {tr[sl].sum() / 2 / k * 365:.0f} lệnh/năm, mỗi lệnh giữ vài giờ. Vào/ra trong ngày nên chưa có công tắc – muốn chạy thật cần cầu nối riêng.",
+                note_en=f"Before costs: {g[sl].mean() * 100:+.3f}%/day · costs {c[sl].mean() * 100:.3f}%/day · about {tr[sl].sum() / 2 / k * 365:.0f} trades/yr, each held a few hours. Intraday entries, so no switch yet – live trading would need its own bridge.")
+
+
 def _tradfi(D):
     """Mã KHÔNG phải crypto (cổ phiếu, ETF, vàng, dầu… Binance niêm yết dạng futures USDT từ 2026): cuối tuần thị trường gốc đóng cửa nên khối lượng & biên độ
     thứ Bảy–Chủ nhật rất thấp. Là đặc tính cố định của mã (loại tài sản), không phải tín hiệu giao dịch. (Bản gốc + danh sách soát bằng mắt: research/lab_diag.py)"""
@@ -171,6 +194,9 @@ SRC = dict(coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Ag
            fpf=dict(t="Fundamentals of Perpetual Futures (arXiv 2212.06888)", u="https://arxiv.org/abs/2212.06888"),
            sb=dict(t="Quantpedia – The Seasonality of Bitcoin", u="https://quantpedia.com/the-seasonality-of-bitcoin/"),
            ny=dict(t="NYDIG – The Temporalities of Bitcoin Returns", u="https://nydig.com/research/the-temporalities-of-bitcoin-returns"),
+           mtf=dict(t="Quantpedia – How to Design a Simple Multi-Timeframe Trend Strategy on Bitcoin", u="https://quantpedia.com/how-to-design-a-simple-multi-timeframe-trend-strategy-on-bitcoin/"),
+           mao=dict(t="Concretum – Seasonality in Bitcoin Intraday Trend Trading (Monday Asia Open Effect)", u="https://concretumgroup.com/seasonality-in-bitcoin-intraday-trend-trading/"),
+           qh=dict(t="The Quarter-Hour Effect: Periodic Algorithmic Trading and Return Predictability in Cryptocurrency Futures (arXiv 2607.09426)", u="https://arxiv.org/abs/2607.09426"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"))
 
 METHODS = [
@@ -206,6 +232,9 @@ METHODS = [
     dict(id="seas2123", fn=seas2123, name="BTC khung giờ 04:00–06:00 sáng (giờ VN)", name_en="BTC 21:00–23:00 UTC window", hold="giữ 2 giờ mỗi ngày · chỉ Long", hold_en="holds 2 hours daily · long only",
          desc="Mua BTC lúc 04:00 sáng và bán lúc 06:00 sáng giờ Việt Nam, ngày nào cũng làm. Nghiên cứu cũ (2015–2022) thấy BTC hay tăng ở khung giờ này.",
          desc_en="Buy BTC at 21:00 UTC and sell at 23:00 UTC every day. Older research (2015–2022) found BTC tends to rise in this window.", src=[SRC["qp"]]),
+    dict(id="macdmt", fn=macdmt, name="BTC: MACD hai khung (ngày + giờ)", name_en="BTC two-timeframe MACD (daily + hourly)", hold="giữ vài giờ · chỉ Long", hold_en="holds hours · long only",
+         desc="Chỉ BTC. Khi xu hướng theo nến ngày đang lên và nến giờ vừa bật tăng trở lại (MACD cắt lên) thì mua; giữ chừng nào nến giờ còn xanh, gặp nến giờ đỏ đầu tiên là bán. Bài gốc không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
+         desc_en="BTC only. When the daily trend is up and the hourly chart turns up again (MACD cross), buy; hold while hourly candles stay green and sell at the first red one. The source ignores fees – here every entry and exit pays full costs.", src=[SRC["mtf"]]),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
@@ -214,4 +243,10 @@ QUEUE = [
          why_en="Needs historical unlock calendars per coin (date, % of supply, recipient) – the site only has upcoming ones.", src=[SRC["kr"]]),
     dict(name="Đánh ngược tỉ lệ Long/Short của số đông", name_en="Fade the crowd's long/short ratio", why="Dữ liệu tỉ lệ Long/Short 5 phút của Binance chỉ có ~16 tháng; chưa tìm được nghiên cứu độc lập có số liệu sau phí.",
          why_en="Binance long/short ratio data covers only ~16 months; no independent after-cost study found yet.", src=[]),
+    dict(name="BTC bám xu hướng trong ngày, chỉ đánh 24 giờ từ sáng thứ Hai giờ châu Á", name_en="BTC intraday trend, only the 24 hours from Monday's Asia open",
+         why="Concretum (01/2026): tổ hợp bám xu hướng trong ngày của BTC lời tập trung từ ~19:00 Chủ nhật giờ New York trong 24 giờ (Sharpe cả tổ hợp ≈ 1,6 TRƯỚC phí, 2018–2025). Bài không công bố luật vào/ra của tổ hợp nên chưa viết lại được mà không tự bịa tham số; cần luật gốc hoặc nến phút.",
+         why_en="Concretum (Jan 2026): a BTC intraday trend ensemble earns most of its profit in the 24 hours from ~19:00 Sunday New York time (ensemble Sharpe ≈ 1.6 before fees, 2018–2025). The entry/exit rules are not published, so it cannot be rebuilt without inventing parameters; needs the original rules or minute bars.", src=[SRC["mao"]]),
+    dict(name="Dòng lệnh đầu mỗi 15 phút báo trước hướng giá 4–12 giờ sau", name_en="Order flow at each quarter-hour predicts the next 4–12 hours",
+         why="arXiv 2607.09426 (Binance futures, 2021 → 10/2024): lệch mua/bán trong 10 giây đầu mỗi mốc 15 phút đi cùng hướng giá 4–12 giờ sau (chênh 5–17 bps giữa nhóm cao và thấp). Cần dữ liệu từng lệnh khớp (aggTrades) từng 10 giây – máy chấm chỉ có nến giờ; bài cũng chưa có chiến lược sau phí.",
+         why_en="arXiv 2607.09426 (Binance futures, 2021 → Oct 2024): buy/sell imbalance in the first 10 seconds of each quarter-hour lines up with returns 4–12 hours later (5–17 bps interquartile). Needs 10-second trade data (aggTrades) – the lab only has hourly bars; the paper has no after-cost strategy either.", src=[SRC["qh"]]),
 ]
