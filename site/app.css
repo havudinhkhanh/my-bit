@@ -8069,3 +8069,8 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 /* rãnh thanh chọn có ĐỆM ĐỀU 4 phía (3px) – trước .bseg không đệm → viên trắng đang chọn chạm sát mép rãnh (dưới / trái), nhất là thanh xuống 2 hàng
    ("Từ đầu" chạm đáy – Jason 29/11); khoảng giữa các nút 2px, giữa 2 hàng 3px; bo rãnh = bo nút + đệm */
 :is(.bseg,.dseg,.seg,.sc-om,.sc-sub2).gseg:not(#_v5){padding:3px!important;gap:3px 2px!important;border-radius:calc(var(--r-ctl,7px) + 3px)!important}
+/* mục ĐANG CHỌN trong thanh chọn: phẳng nhưng phải nổi rõ khi lướt qua (Jason 29/11 "thiếu shadow, khó biết tab nào đang chọn") –
+   bóng mềm 2 lớp (không dải sáng / gradient → không "lồi"), chữ đậm hơn; tối: viên sáng hơn rãnh rõ rệt */
+:root{--g-thumb-sh:0 0 0 .5px color-mix(in srgb,var(--ink) 9%,transparent),0 1px 2px rgba(15,23,42,.08),0 3px 10px -3px rgba(15,23,42,.18)}
+:root:not([data-theme=light]){--g-thumb:color-mix(in srgb,var(--ink) 17%,var(--surface));--g-thumb-sh:0 0 0 .5px color-mix(in srgb,var(--ink) 14%,transparent),0 2px 8px -2px rgba(0,0,0,.55)}
+.gseg>.on,.gseg>[aria-selected=true],.gseg>[aria-current=page],.th-seg>button[aria-checked="true"],.acp-tabs a.on{font-weight:650}

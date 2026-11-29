@@ -178,6 +178,14 @@
      "te": "iPhone: tapped tabs / buttons no longer keep a grey background",
      "d": "Safari giữ trạng thái \"rê chuột\" sau khi chạm nên tab vừa rời (vd Tổng quan) vẫn nền xám. Hiệu ứng rê giờ chỉ bật trên máy có chuột.",
      "de": "Safari keeps the hover state after a tap; hover effects now apply only on devices with a mouse."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Mục đang chọn trên thanh chọn nổi rõ hơn",
+     "te": "Selected item in segmented bars stands out more",
+     "d": "Bóng mềm 2 lớp (vẫn phẳng, không lồi) + chữ đậm hơn; giao diện tối viên sáng hơn rãnh rõ rệt – lướt qua là thấy tab nào đang chọn.",
+     "de": "Soft two-layer shadow (still flat) and bolder text; in dark mode the selected item is clearly lighter."
     }
    ]
   },
