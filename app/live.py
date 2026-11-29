@@ -113,7 +113,14 @@ def run(notify: bool = False) -> dict:
                     x["edge"] = False
                 items.append(x)
     items.sort(key=lambda x: (x["edge"], x["score"] or -99), reverse=True)
-    out = {"ok": True, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "btc_up": btc_up, "prices": prices, "fut": fut, "ideas": items[:150],
+    # 📒 sổ kiểm chứng: ghi cơ hội mới, chấm các cơ hội cũ bằng nến thật sau lúc ghi (app/analysis/idtrack.py)
+    track = None
+    try:
+        from .analysis import idtrack
+        track = idtrack.summary(idtrack.update(store.path("ideas_track.json"), items, _px))
+    except Exception as e:  # noqa: BLE001
+        log.warning("sổ kiểm chứng cơ hội: %s", e)
+    out = {"ok": True, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "btc_up": btc_up, "prices": prices, "fut": fut, "ideas": items[:150], "track": track,
            "sec": round(time.time() - t0, 1)}
     ok = _kv_put("intraday", out)
     store.path("live_last.json").write_text(json.dumps({k: v for k, v in out.items() if k not in ("prices", "fut")}, ensure_ascii=False, default=str)[:200000],

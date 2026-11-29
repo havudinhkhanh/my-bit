@@ -8089,3 +8089,14 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   .opp-sum .os-g i:not(#_o){font-size:.6875rem}
   .opp-sum .os-top{font-size:.875rem;line-height:1.5}
 }
+
+/* 📒 Sổ kiểm chứng trang Cơ hội */
+.itk-v{margin:2px 0 10px;font-size:.875rem;line-height:1.55}
+.itk-t{font-size:.8125rem}.itk-t td,.itk-t th{white-space:nowrap;padding-left:6px;padding-right:6px}.itk-t td small{font-size:.6875rem;font-weight:500}
+.itk-h{margin:12px 0 6px;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+.itk-r{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.itk-r li{display:flex;align-items:baseline;gap:6px;padding:6px 10px;border-radius:8px;background:var(--fill-card,var(--sunk));font-size:.8125rem;min-width:0}
+.itk-r li small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.itk-r li>b:last-child{font-variant-numeric:tabular-nums}
+.itk-n,.itk-lab{font-size:.75rem;margin:10px 0 0}
+.os-why{font-size:.75rem;line-height:1.5;margin:4px 0 0}

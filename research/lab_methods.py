@@ -187,7 +187,68 @@ def dowwf(D):
     return _out(D, W)
 
 
-SRC = dict(coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
+def _idset(D, regime=False, top=40, size=0.1, hold=60):
+    """Mẫu hình của trang "Cơ hội hôm nay" (app/analysis/ideas.py – CÙNG hàm detect, không viết lại) trên nến NGÀY: hồi Fibonacci, phá đỉnh/thủng đáy 55 nến,
+    bán/mua quá mức, SMC quét thanh khoản / Order Block. Tín hiệu đóng nến ngày d → vào lệnh giá mở ngày d+1, mỗi lệnh 10% vốn (tối đa 10 lệnh cùng lúc).
+    Thoát theo đúng luật trang: chạm mục tiêu 1 → chốt nửa, dời cắt lỗ về giá vào; chạm mục tiêu 2 hoặc cắt lỗ → đóng; quá 60 ngày → đóng.
+    Khác trang ở 1 điểm: khung ngày chỉ biết giá đóng/mở theo ngày → lệnh thoát ở giá mở hôm SAU ngày chạm (không đúng giá cắt lỗ / mục tiêu).
+    regime=True: chỉ Long khi BTC trên MA200, chỉ Short khi BTC dưới MA200 (gần với lọc "có lợi thế" của trang)."""
+    import os, sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if root not in sys.path: sys.path.insert(0, root)
+    from app.analysis import ideas as IDS
+    nr = getattr(D, "nreal", D.nd); W = np.zeros((D.nd, D.S))
+    use = np.nonzero((D.rank[:nr] < top).any(0))[0]
+    b = D.ix.get("BTCUSDT"); btc = pd.Series(D.C[:nr, b]) if b is not None else None
+    bup = (btc > btc.rolling(200, min_periods=200).mean()).values if btc is not None else np.ones(nr, bool)
+    sigs = []
+    for j in use:
+        ok = np.isfinite(D.C[:nr, j]); i0 = int(np.argmax(ok)) if ok.any() else nr
+        if nr - i0 < 150: continue
+        df = pd.DataFrame({"date": D.dates[i0:nr], "open": D.O[i0:nr, j].astype(float), "high": D.H[i0:nr, j].astype(float), "low": D.L[i0:nr, j].astype(float),
+                           "close": D.C[i0:nr, j].astype(float), "volume": D.Q[i0:nr, j].astype(float)}).ffill()
+        try: got = IDS.detect(df, "d")
+        except Exception: continue  # noqa: BLE001
+        for g in got:
+            i = g["i"] + i0
+            if i + 1 >= D.nd or not (D.rank[min(i + 1, D.nd - 1), j] < top): continue
+            if regime and (bool(bup[i]) != (g["side"] == 1)): continue
+            sigs.append((i, j, g["side"], g["e"], g["s"], g["t1"], g["t2"]))
+    sigs.sort()
+    pos = []      # [j, side, e, stop, t1, t2, size, d_in, hit1]
+    k = 0
+    for d in range(1, D.nd):
+        nxt = []
+        for p in pos:
+            j, sd, e, st, t1, t2, sz, d0, h1 = p
+            W[d, j] += sd * sz
+            hi, lo = D.H[d, j], D.L[d, j]
+            if not (np.isfinite(hi) and np.isfinite(lo)): nxt.append(p); continue
+            if (sd == 1 and lo <= st) or (sd == -1 and hi >= st): continue      # cắt lỗ (hoặc hoà vốn sau khi đã chốt nửa) → đóng từ mai
+            if not h1 and ((sd == 1 and hi >= t1) or (sd == -1 and lo <= t1)): p = [j, sd, e, e, t1, t2, sz / 2, d0, True]
+            if p[8] and ((sd == 1 and hi >= t2) or (sd == -1 and lo <= t2)): continue
+            if d - d0 >= hold: continue
+            nxt.append(p)
+        pos = nxt
+        while k < len(sigs) and sigs[k][0] < d:
+            i, j, sd, e, s0, t1, t2 = sigs[k]; k += 1
+            if i == d - 1 and len(pos) < int(round(1 / size)) and not any(p[0] == j for p in pos):
+                pos.append([j, sd, e, s0, t1, t2, size, d, False])
+    return W
+
+
+def idsetd(D):
+    return _out(D, _idset(D), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội.",
+                note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
+
+
+def idsetdr(D):
+    return _out(D, _idset(D, regime=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội.",
+                note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
+
+
+SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
+           coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
            cct=dict(t="Catching Crypto Trends – Zarattini, Pagani, Barbon", u="https://abarbon.com/papers/catching-crypto-trends"),
            qp=dict(t="Quantpedia – Are There Seasonal Intraday or Overnight Anomalies in Bitcoin?", u="https://quantpedia.com/are-there-seasonal-intraday-or-overnight-anomalies-in-bitcoin/"),
@@ -232,6 +293,12 @@ METHODS = [
     dict(id="seas2123", fn=seas2123, name="BTC khung giờ 04:00–06:00 sáng (giờ VN)", name_en="BTC 21:00–23:00 UTC window", hold="giữ 2 giờ mỗi ngày · chỉ Long", hold_en="holds 2 hours daily · long only",
          desc="Mua BTC lúc 04:00 sáng và bán lúc 06:00 sáng giờ Việt Nam, ngày nào cũng làm. Nghiên cứu cũ (2015–2022) thấy BTC hay tăng ở khung giờ này.",
          desc_en="Buy BTC at 21:00 UTC and sell at 23:00 UTC every day. Older research (2015–2022) found BTC tends to rise in this window.", src=[SRC["qp"]]),
+    dict(id="idsetd", fn=idsetd, name="Mẫu hình trang Cơ hội hôm nay (khung ngày)", name_en="Opportunities-page setups (daily)", hold="giữ vài ngày – vài tuần · Long + Short", hold_en="holds days–weeks · long + short",
+         desc="Đúng các mẫu hình trang Cơ hội hôm nay quét trên nến ngày của 40 coin lớn: hồi về vùng Fibonacci, phá đỉnh / thủng đáy 55 nến có khối lượng, bán / mua quá mức, SMC quét thanh khoản & Order Block. Mỗi tín hiệu 10% vốn (tối đa 10 lệnh), chạm mục tiêu 1 chốt nửa và dời cắt lỗ về giá vào, chạm mục tiêu 2 hoặc cắt lỗ thì đóng.",
+         desc_en="The exact Opportunities-page setups on daily candles of the top 40 coins: Fibonacci pullbacks, 55-bar breakouts with volume, oversold / overbought, SMC liquidity sweeps & order blocks. 10% per signal (max 10), half off at target 1 with stop to entry, rest at target 2 or stop.", src=[SRC["opp"]]),
+    dict(id="idsetdr", fn=idsetdr, name="Mẫu hình trang Cơ hội – chỉ thuận BTC (khung ngày)", name_en="Opportunities-page setups, with the BTC regime only (daily)", hold="giữ vài ngày – vài tuần · Long hoặc Short theo BTC", hold_en="holds days–weeks · long or short with BTC",
+         desc="Như trên nhưng chỉ Long khi BTC trên đường trung bình 200 ngày và chỉ Short khi BTC dưới – gần với lọc \"có lợi thế\" của trang.",
+         desc_en="Same as above but long only when BTC is above its 200-day average and short only below it – close to the page's 'has an edge' filter.", src=[SRC["opp"]]),
     dict(id="macdmt", fn=macdmt, name="BTC: MACD hai khung (ngày + giờ)", name_en="BTC two-timeframe MACD (daily + hourly)", hold="giữ vài giờ · chỉ Long", hold_en="holds hours · long only",
          desc="Chỉ BTC. Khi xu hướng theo nến ngày đang lên và nến giờ vừa bật tăng trở lại (MACD cắt lên) thì mua; giữ chừng nào nến giờ còn xanh, gặp nến giờ đỏ đầu tiên là bán. Bài gốc không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
          desc_en="BTC only. When the daily trend is up and the hourly chart turns up again (MACD cross), buy; hold while hourly candles stay green and sell at the first red one. The source ignores fees – here every entry and exit pays full costs.", src=[SRC["mtf"]]),

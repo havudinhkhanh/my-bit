@@ -357,7 +357,13 @@ def run(notify: bool = False) -> dict:
         idea_list += cur
         d.setdefault("setup_stats", {})[tf] = {st: ideas.stats(book.coin.get((key, tf, st), [])) for st in ideas.NAMES if book.coin.get((key, tf, st))}
     idea_list.sort(key=lambda x: (x["edge"], x["score"] or -99), reverse=True)
-    _w("ideas.json", {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "btc_up": btc_up, "stats": T, "names": ideas.NAMES, "items": idea_list[:200]})
+    try:
+        from .analysis import idtrack
+        track = idtrack.summary(idtrack.load(store.path("ideas_track.json")))      # sổ kiểm chứng (lượt nhanh 15 phút ghi & chấm)
+    except Exception as e:  # noqa: BLE001
+        log.warning("sổ kiểm chứng cơ hội: %s", e)
+        track = None
+    _w("ideas.json", {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "btc_up": btc_up, "stats": T, "names": ideas.NAMES, "items": idea_list[:200], "track": track})
     store.path("ideas_stats.json").write_text(json.dumps(_clean(T)), encoding="utf-8")
     # ----- định giá: so với nhóm (lượt 2)
     peers = cval.peer_stats([{**d["val"], "group": d["row"]["g"]} for d in details.values()])

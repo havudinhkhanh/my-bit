@@ -309,5 +309,6 @@ def current(key: str, tf: str, df: pd.DataFrame, book: Book, btc_up: bool, ctx: 
                     "eta1": exp_t1.strftime("%Y-%m-%dT%H:%M") if exp_t1 is not None else None, "eta2": exp_t2.strftime("%Y-%m-%dT%H:%M") if exp_t2 is not None else None,
                     "d1": P.get("d1"), "d1_lo": P.get("d1_lo"), "d1_hi": P.get("d1_hi"), "d2": P.get("d2"), "bd": bd,
                     "win1": P.get("win1"), "win2": P.get("win2"), "avgR": P.get("avgR"), "n": P.get("n"), "coin": {k: C.get(k) for k in ("n", "win1", "avgR", "d1")},
-                    "conf": conf, "score": _f(score, 1), "notes": notes, "htf": hb, "htf_avgR": Ph.get("avgR"), "htf_n": Ph.get("n"), "htf_win1": Ph.get("win1"), "at": last.strftime("%Y-%m-%dT%H:%M"), "mfb": P.get("mf_bucket")})
+                    "conf": conf, "score": _f(score, 1), "notes": notes, "htf": hb, "htf_avgR": Ph.get("avgR"), "htf_n": Ph.get("n"), "htf_win1": Ph.get("win1"), "at": last.strftime("%Y-%m-%dT%H:%M"), "mfb": P.get("mf_bucket"),
+                    "sat": pd.Timestamp(df["date"].iloc[g["i"]]).strftime("%Y-%m-%dT%H:%M")})      # nến xuất hiện tín hiệu (sổ kiểm chứng: 1 tín hiệu = 1 lần ghi)
     return out

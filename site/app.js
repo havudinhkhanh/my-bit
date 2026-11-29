@@ -5068,6 +5068,24 @@ function hookTick() {
   });
 }
 
+// 📒 SỔ KIỂM CHỨNG trang Cơ hội (app/analysis/idtrack.py): kết quả THẬT các cơ hội trang đã đưa ra, chấm bằng nến sau lúc gợi ý – đặt cạnh số lịch sử
+const ideaBasis = (x, TK) => { const t = TK?.setup?.[x.setup]; return t && t.n >= 20 ? `thực tế ${nf(t.win1, 0)}% · ${nf(t.avgR, 2)}R · ${t.n} lệnh` : `lịch sử ${nf(x.win1, 0)}% · ${nf(x.avgR, 2)}R`; };
+function ideaTrackHtml(TK) {
+  const lab = `<p class="faint itk-lab">Các mẫu hình khung ngày cũng đang chạy trong <a href="#/bot/scalp" data-itklab>Phòng thử nghiệm của bot</a> (sàn thử, cả giai đoạn có lời mới mở được tiền thật).</p>`;
+  if (!TK) return `<section class="panel itk"><div class="ph"><h2>📒 Sổ kiểm chứng</h2></div><p class="muted">Bắt đầu ghi từ lượt quét tới: mỗi cơ hội trang đưa ra được lưu lại và chấm bằng nến thật sau đó (chạm mục tiêu / cắt lỗ / hết 60 nến).</p>${lab}</section>`;
+  const A = TK.all || {}, since = TK.since ? fmtD(String(TK.since).slice(0, 10)) : "";
+  const row = (t, x) => (x && x.n ? `<tr><td class="l">${t} <small class="faint">${x.n}</small></td><td>${nf(x.win1, 0)}% <small class="faint">/ ${isNum(x.hW) ? nf(x.hW, 0) + "%" : "—"}</small></td><td class="${cls(x.avgR)}">${nf(x.avgR, 2)}R <small class="faint">/ ${isNum(x.hR) ? nf(x.hR, 2) + "R" : "—"}</small></td><td class="${cls(x.sumR)}">${nf(x.sumR, 1)}R</td></tr>` : "");
+  const tb = `<div class="tw"><table class="itk-t"><thead><tr><th class="l">Nhóm <small>· lệnh</small></th><th>Chạm MT1</th><th>Lãi TB</th><th>Cộng</th></tr></thead><tbody>
+    ${row("Tất cả", A)}${row("Khung ngày", TK.tf?.d)}${row("Khung 4h", TK.tf?.h4)}${row("Có lợi thế", TK.edge?.y)}${row("Không lợi thế", TK.edge?.n)}</tbody></table></div><p class="faint itk-n">Số lớn = kết quả thật · <small>số nhỏ</small> = lịch sử hứa cho đúng các lệnh đó.</p>`;
+  const vd = !A.n ? `Chưa có lệnh nào chấm xong – lệnh 4 giờ có kết quả sau vài giờ tới ~10 ngày, lệnh ngày sau vài ngày tới ~2 tháng. Đang theo dõi <b>${TK.open || 0}</b> lệnh.`
+    : A.n < 30 ? `Mới <b>${A.n}</b> lệnh chấm xong – còn quá ít để kết luận (cần ≥ 30). Đang theo dõi thêm <b>${TK.open || 0}</b> lệnh.`
+    : `Thực tế lãi TB <b class="${cls(A.avgR)}">${nf(A.avgR, 2)}R</b>/lệnh so với lịch sử hứa <b>${isNum(A.hR) ? nf(A.hR, 2) + "R" : "—"}</b> – ${isNum(A.hR) ? (A.avgR >= A.hR * 0.7 ? "đang <b>khớp</b> với số lịch sử" : A.avgR > 0 ? "<b>kém hơn</b> lịch sử nhưng vẫn dương" : "<b>âm</b> – số lịch sử đang không đúng với thị trường gần đây") : ""}.`;
+  const rc = (TK.recent || []).slice(0, 8).map((r) => `<li><b>${esc(r.k)}</b> <span class="${r.side === 1 ? "up" : "down"}">${r.side === 1 ? "Long" : "Short"}</span> <small class="faint">${esc(IDEA_NAMES[r.setup] || r.setup)} · ${r.tf === "d" ? "ngày" : "4h"}</small><b class="${cls(r.R)}">${r.R > 0 ? "+" : ""}${nf(r.R, 2)}R</b></li>`).join("");
+  return `<section class="panel itk"><div class="ph"><h2>📒 Sổ kiểm chứng</h2><span class="meta">kết quả thật các cơ hội đã gợi ý · ${since ? `từ ${since} · ` : ""}${A.n || 0} lệnh đã chấm · ${TK.open || 0} đang theo dõi</span></div>
+    <p class="itk-v">${vd}</p>${A.n ? tb : ""}${rc ? `<h4 class="itk-h">Vừa chấm xong</h4><ul class="itk-r">${rc}</ul>` : ""}
+    <p class="faint itk-n">Mỗi cơ hội lưu đúng giá vào / cắt lỗ / mục tiêu lúc trang hiện, chấm bằng nến thật sau đó theo cùng luật với thống kê lịch sử (chạm mục tiêu 1 → chốt nửa, dời cắt lỗ về giá vào; hết 60 nến → đóng theo giá), đã trừ phí. Dữ kiện, không phải lời khuyên.</p>${lab}</section>`;
+}
+document.addEventListener("click", (e) => { if (e.target.closest?.("[data-itklab]")) { window.__scTab = "pm"; lsSet("sctab", "pm"); } });      // tới đúng tab Phương pháp (Phòng thử nghiệm)
 async function viewIdeas() {
   const [I, M, S, P] = await Promise.all([load("data/ideas.json"), tryLoad("data/market.json"), sectorsData(), tryLoad("data/pairs.json"), coins(), loadSettings(), pfLoad().catch(() => null)]);
   IDEA_NAMES = { ...IDEA_NAMES, ...(I.names || {}) };
@@ -5077,6 +5095,7 @@ async function viewIdeas() {
   const F = { tf: "", edge: true, g: "", sort: "ev", lane: "", view: "card", ...lsGet("ifilter2", {}) };
   const groups = [...new Set(all.map((x) => BYK[x.k]?.g).filter(Boolean))].sort();
   const st = I.stats || {}, reg = I.btc_up ? "up" : "down";
+  const BU = fromLive && L0.btc_up != null ? !!L0.btc_up : !!I.btc_up, TK = (fromLive && L0.track) || I.track || L0?.track || null;      // BTC trên MA200? · 📒 sổ kiểm chứng (kết quả thật)
   const sTab = ["d", "h4"].map((tf) => Object.entries(st[tf] || {}).filter(([k]) => k !== "_all").map(([k, v]) => { const x = v[reg] || v.all || {}; return `<tr><td class="l">${TFV[tf]}</td><td class="l">${esc(IDEA_NAMES[k] || k)}</td><td>${nf(x.n, 0)}</td><td>${isNum(x.win1) ? nf(x.win1, 0) + "%" : "—"}</td><td class="${cls(x.avgR)}">${isNum(x.avgR) ? nf(x.avgR, 2) + "R" : "—"}</td><td class="${cls(x.avgR_2y)}">${isNum(x.avgR_2y) ? nf(x.avgR_2y, 2) + "R" : "—"}</td><td>${isNum(x.d1) ? durTxt(x.d1, tf === "d" ? 1 : 1 / 6) : "—"}</td></tr>`; }).join("")).join("");
   const light = M?.light || {};
   // chiến lược khác
@@ -5094,6 +5113,7 @@ async function viewIdeas() {
     <section class="panel hero light-${light.color || ""}"><div class="opp-sum" id="oSum"></div></section>
     <div id="oHook"></div>
     <section class="panel"><div class="ph"><h2>🗺️ Bản đồ cơ hội – chọn nhanh lệnh đáng làm</h2><span class="meta">góc trên-phải = xác suất cao và lời nhiều</span></div><div class="omap-w"><div id="oMap"></div><div id="oTop" class="otop"></div></div></section>
+    ${ideaTrackHtml(TK)}
     <div class="filters"><div class="field"><label>Kiểu đánh</label><select id="iT"><option value="">Swing + lướt</option><option value="d" ${F.tf === "d" ? "selected" : ""}>Swing – khung ngày (giữ vài ngày–tuần)</option><option value="h4" ${F.tf === "h4" ? "selected" : ""}>Lướt – khung 4h (giữ vài giờ–ngày)</option></select></div>
       <div class="field"><label>Nhóm ngành</label><select id="iG"><option value="">Tất cả</option>${groups.map((g) => `<option ${F.g === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></div>
       <div class="field"><label>Xếp theo</label><select id="iO"><option value="ev" ${F.sort === "ev" ? "selected" : ""}>Kỳ vọng lãi</option><option value="win" ${F.sort === "win" ? "selected" : ""}>Xác suất chạm MT1</option><option value="near" ${F.sort === "near" ? "selected" : ""}>Gần điểm vào nhất</option></select></div>
@@ -5150,7 +5170,8 @@ async function viewIdeas() {
     const tick = () => {
       if (!$("#lanes")) { oppClose(); return; }
       if (document.hidden) return;
-      const cnt = { go: 0, wait: 0, chase: 0 }, top = [];
+      const cnt = { go: 0, wait: 0, chase: 0 }, top = [], held = new Set();
+      try { if (LVS?.d) { const LI = lvwItems(LVS.d); [...LI.live, ...LI.paper].forEach((y) => held.add(y.sym)); } } catch (e) { /* bỏ qua */ }
       $$("#lanes [data-oi], #oTop [data-oi]").forEach((el) => {
         const x = xs[+el.dataset.oi], r = BYK[x.k] || {}, p = px0[x.k] ?? r.p; if (!x) return;
         const inList = !!el.closest("#lanes");
@@ -5160,14 +5181,14 @@ async function viewIdeas() {
         const pe = $("[data-p]", el), t2 = px(p); if (pe && pe.textContent !== t2) { pe.classList.toggle("up", p > (pe._v || p)); pe.classList.toggle("down", p < (pe._v || p)); pe.textContent = t2; pe._v = p; oppPm(el, p); }
         const re = $("[data-r]", el), t3 = pct(r.r1, 1); if (re && re.textContent !== t3) { re.textContent = t3; re.className = cls(r.r1); }
         if (S.k in cnt) cnt[S.k]++;
-        if (S.k === "go") top.push([x, S]);
+        if (S.k === "go" && x.edge && (x.side === "long") === BU && !held.has(x.k)) top.push([x, S]);      // "Nên làm ngay": có lợi thế + thuận BTC + không trùng mã bot đang giữ
       });
       const nL = xs.filter((x) => laneOf(x) === "spot").length, nF = xs.filter((x) => laneOf(x) === "flong").length, nS = xs.filter((x) => laneOf(x) === "fshort").length;
       top.sort((a, b) => (b[0].avgR || 0) - (a[0].avgR || 0));
       { const sk = new Set(); for (let j = top.length - 1; j >= 0; j--) { } top.splice(0, top.length, ...top.filter(([x]) => (sk.has(x.k) ? false : sk.add(x.k)))); }
       const sumH = `<div class="os-g"><div><i>Đèn thị trường</i><b>${LIGHT_VI[light.color] || "—"}</b><small>${esc(light.text || "")}</small></div><div><i>BTC</i><b>${I.btc_up ? "trên MA200" : "dưới MA200"}</b><small>${I.btc_up ? "ưu tiên Long" : "ưu tiên phòng thủ / Short"}</small></div>
         <div><i>Mua spot</i><b class="up">${nL}</b></div><div><i>Long futures</i><b class="brand">${nF}</b></div><div><i>Short futures</i><b class="down">${nS}</b></div><div><i>Vào được ngay</i><b class="up">${cnt.go}</b><small>${cnt.chase} đã chạy xa · đừng đuổi</small></div></div>
-        ${top.length ? `<p class="os-top">👉 <b>Nên làm ngay:</b> ${top.slice(0, 3).map(([x]) => `<a href="#/plan/${enc(x.k)}" data-pl="${x.tf}|${x.side}"><b class="${x.side === "long" ? "up" : "down"}">${laneOf(x) === "spot" ? "Mua spot" : x.side === "long" ? "Long" : "Short"} ${esc(x.k)}</b></a> <small>(${nf(x.win1, 0)}% · ${nf(x.avgR, 2)}R)</small>`).join(" · ")}</p>` : `<p class="os-top">Chưa có lệnh nào ở trạng thái vào được ngay – đặt lệnh chờ theo các thẻ bên dưới hoặc đứng ngoài.</p>`}`;
+        ${top.length ? `<p class="os-top">👉 <b>Nên làm ngay:</b> ${top.slice(0, 3).map(([x]) => `<a href="#/plan/${enc(x.k)}" data-pl="${x.tf}|${x.side}"><b class="${x.side === "long" ? "up" : "down"}">${laneOf(x) === "spot" ? "Mua spot" : x.side === "long" ? "Long" : "Short"} ${esc(x.k)}</b></a> <small>(${ideaBasis(x, TK)})</small>`).join(" · ")}</p><p class="os-why faint">Chỉ lệnh <b>có lợi thế</b> · <b>thuận BTC</b> (${BU ? "trên" : "dưới"} MA200 → ${BU ? "Long" : "Short"}) · không trùng mã bot đang giữ · giá đang ở điểm vào. Số trong ngoặc: <b>thực tế</b> = kết quả thật các lần trang gợi ý cùng mẫu hình (sổ kiểm chứng, khi đủ ≥ 20 lệnh) · <b>lịch sử</b> = thống kê quá khứ.</p>` : `<p class="os-top">Chưa có lệnh nào đạt đủ: <b>vào được ngay</b> · <b>có lợi thế</b> · <b>thuận BTC</b> (${BU ? "Long" : "Short"}) · không trùng bot – đứng ngoài cũng là một quyết định.</p>`}`;
       const oS = $("#oSum"); if (oS && oS._h !== sumH) { oS._h = sumH; oS.innerHTML = sumH;
       $$("#oSum [data-pl]").forEach((a) => a.onclick = () => { const [tf, sd] = a.dataset.pl.split("|"); lsSet("pltf", tf); lsSet("plside", sd); }); }
     };

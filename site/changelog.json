@@ -10,6 +10,35 @@
    "it": [
     {
      "c": "new",
+     "a": "res",
+     "hi": 1,
+     "go": "#/ideas",
+     "t": "Sổ kiểm chứng trên trang Cơ hội hôm nay",
+     "te": "Track record on Today's opportunities",
+     "d": "Mỗi cơ hội trang đưa ra giờ được lưu đúng giá vào, cắt lỗ, mục tiêu lúc hiện và chấm bằng nến thật sau đó (cùng luật với thống kê lịch sử). Trang so kết quả thật với số lịch sử hứa, theo khung và theo có/không lợi thế.",
+     "de": "Every opportunity the page shows is now recorded with its entry, stop and targets, then scored on the real candles that follow (same rules as the historical stats). The page compares real results with what history promised, by timeframe and by edge."
+    },
+    {
+     "c": "new",
+     "a": "bot",
+     "f": "backtest",
+     "go": "#/bot/scalp",
+     "t": "Mẫu hình Cơ hội hôm nay vào Phòng thử nghiệm",
+     "te": "Opportunity setups added to the Lab",
+     "d": "2 phương pháp mới chạy đúng mẫu hình và luật thoát khung ngày của trang Cơ hội (có và không lọc xu hướng BTC). Có công tắc sàn thử; tiền thật chỉ mở khi kiểm chứng cả giai đoạn có lời.",
+     "de": "2 new methods run the Opportunities page's daily setups and exit rules (with and without the BTC trend filter). Paper switch available; real money only unlocks if the full-period test is profitable."
+    },
+    {
+     "c": "imp",
+     "a": "res",
+     "go": "#/ideas",
+     "t": "\"Nên làm ngay\" chặt hơn, ghi rõ căn cứ",
+     "te": "Stricter \"Act now\" picks with their basis",
+     "d": "Chỉ chọn cơ hội có lợi thế, cùng chiều xu hướng BTC và không trùng coin bot đang giữ. Mỗi gợi ý ghi rõ dựa trên kết quả thật (khi đủ 20 lệnh) hay số lịch sử.",
+     "de": "Only picks setups with an edge, aligned with the BTC trend and not already held by the bot. Each pick says whether it rests on real results (20+ trades) or historical stats."
+    },
+    {
+     "c": "new",
      "a": "bot",
      "hi": 1,
      "t": "🧩 Lời/lỗ đến từ đâu: biểu đồ chồng 🤖 bot · ✋ lệnh tay",
