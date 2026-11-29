@@ -7980,3 +7980,23 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   /* đường dẫn đã gộp → không còn hàng nền đặc che khe giữa thanh trên và thanh tab đang dính: thanh tab tự phủ nền lên khe đó (lớp sau, không đổi bố cục) */
   html.cr-mg #app .sc-tbar.stuck{box-shadow:0 8px 24px -6px rgba(15,23,42,.16),0 0 0 .5px color-mix(in srgb,var(--ink) 7%,transparent),0 -14px 0 8px var(--bg)!important}
 }
+/* 📌 điện thoại: viên lệnh trực tiếp GHIM gộp vào thanh trên cùng (app.js lvwPlace / lvwPinned) – nằm ngay trước nút tìm, cao & bo như nút,
+   chỉ còn: chấm trạng thái · biểu tượng sàn (thật / thử) · số lệnh · lời/lỗ đang mở. Chữ "Thật", "đang mở", nút thu nhỏ ẩn đi cho gọn */
+@media (max-width:979px){
+  html.has-toplv .toplv{display:block;flex:none;height:34px;margin-left:auto}
+  html.has-toplv .top-in>.upd{display:none!important}
+  .lvw.lvw-pin:not(.drag) .lvw-pill{height:34px!important;padding:0 10px 0 9px!important;gap:6px!important;border-radius:10px!important;border:0!important;
+    background:var(--surface)!important;color:var(--ink-2);box-shadow:0 1px 2px rgba(15,23,42,.08),0 0 0 .5px color-mix(in srgb,var(--ink) 9%,transparent)!important;font-size:.8125rem}
+  :root[data-theme="dark"] .lvw.lvw-pin:not(.drag) .lvw-pill{background:var(--sunk)!important;box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 12%,transparent)!important}
+  .lvw.lvw-pin .lvw-n,.lvw.lvw-pin .lvw-min,.lvw.lvw-pin .lvw-nt,.lvw.lvw-pin .lvw-day small,.lvw.lvw-pin .lvw-sub,.lvw.lvw-pin .lvw-tk,.lvw.lvw-pin [data-lvw-m="dot"]{display:none!important}
+  .lvw.lvw-pin .lvw-pi{gap:5px!important}
+  .lvw.lvw-pin .lvw-c svg,.lvw.lvw-pin .lvw-c .mi{display:none}
+  .lvw.lvw-pin .lvw-c{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--sel);color:var(--sel-ink);font-size:.6875rem;font-weight:650;line-height:1}
+  html.tct-np .top-ct .tct-t::before{display:none!important}
+  .lvw.lvw-pin .lvw-pi>b{font-size:0!important;line-height:0;display:inline-flex}
+  .lvw.lvw-pin .lvw-pi>b .eic{width:15px;height:15px;margin:0}
+  .lvw.lvw-pin .lvw-day{font-weight:650;font-variant-numeric:tabular-nums}
+}
+
+/* 🔔 thông báo trong app: vuốt lên để tắt – trình duyệt không được coi cú vuốt trên thẻ là cuộn trang (iPhone hay cướp cử chỉ → vuốt không ăn) */
+.nb-c{touch-action:none;overscroll-behavior:contain}

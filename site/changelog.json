@@ -82,6 +82,22 @@
      "te": "Phone: on scroll the breadcrumb merges into the top bar – one row less",
      "d": "Thanh trên hiện \"Nhóm › Trang ⌄\" kèm trạng thái, hàng \"Bot › Bot Phản Xạ ‹ ›\" ẩn đi nên không còn lặp tên trang; thanh tab dính sát lên. Chạm tên trang để chuyển sang trang khác cùng nhóm; lên đầu trang thì hàng đường dẫn hiện lại. Chữ tên trang nhỏ, mảnh hơn; khe giữa thanh trên và thanh tab được phủ nền, nội dung không lòi ra.",
      "de": "The top bar shows \"Group › Page ⌄\" with the status and the breadcrumb row hides, so the page name no longer repeats; the tab bar sticks right below. Tap the page name to switch pages in the group; the breadcrumb returns at the top. Smaller, lighter page title; the gap between the top bar and the tab bar is filled so content no longer shows through."
+    },
+    {
+     "c": "imp",
+     "a": "live",
+     "t": "Điện thoại: viên lệnh trực tiếp ghim gộp vào thanh trên cùng",
+     "te": "Phone: the pinned live-trades pill sits in the top bar",
+     "d": "Bấm 📌 trong thẻ lệnh, kéo viên thả lên thanh trên, hoặc để viên ở mép trên → viên nằm gọn cạnh nút tìm, cao bằng nút: chấm trạng thái · sàn thật/thử · số lệnh · lời/lỗ đang mở. Bấm để mở thẻ tràn ngang xuống dưới; kéo ra ngoài để bỏ ghim. Khi chật, thanh trên chỉ giữ tên trang.",
+     "de": "Tap 📌 in the card, drop the pill onto the top bar, or park it on the top edge → it sits next to search at button height: status dot · live/paper · trade count · open P&L. Tap to open the card below; drag out to unpin."
+    },
+    {
+     "c": "fix",
+     "a": "notif",
+     "t": "Vuốt lên để tắt thông báo trong app hoạt động lại trên iPhone",
+     "te": "Swipe up to dismiss in-app notifications works on iPhone again",
+     "d": "Safari hay coi cú vuốt trên thẻ thông báo là cuộn trang rồi huỷ cử chỉ, nên vuốt không tắt được. Giờ thẻ giữ trọn cú vuốt.",
+     "de": "Safari used to treat the swipe as a page scroll and cancel it; the card now keeps the gesture."
     }
    ]
   },

@@ -8420,12 +8420,15 @@ function ntBanner(list) {
   // vuốt: xuống = mở rộng (thẻ giãn theo ngón tay), lên = ẩn
   let y0 = null, dy = 0, moved = false;
   card.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; dy = 0; moved = false; clearTimeout(tm); card.style.transition = "none"; box.classList.remove("gl"); }, { passive: true });
-  card.addEventListener("touchmove", (e) => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (Math.abs(dy) > 6) moved = true; if (!moved) return; if (e.cancelable) e.preventDefault();
+  // iPhone: chặn trang cuộn NGAY từ lần dịch đầu tiên (trước chỉ chặn sau 6px → Safari đã kịp nhận là cuộn trang, gửi "touchcancel" thay vì "touchend"
+  //   → vuốt lên không tắt được thông báo – Jason 29/11). Thêm touch-action:none ở CSS + xử lý cả touchcancel như thả tay.
+  card.addEventListener("touchmove", (e) => { if (y0 == null) return; if (e.cancelable) e.preventDefault(); dy = e.touches[0].clientY - y0; if (Math.abs(dy) > 6) moved = true; if (!moved) return;
     box.classList.add("drag"); card.style.transform = dy < 0 ? `translateY(${dy}px)` : `translateY(${(open ? 0.15 : 0.35) * dy * (1 - Math.min(0.6, dy / 600))}px)`; if (!open) box.style.setProperty("--pull", Math.min(1, Math.max(0, dy) / 50).toFixed(3)); }, { passive: false });
-  card.addEventListener("touchend", () => { if (y0 == null) return; y0 = null; card.style.transition = ""; card.style.transform = ""; box.classList.remove("drag"); box.style.removeProperty("--pull"); setTimeout(() => { if (!gone) box.classList.add("gl"); }, 360);
+  const tEnd = () => { if (y0 == null) return; y0 = null; card.style.transition = ""; card.style.transform = ""; box.classList.remove("drag"); box.style.removeProperty("--pull"); setTimeout(() => { if (!gone) box.classList.add("gl"); }, 360);
     if (!moved) { arm(); return; }
     const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; card.addEventListener("click", eat, { capture: true, once: true }); setTimeout(() => card.removeEventListener("click", eat, { capture: true }), 350);
-    if (dy < -28) out(); else if (dy > 36 && !open) setOpen(true); else if (dy < -10 && open) setOpen(false); else arm(); }, { passive: true });
+    if (dy < -28) out(); else if (dy > 36 && !open) setOpen(true); else if (dy < -10 && open) setOpen(false); else arm(); };
+  card.addEventListener("touchend", tEnd, { passive: true }); card.addEventListener("touchcancel", tEnd, { passive: true });
   arm(mob ? 7000 : 8000);
 }
 // ---- thông báo đẩy
@@ -9113,13 +9116,16 @@ function lvwBounds() {
 function lvwPlace(el, anim = true) {
   const pill = el.querySelector(".lvw-pill"); if (!pill) return;
   const K = lvwBounds(), mob = MOB.matches, P = LVW.pos || (mob ? { e: "r", f: 0.72 } : { e: "r", f: 0.97 }), dot = (LVW.eff || LVW.mode) === "dot";
-  const w = pill.offsetWidth, h = pill.offsetHeight, f = Math.max(0, Math.min(1, isNum(P.f) ? P.f : 0.5));
   // 📌 GHIM lên thanh trên cùng (máy tính): viên nằm trong ô chừa sẵn trên thanh đầu trang, thẻ mở xuống dưới
-  const slot = document.getElementById("topLv"), pinOn = LVW.pin && !mob && RAILQ0();
+  // 📱 điện thoại (Jason 29/11/2026): viên GHIM (nút ghim, thả lên thanh trên, hoặc đang đậu ở mép trên) → gộp vào thanh trên cùng, cạnh nút tìm:
+  //    dạng viên gọn cao bằng nút, chỉ còn chấm · biểu tượng sàn · số lệnh · lời/lỗ; bấm = thẻ mở xuống tràn ngang
+  const slot = document.getElementById("topLv"), pinOn = lvwPinned() && (RAILQ0() || mob);
   el.classList.toggle("lvw-pin", !!pinOn); document.documentElement.classList.toggle("has-toplv", !!pinOn);
+  const w = pill.offsetWidth, h = pill.offsetHeight, f = Math.max(0, Math.min(1, isNum(P.f) ? P.f : 0.5));      // đo SAU khi đổi lớp ghim (viên ghim gọn hơn) – trước đo trước → ô chừa rộng theo viên to, đẩy nút ra ngoài màn hình
   if (slot) slot.style.width = pinOn ? w + "px" : "";
-  if (pinOn && slot) { const r = slot.getBoundingClientRect(), x = Math.round(r.left), y = Math.round(r.top + (r.height - h) / 2), cw = Math.min(360, K.W - 24), cl = Math.max(12 - x, Math.min(K.W - 12 - cw - x, x + w / 2 < K.W / 2 ? 0 : w - cw));
-    el.style.setProperty("--lvw-mh", `${Math.max(200, Math.min(560, K.H - (y + h) - 16))}px`); el.style.setProperty("--lvw-cx", `${cl}px`); el.style.setProperty("--lvw-cw", `${cw}px`);
+  if (pinOn && slot) { if (mob) { tctW(); el.classList.remove("lvw-mfull"); document.body.classList.remove("lvw-mf"); }
+    const r = slot.getBoundingClientRect(), x = Math.round(r.left), y = Math.round(r.top + (r.height - h) / 2), cw = mob ? K.W - 16 : Math.min(360, K.W - 24), cl = mob ? 8 - x : Math.max(12 - x, Math.min(K.W - 12 - cw - x, x + w / 2 < K.W / 2 ? 0 : w - cw));
+    el.style.setProperty("--lvw-mh", `${mob ? Math.max(200, K.B - (y + h) - 14) : Math.max(200, Math.min(560, K.H - (y + h) - 16))}px`); el.style.setProperty("--lvw-cx", `${cl}px`); el.style.setProperty("--lvw-cw", `${cw}px`);
     ["e-l", "e-r", "e-t", "e-b"].forEach((c) => el.classList.toggle(c, c === "e-t")); el.classList.remove("lvw-upw"); el.classList.toggle("lvw-al", x + w / 2 < K.W / 2);
     el.classList.toggle("noanim", !anim); el.style.transform = `translate(${x}px,${y}px)`; el.__xy = [x, y]; if (!anim) requestAnimationFrame(() => el.classList.remove("noanim")); return; }
   let x, y;
@@ -9146,6 +9152,8 @@ function lvwPlace(el, anim = true) {
   if (!anim) requestAnimationFrame(() => el.classList.remove("noanim"));
 }
 const RAILQ0 = () => matchMedia("(min-width:980px)").matches;
+// viên lệnh đang ghim? máy tính: nút ghim / thả lên thanh trên · điện thoại: thêm trường hợp viên đậu ở mép trên (trước nằm đè hàng đường dẫn)
+const lvwPinned = () => !!LVW.pin || (MOB.matches && LVW.pos?.e === "t");
 // thanh tab dính (Bot Phản Xạ…) khi ĐANG DÍNH → lớp .stuck: nền che kín khoảng hở phía trên & 2 bên (nội dung cuộn qua không lộ ra) – chỉ đổi lớp khi đổi trạng thái
 { let q = 0; const chk = () => { q = 0; let any = false; for (const b of document.querySelectorAll("#app .sc-tbar")) { const top = parseFloat(getComputedStyle(b).top) || 0, r = b.getBoundingClientRect(), st = r.top <= top + 0.5 && scrollY > 0;
     if (!b.__seen) { b.__seen = 1; if (st) { b.classList.add("stk-now"); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("stk-now"))); } }      // thanh vừa vẽ lại (đổi tab con) mà đang dính → dính ngay, không diễn hoạt cảnh "thẻ giãn ra" (trông như thanh bị rời)
@@ -9195,13 +9203,16 @@ function tctSet(on) {
   tctMerge(on);
   if (on === TCT.on) return; TCT.on = on; R.classList.toggle("tct-on", on); el.setAttribute("aria-hidden", String(!on)); el.tabIndex = on ? 0 : -1;
 }
+// bề rộng tên trang trên thanh trên: không lấn lên nút tìm / chuông / ảnh / viên lệnh ghim (trước: cố định 100% − 170px → màn 360px có 5 nút bị đè)
+function tctW() { const ti = document.querySelector(".top-in"), el = document.getElementById("topCt"); if (!ti || !el) return; const L = ti.getBoundingClientRect().left + 12; let R = ti.getBoundingClientRect().right;
+  for (const b of ti.querySelectorAll(":scope > .iconbtn, :scope > .ticker, :scope > .search, :scope > .toplv, :scope > button:not(.top-ct)")) { const r = b.getBoundingClientRect(); if (r.width && r.left > L + 40) R = Math.min(R, r.left); }
+  const v = Math.max(80, Math.round(R - L - 10)) + "px"; if (el.style.maxWidth !== v) el.style.maxWidth = v;
+  const np = parseFloat(v) < 175, H = document.documentElement; if (H.classList.contains("tct-np") !== np) H.classList.toggle("tct-np", np); }      // chật (viên lệnh ghim) → bỏ "Nhóm ›", giữ tên trang
 function tctBind() {
   TCT.io?.disconnect(); TCT.h = null; const h = document.querySelector("#app .ph h1");
   if (!h || RAILQ0()) { tctSet(false); return; } TCT.h = h;
   const hb = document.querySelector("header.top")?.getBoundingClientRect().bottom || 56;
-  { const ti = document.querySelector(".top-in"), el = document.getElementById("topCt"); if (ti && el) { const L = ti.getBoundingClientRect().left + 12; let R = ti.getBoundingClientRect().right;
-      for (const b of ti.querySelectorAll(":scope > .iconbtn, :scope > .ticker, :scope > .search, :scope > button:not(.top-ct)")) { const r = b.getBoundingClientRect(); if (r.width && r.left > L + 40) R = Math.min(R, r.left); }
-      el.style.maxWidth = Math.max(80, Math.round(R - L - 10)) + "px"; } }      // không lấn lên nút tìm / chuông / ảnh (trước: cố định 100% − 170px → màn 360px có 5 nút bị đè)
+  tctW();
   TCT.io = new IntersectionObserver(([e]) => tctSet(!e.isIntersecting && e.boundingClientRect.top < hb), { rootMargin: `-${Math.round(hb)}px 0px 0px 0px` });
   TCT.io.observe(h);
 }
@@ -9240,7 +9251,7 @@ function topFit() {
 addEventListener("resize", () => { clearTimeout(topFit._t); topFit._t = setTimeout(topFit, 120); });
 // dải trạng thái bot / viên ghim đổi bề rộng (số liệu mới, chip hiện / ẩn) → co lại ngay trong khung hình kế tiếp, không để thanh trên tràn ngang thoáng qua
 if (window.ResizeObserver) { const ro = new ResizeObserver(() => { cancelAnimationFrame(topFit._r); topFit._r = requestAnimationFrame(topFit); }); ["topSt", "topLv"].forEach((id) => { const n = document.getElementById(id); if (n) ro.observe(n); }); }
-function lvwPin(on) { setTimeout(topFit, 60); LVW.pin = !!on; lsSet("lvwpin", LVW.pin); if (on && LVW.mode === "dot") { LVW.mode = LVW.rest = "mini"; lsSet("lvwmode", "mini"); lsSet("lvwrest", "mini"); } const el = document.getElementById("lvw"); if (el) { lvsDraw(); lvwPlace(el); } try { toast(on ? bi("Đã ghim lên thanh trên cùng – kéo viên ra ngoài để bỏ ghim", "Pinned to the top bar – drag it out to unpin") : bi("Đã bỏ ghim", "Unpinned")); } catch (e) { /* bỏ qua */ } }
+function lvwPin(on) { setTimeout(topFit, 60); LVW.pin = !!on; lsSet("lvwpin", LVW.pin); if (!on && MOB.matches && LVW.pos?.e === "t") { LVW.pos = { e: "r", f: 0.72 }; lsSet("lvwpos", LVW.pos); } if (on && LVW.mode === "dot") { LVW.mode = LVW.rest = "mini"; lsSet("lvwmode", "mini"); lsSet("lvwrest", "mini"); } const el = document.getElementById("lvw"); if (el) { lvsDraw(); lvwPlace(el); } try { toast(on ? bi("Đã ghim lên thanh trên cùng – kéo viên ra ngoài để bỏ ghim", "Pinned to the top bar – drag it out to unpin") : bi("Đã bỏ ghim", "Unpinned")); } catch (e) { /* bỏ qua */ } }
 function lvwMode(m) {
   if (m === LVW.mode) return; const el = document.getElementById("lvw"); LVW.mode = m; lsSet("lvwmode", m); if (m !== "full") { LVW.rest = m; lsSet("lvwrest", m); }
   if (!el) return; lvsDraw(); el.classList.remove("lvw-pop"); void el.offsetWidth; el.classList.add("lvw-pop");
@@ -9278,7 +9289,7 @@ function lvsDraw() {
       const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); if (raf) cancelAnimationFrame(raf); if (!moved) return;
         el.__drag = true; setTimeout(() => (el.__drag = false), 80); el.classList.remove("drag");
         const hb = document.querySelector("header.top")?.getBoundingClientRect();
-        if (!MOB.matches && RAILQ0() && hb && ly < hb.bottom + 6) { lvwPin(true); return; }      // thả lên thanh trên cùng = ghim
+        if ((RAILQ0() || MOB.matches) && hb && ly < hb.bottom + 6) { if (MOB.matches) { LVW.pos = { e: "t", f: 1 }; lsSet("lvwpos", LVW.pos); } lvwPin(true); return; }      // thả lên thanh trên cùng = ghim
         if (LVW.pin) LVW.pin = false, lsSet("lvwpin", false);      // kéo viên đang ghim ra ngoài = bỏ ghim, đặt ở chỗ vừa thả
         const K = lvwBounds(), cx = x0 + lx - px0 + pw / 2, cy = y0 + ly - py0 + ph / 2;
         const d = { l: cx - K.L, r: K.R - cx, t: (cy - K.T) * 1.6, b: (K.B - cy) * 1.6 };      // ưu tiên mép trái/phải (đỡ che nội dung trên/dưới)
@@ -9331,7 +9342,7 @@ function lvsDraw() {
   LVW.sig = sig;
   const P = lvwParts(D), set = (sel, k, html) => { if (LVW.h[k] === html) return; LVW.h[k] = html; const n = el.querySelector(sel); if (!n) return; if (k === "body") { const y = n.scrollTop; n.innerHTML = html; n.scrollTop = y; } else n.innerHTML = html; };
   // 📱 điện thoại / máy tính bảng: không có lệnh mở hay chờ → viên tự thu thành chấm dính mép (không che nội dung); có lệnh → hiện lại viên đầy đủ
-  LVW.eff = LVW.mode === "mini" && !RAILQ0() && P.st !== "hot" && !P.any ? "dot" : LVW.mode; el.classList.toggle("lvw-auto", LVW.eff !== LVW.mode);
+  LVW.eff = LVW.mode === "mini" && !RAILQ0() && !lvwPinned() && P.st !== "hot" && !P.any ? "dot" : LVW.mode; el.classList.toggle("lvw-auto", LVW.eff !== LVW.mode);
   const pillEl = el.querySelector(".lvw-pill"); set(".lvw-pill", "pill", P.pill); pillEl.setAttribute("aria-expanded", String(LVW.mode === "full"));
   pillEl.title = (LVW.eff || LVW.mode) === "dot" ? bi("Lệnh bot – bấm để hiện viên · kéo ra khỏi mép để mở", "Bot trades – tap to show the pill · drag away from the edge to expand") : bi("Bấm để mở / thu · kéo tới mép bất kỳ · vuốt sát mép để cất thành chấm", "Tap to open / close · drag to any edge · swipe into the edge to tuck away");
   ["full", "mini", "dot"].forEach((m) => el.classList.toggle("m-" + m, LVW.eff === m)); el.classList.toggle("lvw-hot", P.st === "hot");
