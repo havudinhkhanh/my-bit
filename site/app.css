@@ -7985,13 +7985,17 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 @media (max-width:979px){
   html.has-toplv .toplv{display:block;flex:none;height:34px;margin-left:auto}
   html.has-toplv .top-in>.upd{display:none!important}
-  .lvw.lvw-pin:not(.drag) .lvw-pill{height:34px!important;padding:0 10px 0 9px!important;gap:6px!important;border-radius:10px!important;border:0!important;
-    background:var(--surface)!important;color:var(--ink-2);box-shadow:0 1px 2px rgba(15,23,42,.08),0 0 0 .5px color-mix(in srgb,var(--ink) 9%,transparent)!important;font-size:.8125rem}
-  :root[data-theme="dark"] .lvw.lvw-pin:not(.drag) .lvw-pill{background:var(--sunk)!important;box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 12%,transparent)!important}
+  .lvw.lvw-pin:not(.drag) .lvw-pill{height:34px!important;padding:0 10px 0 9px!important;gap:6px!important;border-radius:6px!important;border:0!important;
+    /* cùng chất liệu với nút tìm / chuông bên cạnh (nền kính mờ nhạt + viền tóc trong) – trước nền trắng nổi bóng, lệch tông với hàng nút */
+    background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18)),color-mix(in srgb,var(--ink) 7.5%,transparent)!important;color:var(--ink-2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 .5px color-mix(in srgb,var(--ink) 10%,transparent),0 1px 2px rgba(0,0,0,.06)!important;font-size:.8125rem;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-theme="dark"] .lvw.lvw-pin:not(.drag) .lvw-pill{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.03)),color-mix(in srgb,var(--ink) 11%,transparent)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3)!important}
   .lvw.lvw-pin .lvw-n,.lvw.lvw-pin .lvw-min,.lvw.lvw-pin .lvw-nt,.lvw.lvw-pin .lvw-day small,.lvw.lvw-pin .lvw-sub,.lvw.lvw-pin .lvw-tk,.lvw.lvw-pin [data-lvw-m="dot"]{display:none!important}
   .lvw.lvw-pin .lvw-pi{gap:5px!important}
-  .lvw.lvw-pin .lvw-c svg,.lvw.lvw-pin .lvw-c .mi{display:none}
-  .lvw.lvw-pin .lvw-c{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--sel);color:var(--sel-ink);font-size:.6875rem;font-weight:650;line-height:1}
+  /* số lệnh: GIỮ biểu tượng để phân biệt ⧗ đang chờ khớp với 📌 đang mở (trước bỏ biểu tượng → 2 vòng "1" giống hệt nhau, Jason 29/11: "2 số 1 là sao") */
+  .lvw.lvw-pin .lvw-c{display:inline-flex;align-items:center;gap:2px;font-size:.75rem;font-weight:650;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1}
+  .lvw.lvw-pin .lvw-c .mi{width:13px;height:13px;margin:0;vertical-align:0}
   html.tct-np .top-ct .tct-t::before{display:none!important}
   .lvw.lvw-pin .lvw-pi>b{font-size:0!important;line-height:0;display:inline-flex}
   .lvw.lvw-pin .lvw-pi>b .eic{width:15px;height:15px;margin:0}
