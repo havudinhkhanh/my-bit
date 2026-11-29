@@ -58,6 +58,14 @@
      "te": "Monochrome icons everywhere: outline by default, filled when selected",
      "d": "Mọi biểu tượng màu (🧪 💰 ⚡ 🤖 📈 ⚠ …, cả trong tên phương pháp và thông báo) đổi thành nét mảnh cùng một bộ, theo màu chữ, sáng / tối đều rõ. Ở tab, nút, chip đang chọn biểu tượng chuyển sang dạng đặc. Chấm trạng thái xanh / vàng / đỏ vẫn giữ màu vì mang nghĩa; mặt cười của Na giữ nguyên.",
      "de": "All colour emoji icons (🧪 💰 ⚡ 🤖 📈 ⚠ …, including method names and notifications) become one consistent line-icon set that follows the text colour. Selected tabs, buttons and chips show the filled version. Green / yellow / red status dots keep their meaning colours; Na's faces stay as they are."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Số đếm trên thanh lọc (Đang mở ①…) cùng kiểu với số trên tab",
+     "te": "Filter-bar counts (Open ①…) match the tab badges",
+     "d": "Hết vòng xám nhạt khi đang chọn: số đếm luôn nền đậm chữ sáng, giống số ở tab Lệnh, cả khi chọn hay không, sáng / tối.",
+     "de": "No more faint grey ring when selected: counts are always solid like the Trades tab badge, selected or not, light or dark."
     }
    ]
   },
