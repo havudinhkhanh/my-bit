@@ -187,23 +187,32 @@ def dowwf(D):
     return _out(D, W)
 
 
-def _idset(D, regime=False, top=40, size=0.1, hold=60, edge=False):
+def _idset(D, regime=False, top=40, size=0.1, hold=60, edge=False, risk=None, cap=0.15, gross=1.0, mom=False, fast=False, reprice=False, drift=False):
     """Mẫu hình của trang "Cơ hội hôm nay" (app/analysis/ideas.py – CÙNG hàm detect, không viết lại) trên nến NGÀY: hồi Fibonacci, phá đỉnh/thủng đáy 55 nến,
     bán/mua quá mức, SMC quét thanh khoản / Order Block. Tín hiệu đóng nến ngày d → vào lệnh giá mở ngày d+1, mỗi lệnh 10% vốn (tối đa 10 lệnh cùng lúc).
     Thoát theo đúng luật trang: chạm mục tiêu 1 → chốt nửa, dời cắt lỗ về giá vào; chạm mục tiêu 2 hoặc cắt lỗ → đóng; quá 60 ngày → đóng.
-    Khác trang ở 1 điểm: khung ngày chỉ biết giá đóng/mở theo ngày → lệnh thoát ở giá mở hôm SAU ngày chạm (không đúng giá cắt lỗ / mục tiêu).
+    Khác trang ở 1 điểm: khung ngày chỉ biết giá đóng/mở theo ngày → lệnh thoát ở giá mở hôm SAU ngày chạm (không đúng giá cắt lỗ / mục tiêu) – đúng như bot làm được.
     regime=True: chỉ Long khi BTC trên MA200, chỉ Short khi BTC dưới MA200.
     edge=True: giống lọc "có lợi thế" của trang nhưng KHÔNG nhìn trước – mỗi (mẫu hình, chiều, BTC trên/dưới MA200) chỉ được vào khi các lệnh CÙNG LOẠI
-    đã biết kết quả trước ngày tín hiệu (đủ 60 ngày, chấm bằng ideas.simulate trên mọi coin) có ≥ 100 lệnh, lãi TB ≥ 0,05R và 365 ngày gần nhất vẫn dương."""
+    đã biết kết quả trước ngày tín hiệu (đủ 60 ngày, chấm bằng ideas.simulate trên mọi coin) có ≥ 100 lệnh, lãi TB ≥ 0,05R và 365 ngày gần nhất vẫn dương.
+    risk=0.01: cỡ lệnh theo rủi ro (mất đúng 1% vốn nếu chạm cắt lỗ, tối đa `cap` mỗi lệnh, tổng ≤ `gross`) – như trang đo bằng R; ưu tiên loại lãi TB đi tới cao hơn.
+    mom=True: Long chỉ khi coin nằm nửa trên về lợi suất 14 ngày trong nhóm `top`, Short chỉ khi ở nửa dưới (thay lọc BTC bằng đà tương đối).
+    fast=True: giữ tối đa 20 ngày, lệnh đã chốt nửa không chiếm chỗ. reprice=True: bỏ lệnh nếu giá mở đã ra ngoài (cắt lỗ, mục tiêu 1) – như trang.
+    drift=True: tỉ trọng trôi theo giá từ lúc vào (giữ đúng số coin, không cân lại mỗi ngày)."""
     import bisect
     import os, sys
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if root not in sys.path: sys.path.insert(0, root)
     from app.analysis import ideas as IDS
     nr = getattr(D, "nreal", D.nd); W = np.zeros((D.nd, D.S))
+    if fast: hold = 20
     use = np.nonzero((D.rank[:nr] < top).any(0))[0]
     b = D.ix.get("BTCUSDT"); btc = pd.Series(D.C[:nr, b]) if b is not None else None
     bup = (btc > btc.rolling(200, min_periods=200).mean()).values if btc is not None else np.ones(nr, bool)
+    if mom:
+        r14 = pd.DataFrame(D.C[:nr]).pct_change(14, fill_method=None).values
+        r14 = np.where(D.rank[:nr] < top, r14, np.nan)
+        mr = pd.DataFrame(r14).rank(axis=1, pct=True).values      # hạng lợi suất 14 ngày trong nhóm top, tính tới hết ngày tín hiệu
     sigs, known = [], {}      # known[key] = [(ngày biết kết quả, R)] – để lọc lợi thế đi tới (walk-forward)
     for j in use:
         ok = np.isfinite(D.C[:nr, j]); i0 = int(np.argmax(ok)) if ok.any() else nr
@@ -214,41 +223,55 @@ def _idset(D, regime=False, top=40, size=0.1, hold=60, edge=False):
         except Exception: continue  # noqa: BLE001
         if edge:
             try:
-                for r in IDS.simulate(df, got, horizon=hold):
+                for r in IDS.simulate(df, got, horizon=60):
                     i = r["i"] + i0
-                    known.setdefault((r["setup"], r["side"], bool(bup[i])), []).append((i + hold, float(r["R"])))
+                    known.setdefault((r["setup"], r["side"], bool(bup[i])), []).append((i + 60, float(r["R"])))
             except Exception: pass  # noqa: BLE001
         for g in got:
             i = g["i"] + i0
             if i + 1 >= D.nd or not (D.rank[min(i + 1, D.nd - 1), j] < top): continue
             if regime and (bool(bup[i]) != (g["side"] == 1)): continue
-            sigs.append((i, j, g["side"], g["e"], g["s"], g["t1"], g["t2"], g["setup"]))
+            if mom and not (np.isfinite(mr[i, j]) and ((mr[i, j] >= 0.5) == (g["side"] == 1))): continue
+            sigs.append([i, j, g["side"], g["e"], g["s"], g["t1"], g["t2"], g["setup"], 0.0])
     if edge:
         for v in known.values(): v.sort()
         KT = {k: [x[0] for x in v] for k, v in known.items()}
 
-        def has_edge(i, key):
+        def edge_of(i, key):
             v = known.get(key)
-            if not v: return False
+            if not v: return None
             n = bisect.bisect_left(KT[key], i)      # chỉ lệnh đã biết kết quả TRƯỚC ngày tín hiệu
-            if n < 100: return False
+            if n < 100: return None
             R = np.array([x[1] for x in v[:n]])
-            if R.mean() < 0.05: return False
+            if R.mean() < 0.05: return None
             rec = R[bisect.bisect_left(KT[key], i - 365):]
-            return len(rec) < 30 or rec.mean() > 0
-        sigs = [x for x in sigs if has_edge(x[0], (x[7], x[2], bool(bup[x[0]])))]
-    sigs.sort()
+            return float(R.mean()) if len(rec) < 30 or rec.mean() > 0 else None
+        keep = []
+        for x in sigs:
+            m = edge_of(x[0], (x[7], x[2], bool(bup[x[0]])))
+            if m is not None: x[8] = m; keep.append(x)
+        sigs = keep
+    sigs.sort(key=lambda x: (x[0], -x[8]) if risk else tuple(x[:7]))
     pos = []      # [j, side, e, stop, t1, t2, size, d_in, hit1]
     k = 0
     for d in range(1, D.nd):
         while k < len(sigs) and sigs[k][0] < d:      # tín hiệu đóng nến d-1 → vào giá mở ngày d (có tỉ trọng ngay ngày d)
-            i, j, sd, e, s0, t1, t2, _ = sigs[k]; k += 1
-            if i == d - 1 and len(pos) < int(round(1 / size)) and not any(p[0] == j for p in pos):
-                pos.append([j, sd, e, s0, t1, t2, size, d, False])
+            i, j, sd, e, s0, t1, t2 = sigs[k][:7]; k += 1
+            if i != d - 1 or any(p[0] == j for p in pos): continue
+            o = D.O[d, j]
+            if reprice and not (np.isfinite(o) and ((sd == 1 and s0 < o < t1) or (sd == -1 and t1 < o < s0))): continue
+            if risk:
+                sz = min(cap, risk / max(abs(e - s0) / e, 1e-6))
+                if sum(p[6] for p in pos) + sz > gross + 1e-9: continue
+            else:
+                sz = size
+                if sum(1 for p in pos if not (fast and p[8])) >= int(round(1 / size)): continue
+            pos.append([j, sd, e, s0, t1, t2, sz, d, False])
         nxt = []
         for p in pos:
             j, sd, e, st, t1, t2, sz, d0, h1 = p
-            W[d, j] += sd * sz
+            dr = D.O[d, j] / D.O[d0, j] if drift and np.isfinite(D.O[d, j]) and D.O[d0, j] > 0 else 1.0
+            W[d, j] += sd * sz * dr
             hi, lo = D.H[d, j], D.L[d, j]
             if not (np.isfinite(hi) and np.isfinite(lo)): nxt.append(p); continue
             if (sd == 1 and lo <= st) or (sd == -1 and hi >= st): continue      # cắt lỗ (hoặc hoà vốn sau khi đã chốt nửa) → đóng từ mai
@@ -273,6 +296,21 @@ def idsetdr(D):
 def idsetde(D):
     return _out(D, _idset(D, edge=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội. Chỉ loại có lợi thế, tính đi tới.",
                 note_en="Exits at the next day's open after the stop / target is touched (daily bars). Edge-filtered walk-forward.")
+
+
+def idsetdk(D):
+    return _out(D, _idset(D, edge=True, risk=0.01, reprice=True, drift=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội.",
+                note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
+
+
+def idsetdm(D):
+    return _out(D, _idset(D, mom=True, risk=0.01, reprice=True, drift=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội.",
+                note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
+
+
+def idsetdf(D):
+    return _out(D, _idset(D, fast=True, reprice=True, drift=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội.",
+                note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
 
 
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
@@ -330,6 +368,15 @@ METHODS = [
     dict(id="idsetde", fn=idsetde, name="Mẫu hình trang Cơ hội – chỉ loại có lợi thế (khung ngày)", name_en="Opportunities-page setups, edge-filtered (daily)", hold="giữ vài ngày – vài tuần · Long + Short", hold_en="holds days–weeks · long + short",
          desc="Như trên nhưng chỉ vào lệnh loại đang \"có lợi thế\" như trang lọc – tính đi tới, không nhìn trước: mỗi loại (mẫu hình, chiều, BTC trên/dưới trung bình 200 ngày) phải có ≥ 100 lệnh cùng loại ĐÃ biết kết quả trước ngày tín hiệu, lãi TB ≥ 0,05R và 1 năm gần nhất vẫn dương.",
          desc_en="Same setups, but only types that currently 'have an edge' like the page's filter – computed walk-forward with no look-ahead: each type (setup, side, BTC above/below its 200-day average) needs ≥ 100 same-type trades already resolved before the signal, avg ≥ 0.05R and a positive last year.", src=[SRC["opp"]]),
+    dict(id="idsetdk", fn=idsetdk, name="Mẫu hình trang Cơ hội – có lợi thế, cỡ lệnh theo rủi ro (khung ngày)", name_en="Opportunities-page setups, edge-filtered, risk-sized (daily)", hold="giữ vài ngày – vài tuần · Long + Short", hold_en="holds days–weeks · long + short",
+         desc="Kiểm đúng điều trang Cơ hội đo: mỗi lệnh chạm cắt lỗ chỉ mất 1% vốn (cắt lỗ xa thì lệnh nhỏ, gần thì lệnh to, tối đa 15% vốn/lệnh, tổng ≤ 100%), chỉ loại đang có lợi thế tính đi tới, chỗ trống ưu tiên loại lãi TB cao hơn, bỏ lệnh nếu giá mở đã ra ngoài vùng cắt lỗ – mục tiêu 1.",
+         desc_en="Tests what the Opportunities page actually measures: each trade risks 1% of equity at its stop (wide stop = small size, max 15% per trade, total ≤ 100%), edge-filtered walk-forward, free slots go to higher-edge types, skipped if the open is already outside stop – target 1.", src=[SRC["opp"]]),
+    dict(id="idsetdm", fn=idsetdm, name="Mẫu hình trang Cơ hội – thuận đà tương đối 14 ngày (khung ngày)", name_en="Opportunities-page setups with 14-day relative momentum (daily)", hold="giữ vài ngày – vài tuần · Long + Short", hold_en="holds days–weeks · long + short",
+         desc="Thay lọc theo BTC bằng đà tương đối: chỉ Long coin đang ở nửa mạnh hơn về lợi suất 14 ngày trong 40 coin lớn, chỉ Short coin ở nửa yếu hơn. Cỡ lệnh theo rủi ro 1% vốn như trên.",
+         desc_en="Replaces the BTC filter with relative momentum: long only coins in the stronger half by 14-day return among the top 40, short only the weaker half. Risk-sized at 1% like above.", src=[SRC["opp"]]),
+    dict(id="idsetdf", fn=idsetdf, name="Mẫu hình trang Cơ hội – vòng quay nhanh 20 ngày (khung ngày)", name_en="Opportunities-page setups, fast 20-day turnover (daily)", hold="giữ vài ngày – 3 tuần · Long + Short", hold_en="holds days–3 weeks · long + short",
+         desc="Như bản gốc nhưng giữ tối đa 20 ngày, lệnh đã chốt nửa không chiếm chỗ của tín hiệu mới, và bỏ lệnh nếu giá mở đã ra ngoài vùng cắt lỗ – mục tiêu 1.",
+         desc_en="Like the original but holds at most 20 days, half-closed runners don't take a slot, and entries are skipped if the open is outside stop – target 1.", src=[SRC["opp"]]),
     dict(id="macdmt", fn=macdmt, name="BTC: MACD hai khung (ngày + giờ)", name_en="BTC two-timeframe MACD (daily + hourly)", hold="giữ vài giờ · chỉ Long", hold_en="holds hours · long only",
          desc="Chỉ BTC. Khi xu hướng theo nến ngày đang lên và nến giờ vừa bật tăng trở lại (MACD cắt lên) thì mua; giữ chừng nào nến giờ còn xanh, gặp nến giờ đỏ đầu tiên là bán. Bài gốc không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
          desc_en="BTC only. When the daily trend is up and the hourly chart turns up again (MACD cross), buy; hold while hourly candles stay green and sell at the first red one. The source ignores fees – here every entry and exit pays full costs.", src=[SRC["mtf"]]),
