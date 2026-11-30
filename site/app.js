@@ -9368,7 +9368,7 @@ function xmasDecor() {
   { const h = new Date().getHours(), nt = on && (h >= 19 || h < 6); if (R.classList.contains("xm-night") !== nt) R.classList.toggle("xm-night", nt); if (on && !xmasDecor.iv) xmasDecor.iv = setInterval(() => { try { xmasDecor(); } catch (e) { /* bỏ qua */ } }, 10 * 60e3); }      // 🌙 tối: đèn nháy đuổi nhau
   const top = document.querySelector("header.top"); let g = document.getElementById("xmGar");
   const onG = on && xmd("gar"), onT = on && xmd("tree"), onH = on && xmd("hat"); if (R.classList.contains("xm-hat") !== onH) R.classList.toggle("xm-hat", onH); { const c = on && xmd("cap"); if (R.classList.contains("xm-cap") !== c) R.classList.toggle("xm-cap", c); }
-  if (onG && top && !g) { g = document.createElement("div"); g.id = "xmGar"; g.className = "xm-gar"; g.setAttribute("aria-hidden", "true"); g.innerHTML = '<i class="xm-gl"></i><i class="xm-gl b"></i>'; top.append(g); }
+  if (onG && top && !g) { g = document.createElement("div"); g.id = "xmGar"; g.className = "xm-gar"; g.setAttribute("aria-hidden", "true"); g.innerHTML = '<i class="xm-gl"></i><i class="xm-gl b"></i><i class="xm-gs"></i><i class="xm-gs b"></i>'; top.append(g); }
   else if (!onG && g) g.remove();
   // cây thông nhỏ trên thanh trên, ngay trước chuông (máy tính & điện thoại – thanh bên không đủ chỗ trên màn thấp)
   let t = document.getElementById("xmTree"); const bell = document.getElementById("bell");

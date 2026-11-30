@@ -197,6 +197,9 @@
     one(e[0], e[1], 1, a); if (e.length > 2) one(e[2], e[3], 0.78, a * (e[4] ?? 1));
     g.globalAlpha = a0;
   }
+  let GOLDK = 0;      // mức "mèo vàng" hiện tại (0 = đen, 1 = vàng) – khai báo sớm, dùng trong cvShape
+  // 🟡 màu mèo vàng: trộn dần từ đen sang vàng cam (k 0 → 1), đổ bóng nhẹ phía dưới cho có khối
+  function goldFill(g, dark, k) { const a = dark ? [6, 7, 8] : [10, 10, 11], b = [226, 160, 74], m = a.map((x, i) => Math.round(x + (b[i] - x) * k)); return `rgb(${m.join(",")})`; }
   function cvShape(R, sh, alpha, skin, dark, blink) {
     const g = R.g; if (!sh || alpha <= 0.002) return;
     if (skin === "classic" && typeof xmasOn === "function" && xmasOn() && (typeof xmd !== "function" || xmd("hat"))) skin = "santa";      // 🎄 mùa Giáng sinh: na đội nón Noel
@@ -205,7 +208,7 @@
     // nền tối: viền sáng mảnh 1 điểm ảnh (trước 1,5 điểm ảnh mờ 50% → trông nhoè); nền sáng: không vẽ bóng lệch quanh thân nữa (tạo mép xám đôi) – đã có bóng dưới chân
     if (dark) { g.lineJoin = "round"; g.lineWidth = 2 / R.k; g.strokeStyle = "rgba(255,255,255,.42)"; g.stroke(sh.pe ? cvPath(sh, [0]) : body); }      // viền sáng chỉ quanh thân ngoài – không viền quanh lỗ (khe nhỏ thành vệt sáng loé)
     if (e && dark && k > 0.01 && !sh.pe) { g.globalAlpha = alpha * k; g.fillStyle = "#ECE6D6"; g.beginPath(); g.arc(e[0], e[1], 9, 0, 6.2832); g.fill(); g.globalAlpha = alpha; }
-    g.fillStyle = dark ? "#060708" : "#0a0a0b"; g.fill(body, "nonzero");
+    const gk = GOLDK; g.fillStyle = gk > 0.01 ? goldFill(g, dark, gk) : dark ? "#060708" : "#0a0a0b"; g.fill(body, "nonzero");
     // 😑 chớp mắt: mí đen kéo từ trên xuống che lỗ mắt rồi mở ra (blink 0 → 1 → 0)
     if (e && sh.pe && k > 0.01) cvEyes(g, sh.pe, e, alpha * k, alpha, dark, blink);
     else if (e && blink > 0.02 && k > 0.5) { g.save(); g.beginPath(); g.arc(e[0], e[1], 11.5, 0, 6.2832); g.clip(); g.fillRect(e[0] - 12, e[1] - 12, 24, 24 * blink); g.restore(); }
@@ -334,6 +337,10 @@
     p_bot: [["Bot đang làm, đứng xa ra", "Bot's working, step back"], ["Đừng tắt bot chỉ vì một lệnh thua", "Don't kill it over one loss"]],
     p_tax: [["Thuế hả, mèo được miễn", "Taxes, cats are exempt"]],
     p_acc: [["Chọn đồ cho na đẹp vào", "Dress me nicely"]],
+    // 🟡 hoá trang mèo vàng (rất hiếm – na kiêu kì, chỉ thỉnh thoảng chọc anh)
+    gold: [["Hôm nay na là mèo vàng. Đừng hỏi", "Today I'm a ginger cat. Don't ask"], ["Mèo vàng trông hiền hơn hả, nhầm rồi", "Ginger looks friendlier, wrong"], ["Đổi màu cho anh đỡ chán, một lát thôi", "A colour change so you don't get bored, briefly"],
+      ["Thấy chưa, na mặc gì cũng sang", "See, I look classy in anything"], ["Mèo vàng đó, chụp hình lẹ đi, sắp hết giờ", "Ginger edition, screenshot fast, it won't last"]],
+    gold_end: [["Thôi, đen vẫn sang hơn", "Nah, black is classier"], ["Hết giờ hoá trang, na kiêu kì lại rồi", "Costume over, back to being aloof"], ["Đùa chút thôi, đừng quen", "Just a joke, don't get used to it"]],
     scroll: [["Cuộn gì mà vội", "Why the frantic scrolling"], ["Từ từ thôi", "Slow down"]],
     scratch: [["Cảnh cáo rồi nha", "You were warned"], ["Cào cho nhớ", "A scratch to remember"], ["Lần sau cắn", "Next time I bite"]],
     against: [["Ngược lông", "Wrong way"], ["Vuốt ngược y như vào lệnh ngược xu hướng", "Against the fur, like trading against the trend"]],
@@ -629,7 +636,7 @@
     if (A.slowBl && t >= A.slowBl) { const u = (t - A.slowBl) / 2100; if (u >= 1) A.slowBl = 0; else bl = Math.max(bl, 0.8 * (u < 0.35 ? u / 0.35 : u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4)); }      // 😌 nheo mắt chậm (mèo tỏ ý tin) khi được vuốt đúng chiều
     if (A.v > 120 || !sh?.eye) bl = 0;      // đang chạy / nhắm mắt ngủ (khung không có mắt) → không chớp
     // chỉ vẽ lại khi hình đổi (khung video mới, đang nắn, chớp mắt, dời / xoay) – khung video giữ nguyên thì bỏ qua → đỡ máy, nhịp hiện khung đều
-    const dk = S.cfg.skin + (document.documentElement.dataset.theme || "") + S.s, same = !gh && !ops.length && !A.snap && sh === A.dSh && bl === A.dBl && dk === A.dSk;
+    const dk = S.cfg.skin + (document.documentElement.dataset.theme || "") + S.s + "|" + GOLDK.toFixed(2), same = !gh && !ops.length && !A.snap && sh === A.dSh && bl === A.dBl && dk === A.dSk;
     if (A.R && !same) { const t0 = performance.now(); cvDraw(A.R, sh, ops, S.cfg.skin, gh, ga, gb, bl); const dd = performance.now() - t0; A.dms = A.dms == null ? dd : A.dms * 0.97 + Math.min(dd, 30) * 0.03; A.slow = A.dms > (A.slow ? 2.5 : 4); A.dc = (A.dc || 0) + 1; A.dSh = sh; A.dBl = bl; A.dSk = dk; }      // 🐢 máy yếu (vẽ 1 hình > 4 ms) → ngồi yên chỉ vẽ khung chính 24/giây như điện thoại
     const mv = A.snap || A.v > 0.5 || (A.ty || 0) !== 0 || A.rot || A.sw || c.scr;
     // 😴 đang ngủ (anh ≥ 2 phút không chạm trang): vẽ thưa ~6 khung/giây – chỉ còn thở nhẹ, đỡ máy & pin; chạm / cuộn là mèo dậy, vẽ lại bình thường
@@ -1630,6 +1637,10 @@
     setInterval(() => { if (!S.el) return; const h = hiddenNow(); if (h !== S.away) { S.away = h; S.el.classList.toggle("away", h); } if (!S.away && !S.chasing && !S.hide && !LF.on && !ST.on && !napping() && !NT.cur && now() >= (S.nextTalk || 0)) talkMaybe();      // nói theo giờ, không chờ tới lượt nghĩ việc kế tiếp (động tác video dài → trước ít khi tới lượt nói)
       if ((S.vz || 1) !== 1 && !ST.on && !LZ.on && !S.chasing && !S.vzT && now() - (S.vzAt || 0) > 6000) zoomSet(false);      // lỡ còn thu nhỏ mà hết việc rượt → zoom vào lại
       if (S.napTill && S.napTill < now()) { S.napTill = 0; if (!wakeV()) { play("stretch"); sched(idle, 3000); } } stalkTick(); }, 400);
+    // 🟡 rất hiếm: hoá trang thành mèo vàng 40–70 giây để chọc anh (≈ 4 giờ dùng mới gặp 1 lần, tối đa 1 lần / ngày / máy)
+    setInterval(() => { if (!S.el || S.away || S.hide || S.chasing || napping() || A.goldOn || document.hidden || RM.matches) return; const d = new Date().toDateString(); if (lsGet("na_gold", "") === d || Math.random() > 1 / 240) return;
+      lsSet("na_gold", d); goldGo(true); if (S.cfg.talk !== "q") setTimeout(() => { if (S.el) say(pick("gold"), 4200, 2); }, 900);
+      setTimeout(() => { goldGo(false); if (S.el && S.cfg.talk !== "q") setTimeout(() => { if (S.el) say(pick("gold_end"), 3200, 2); }, 900); }, rnd(40, 70) * 1000); }, 60e3);
     addEventListener("pointermove", stalkMove, { passive: true });
     addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") orderNudge(e); }, { passive: true });
     addEventListener("touchstart", orderNudge, { passive: true, capture: true });
@@ -1639,6 +1650,10 @@
     // 📣 thông báo của app: khi na đang hiện → na nói (bóng thoại); không thì thẻ thông báo cũ
     if (typeof window.toast === "function" && !window.toast.__mun) { orig = window.toast; window.toast = function (msg, o) { try { if (canTalkNotify() && !(o && o.raw)) return notify(msg, o || {}); } catch (e) { /* bỏ qua */ } return orig.apply(this, arguments); }; window.toast.__mun = 1; }
   }
+  function goldGo(on) { A.goldOn = on; const k0 = GOLDK, k1 = on ? 1 : 0, t0 = performance.now(), D = 900;      // chuyển màu mượt ~1 giây
+    const st = (t) => { const p = Math.min(1, (t - t0) / D); GOLDK = k0 + (k1 - k0) * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2); A.dSh = null; if (A.R && A.sh) cvDraw(A.R, A.sh, [], S.cfg.skin); if (p < 1) requestAnimationFrame(st); };
+    requestAnimationFrame(st); }
+  window.MUN_GOLD = (on = true) => goldGo(on);      // thử nhanh trong bảng điều khiển trình duyệt
   function stop() { clearTimeout(S.tm); halt(); if (S.el) { const el = S.el; S.el = null; NT.q = []; NT.cur = null; el.classList.add("away"); setTimeout(() => el.remove(), 300); } }
   window.MUN = { start, stop, apply: () => { const c = cfgOf(); if (!c.on) stop(); else if (!S.el || c.skin !== S.cfg.skin || c.talk !== S.cfg.talk) { S.cfg = c; start(); } S.cfg = c; if (S.el) { S.s = scale(); S.el.style.setProperty("--s", S.s); place(S.x); } }, say: (t, ms) => say(t, ms, 2), meow: (n) => { unlock(); meow(n || 2); }, chase: () => chase(true), stairs: () => stairs(true), notify,
     toy: (k) => toy(k, true), _hide: () => hideSeek(true), _laser: () => laserOn(), _stl: () => ({ ...ST, ago: now() - ST.mv, cx: S.x + 345 * S.s / 2, face: S.face, cw: 345 * S.s, pose: S.pose, busy: S.busy, ch: S.chasing, away: S.away }), _sway: (v) => { S.swT = performance.now(); S.swTgt = v; }, _drop: (x, y) => dropTarget(x, y)?.kind,

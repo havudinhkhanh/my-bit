@@ -11,6 +11,18 @@
     {
      "c": "imp",
      "a": "ui",
+     "t": "🎄 Đèn Giáng sinh to và sáng hơn, nhấp nháy rõ (cả trên điện thoại), quả châu có ánh lấp lánh lướt qua",
+     "te": "🎄 Christmas lights are bigger and glow more, twinkling clearly (also on phones), with sparkles gliding over the baubles"
+    },
+    {
+     "c": "new",
+     "a": "mascot",
+     "t": "🟡 Mèo na thỉnh thoảng hoá trang thành mèo vàng để chọc anh – rất hiếm (tối đa 1 lần / ngày, vài chục giây), vì na kiêu kì",
+     "te": "🟡 na very rarely disguises herself as a ginger cat to tease you (at most once a day, for under a minute) – she's aloof like that"
+    },
+    {
+     "c": "imp",
+     "a": "ui",
      "hi": 1,
      "t": "Cài đặt sắp xếp lại thành 6 nhóm rõ ràng: Giao dịch & rủi ro · Binance · Thông báo · Hiển thị · Trang trí & mùa · Mèo na – có hàng mục lục dính ở đầu trang để nhảy nhanh; đổi ngôn ngữ áp dụng ngay",
      "te": "Settings reorganised into 6 clear groups: Trading & risk · Binance · Notifications · Display · Decor & seasons · na – with a sticky index to jump; language applies instantly",
