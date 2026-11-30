@@ -8225,3 +8225,13 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   .sc-tbar.stuck::before,#app .sc-body>.sc-ofl.stuck::before{background:var(--bg)!important}
   #app .sc-body>.sc-ofl{margin-bottom:10px}
 }
+/* hàng tiêu đề trống (tên trang đã lên thanh trên) → ẩn hẳn; Bot Phản Xạ: liên kết "Kết quả & sổ lệnh" nằm giữa hàng tab (Jason 30/11) */
+#app>.ph.ph-e{display:none!important}
+.sc-tmeta{display:none}
+@media (min-width:1100px){
+  html.has-topnav #app>.ph.ph-bot{display:none!important}
+  html.has-topnav .sc-tbar>.sc-tmeta{display:block;margin-left:auto;padding:0 10px;font-size:.75rem;white-space:nowrap}
+  html.has-topnav .sc-tbar>.sc-tmeta a{color:var(--ink-3);font-weight:500}
+  html.has-topnav .sc-tbar>.sc-tmeta a:hover{color:var(--ink)}
+  html.has-topnav .sc-tbar>.sc-tabs:not(#_t){flex:0 1 auto}
+}

@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "imp",
+     "a": "ui",
+     "t": "Bỏ hàng trống đầu trang, nội dung lên cao hơn",
+     "te": "Empty header row removed, content moves up",
+     "d": "Tên trang đã ở thanh trên nên hàng tiêu đề không còn gì thì ẩn hẳn. Bot Phản Xạ: liên kết \"Kết quả & sổ lệnh\" chuyển vào hàng tab (máy tính).",
+     "de": "With the page name in the top bar, an otherwise empty title row is hidden. Bot: the \"Results & trade log\" link moves into the tab row (desktop)."
+    },
+    {
+     "c": "imp",
      "a": "perf",
      "t": "Đổi tab Hồ sơ & bảo mật ↔ Cài đặt gần như tức thì",
      "te": "Switching Profile & security ↔ Settings is near-instant",

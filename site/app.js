@@ -813,7 +813,7 @@ const SR_MORPH = [/^#\/bot\/scalp/];
 const MO_LIVE = "[data-ldst],[data-lpx],[data-lpnl],[data-lad],[data-held],[data-fnt],[data-lt0],[data-lgap],[data-lsd],[data-fnx],[data-mal]";
 const MO_LIVE_K = MO_LIVE.replace(/[[\]]/g, "").split(",");
 const MO_MARK = new Set(["data-occ", "data-ux", "data-pc", "data-lm", "data-one", "data-l", "data-nil", "data-dl", "autocomplete"]);
-const MO_KC = ["gseg", "ph-fd", "hz-up", "rs-n", "rs-p", "lm-hide", "pc-shut", "pin", "ovx-l", "ovx-r", "stuck"];      // lớp do mã gắn sau khi vẽ (viên kính thanh tab, nhãn bảng…) → giữ khi vá, không gỡ rồi gắn lại mỗi lượt      // dấu "đã trang trí" do mã gắn SAU khi vẽ (nút biểu đồ trên thẻ lệnh, bỏ emoji tiêu đề…) – HTML mới không có → trước bị gỡ khi vá = nút biểu đồ lúc có lúc mất
+const MO_KC = ["ph-e", "gseg", "ph-fd", "hz-up", "rs-n", "rs-p", "lm-hide", "pc-shut", "pin", "ovx-l", "ovx-r", "stuck"];      // lớp do mã gắn sau khi vẽ (viên kính thanh tab, nhãn bảng…) → giữ khi vá, không gỡ rồi gắn lại mỗi lượt      // dấu "đã trang trí" do mã gắn SAU khi vẽ (nút biểu đồ trên thẻ lệnh, bỏ emoji tiêu đề…) – HTML mới không có → trước bị gỡ khi vá = nút biểu đồ lúc có lúc mất
 const moSkipA = (el, a) => (a === "open" && el.tagName === "DETAILS") || (a === "hidden" && el.__keepHidden) || a === "aria-expanded" || MO_MARK.has(a)
   || (a === "list" && el.dataset.dl) || (a === "style" && (el.classList.contains("gseg") || el.classList.contains("sc-tbar") || (el.classList.contains("ph") && el.parentElement?.id === "app")));      // biến cuộn (--tk tiêu đề, --sbL/--sbR thanh tab dính) do mã cuộn ghi – vá trang không xoá
 function moAttrs(l, n, live) {
@@ -978,6 +978,12 @@ document.addEventListener("click", (e) => {
 // 🧭 MÁY TÍNH: thanh ‹ › · nhóm › trang nằm TRÊN THANH TRÊN CÙNG (bớt hẳn 1 hàng – nội dung lên cao hơn).
 //    Trong trang chỉ còn 1 chỗ giữ ẩn (.crumb-ph, cùng lớp crumb[data-nd]) để mọi chỗ kiểm "trang đã có đường dẫn chưa" vẫn đúng. Điện thoại: giữ như cũ (hàng dính dưới thanh trên)
 const CRQ = matchMedia("(min-width:980px)");
+// tiêu đề lớn đã ẩn (tên trang nằm trên thanh trên) mà hàng .ph không còn gì khác → ẩn luôn cả hàng, nội dung đẩy lên (Jason 30/11: "hàng xám trống không cần thiết")
+function phEmpty() {
+  const ph = document.querySelector("#app > .ph:not(.stk)"); if (!ph) return; const R = document.documentElement;
+  const hid = (CRQ.matches && R.classList.contains("has-topnav")) || (!CRQ.matches && R.classList.contains("cr-mg"));
+  const e = hid && ![...ph.children].some((c) => c.tagName !== "H1" && !c.classList.contains("pg-mark") && c.textContent.trim()); if (ph.classList.contains("ph-e") !== e) ph.classList.toggle("ph-e", e);
+}
 function crDock() {
   const slot = document.getElementById("topNav"), app_ = $("#app"); if (!slot || !app_) return; const R = document.documentElement;
   const real = app_.querySelector(":scope > .crumb[data-nd]:not(.crumb-ph)"), ph = app_.querySelector(":scope > .crumb-ph");
@@ -992,6 +998,7 @@ function crDock() {
     }
   } else if (slot.firstElementChild) { if (ph) ph.replaceWith(slot.firstElementChild); slot.replaceChildren(); }
   const on = !!slot.firstElementChild; if (R.classList.contains("has-topnav") !== on) R.classList.toggle("has-topnav", on);
+  phEmpty();
   if (!crDock.q) { crDock.q = 1; requestAnimationFrame(() => { crDock.q = 0; try { topFit(); } catch (e) { /* bỏ qua */ } }); }      // tên trang vào / ra thanh trên → đo lại băng giá (trước đè lên ô tìm)
 }
 CRQ.addEventListener?.("change", () => { crDock(); try { stickH(); topFit(); } catch (e) { /* bỏ qua */ } });
@@ -7328,7 +7335,7 @@ async function viewPortfolio() {
   const mix = [["Spot", spotV, "var(--brand)"], ["Tiền mặt", cash, "var(--ink-3)"], ["Futures", futMargin + futPnl, "var(--ref,#d9a400)"]].filter((x) => x[1] > 0);
   const kp = (lab, v, c, sub) => `<div class="pf-k"><dt>${lab}</dt><dd class="${c || ""}">${v}</dd>${sub ? `<small>${sub}</small>` : ""}</div>`;
   const hero = `<section class="panel pf-hero">
-    <div class="pf-h1"><div class="pf-tot"><small>Tổng tài sản (ước)</small><b>${usd2(eq)}</b><span>≈ ${vndF(eq * fx)}</span></div>
+    <div class="pf-h1"><div class="pf-tot"><small title="Dữ liệu riêng · lưu trên tài khoản">Tổng tài sản (ước) · dữ liệu riêng</small><b>${usd2(eq)}</b><span>≈ ${vndF(eq * fx)}</span></div>
       <div class="pf-cgs">${chip("24 giờ", c24)}${chip("7 ngày", c7)}${dep ? `<span class="pf-cg ${cls(dep[0])}"><small>so với đã nạp</small><b>${dep[0] >= 0 ? "+" : ""}${vndF(dep[0])}</b><i>${pct(dep[1], 1)}</i></span>` : ""}</div></div>
     ${EH.length > 2 ? `<div class="pf-eq"><div class="bseg pf-rg" role="tablist" aria-label="Khoảng thời gian">${RG.map(([k, t]) => `<button type="button" role="tab" data-pfrg="${k}" class="${k === rg ? "on" : ""}" aria-selected="${k === rg}">${t}</button>`).join("")}</div><div id="pfEqC">${eqChart()}</div></div>` : ""}
     ${eq > 0 ? `<div class="pf-mx" aria-label="Cơ cấu tài sản"><div class="mx-b">${mix.map(([t, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join("")}</div><div class="mx-l">${mix.map(([t, v, c]) => `<span><i style="background:${c}"></i>${t} <b>${nf(v / eq * 100, 0)}%</b> <small>${usd2(v)}</small></span>`).join("")}</div></div>` : ""}
@@ -7417,7 +7424,7 @@ async function viewPortfolio() {
       ${best && worst && J.length > 1 ? `<p class="pf-cap">Tốt nhất <b>${esc(best.k)}</b> <span class="up">${sg$(best.pnl)}</span> · tệ nhất <b>${esc(worst.k)}</b> <span class="${cls(worst.pnl)}">${sg$(worst.pnl)}</span></p>` : ""}
       <div class="tw" style="max-height:320px"><table class="rs"><thead><tr><th class="l">Coin</th><th>Chiều</th><th>Vào</th><th>Ra</th><th>Đòn bẩy</th><th>Lãi/lỗ</th><th>R</th><th>Đóng lúc</th></tr></thead><tbody>${R.slice(0, 60).map((j) => `<tr><td class="l">${coinLink(j.k)}</td><td>${j.side === "short" ? '<b class="down">Short</b>' : j.side === "spot" ? "Spot" : '<b class="up">Long</b>'}</td><td>${px(j.entry)}</td><td>${px(j.exit)}</td><td>x${nf(j.lev || 1, 0)}</td><td class="${cls(j.pnl)}">${usd(j.pnl)}</td><td class="${cls(j.r)}">${isNum(j.r) ? nf(j.r, 2) : "—"}</td><td><small>${new Date(j.closed).toLocaleString(LOC)}</small></td></tr>`).join("")}</tbody></table></div>`; })()
     : `<p class="muted">Bấm "Đóng & ghi sổ" / "Bán hết & ghi sổ" ở vị thế để ghi lãi/lỗ thực – hệ thống dùng sổ này để tính lỗ trong ngày và chuỗi thua.</p>`, `<a href="#/plan/log">✍️ lý do & bài học ở Nhật ký →</a>`);
-  app().innerHTML = `<div class="ph"><h1>Danh mục</h1><span class="meta">Dữ liệu riêng · lưu trên tài khoản</span></div>
+  app().innerHTML = `<div class="ph"><h1>Danh mục</h1></div>
     ${hero}
     ${flags.length ? panel("⚠️ Cần chú ý", `<ul class="alerts">${flags.map(([k, t]) => `<li>${k ? coinLink(k) : ""} ${esc(t)}</li>`).join("")}</ul>`, `${flags.length}`) : ""}
     ${PG("Vị thế đang giữ")}${posPanel}
@@ -9333,7 +9340,7 @@ function tctSet(on) {
   // 📱 trang có đường dẫn: tên trang LUÔN nằm trên thanh trên (như bản máy tính), cả khi chưa cuộn – hàng "Nhóm › Trang ‹ ›" bỏ hẳn (Jason 29/11: "như bản web, xoá Bot đi, chỉ hiện Bot Phản Xạ")
   if (!on && !CRQ.matches && TCT.h && document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)")) on = true;
   if (on) { const t = (TCT.h?.firstChild?.textContent || TCT.h?.textContent || "").trim(), sub = tctSub(); setT(el.querySelector(".tct-t"), t); if (sub !== TCT.sub) { TCT.sub = sub; el.querySelector(".tct-s").innerHTML = sub; } el.classList.toggle("has-s", !!sub); }
-  tctMerge(on);
+  tctMerge(on); phEmpty();
   if (on === TCT.on) return; TCT.on = on; R.classList.toggle("tct-on", on); el.setAttribute("aria-hidden", String(!on)); el.tabIndex = on ? 0 : -1;
 }
 // bề rộng tên trang trên thanh trên: không lấn lên nút tìm / chuông / ảnh / viên lệnh ghim (trước: cố định 100% − 170px → màn 360px có 5 nút bị đè)
