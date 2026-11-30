@@ -7309,14 +7309,17 @@ async function viewPortfolio() {
   });
   // giá futures: giá Binance futures trực tiếp (trình duyệt nối luồng, ≤ 1 phút) → giá đánh dấu máy chủ đọc từ tài khoản (5 phút/lần, nếu mới hơn) → giá spot của bảng giá (có thể trễ vài phút)
   //   – trước chỉ dùng giá bảng giá → lời/lỗ ở Danh mục khác hẳn Sổ lệnh (giá trực tiếp), có lúc ngược dấu
-  const wAt = BW ? Date.parse(BW.at + "Z") || 0 : 0, MK = {};
-  if (BW && Array.isArray(BW.pos) && Date.now() - wAt < 15 * 60e3) { const fbf = {}; for (const r of Object.values(BYK || {})) if (r.bf) fbf[r.bf] = r;
-    for (const [sym, , , mk] of BW.pos) { const r = fbf[sym] || BYK?.[String(sym).replace(/USDT$|USDC$/, "")]; if (r && mk > 0) MK[r.k] = mk / (r.bfm || 1); } }
+  const wAt = BW ? Date.parse(BW.at + "Z") || 0 : 0, MK = {}, LQ = {};
+  if (BW && Array.isArray(BW.pos)) { const fbf = {}, fresh = Date.now() - wAt < 15 * 60e3; for (const r of Object.values(BYK || {})) if (r.bf) fbf[r.bf] = r;
+    for (const [sym, amt, ep, mk, lev, , lq, mt] of BW.pos) { const r = fbf[sym] || BYK?.[String(sym).replace(/USDT$|USDC$/, "")]; if (!r) continue; const m = r.bfm || 1;
+      if (fresh && mk > 0) MK[r.k] = mk / m;
+      if (isNum(lq) && mt) LQ[r.k + (amt > 0 ? ":long" : ":short")] = { liq: lq > 0 ? lq / m : 0, mt, ep: ep / m, lev }; } }      // 🏦 giá thanh lý THẬT Binance trả (máy chủ đọc 5 phút/lần) – 0 = ví đủ ký quỹ, không bị thanh lý
   const fPx = (k) => { const id = k + ":F", L = (BYK[k]?.bfm || 1) === 1 ? SCL.px[id] : 0; return L && Date.now() - (SCL.at[id] || 0) < 60e3 ? L : MK[k] || BYK[k]?.p; };
   const FUD = PF.futures.map((f, i) => {
     const r = BYK[f.symbol] || {}, p = fPx(f.symbol), s = f.side === "short" ? -1 : 1, n = isNum(p) ? f.qty * p : null;
     const pnl = isNum(p) ? s * f.qty * (p - f.entry) : null, margin = f.qty * f.entry / (f.lev || 1), roe = pnl != null ? pnl / margin * 100 : null;
-    const liq = liqPrice(f.side, f.entry, f.lev || 1), dist = isNum(p) && liq ? (s > 0 ? (p - liq) / p : (liq - p) / p) * 100 : null;
+    const BL = LQ[f.symbol + ":" + (s > 0 ? "long" : "short")], bn = !!BL && Math.abs(BL.ep / f.entry - 1) < 0.02;      // giá vào khớp (±2%) → đúng vị thế đó trên Binance
+    const liq = bn ? BL.liq : liqPrice(f.side, f.entry, f.lev || 1), dist = isNum(p) && liq ? (s > 0 ? (p - liq) / p : (liq - p) / p) * 100 : null, lqx = bn ? BL.mt : "";
     const fd = isNum(r.f8) && n ? -s * n * r.f8 / 100 * 3 : null;
     if (isNum(n)) { futN += n; netDelta += s * n; if (s > 0) lgN += n; else shN += n; const e = ex(f.symbol); if (s > 0) e.lg += n; else e.sh += n; e.net += s * n; e.fut.push({ s, n, margin }); }
     if (isNum(pnl)) futPnl += pnl; futMargin += margin; if (fd) fundDay += fd;
@@ -7332,7 +7335,7 @@ async function viewPortfolio() {
     if (s > 0 && r.ts === -1) flags.push([f.symbol, `đang Long nhưng xu hướng ngày đã giảm`]);
     if (s < 0 && r.ts === 1) flags.push([f.symbol, `đang Short ngược xu hướng tăng ngày`]);
     if (s > 0 && (r.cr || []).includes("long_crowded")) flags.push([f.symbol, `Long trong lúc Long quá đông – funding ${f8s(r.f8)} ăn mòn lãi`]);
-    return { f, i, r, p, s, n, pnl, margin, roe, liq, dist, fd, pp: isNum(p) ? s * (p / f.entry - 1) * 100 : null };
+    return { f, i, r, p, s, n, pnl, margin, roe, liq, lqx, dist, fd, pp: isNum(p) ? s * (p / f.entry - 1) * 100 : null };
   });
   const cash = Number(PF.cash || 0), eq = spotV + cash + futMargin + futPnl;
   const wl = [...WL.set].filter((k) => BYK[k]);
@@ -7379,12 +7382,13 @@ async function viewPortfolio() {
       <label class="pf-auto" title="Mỗi lần mở Danh mục, tự lấy số dư mới nhất (máy chủ đọc 5 phút/lần) – giữ giá vốn đã nhập, xoá coin không còn trên Binance"><input type="checkbox" id="pfAuto"${PF.autoSync ? " checked" : ""}> Tự cập nhật</label><button class="btn sm" id="pfSync">🔄 Cập nhật</button></div>` : ""}</section>`;
   // ---------------------------------------------------------------- (2) VỊ THẾ – thẻ gọn (điện thoại không phải kéo ngang bảng 10 cột)
   const cell = (lab, v, sub) => `<div><small>${lab}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div>`;
-  const fCard = (x) => { const { f, i, p, s, n, pnl, margin, roe, liq, dist, fd, pp } = x, over = (f.lev || 1) > (f._cap || 99);
+  const fCard = (x) => { const { f, i, p, s, n, pnl, margin, roe, liq, lqx, dist, fd, pp } = x, over = (f.lev || 1) > (f._cap || 99);
     const lw = isNum(dist) ? Math.max(3, Math.min(100, dist / 50 * 100)) : 0, lc = !isNum(dist) ? "" : dist < 15 ? "b" : dist < 30 ? "w" : "g";
     return `<article class="pf-pc" data-k="fut"><header class="pc-h"><span class="pc-c">${coinLink(f.symbol, "/fut")}<span class="pill ${s > 0 ? "buy" : "sell"}">${s > 0 ? "Long" : "Short"} x${nf(f.lev, 0)}</span>${over ? `<span class="pill sell" title="Vượt mức hệ thống cho phép">tối đa x${f._cap}</span>` : ""}</span>
       <span class="pc-pnl ${cls(pnl)}" data-pfl="${esc(f.symbol)}:F" data-e="${f.entry}" data-q="${f.qty}" data-sd="${s}" data-mg="${margin}"><b>${isNum(pnl) ? sg$(pnl) : "—"}</b><small>${isNum(pp) ? `${pct(pp, 1)} giá · ${pct(roe, 0)} ký quỹ` : ""}</small></span></header>
-      <div class="pc-g">${cell("Giá hiện tại", `<span data-pfx="${esc(f.symbol)}:F">${px(p)}</span>`, `vào ${px(f.entry)}`)}${cell("Khối lượng", `<span data-pfn="${esc(f.symbol)}:F" data-q="${f.qty}">${usd2(n)}</span>`, `ký quỹ ${usd2(margin)} · ${qty(f.qty)} ${esc(f.symbol)}`)}${cell("Cắt lỗ", f.stop ? px(f.stop) : `<span class="faint">chưa đặt</span>`, f.stop && isNum(p) ? `cách ${nf(Math.abs(p / f.stop - 1) * 100, 1)}%` : "")}${cell("Funding", fd != null ? `<span class="${cls(fd)}">${sg$(fd)}</span>` : "—", fd != null ? "mỗi ngày" : "")}</div>
-      ${liq ? `<div class="pc-lq ${lc}"><span>Thanh lý ≈ ${px(liq)}</span><i><b style="width:${lw.toFixed(0)}%"></b></i><span>${isNum(dist) ? `cách ${nf(dist, 1)}%` : ""}</span></div>` : ""}
+      <div class="pc-g">${cell("Giá hiện tại", `<span data-pfx="${esc(f.symbol)}:F">${px(p)}</span>`, `vào ${px(f.entry)}`)}${cell("Khối lượng", `<span data-pfn="${esc(f.symbol)}:F" data-q="${f.qty}">${usd2(n)}</span>`, `ký quỹ ${usd2(margin)} · ${qty(f.qty)} ${esc(f.symbol)}`)}${cell("Cắt lỗ", f.stop ? px(f.stop) : `<span class="faint">chưa đặt</span>`, f.stop && isNum(p) ? `cách ${nf(Math.abs(p / f.stop - 1) * 100, 1)}%` : "")}${cell("Funding", fd != null ? `<span class="${cls(+fd.toFixed(2))}">${sg$(fd)}</span>` : "—", fd != null ? "mỗi ngày" : "")}</div>
+      ${lqx && !liq ? `<div class="pc-lq g" title="Binance báo giá thanh lý = 0: ví đủ ký quỹ cho vị thế này"><span>Thanh lý: không có <small class="lq-src">Binance · ${lqx === "iso" ? "ký quỹ riêng" : "ký quỹ chung"}</small></span><i><b style="width:100%"></b></i><span></span></div>`
+        : liq ? `<div class="pc-lq ${lc}" title="${lqx ? `Giá thanh lý Binance báo (máy chủ đọc 5 phút/lần) – ${lqx === "iso" ? "ký quỹ riêng: chỉ tính ký quỹ của lệnh này" : "ký quỹ chung: tính cả số dư ví và lời/lỗ các lệnh khác, nên thay đổi theo các lệnh đó"}` : "Ước tính theo giá vào và đòn bẩy (coi như ký quỹ riêng, mức duy trì 0,5%) – chưa có số Binance cho vị thế này"}"><span>Thanh lý ${lqx ? "" : "≈ "}${px(liq)} <small class="lq-src">${lqx ? `Binance · ${lqx === "iso" ? "ký quỹ riêng" : "ký quỹ chung"}` : "ước tính"}</small></span><i><b style="width:${lw.toFixed(0)}%"></b></i><span>${isNum(dist) ? `cách ${nf(dist, 1)}%` : ""}</span></div>` : ""}
       <footer class="pc-a"><button class="chip" data-cf="${i}">Đóng & ghi sổ</button><button class="chip" data-df="${i}" title="Xoá dòng (nhập nhầm)">Xoá</button></footer></article>`; };
   const sCard = (x) => { const { h, i, r, p, v, pnl, inv, invV } = x;
     return `<article class="pf-pc" data-k="spot"><header class="pc-h"><span class="pc-c">${coinLink(h.symbol)}<span class="pill">Spot</span></span>

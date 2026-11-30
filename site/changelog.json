@@ -9,6 +9,13 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "port",
+     "t": "Danh mục: giá thanh lý lấy số thật Binance (ghi rõ ký quỹ chung / riêng); chưa có số Binance mới dùng ước tính và ghi “ước tính”",
+     "te": "Portfolio: liquidation price now comes from Binance (cross / isolated shown); falls back to a labelled estimate",
+     "go": "#/portfolio"
+    },
+    {
      "c": "fix",
      "a": "port",
      "t": "Danh mục: vị thế futures chạy theo giá Binance futures trực tiếp – lời/lỗ khớp Sổ lệnh, không còn lệch (có lúc ngược dấu) vì giá bảng giá trễ",

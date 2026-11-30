@@ -8373,3 +8373,5 @@ html[data-pat="dot"]{--pat:var(--pat-dot);--pat-ink:color-mix(in srgb,var(--ink)
 /* mã coin nằm GIỮA câu (Cần chú ý, cảnh báo, bài học, kế hoạch rút gọn): chỉ hiện mã, tên đầy đủ khi rê chuột – trước tên dài xuống dòng dưới làm ô mã rộng ra, để khoảng trắng sau mã */
 ul.alerts .ck,.bot-rl .ck,.kh-mini>span>.ck{display:inline;line-height:inherit}
 ul.alerts .ck small,.bot-rl .ck small,.kh-mini>span>.ck small{display:none}
+.pc-lq .lq-src{margin-left:4px;padding:1px 6px;border-radius:99px;background:var(--sunk);color:var(--ink-3);font-size:.625rem;font-weight:600;white-space:nowrap}      /* nguồn giá thanh lý: Binance (số thật) hay ước tính */
+.pc-lq{grid-template-columns:minmax(0,1fr) auto;row-gap:5px}.pc-lq>i{grid-column:1/-1;grid-row:2}      /* nhãn + khoảng cách ở trên, thanh đủ dài ở dưới – trước thanh bị ép ngắn khi thêm nhãn nguồn */
