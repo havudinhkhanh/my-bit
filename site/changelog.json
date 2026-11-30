@@ -9,6 +9,12 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "t": "Nút “Đặt lại lệnh chờ” ở thùng lệnh hụt dùng biểu tượng khôi phục (mũi tên quay lại) thay cho ghim bản đồ",
+     "te": "The “Re-place” button in the missed-order bin now uses a restore icon instead of a map pin"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Điện thoại: hàng lọc đang dính (Tất cả · Đang mở · Đã đóng…) cũng mờ dần nội dung phía dưới thay vì cắt ngọt",
