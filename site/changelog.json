@@ -10,6 +10,20 @@
    "it": [
     {
      "c": "imp",
+     "a": "ui",
+     "t": "🎄 Buổi tối (19:00 – 6:00) dây đèn Giáng sinh nháy luân phiên đuổi nhau, sáng và toả hơn; ban ngày nháy dịu",
+     "te": "🎄 In the evening (19:00 – 06:00) the Christmas lights chase in alternating groups with a warmer glow; gentle twinkle by day"
+    },
+    {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "🌨️ Giao diện theo thời tiết nơi anh ở: bật ở Cài đặt › Giao diện (Hỏi trước / Tự đổi) – tới nơi có tuyết hoặc dưới −2°C (vd Cáp Nhĩ Tân) thì đề nghị / tự đổi sang giao diện tuyết (tuyết dày, nền ánh băng giá), ấm lên tự trả lại. Vị trí chỉ dùng trên máy, không lưu lên máy chủ",
+     "te": "🌨️ Weather-aware look: in Settings › Appearance (Ask / Auto) – somewhere snowy or below −2°C, MyBit offers or switches to a snow theme and reverts when it warms up. Location stays on the device",
+     "go": "#/settings"
+    },
+    {
+     "c": "imp",
      "a": "chart",
      "t": "Biểu đồ: bảng “Kịch bản giá tương lai” và “Mẫu hình đã xảy ra” gọn, nhẹ hơn (kính mờ, chữ nhỏ) và nằm trong vùng vẽ – không còn tràn qua trục giá / trục giờ; 2 bảng xếp chồng ngay ngắn; điện thoại tên rút gọn",
      "te": "Chart: “Future scenarios” and “Patterns” panels are slimmer and lighter and stay inside the plot – no more spilling over the price / time axes; stacked neatly; short titles on phones"
