@@ -49,10 +49,10 @@
     {
      "c": "imp",
      "a": "port",
-     "t": "Danh mục: khối tổng tài sản kiểu kính mờ",
-     "te": "Portfolio: frosted-glass overview block",
-     "d": "Nền xám dịu có đường đồng mức rất nhẹ, các ô số liệu và biểu đồ là thẻ kính mờ trong – đơn sắc, dễ đọc, bớt chói.",
-     "de": "A soft grey backdrop with faint contour lines; figures and chart sit on translucent frosted cards – monochrome, readable, less glare."
+     "t": "Danh mục: khối tổng tài sản có đường đồng mức trang trí",
+     "te": "Portfolio: overview block with decorative contour lines",
+     "d": "Giữ giao diện thẻ quen thuộc, thêm các đường đồng mức rất mờ phía sau cho khối đầu trang.",
+     "de": "Keeps the familiar card layout, with faint contour lines behind the top block."
     },
     {
      "c": "imp",
