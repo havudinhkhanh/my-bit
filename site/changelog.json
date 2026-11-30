@@ -9,6 +9,13 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Cài đặt giao diện: rê chuột xem thử hoạ tiết / màu không còn đẩy chữ “Hoạ tiết thẻ” xuống – dòng “đang xem thử” nổi bên dưới, không chiếm chỗ",
+     "te": "Appearance settings: hovering to preview no longer shifts the “Card pattern” label – the preview note floats without taking space",
+     "go": "#/settings"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Cài đặt › Không khí Giáng sinh: bật / tắt riêng từng món – dây kim tuyến & đèn, cây thông, chuông Noel, nón Noel (ảnh đại diện, mèo na)",
