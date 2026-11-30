@@ -8452,3 +8452,33 @@ a.rk-r.kl{border-radius:8px;margin:-4px -6px;padding:4px 6px}a.rk-r.kl:hover{bac
 .rk-lt{color:inherit}.rk-lt:hover b{text-decoration:underline}
 .cpk-a{flex-wrap:nowrap}.cpk-a .chip{white-space:nowrap}.cpk-s b{white-space:nowrap}
 .go-back{background:var(--ink);color:color-mix(in srgb,var(--surface) 80%,transparent);border-color:var(--ink)}.go-back b{color:var(--surface)}.go-back:hover{color:var(--surface);border-color:var(--ink)}      /* nút nổi trên nội dung: nền đậm để tách khỏi thẻ trắng (vẫn phẳng, không bóng) */
+/* ===== 📖 Sổ lệnh kiểu sàn thật (30/11) ===== */
+.book.ob2{position:relative;font-size:.75rem;font-variant-numeric:tabular-nums;user-select:none}
+.ob2 .ob-h,.ob2 .ob-r{display:grid;grid-template-columns:1.15fr 1fr .95fr;gap:6px;align-items:center}
+.ob2 .ob-h{padding:0 6px 6px;font-size:.6875rem;color:var(--ink-3);font-weight:500}
+.ob2 .ob-h span,.ob2 .ob-r span{text-align:right}.ob2 .ob-h span:first-child,.ob2 .ob-r .p{text-align:left}
+.ob2 .ob-r{position:relative;height:20px;padding:0 6px;cursor:pointer;border-radius:3px}
+.ob2 .ob-r span{position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob2 .ob-r .p{font-weight:600}
+.ob2 .ob-r.a .p{color:var(--down)}.ob2 .ob-r.b .p{color:var(--up)}
+.ob2 .ob-r .q{color:var(--ink)}.ob2 .ob-r .t{color:var(--ink-3)}
+.ob2 .ob-r i{position:absolute;right:0;top:1px;bottom:1px;border-radius:2px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.ob2 .ob-r.a i{background:var(--down)}.ob2 .ob-r.b i{background:var(--up)}
+.ob2 .ob-cum{opacity:.08}.ob2 .ob-sz{opacity:.2;top:5px!important;bottom:5px!important}
+.ob2 .ob-r:hover,.ob2 .ob-r.on{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.ob2 .ob-r.on .q,.ob2 .ob-r.on .t{color:var(--ink)}
+.ob2 .ob-r.fl-u::after,.ob2 .ob-r.fl-d::after{content:"";position:absolute;inset:0;border-radius:3px;animation:obFl .7s ease-out both;pointer-events:none}
+.ob2 .ob-r.fl-u::after{background:color-mix(in srgb,var(--up) 22%,transparent)}.ob2 .ob-r.fl-d::after{background:color-mix(in srgb,var(--down) 22%,transparent)}
+@keyframes obFl{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ob2 .ob-r i{transition:none}.ob2 .ob-r.fl-u::after,.ob2 .ob-r.fl-d::after{animation:none;opacity:0}}
+.ob2 .ob-mid{display:flex;align-items:baseline;gap:6px;padding:8px 6px;margin:4px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.ob2 .ob-last{font-size:1.125rem;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.ob2 .ob-mid.up .ob-last,.ob2 .ob-mid.up .ob-ar{color:var(--up)}.ob2 .ob-mid.down .ob-last,.ob2 .ob-mid.down .ob-ar{color:var(--down)}
+.ob2 .ob-ar{font-style:normal;font-size:.75rem}
+.ob2 .ob-spr{margin-left:auto;font-size:.6875rem;color:var(--ink-3);white-space:nowrap}
+.ob2 .ob-ps{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-top:10px;padding:0 6px;font-size:.6875rem}
+.ob2 .ob-ps i{display:block;height:6px;border-radius:99px;background:color-mix(in srgb,var(--down) 70%,transparent);overflow:hidden}
+.ob2 .ob-ps i b{display:block;height:100%;background:var(--up);border-radius:99px 0 0 99px;transition:width .5s ease}
+.ob2 .ob-ps span{white-space:nowrap}.ob2 .ob-ps b{font-weight:650}
+.ob-tip{position:fixed;z-index:85;display:grid;gap:2px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--surface);font-size:.6875rem;color:var(--ink-2);white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.ob-tip span:first-child{color:var(--ink-3);font-weight:600}.ob-tip b{color:var(--ink)}

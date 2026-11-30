@@ -3557,7 +3557,8 @@ const tbGrp = (el) => Object.keys(TBG).find((g) => el.closest?.(TBG[g].sel));
 function tbModes() { let M = {}; try { M = lsGet("tbm", null) || {}; const o = lsGet("ocic", null); if (o != null && !M.oc) { M.oc = o ? "i" : "it"; lsSet("tbm", M); lsSet("ocic", null); } } catch (e) { /* bỏ qua */ } return M; }
 function ocIcApply() { const M = tbModes(), R = document.documentElement;
   for (const g of Object.keys(TBG)) { const m = M[g] || TBG[g].auto(); for (const x of ["i", "t"]) { const c = `tb-${g}-${x}`; if (R.classList.contains(c) !== (m === x)) R.classList.toggle(c, m === x); } }
-  R.classList.toggle("oc-ic", R.classList.contains("tb-oc-i")); }
+  R.classList.toggle("oc-ic", R.classList.contains("tb-oc-i"));
+  gAll(); setTimeout(gAll, 280); }      // đổi Biểu tượng / Chữ / Cả hai → nút đổi bề rộng → đo lại ô vàng (viên kính) của thanh Binance thật | Sàn thử – trước nằm lệch chỗ cũ
 ocIcApply();
 const OC_BTN = TB_ALL;
 function ocIcMenu(b, x, y) {
@@ -6768,13 +6769,55 @@ async function viewPaper(k0) {
     if (PV.book) { try { PV.book.onclose = null; PV.book.close(); } catch (e) { /* bỏ qua */ } }
     const r = BYK[PV.k], fut = PV.mkt === "fut", sym = (fut ? r.bf : r.sp || r.bf); if (!sym) return;
     const m = (fut || !r.sp ? r.bfm : r.sm) || 1;
-    $("#pvObS").textContent = `${fut || !r.sp ? "perp" : "spot"} ${sym} · 10 mức`;
+    $("#pvObS").textContent = `${fut || !r.sp ? "Perp" : "Spot"} ${sym} · 10 mức`;
+    // 📖 sổ lệnh kiểu sàn thật: dựng khung 1 lần, mỗi nhịp chỉ đổi chữ / bề rộng vệt (không vẽ lại cả khối → không nháy, rê chuột không mất)
+    //   vệt nhạt = khối lượng CỘNG DỒN từ giá giữa ra (độ sâu), vệt đậm = khối lượng từng mức · mức đổi khối lượng nháy xanh / đỏ · rê chuột: giá TB & tổng nếu ăn tới mức đó
+    const el0 = $("#pvBook"); if (!el0) return; const base = sym.replace(/USDT$|USDC$/, "");
+    const rowH = (c, i) => `<div class="ob-r ${c}" data-i="${i}"><i class="ob-cum"></i><i class="ob-sz"></i><span class="p">—</span><span class="q"></span><span class="t"></span></div>`;
+    el0.classList.add("ob2"); el0.innerHTML = `<div class="ob-h"><span>Giá (USDT)</span><span>Số lượng (${esc(base)})</span><span>Tổng (USDT)</span></div>
+      <div class="ob-side a">${Array.from({ length: 10 }, (_, i) => rowH("a", 9 - i)).join("")}</div>
+      <div class="ob-mid"><b class="ob-last">—</b><i class="ob-ar"></i><small class="ob-spr"></small></div>
+      <div class="ob-side b">${Array.from({ length: 10 }, (_, i) => rowH("b", i)).join("")}</div>
+      <div class="ob-ps" title="Tỷ lệ khối lượng chờ mua / chờ bán trong 10 mức"><span class="up">Mua <b>—</b></span><i><b></b></i><span class="down"><b>—</b> Bán</span></div>`;
+    const S = { A: [], B: [], pd: 2, qd: 2, last: 0, prevQ: new Map() };
+    const dec = (L) => Math.min(8, Math.max(0, ...L.map((x) => { const t = String(x).replace(/0+$/, ""); const i = t.indexOf("."); return i < 0 ? 0 : t.length - i - 1; })));
+    const kf = (v) => (v >= 1e6 ? nf(v / 1e6, 2) + "M" : v >= 1e4 ? nf(v / 1e3, 1) + "K" : v >= 1e3 ? nf(v / 1e3, 2) + "K" : nf(v, v >= 100 ? 0 : 2));
+    const rowsOf = (side) => [...el0.querySelectorAll(`.ob-side.${side} .ob-r`)].sort((x, y) => +x.dataset.i - +y.dataset.i);
+    const paint = () => {
+      const all = [...S.A, ...S.B]; if (!all.length) return;
+      const cumA = [], cumB = []; S.A.reduce((a, x, i) => (cumA[i] = a + x[1]), 0); S.B.reduce((a, x, i) => (cumB[i] = a + x[1]), 0);
+      const mxC = Math.max(cumA[cumA.length - 1] || 0, cumB[cumB.length - 1] || 0, 1e-12), mxQ = Math.max(...all.map((x) => x[1]), 1e-12);
+      for (const [side, L, C] of [["a", S.A, cumA], ["b", S.B, cumB]]) {
+        let tv = 0; rowsOf(side).forEach((row, i) => { const x = L[i]; if (!x) { row.hidden = true; return; } row.hidden = false; tv += x[0] * x[1];
+          const key = side + x[0], pq = S.prevQ.get(key);
+          if (pq != null && Math.abs(pq - x[1]) > 1e-12) { const c = x[1] > pq ? "fl-u" : "fl-d"; row.classList.remove("fl-u", "fl-d"); void row.offsetWidth; row.classList.add(c); }
+          S.prevQ.set(key, x[1]); row.dataset.px = x[0];
+          setT(row.children[2], nf(x[0], S.pd)); setT(row.children[3], nf(x[1], S.qd)); setT(row.children[4], kf(tv));
+          row.children[0].style.width = (C[i] / mxC * 100).toFixed(1) + "%"; row.children[1].style.width = (x[1] / mxQ * 100).toFixed(1) + "%"; }); }
+      if (S.prevQ.size > 400) S.prevQ = new Map([...S.prevQ].slice(-120));
+      const mid = S.A[0] && S.B[0] ? (S.A[0][0] + S.B[0][0]) / 2 : 0, lp0 = papPx(PV.k, PV.mkt), lp = lp0 && (!mid || Math.abs(lp0 / mid - 1) < 0.003) ? lp0 : mid, dir = S.last && lp !== S.last ? (lp > S.last ? 1 : -1) : +el0.querySelector(".ob-mid").dataset.d || 0;
+      if (lp) { S.last = lp; const md = el0.querySelector(".ob-mid"); md.dataset.d = dir; md.className = "ob-mid" + (dir > 0 ? " up" : dir < 0 ? " down" : ""); setT(md.querySelector(".ob-last"), nf(lp, S.pd)); setT(md.querySelector(".ob-ar"), dir > 0 ? "▲" : dir < 0 ? "▼" : ""); }
+      if (S.A[0] && S.B[0]) { const sp = S.A[0][0] - S.B[0][0], bp = sp / S.B[0][0] * 1e4; setT(el0.querySelector(".ob-spr"), `chênh ${nf(sp, S.pd)} · ${bp < 0.01 ? "< 0,01 bps" : bp < 1 ? nf(bp, 2) + " bps" : nf(bp / 100, 3) + "%"}`); }
+      const vb = S.B.reduce((a, x) => a + x[0] * x[1], 0), va = S.A.reduce((a, x) => a + x[0] * x[1], 0), pb = vb + va > 0 ? vb / (vb + va) * 100 : 50, ps = el0.querySelector(".ob-ps");
+      setT(ps.querySelector(".up b"), nf(pb, 0) + "%"); setT(ps.querySelector(".down b"), nf(100 - pb, 0) + "%"); ps.querySelector("i b").style.width = pb.toFixed(1) + "%";
+    };
+    // rê chuột 1 mức: tô các mức từ giá giữa tới mức đó + ô "giá TB · tổng khối lượng · tổng tiền" (như sàn)
+    document.getElementById("obTip")?.remove(); const tip = document.createElement("div"); tip.id = "obTip"; tip.className = "ob-tip"; tip.hidden = true; document.body.append(tip); addEventListener("hashchange", () => tip.remove(), { once: true });      // gắn vào body: nổi trên mọi khung (trước bị khung đặt lệnh che)
+    el0.onpointerover = (e) => { if (e.pointerType !== "mouse") return; const row = e.target.closest(".ob-r"); el0.querySelectorAll(".ob-r.on").forEach((x) => x.classList.remove("on")); if (!row || row.hidden) { tip.hidden = true; return; }
+      const side = row.classList.contains("a") ? "a" : "b", i = +row.dataset.i, L = (side === "a" ? S.A : S.B).slice(0, i + 1); if (!L.length) return;
+      rowsOf(side).slice(0, i + 1).forEach((x) => x.classList.add("on"));
+      const q = L.reduce((a, x) => a + x[1], 0), v = L.reduce((a, x) => a + x[0] * x[1], 0);
+      tip.innerHTML = `<span>${side === "a" ? "Mua hết tới mức này" : "Bán hết tới mức này"}</span><span>Giá TB <b>${nf(v / q, S.pd)}</b></span><span>Tổng <b>${nf(q, S.qd)} ${esc(base)}</b></span><span>Thành tiền <b>${kf(v)}</b></span>`;
+      tip.hidden = false; const br = el0.getBoundingClientRect(), rr = row.getBoundingClientRect(), tw = tip.offsetWidth, vw = document.documentElement.clientWidth;      // ô nổi cố định theo màn hình: bên trái sổ lệnh, thiếu chỗ thì bên phải, cùng lắm thì đè lên cột Tổng
+      tip.style.top = Math.max(4, Math.min(innerHeight - tip.offsetHeight - 4, rr.top + rr.height / 2 - tip.offsetHeight / 2)) + "px"; const L0 = Math.max(4, $("#app")?.getBoundingClientRect().left || 0); tip.style.left = (br.left - tw - 10 >= L0 ? br.left - tw - 10 : br.right + tw + 10 <= vw - 4 ? br.right + 10 : br.right - tw - 6) + "px"; };
+    el0.onpointerleave = () => { tip.hidden = true; el0.querySelectorAll(".ob-r.on").forEach((x) => x.classList.remove("on")); };
+    el0.onclick = (e) => { const row = e.target.closest(".ob-r[data-px]"); const i = $("#fPx"); if (row && i) { i.value = (+row.dataset.px).toFixed(S.pd); i.dispatchEvent(new Event("input")); i.classList.remove("flash"); void i.offsetWidth; i.classList.add("flash"); } };
     try {
       const w = BWS(fut || !r.sp ? `wss://fstream.binance.com/ws/${sym.toLowerCase()}@depth10@500ms` : `wss://stream.binance.com:9443/ws/${sym.toLowerCase()}@depth10@1000ms`);
-      w.onmessage = (ev) => { const d = JSON.parse(ev.data), A = (d.asks || d.a || []).slice(0, 10).map(([p, q]) => [+p / m, +q * m]), B = (d.bids || d.b || []).slice(0, 10).map(([p, q]) => [+p / m, +q * m]);
-        const mx = Math.max(...A.concat(B).map(([p, q]) => p * q), 1), row = ([p, q], c) => `<div class="bk ${c}" data-px="${p}"><i style="width:${(p * q / mx * 100).toFixed(0)}%"></i><span>${px(p)}</span><span>${qty(q)}</span><span>${usd(p * q)}</span></div>`;
-        const el = $("#pvBook"); if (!el) return; el.innerHTML = `<div class="bk h"><span>Giá</span><span>Số lượng</span><span>Giá trị</span></div>${A.slice().reverse().map((x) => row(x, "a")).join("")}<div class="bk mid">${px(papPx(PV.k, PV.mkt))} <small>chênh ${A[0] && B[0] ? nf((A[0][0] / B[0][0] - 1) * 100, 3) + "%" : "—"}</small></div>${B.map((x) => row(x, "b")).join("")}`;
-        $$(".bk[data-px]", el).forEach((b) => b.onclick = () => { const i = $("#fPx"); if (i) { i.value = (+b.dataset.px).toPrecision(8).replace(/\.?0+$/, ""); i.dispatchEvent(new Event("input")); } }); };
+      w.onmessage = (ev) => { let d; try { d = JSON.parse(ev.data); } catch (e) { return; } const a0 = (d.asks || d.a || []).slice(0, 10), b0 = (d.bids || d.b || []).slice(0, 10);
+        if (!document.body.contains(el0)) return;
+        S.pd = Math.min(8, dec([...a0, ...b0].map((x) => x[0])) + Math.round(Math.log10(m))); S.qd = Math.min(5, Math.max(0, dec([...a0, ...b0].map((x) => x[1])) - Math.round(Math.log10(m))));      // số lẻ theo bước giá / bước khối lượng của sàn – mọi dòng cùng số chữ số
+        S.A = a0.map(([p, q]) => [+p / m, +q * m]); S.B = b0.map(([p, q]) => [+p / m, +q * m]); paint(); };
       PV.book = w;
     } catch (e) { $("#pvBook").innerHTML = `<p class="muted">Không kết nối được sổ lệnh.</p>`; }
   };

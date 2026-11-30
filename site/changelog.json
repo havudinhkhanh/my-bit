@@ -10,6 +10,19 @@
    "it": [
     {
      "c": "imp",
+     "a": "chart",
+     "t": "Sổ lệnh ở Sàn thử lệnh tay giống sàn thật: số lẻ đều theo bước giá, cột Tổng cộng dồn, vệt độ sâu, mức đổi khối lượng nháy màu, giá giữa có hướng tăng/giảm, thanh tỷ lệ Mua/Bán, rê chuột xem giá TB nếu ăn tới mức đó",
+     "te": "Paper-trading order book now looks like a real exchange: consistent decimals, cumulative totals, depth bars, flashing size changes, mid price with direction, buy/sell ratio bar, hover for average fill price",
+     "go": "#/paper"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Ô sáng của nút Binance thật / Sàn thử không còn lệch khi đổi kiểu nút (biểu tượng · chữ · cả hai)",
+     "te": "The highlight of the Real Binance / Paper switch no longer misaligns when changing button style"
+    },
+    {
+     "c": "imp",
      "a": "live",
      "aud": "admin",
      "t": "Lệnh tay tiền thật: nút “🧪 Chép thiết lập từ sàn thử” ngay trên thẻ – chọn lệnh sàn thử, xem trước rồi chép giờ đóng, cắt lỗ, chốt lời",
