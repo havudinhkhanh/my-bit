@@ -11,6 +11,14 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "🎄 Đèn nháy chậm, êm hơn; quả châu không còn bị cột trái che",
+     "te": "🎄 Slower, calmer lights; baubles no longer hidden by the sidebar",
+     "d": "Nhịp đèn chậm gấp đôi. Trên máy tính, phần dây đèn vắt qua đầu cột trái giờ hiện đủ quả châu.",
+     "de": "The lights now chase at half speed. On desktop, the part of the garland over the sidebar shows all its baubles."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "❄️ Tuyết đọng nằm gọn trên mép thẻ",
      "te": "❄️ Snow now sits neatly on card edges",
      "d": "Lớp tuyết bo theo góc thẻ, mép dưới gợn và nhỏ giọt, không còn tràn ra ngoài viền. Quả châu và quầng sáng không còn bị cắt ở đáy.",
