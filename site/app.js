@@ -8923,25 +8923,25 @@ async function pushDisable() {
 // cài đặt chung dùng cho cả web: vốn & rủi ro (Lên lệnh, Tính lệnh, Sàn thử…), giao diện, ngôn ngữ
 function acTradeHtml() {
   const en = I18N.lang === "en";
-  return `<section class="acp-card" id="acTrade"><h2>Cài đặt chung</h2><p class="acp-d">Dùng cho Lên kế hoạch lệnh, Tính lệnh, Sàn thử, bảng phụ.</p>
+  return `<section class="acp-card" id="acTrade"><h2><span class="st-ic" aria-hidden="true">💹</span>Giao dịch & rủi ro</h2><p class="acp-d">Vốn và mức rủi ro mỗi lệnh – dùng cho Lên kế hoạch lệnh, Tính lệnh, Sàn thử, Bảng phụ.</p>
     ${acRow("Vốn giao dịch", "USD", `<input id="acA" type="number" min="10" step="any" inputmode="decimal" value="${esc(setting("acct", 10000))}">`)}
     ${acRow("Rủi ro mỗi lệnh", "% vốn, tối đa 2", `<input id="acR" type="number" min="0.1" max="2" step="0.1" inputmode="decimal" value="${esc(setting("risk", 1))}">`)}
-    ${acRow("Ngôn ngữ", "", `<select id="acLg"><option value="vi" ${!en ? "selected" : ""}>Tiếng Việt</option><option value="en" ${en ? "selected" : ""}>English</option></select>`)}
     <div class="acp-foot"><button class="btn primary" id="acTS">Lưu cài đặt</button><small>Lỗ tối đa mỗi lệnh = vốn × % rủi ro. Đòn bẩy do hệ thống kiểm soát theo đèn thị trường & biến động – xem ở <a href="#/portfolio">Danh mục</a>. Đã nhập danh mục thì hệ thống dùng tổng tài sản thực thay cho vốn giao dịch.</small></div></section>`;
 }
 function acTradeBind() {
+  const lg = $("#acLg"); if (lg) lg.onchange = () => { if (lg.value !== I18N.lang) { lsSet("lang", lg.value); toast(lg.value === "en" ? "Switching to English…" : "Đang chuyển sang tiếng Việt…"); setTimeout(() => location.reload(), 500); } };      // ngôn ngữ: đổi là áp dụng ngay (đã chuyển sang nhóm Hiển thị)
   const b = $("#acTS"); if (!b) return;
   b.onclick = async () => {
     const a = Math.max(10, Number($("#acA").value) || 10000), r0 = Number($("#acR").value) || 1, r = Math.min(2, Math.max(0.1, r0));
     try { await saveSettings({ acct: a, risk: r }); } catch (e) { toast("Chưa lưu được: " + e.message); return; }
     toast(r < r0 ? "Rủi ro tối đa 2%/lệnh – đã giới hạn" : "Đã lưu cài đặt");
-    if ($("#acLg").value !== I18N.lang) { lsSet("lang", $("#acLg").value); setTimeout(() => location.reload(), 400); }
     $("#pncalc") && ($("#pncalc").innerHTML = "", pcRoute());
   };
 }
 // ---- trang Tài khoản – CÙNG MỘT GIAO DIỆN ở MyBit & VN-Stock: thẻ hồ sơ, các nhóm cài đặt dạng hàng (nhãn + mô tả bên trái, điều khiển bên phải),
 //      cỡ chữ thống nhất, công tắc cho loại thông báo, bảng gói căn giữa. Giữ nguyên id các ô để phần lưu không đổi.
 const acRow = (label, help, ctl, cls = "") => `<div class="acp-row ${cls}"><div class="acp-l"><b>${label}</b>${help ? `<small>${help}</small>` : ""}</div><div class="acp-c">${ctl}</div></div>`;
+const ST_SEC = [["st-trade", "💹", "Giao dịch"], ["st-bx", "🔑", "Binance"], ["st-nt", "🔔", "Thông báo"], ["st-ui", "🎨", "Hiển thị"], ["st-deco", "✨", "Trang trí & mùa"], ["st-mun", "🐈‍⬛", "Mèo na"]];
 function acPage(o) {
   const ini = esc(((ME.name || ME.email || "?").trim()[0] || "?").toUpperCase()), pro = ME.eff_plan === "pro";
   const login = [ME.has_pw ? "Mật khẩu" : "", ME.google ? "Google" : ""].filter(Boolean).join(" + ") || "—";
@@ -8960,13 +8960,6 @@ function acPage(o) {
     ${acRow("Email đăng nhập", ME.has_pw ? "Đổi email cần mật khẩu hiện tại · email cũ sẽ nhận thư báo" : "Đặt mật khẩu ở mục Bảo mật trước rồi mới đổi được email", `<span class="acp-v" id="acEmV">${esc(ME.email)}</span>${ME.has_pw ? `<button class="btn" id="acEmEdit">Đổi email</button>` : ""}`)}
     <div class="acp-row acp-emf" id="acEmF" hidden><div class="acp-l"><b>Email mới</b><small>Sau khi đổi, các thiết bị khác phải đăng nhập lại bằng email mới</small></div><div class="acp-c acp-emc"><input id="acEm" type="email" autocomplete="email" placeholder="email@vidu.com"><input id="acEmPw" type="password" autocomplete="current-password" placeholder="Mật khẩu hiện tại"><button class="btn primary" id="acEmSave">Lưu email</button><button class="btn" id="acEmX">Huỷ</button></div></div>
   </section>
-  <section class="acp-card" data-acg="set"><h2>${bi("Giao diện", "Appearance")}</h2>
-    ${acRow("Sáng / Tối", "“Hệ thống” = tự đổi theo Sáng/Tối của máy", thSegHtml())}
-    ${thPrefHtml()}
-    ${acRow("Ánh sáng ấm", "Phủ ánh vàng lên cả trang – dịu mắt khi xem lúc tối, dùng chung với Sáng / Tối", nlHtml())}
-    ${uiPrefHtml()}
-    ${munPrefHtml()}
-  </section>
   <section class="acp-card" data-acg="me"><h2>Bảo mật</h2>
     ${ME.has_pw ? acRow("Mật khẩu hiện tại", "", `<input id="pwOld" type="password" autocomplete="current-password" placeholder="••••••••">`) : ""}
     ${acRow(ME.has_pw ? "Mật khẩu mới" : "Đặt mật khẩu", "Ít nhất 8 ký tự", `<input id="pwNew" type="password" autocomplete="new-password" placeholder="••••••••"><button class="btn" id="pwSave">${ME.has_pw ? "Đổi" : "Đặt"}</button>`)}
@@ -8976,8 +8969,10 @@ function acPage(o) {
       <small>Nghi bị lộ mật khẩu: đổi mật khẩu (tự đăng xuất các thiết bị khác) hoặc bấm “Đăng xuất mọi thiết bị khác”. Thiết bị bị đăng xuất không sửa được dữ liệu ngay lập tức và mất quyền xem trong tối đa 10 phút.</small></div>
   </section>
   </div>
-  <div data-acg="set">${o.extra || ""}</div>
-  <section class="acp-card" data-acg="set"><h2>Thông báo</h2><p class="acp-d">Chuông trên web luôn bật. Chọn thêm kênh và mức gửi.</p>
+  <div class="st-wrap" data-acg="set">
+  <nav class="st-idx" aria-label="${bi("Các nhóm cài đặt", "Settings sections")}">${ST_SEC.map(([k, ic, t]) => `<a href="#" data-hl="${k}" class="st-ix"><span aria-hidden="true">${ic}</span>${t}</a>`).join("")}</nav>
+  ${(o.extra || "").replace('<section class="acp-card" id="acTrade">', '<section class="acp-card st-card" id="acTrade" data-hl="st-trade">').replace('<section class="panel" id="pvBx">', '<section class="panel st-card" id="pvBx" data-hl="st-bx">')}
+  <section class="acp-card st-card" id="st-nt" data-hl="st-nt"><h2><span class="st-ic" aria-hidden="true">🔔</span>Thông báo</h2><p class="acp-d">Chuông trên web luôn bật. Chọn thêm kênh (đẩy, email), mức gửi và loại tin.</p>
     ${acRow("Thông báo đẩy", `Điện thoại / máy tính này${ps.ok && can("notify_push") ? ` · đang bật trên ${nf((subs?.subs || []).length, 0)} thiết bị · ${o.pushWhen}` : ""}`, push)}
     ${acRow("Mức gửi đẩy", "", lv("nPush", N.push))}
     ${acRow("Email", !can("notify_email") ? "🔒 Gói Pro" : "", lv("nEmail", N.email))}
@@ -8986,6 +8981,22 @@ function acPage(o) {
     <div class="acp-kinds">${Object.entries(NKIND).map(([k, t]) => `<label class="acp-kind"><span class="acp-ki">${NK[k] || "🔔"}</span><span class="acp-kt">${esc(t)}</span><input type="checkbox" class="acp-sw" data-nk="${k}" ${N.kinds[k] === false ? "" : "checked"}></label>`).join("")}</div>
     <div class="acp-foot"><button class="btn primary" id="nSave">Lưu cài đặt thông báo</button><small>${o.levels}</small></div>
   </section>
+  ${(() => { const TR = thPrefRows(); return `<section class="acp-card st-card" id="st-ui" data-hl="st-ui"><h2><span class="st-ic" aria-hidden="true">🎨</span>${bi("Hiển thị", "Display")}</h2><p class="acp-d">Ngôn ngữ, sáng / tối, màu nhấn, cỡ chữ – đồng bộ mọi thiết bị của anh.</p>
+    ${acRow("Ngôn ngữ", "Đổi xong trang tải lại", `<select id="acLg"><option value="vi" ${I18N.lang !== "en" ? "selected" : ""}>Tiếng Việt</option><option value="en" ${I18N.lang === "en" ? "selected" : ""}>English</option></select>`)}
+    ${acRow("Sáng / Tối", "“Hệ thống” = tự đổi theo Sáng/Tối của máy", thSegHtml())}
+    ${TR[0]}${TR[1]}
+    ${uiPrefHtml()}
+    ${acRow("Ánh sáng ấm", "Phủ ánh vàng lên cả trang – dịu mắt khi xem lúc tối, dùng chung với Sáng / Tối", nlHtml())}
+  </section>
+  <section class="acp-card st-card" id="st-deco" data-hl="st-deco"><h2><span class="st-ic" aria-hidden="true">✨</span>${bi("Trang trí & mùa", "Decor & seasons")}</h2><p class="acp-d">Hoạ tiết, nền, không khí lễ hội và thời tiết – chỉ để nhìn cho vui mắt, không ảnh hưởng số liệu.</p>
+    ${TR[2]}${TR[3]}
+    <h3 class="acp-sub">Mùa & thời tiết</h3>
+    ${TR[4]}${TR[5]}${TR[6]}
+  </section>
+  <section class="acp-card st-card" id="st-mun" data-hl="st-mun"><h2><span class="st-ic" aria-hidden="true">🐈‍⬛</span>${bi("Mèo na", "na the cat")}</h2><p class="acp-d">Trợ lý mèo ở góc màn hình. Cài đặt của na chỉ áp dụng cho máy đang dùng – máy khác giữ lựa chọn riêng.</p>
+    ${munPrefHtml()}
+  </section>`; })()}
+  </div>
   <section class="acp-card" data-acg="me">${planTable()}<p class="acp-d" style="margin:10px 0 0">Muốn nâng cấp hoặc gia hạn gói, liên hệ quản trị viên.</p></section>
   </div>`;
 }
@@ -9189,11 +9200,11 @@ function munBoot() {
   clearTimeout(munBoot.t);
   munBoot.t = setTimeout(() => { const u = munCfg(); if (u.on === false) { window.MUN?.stop(); return; } lazyJs("mascot.js").then(() => window.MUN?.apply()).catch(() => {}); }, window.MUN ? 0 : 2500);
 }
-const MUN_SK = [["classic", "Cổ điển", 0], ["shades", "Kính râm", 0], ["fedora", "Mũ phớt", 1]];
+const MUN_SK = [["classic", "Cổ điển", 0], ["shades", "Kính râm", 0], ["fedora", "Mũ phớt", 1], ["santa", "Nón Noel", 0]];
 const munPro = () => can("mascot_pro") || ME?.eff_plan === "pro";
 function munPrefHtml() {
   const u = munCfg(), md = u.on === false ? "off" : u.talk === "q" ? "q" : "n", pro = munPro(), sk = MUN_SK.find(([k, , p]) => k === (u.skin || "classic") && (!p || pro))?.[0] || "classic";
-  return acRow("🐈‍⬛ Mèo na · riêng thiết bị này", "Mọi cài đặt của na bên dưới (bật, tiếng kêu, cỡ, bộ đồ) chỉ áp dụng cho máy đang dùng – máy khác giữ lựa chọn của nó. Không bao giờ khuyên mua / bán",
+  return acRow("Hiện na trên máy này", "Riêng máy đang dùng – máy khác giữ lựa chọn của nó. Không bao giờ khuyên mua / bán",
     `<div class="bseg" id="munMd">${[["n", "Bật"], ["q", "Ít nói"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-munmd="${k}" class="${md === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row")
     + acRow("Tiếng kêu", "na thỉnh thoảng kêu “meo” khi máy đang bật loa", `<div class="bseg" id="munSnd">${[["1", "Bật"], ["0", "Tắt"]].map(([k, t]) => `<button type="button" data-munsnd="${k}" class="${(u.snd !== false) === (k === "1") ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row4")
     + acRow("Cỡ na", "Nhỏ = như bản đầu tiên · Lớn = rõ nhất", `<div class="bseg" id="munSz">${[["s", "Nhỏ"], ["m", "Vừa"], ["l", "Lớn"]].map(([k, t]) => `<button type="button" data-munsz="${k}" class="${(u.size || "l") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row3")
@@ -9211,17 +9222,19 @@ function munPrefBind() {
 uiApply();
 async function uiLoad() { try { const r = await Store.get("ui"); if (r?.data && typeof r.data === "object") { UIP = { ...r.data }; lsSet("ui_cache", UIP); uiApply(); if (Array.isArray(UIP.pins)) { lsSet("navpins", UIP.pins); if (typeof pinDraw === "function") pinDraw(); } } } catch (e) { /* bỏ qua */ } }
 async function uiSave() { lsSet("ui_cache", UIP); uiApply(); try { await Store.put("ui", UIP); } catch (e) { /* bỏ qua */ } }
-function thPrefHtml() {
+// các dòng Giao diện có lớp th-row (vẽ lại bằng VÁ theo THỨ TỰ – giữ đúng thứ tự này trong trang): 0 OLED · 1 Màu nhấn · 2 Hoạ tiết · 3 Nền theo nhịp · 4 Giáng sinh · 5 Tuyết · 6 Thời tiết
+function thPrefRows() {
   const pro = uiPro(), cur = UIP.acc || "brass";
-  return acRow("Đen tuyền (OLED)", "Khi đang ở chế độ Tối: nền đen hẳn – sâu hơn, đỡ tốn pin trên màn OLED", `<input type="checkbox" class="acp-sw" id="uiOled" ${UIP.oled ? "checked" : ""} aria-label="Đen tuyền (OLED)">`, "th-row")
-    + acRow("Màu nhấn", pro ? "Màu của mục đang chọn, nút nhấn, viền sáng" : "Màu của mục đang chọn, nút nhấn, viền sáng · ★ Gói Pro mở thêm 4 màu", `<div class="acc-sw" role="radiogroup" aria-label="Màu nhấn">${UI_ACC.map(([k, t, c, p]) => `<button type="button" role="radio" aria-checked="${cur === k}" data-uiacc="${k}" class="${p && !pro ? "lock" : ""}" style="--c:${c}" title="${t}${p && !pro ? " · ★ Pro" : ""}" aria-label="${t}"><i></i>${p && !pro ? "<b>★</b>" : ""}</button>`).join("")}</div>`, "th-row")
-    + acRow("Hoạ tiết thẻ", "Đường nét mảnh mờ dần ở góc mỗi thẻ – không đè lên chữ", `<div class="pat-sw" role="radiogroup" aria-label="Hoạ tiết thẻ">${UI_PAT.map(([k, t, d]) => { const v = k === "season" ? patSeason() : k; return `<button type="button" role="radio" aria-checked="${uiPat(1) === k}" data-uipat="${k}" title="${t} – ${d}"><i style="${v ? `--pat:var(--pat-${v})` : ""}"></i><span>${t}</span></button>`; }).join("")}</div>`, "th-row")
-    + acRow("Không khí Giáng sinh", "Dây kim tuyến treo quả châu dưới thanh trên, cây thông cạnh chuông, chuông Noel, nón ông già Noel trên ảnh đại diện và mèo na, tuyết rơi nhẹ", `<div class="bseg" id="uiXm">${[["auto", "Tự động tháng 12"], ["on", "Bật"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-uixm="${k}" class="${(UIP.xmas || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>
-      <div class="xm-pick" role="group" aria-label="Chọn món trang trí"${xmasOn() ? "" : ' data-off="1"'}><small>${xmasOn() ? "Chọn món muốn hiện:" : "Đang tắt – chọn sẵn món sẽ hiện khi bật:"}</small>${XMD.map(([k, t]) => `<button type="button" class="chip sm${xmd(k) ? " on" : ""}" data-uixd="${k}" aria-pressed="${xmd(k)}">${xmd(k) ? "✓ " : ""}${t}</button>`).join("")}</div>`, "th-row")
-    + acRow("Tuyết rơi", "Bông tuyết nhỏ bay chậm trên toàn trang – không che nút, tự dừng khi ẩn tab hoặc máy bật giảm chuyển động", `<div class="bseg" id="uiSn">${[["auto", "Tự động"], ["off", "Tắt"], ["light", "Nhẹ"], ["mid", "Vừa"], ["more", "Nhiều"]].map(([k, t]) => `<button type="button" data-uisn="${k}" class="${(UIP.snow || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "th-row")
-    + acRow("Theo thời tiết nơi anh ở", "Dùng vị trí của máy này (làm tròn ~1 km, chỉ trên máy, không lưu lên máy chủ) để xem thời tiết qua Open-Meteo. Nơi có tuyết hoặc dưới −2°C (vd Cáp Nhĩ Tân) → đề nghị / tự đổi sang giao diện tuyết: tuyết rơi dày, nền ánh băng giá; ấm lên thì tự trả lại", `<div class="bseg" id="uiWx">${[["off", "Tắt"], ["ask", "Hỏi trước"], ["auto", "Tự đổi"]].map(([k, t]) => `<button type="button" data-uiwx="${k}" class="${(UIP.wx || "off") === k ? "on" : ""}">${t}</button>`).join("")}</div>${wxLine()}`, "th-row")
-    + acRow("Nền theo nhịp thị trường", "Phía sau trang ngả xanh khi đèn thị trường xanh, vàng khi lưỡng lự, đỏ khi xấu – rất nhạt, đổi từ từ. Chỉ là màu nền, không phải tín hiệu mua / bán", `<input type="checkbox" class="acp-sw" id="uiMood" ${UIP.mood === false ? "" : "checked"} aria-label="Nền theo nhịp thị trường">`, "th-row");
+  return [acRow("Đen tuyền (OLED)", "Khi đang ở chế độ Tối: nền đen hẳn – sâu hơn, đỡ tốn pin trên màn OLED", `<input type="checkbox" class="acp-sw" id="uiOled" ${UIP.oled ? "checked" : ""} aria-label="Đen tuyền (OLED)">`, "th-row"),
+    acRow("Màu nhấn", pro ? "Màu của mục đang chọn, nút nhấn, viền sáng" : "Màu của mục đang chọn, nút nhấn, viền sáng · ★ Gói Pro mở thêm 4 màu", `<div class="acc-sw" role="radiogroup" aria-label="Màu nhấn">${UI_ACC.map(([k, t, c, p]) => `<button type="button" role="radio" aria-checked="${cur === k}" data-uiacc="${k}" class="${p && !pro ? "lock" : ""}" style="--c:${c}" title="${t}${p && !pro ? " · ★ Pro" : ""}" aria-label="${t}"><i></i>${p && !pro ? "<b>★</b>" : ""}</button>`).join("")}</div>`, "th-row"),
+    acRow("Hoạ tiết thẻ", "Đường nét mảnh mờ dần ở góc mỗi thẻ – không đè lên chữ", `<div class="pat-sw" role="radiogroup" aria-label="Hoạ tiết thẻ">${UI_PAT.map(([k, t, d]) => { const v = k === "season" ? patSeason() : k; return `<button type="button" role="radio" aria-checked="${uiPat(1) === k}" data-uipat="${k}" title="${t} – ${d}"><i style="${v ? `--pat:var(--pat-${v})` : ""}"></i><span>${t}</span></button>`; }).join("")}</div>`, "th-row"),
+    acRow("Nền theo nhịp thị trường", "Phía sau trang ngả xanh khi đèn thị trường xanh, vàng khi lưỡng lự, đỏ khi xấu – rất nhạt, đổi từ từ. Chỉ là màu nền, không phải tín hiệu mua / bán", `<input type="checkbox" class="acp-sw" id="uiMood" ${UIP.mood === false ? "" : "checked"} aria-label="Nền theo nhịp thị trường">`, "th-row"),
+    acRow("Không khí Giáng sinh", "Dây kim tuyến treo quả châu dưới thanh trên, cây thông cạnh chuông, chuông Noel, nón ông già Noel trên ảnh đại diện và mèo na, tuyết rơi nhẹ", `<div class="bseg" id="uiXm">${[["auto", "Tự động tháng 12"], ["on", "Bật"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-uixm="${k}" class="${(UIP.xmas || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>
+      <div class="xm-pick" role="group" aria-label="Chọn món trang trí"${xmasOn() ? "" : ' data-off="1"'}><small>${xmasOn() ? "Chọn món muốn hiện:" : "Đang tắt – chọn sẵn món sẽ hiện khi bật:"}</small>${XMD.map(([k, t]) => `<button type="button" class="chip sm${xmd(k) ? " on" : ""}" data-uixd="${k}" aria-pressed="${xmd(k)}">${xmd(k) ? "✓ " : ""}${t}</button>`).join("")}</div>`, "th-row"),
+    acRow("Tuyết rơi", "Bông tuyết nhỏ bay chậm trên toàn trang – không che nút, tự dừng khi ẩn tab hoặc máy bật giảm chuyển động", `<div class="bseg" id="uiSn">${[["auto", "Tự động"], ["off", "Tắt"], ["light", "Nhẹ"], ["mid", "Vừa"], ["more", "Nhiều"]].map(([k, t]) => `<button type="button" data-uisn="${k}" class="${(UIP.snow || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "th-row"),
+    acRow("Theo thời tiết nơi anh ở", "Dùng vị trí của máy này (làm tròn ~1 km, chỉ trên máy, không lưu lên máy chủ) để xem thời tiết qua Open-Meteo. Nơi có tuyết hoặc dưới −2°C (vd Cáp Nhĩ Tân) → đề nghị / tự đổi sang giao diện tuyết: tuyết rơi dày, nền ánh băng giá; ấm lên thì tự trả lại", `<div class="bseg" id="uiWx">${[["off", "Tắt"], ["ask", "Hỏi trước"], ["auto", "Tự đổi"]].map(([k, t]) => `<button type="button" data-uiwx="${k}" class="${(UIP.wx || "off") === k ? "on" : ""}">${t}</button>`).join("")}</div>${wxLine()}`, "th-row")];
 }
+function thPrefHtml() { return thPrefRows().join(""); }
 function thPrefBind() {
   // vẽ lại các dòng cài đặt bằng VÁ (morph): chỉ đổi phần khác – trước thay hết các dòng → các thanh chọn (Giáng sinh, Tuyết…) dựng lại, viên sáng trượt từ chỗ sai ("nháy qua Tắt rồi về Bật"),
   //   chiều cao trang nhảy 1 nhịp → iPhone đẩy thanh tab dưới lên giữa màn hình
@@ -9340,7 +9353,7 @@ function bellDecor() { const b = document.getElementById("bell"); if (!b) return
 // 🎄 TRANG TRÍ GIÁNG SINH (bật cùng "Không khí Giáng sinh"): dây quả châu + đèn nháy dưới thanh trên, cây thông ở thanh bên (máy tính),
 //    nón ông già Noel trên ảnh đại diện, mèo na đội nón Noel – tất cả không nhận chuột, không che chữ, tắt hiệu ứng nháy khi máy bật giảm chuyển động
 // từng món trang trí bật / tắt riêng (Cài đặt › Không khí Giáng sinh) – mặc định bật hết
-const XMD = [["gar", "Dây kim tuyến & đèn"], ["tree", "Cây thông"], ["bell", "Chuông Noel"], ["hat", "Nón Noel (ảnh đại diện, mèo na)"]];
+const XMD = [["gar", "Dây kim tuyến & đèn"], ["cap", "Tuyết đọng trên thẻ"], ["tree", "Cây thông"], ["bell", "Chuông Noel"], ["hat", "Nón Noel (ảnh đại diện, mèo na)"]];
 function xmd(k) { return (typeof UIP !== "undefined" && UIP?.xmd?.[k]) !== false; }
 const XM_TREE = '<svg viewBox="0 0 64 84" width="58" height="76" aria-hidden="true"><path d="M32 4 L33.8 9 39 9 34.8 12 36.4 17 32 14 27.6 17 29.2 12 25 9 30.2 9Z" fill="#D4B26A"/>'
   + '<path d="M32 15 L46 34 H38 L52 52 H42 L58 72 H6 L22 52 H12 L26 34 H18Z" fill="#2A5E45"/><path d="M32 15 L46 34 H38 L52 52 H42 L58 72 H32Z" fill="#214D38"/>'
@@ -9354,7 +9367,7 @@ function xmasDecor() {
   const on = xmasOn(), R = document.documentElement; if (R.classList.contains("xm-on") !== on) R.classList.toggle("xm-on", on);
   { const h = new Date().getHours(), nt = on && (h >= 19 || h < 6); if (R.classList.contains("xm-night") !== nt) R.classList.toggle("xm-night", nt); if (on && !xmasDecor.iv) xmasDecor.iv = setInterval(() => { try { xmasDecor(); } catch (e) { /* bỏ qua */ } }, 10 * 60e3); }      // 🌙 tối: đèn nháy đuổi nhau
   const top = document.querySelector("header.top"); let g = document.getElementById("xmGar");
-  const onG = on && xmd("gar"), onT = on && xmd("tree"), onH = on && xmd("hat"); if (R.classList.contains("xm-hat") !== onH) R.classList.toggle("xm-hat", onH);
+  const onG = on && xmd("gar"), onT = on && xmd("tree"), onH = on && xmd("hat"); if (R.classList.contains("xm-hat") !== onH) R.classList.toggle("xm-hat", onH); { const c = on && xmd("cap"); if (R.classList.contains("xm-cap") !== c) R.classList.toggle("xm-cap", c); }
   if (onG && top && !g) { g = document.createElement("div"); g.id = "xmGar"; g.className = "xm-gar"; g.setAttribute("aria-hidden", "true"); g.innerHTML = '<i class="xm-gl"></i><i class="xm-gl b"></i>'; top.append(g); }
   else if (!onG && g) g.remove();
   // cây thông nhỏ trên thanh trên, ngay trước chuông (máy tính & điện thoại – thanh bên không đủ chỗ trên màn thấp)

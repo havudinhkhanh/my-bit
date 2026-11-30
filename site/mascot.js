@@ -10,6 +10,7 @@
     { k: "classic", vi: "Cổ điển", en: "Classic", tier: "free" },
     { k: "shades", vi: "Kính râm", en: "Shades", tier: "free" },
     { k: "fedora", vi: "Mũ phớt", en: "Fedora", tier: "pro" },
+    { k: "santa", vi: "Nón Noel", en: "Santa hat", tier: "free" },      // 🎅 chọn được quanh năm; mùa Giáng sinh bộ Cổ điển cũng tự đội
   ];
   // ================================================================ hình (đơn vị = điểm ảnh bản gốc; gốc toạ độ: giữa thân, mặt đất y = 0; mặt hướng phải)
   //  mỗi dáng: [rộng, cao, mắt [x,y] | null, đa giác…]; đa giác = [loại, x0, y0, dx, dy, …] – loại 0 = khối đen, 1 = lỗ (mắt, nét cắt), 2 = băng mũ vàng, 3 = lưỡi hồng
@@ -141,6 +142,7 @@
   function pathOf(sh, types) { let d = ""; for (const q of sh.polys) { if (!types.includes(q.t)) continue; const p = q.p, n = p.length / 2; d += "M" + f1(p[0]) + " " + f1(p[1]); for (let i = 1; i < n; i++) d += "L" + f1(p[2 * i]) + " " + f1(p[2 * i + 1]); d += "Z"; } return d; }
   // ================================================================ khung SVG của mèo
   const ACC = { fedora: `<g class="acc fed"><polygon class="ht" points="-30,-4 30,-12 33,-7 -27,2"/><polygon class="ht" points="-20,-6 -17,-30 -3,-34 4,-30 19,-32 22,-11"/><polygon class="hb" points="-19.5,-10 21.5,-15.5 21,-20 -18.5,-14.5"/></g>`,
+    santa: `<g class="acc snt"><path fill="#9E2B36" d="M-21 -6 C-17 -31 3 -43 22 -37 C30 -34 34 -27 32 -20 C27 -25 21 -24 17 -19 L22 -11 Z"/><path fill="rgba(0,0,0,.16)" d="M8 -9 C12 -22 16 -30 22 -37 C30 -34 34 -27 32 -20 C27 -25 21 -24 17 -19 L22 -11 Z"/><path d="M-23 -4 L23 -11.5" stroke="#F4F1EA" stroke-width="8.5" stroke-linecap="round" fill="none"/><circle cx="32" cy="-19" r="5.2" fill="#F4F1EA"/></g>`,
     shades: `<g class="acc shd"><path class="gr" d="M-6 0 L-24 -2"/><polygon class="gl" points="-8,-4 14,-6 13,4 2,6 -7,2"/><path class="gh" d="M-2 3 L2 -4 M4 4 L8 -4"/></g>` };
   // og = dáng cũ (mờ dần khi đổi sang dáng khác hẳn) · mn = dáng hiện tại
   const catSvg = (skin) => `<svg ${NS} class="mun-cat" viewBox="-200 -262 400 272" aria-hidden="true"><g class="bd"><g class="og" style="opacity:0"><path class="b"/><path class="gd"/><path class="pk"/></g><g class="mn"><circle class="eyeb" r="9"/><path class="b" fill-rule="nonzero"/><path class="gd"/><path class="pk"/>${ACC[skin] ? `<g class="accw">${ACC[skin]}</g>` : ""}</g></g></svg>`;
@@ -155,7 +157,7 @@
     R.bd.setAttribute("transform", tf || "");
     const e = sh.eye, k = sh.eyeK ?? 1;
     if (e) { R.eyeb.setAttribute("cx", f1(e[0])); R.eyeb.setAttribute("cy", f1(e[1])); R.eyeb.style.opacity = k; } else R.eyeb.style.opacity = 0;
-    if (R.acc) { const hasHat = sh.polys.some((q) => q.t === 2); if (e && !hasHat) { R.acc.setAttribute("transform", `translate(${f1(e[0] - (skin === "fedora" ? 8 : 0))} ${f1(e[1] - (skin === "fedora" ? 16 : 0))})`); R.acc.style.opacity = k; } else R.acc.style.opacity = 0; }
+    if (R.acc) { const hasHat = sh.polys.some((q) => q.t === 2); if (e && !hasHat) { R.acc.setAttribute("transform", `translate(${f1(e[0] - (skin === "fedora" || skin === "santa" ? 8 : 0))} ${f1(e[1] - (skin === "fedora" || skin === "santa" ? 16 : 0))})`); R.acc.style.opacity = k; } else R.acc.style.opacity = 0; }
   }
   // ================================================================ VẼ BẰNG CANVAS (mèo đang chạy trên trang)
   //  Trước: mỗi khung hình đổi đường viền SVG + bóng đổ CSS (drop-shadow) → trình duyệt dựng lại & lọc cả hình mỗi khung: ~35% sức máy điện thoại lúc đứng yên.

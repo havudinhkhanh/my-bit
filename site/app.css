@@ -8561,3 +8561,19 @@ html.wx-snow body::before{--mood-c:rgba(120,170,235,.16)!important}
 html.wx-snow body::before{background:radial-gradient(120% 70% at 92% -14%,var(--mood-c),transparent 62%),radial-gradient(90% 60% at -8% 108%,var(--mood-c),transparent 60%)!important}
 .wx-ln{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}.wx-ln small{flex:1 1 100%;font-size:.75rem;color:var(--ink-2)}
 .xm-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.xm-pick>small{flex:1 1 100%;font-size:.75rem;color:var(--ink-3)}.xm-pick[data-off] .chip{opacity:.6}
+/* ===== ⚙️ Cài đặt v2 (30/11): 6 nhóm rõ ràng + hàng mục lục dính để nhảy nhanh ===== */
+.st-wrap{display:flex;flex-direction:column;gap:14px}
+.st-idx{position:sticky;top:calc(var(--stick,57px) + 6px);z-index:12;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px;margin:0 0 2px;border-radius:14px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+.st-idx::-webkit-scrollbar{display:none}
+.st-ix{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;font-size:.8125rem;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.st-ix:hover{background:var(--surface);color:var(--ink)}
+.st-card{scroll-margin-top:calc(var(--stick,57px) + 64px)}
+.st-card>h2{display:flex;align-items:center;gap:8px}.st-ic{font-size:1.0625rem;line-height:1}
+.st-card>.acp-d{margin-top:-4px}
+.st-card .acp-sub{margin-top:14px}
+@media (max-width:760px){.st-idx{top:calc(var(--stick,50px) + 4px);margin:0 -4px}.st-ix{padding:6px 10px;font-size:.78125rem}}
+.st-wrap>.st-card{width:100%!important;max-width:none!important;align-self:stretch;box-sizing:border-box;margin:0!important}      /* mọi nhóm cùng bề rộng (trước Binance / Hiển thị / Mèo na hẹp hơn) */
+/* ❄️ tuyết đọng trên mép thẻ (mùa Giáng sinh, bật / tắt riêng trong Cài đặt) */
+html.xm-on.xm-cap #app .panel:not(.panel .panel)::before{content:"";position:absolute;z-index:3;left:12px;right:12px;top:-7px;height:11px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFFFFF'/%3E%3Cstop offset='1' stop-color='%23E6EEF7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 14 C4 9 10 7 18 8 C26 4 38 3 48 6 C58 2 72 2 84 6 C96 3 108 4 118 7 C130 3 146 2 160 5 C172 1 190 1 204 5 C216 2 232 3 244 6 C256 2 272 2 286 5 C298 2 314 3 326 6 C338 3 352 3 364 6 C374 4 386 6 392 9 C396 11 399 13 400 14 Z' fill='url(%23s)'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;filter:drop-shadow(0 1px 1.5px rgba(70,100,140,.38))}
+:root[data-theme="dark"].xm-on.xm-cap #app .panel:not(.panel .panel)::before{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)) brightness(.92)}
+html.xm-on.xm-cap #app .panel:not(.panel .panel){position:relative}

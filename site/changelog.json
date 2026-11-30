@@ -9,6 +9,28 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Cài đặt sắp xếp lại thành 6 nhóm rõ ràng: Giao dịch & rủi ro · Binance · Thông báo · Hiển thị · Trang trí & mùa · Mèo na – có hàng mục lục dính ở đầu trang để nhảy nhanh; đổi ngôn ngữ áp dụng ngay",
+     "te": "Settings reorganised into 6 clear groups: Trading & risk · Binance · Notifications · Display · Decor & seasons · na – with a sticky index to jump; language applies instantly",
+     "go": "#/settings"
+    },
+    {
+     "c": "new",
+     "a": "ui",
+     "t": "❄️ Tuyết đọng trên mép các thẻ trong mùa Giáng sinh (bật / tắt riêng ở Cài đặt › Trang trí & mùa)",
+     "te": "❄️ Snow resting on the top edge of cards in the Christmas season (toggle in Settings › Decor & seasons)",
+     "go": "#/settings"
+    },
+    {
+     "c": "new",
+     "a": "mascot",
+     "t": "🎅 Mèo na có bộ đồ “Nón Noel” – chọn được quanh năm ở Cài đặt › Mèo na; mùa Giáng sinh bộ Cổ điển cũng tự đội nón",
+     "te": "🎅 na the cat gets a “Santa hat” outfit – pick it any time in Settings › na; in the Christmas season the Classic outfit wears it automatically",
+     "go": "#/settings"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Cài đặt giao diện: rê chuột xem thử hoạ tiết / màu không còn đẩy chữ “Hoạ tiết thẻ” xuống – dòng “đang xem thử” nổi bên dưới, không chiếm chỗ",
