@@ -11,3 +11,8 @@
 - Quy tắc của Jason (27/11/2026): phương pháp nào kiểm chứng cả giai đoạn CÓ LỜI là phải có công tắc 🧪 sàn thử + 💰 tiền thật ngay, không cần nhắc.
 - Cơ chế đã có sẵn và tự động: phương pháp trả ma trận tỉ trọng qua `_out(D, W)` → lab.py ghi `site/lab_targets.json` mỗi ngày → máy chủ riêng giữ danh mục (`worker/labx.js` sàn thử, `scalper/live.mjs` → `lxSync` tiền thật) → web tự hiện 2 công tắc (`lxM` trong `site/app-bot.js`). Thêm phương pháp mới: LUÔN đi qua `_out(D, W)`.
 - Công tắc mặc định TẮT; bật tiền thật luôn qua xác nhận 2 bước. Không tự bật thay Jason.
+
+## Quy ước giao diện (Jason 30/11/2026 – "nhớ lấy")
+- Nút luôn có CHỮ (không chỉ biểu tượng); nút phẳng – không bóng nổi, không gradient.
+- Cột chứa nút trong bảng luôn có tiêu đề ("Thao tác", "Xem lại"…), không để trống.
+- Tên trang nằm trên thanh trên (điện thoại lẫn máy tính) → không lặp tiêu đề lớn trong trang.

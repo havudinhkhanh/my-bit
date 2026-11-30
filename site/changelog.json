@@ -10,6 +10,46 @@
    "it": [
     {
      "c": "imp",
+     "a": "ui",
+     "t": "Máy tính: tên trang trên thanh trên to hơn, bỏ tiêu đề lớn lặp lại trong trang",
+     "te": "Desktop: larger page name in the top bar, no repeated big title in the page",
+     "d": "Như bản điện thoại – nội dung lên cao hơn. Trang không có đường dẫn (Thông báo…) cũng hiện tên trên thanh trên.",
+     "de": "Like on phones – content starts higher. Pages without a breadcrumb (Notifications…) also show their name in the top bar."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Băng giá trên thanh trên không còn đè lên ô tìm kiếm",
+     "te": "Top-bar ticker no longer overlaps the search box",
+     "d": "Ở các trang không có đường dẫn (Thông báo, Cài đặt…).",
+     "de": "On pages without a breadcrumb (Notifications, Settings…)."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Nút có chữ, cột thao tác có tiêu đề",
+     "te": "Labelled buttons, titled action columns",
+     "d": "Bảng lệnh đã đóng: cột \"Xem lại\" với nút Biểu đồ / Clip có chữ; thẻ lệnh đang mở: hàng nút Biểu đồ · Clip riêng (trước là 2 biểu tượng nhỏ cạnh tên coin); các bảng khác: cột \"Thao tác\", nút Xoá / Bỏ / Kế hoạch có chữ. Nút phẳng, không bóng.",
+     "de": "Closed-trades table: a \"Replay\" column with labelled Chart / Clip buttons; open-trade cards: a Chart · Clip button row (was 2 tiny icons); other tables: an \"Actions\" column with labelled buttons. Flat buttons, no shadow."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "t": "Thẻ Short coin vừa bơm (tiền thật) đủ thông tin như thẻ khác",
+     "te": "Real pumped-coin short card as complete as other cards",
+     "d": "Tên phương pháp đậm như các thẻ khác, thang giá có vệt mờ giá đã quét qua từ lúc vào, khoảng cách tới mức mất trắng (giá ×2), funding đã trả/nhận.",
+     "de": "Bold method name like other cards, price ladder with the range swept since entry, distance to the wipe-out level (2× price), funding paid/received."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "t": "Bot Phản Xạ: 2 hàng tab dính gọn hơn, nền dịu",
+     "te": "Bot: calmer, more compact sticky tab rows",
+     "d": "Khi cuộn, hàng tab + hàng lọc dùng nền xám nhạt (bớt chói trắng, tương phản với thẻ), khoảng cách giữa 2 hàng gọn hơn và che kín – bảng lệnh bên dưới không còn lộ qua khe.",
+     "de": "While scrolling, the tab and filter rows use a soft grey background (less glare), tighter spacing and a full cover – the trades table no longer shows through the gap."
+    },
+    {
+     "c": "imp",
      "a": "port",
      "hi": 1,
      "go": "#/portfolio",

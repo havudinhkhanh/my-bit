@@ -8197,3 +8197,31 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
 .pf-g2 .pf-st{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pf-stt th,.pf-stt td{padding:7px 4px}
 @media (max-width:900px){.pf-g2{grid-template-columns:minmax(0,1fr)}}
+/* máy tính: tên trang trên thanh trên to hơn 1 chút; bỏ tiêu đề lớn lặp lại trong trang (giữ dòng phụ nhỏ) – Jason 30/11 "để hiện được nhiều nội dung hơn" */
+@media (min-width:980px){
+  html.has-topnav .topnav .crumb .cr-b.cr-cur{font-size:1rem;letter-spacing:-.01em}
+  html.has-topnav #app>.ph:not(.stk)>h1{display:none}
+  html.has-topnav #app>.ph:not(.stk){margin-bottom:8px;min-height:0}
+}
+@media (min-width:980px){.topnav .crumb-t .cr-b{cursor:default;display:inline-flex;align-items:center}.topnav .crumb-t .cr-b:hover{background:transparent}}
+/* nút trong cột "Xem lại" / "Thao tác": có CHỮ (không chỉ biểu tượng), phẳng – không bóng, không gradient (Jason 30/11) */
+.lvt-cs{gap:6px}
+.lvt-cs .lvt-c:not(#_l){width:auto;height:28px;padding:0 10px;gap:5px;display:inline-flex;align-items:center;border:0;border-radius:8px;background:var(--btn-f,var(--sunk));color:var(--ink-2);font:600 .75rem/1 inherit;white-space:nowrap;box-shadow:none;background-image:none}
+.lvt-cs .lvt-c:not(#_l):hover{background:var(--btn-fh,var(--sunk-2));color:var(--ink)}
+.lvt-cs .lvt-c svg{width:12px;height:12px;flex:none}
+.lvt-cs .lvt-p:not(#_l){color:var(--brand)}
+.lvt .lvt-cs{grid-column:1/-1;grid-row:auto;justify-self:start;margin-top:6px}
+.kh-la .btn,.tx-del{white-space:nowrap}
+/* thẻ lệnh: nút Biểu đồ / Clip có chữ, nằm đầu hàng thao tác; phẳng – không bóng, không gradient */
+.oc-ab{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;font:inherit;font-size:.75rem;font-weight:600;line-height:1.2;padding:4px 10px;border-radius:999px;background:var(--btn-f,var(--sunk));color:var(--ink-2);cursor:pointer;box-shadow:none;background-image:none;-webkit-tap-highlight-color:transparent}
+.oc-ab:hover{background:var(--btn-fh,var(--sunk-2));color:var(--ink)}
+.oc-ab svg{width:12px;height:12px;flex:none}
+.oc-ab.oc-clip{color:var(--brand)}
+.oc-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}.oc-acts+.sc-mxr{margin-top:0}
+.lvt-t td.lvt-why{white-space:normal;min-width:150px;max-width:240px}.lvt-t td:last-child .lvt-cs{justify-content:flex-end}
+/* Bot Phản Xạ – 2 hàng dính (tab + lọc) trên máy tính: cùng màu nền với thanh trên (bớt chói trắng, tương phản với thẻ trắng), gọn hơn (Jason 30/11) */
+@media (min-width:761px){
+  .sc-tbar{margin-bottom:8px!important}
+  .sc-tbar.stuck::before,#app .sc-body>.sc-ofl.stuck::before{background:var(--bg)!important}
+  #app .sc-body>.sc-ofl{margin-bottom:10px}
+}
