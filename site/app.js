@@ -2137,25 +2137,33 @@ async function hkChartOpen(t, box, reopen) {
   if (!t || !box) return; const key = hkKey(t);
   if (!reopen && !box.hidden) { box.hidden = true; HKO.delete(key); return; }
   box.hidden = false;
-  const draw = (c) => { const W0 = Math.max(box.clientWidth, (box.closest(".tw, .panel")?.clientWidth || 0) - 28); box.innerHTML = hkSvg(c.K, t, ts, tf, tx, Math.min(W0, 1100) - 2) + c.note; };
+  // vẽ theo bề rộng THẬT của khung: lúc khung chưa hiện (trang đang vá / ẩn) bề rộng = 0 → trước vẽ 320px rồi bị kéo giãn ×3 (chữ, nhãn to bất thường) – giờ chờ có bề rộng, và vẽ lại khi khung đổi cỡ
+  const draw = (c) => { const W0 = Math.max(box.clientWidth, (box.closest(".tw, .panel")?.clientWidth || 0) - 28);
+    if (!window.ResizeObserver) { box.innerHTML = hkSvg(c.K, t, ts, tf, tx, Math.min(Math.max(W0, 320), 1100) - 2, c.iv) + c.note; return; }
+    if (box.__ro) box.__ro.disconnect();
+    box.__ro = new ResizeObserver(() => { const w = box.clientWidth; if (!box.isConnected || box.hidden) { box.__ro?.disconnect(); return; } if (w < 60 || Math.abs(w - (box.__w || 0)) < 24) return; box.__w = w; box.innerHTML = hkSvg(c.K, t, ts, tf, tx, Math.min(w, 1100) - 2, c.iv) + c.note; });
+    box.__w = 0; if (W0 >= 60) { box.__w = box.clientWidth || W0; box.innerHTML = hkSvg(c.K, t, ts, tf, tx, Math.min(W0, 1100) - 2, c.iv) + c.note; } box.__ro.observe(box); };
   const sym = t.k.split(":")[0] + "USDT", tf = Date.parse(t.t0 + "Z"), tx = Date.parse(t.t1 + "Z"), ts = t.ts ? Date.parse(t.ts + "Z") : null;
   const got = HKO.get(key); if (got) { draw(got); return; }
   if (reopen) { box.innerHTML = skChart(180); return; }
   HKO.set(key, null); box.innerHTML = skChart(180);
-  const st = Math.min(ts || tf, tf) - 20 * 60e3, en = tx + 6 * 60e3;
+  // khung nến theo độ dài lệnh (~≤ 300 nến): lệnh giữ lâu dùng nến 5 / 15 phút / 1 giờ – trước luôn 1 phút, tối đa 200 nến → lệnh giữ > 3 giờ bị cắt, không thấy đoạn giá về điểm ra
+  const span0 = (tx - Math.min(ts || tf, tf)) / 60e3, IV = span0 <= 240 ? ["1m", 1] : span0 <= 1300 ? ["5m", 5] : span0 <= 4000 ? ["15m", 15] : span0 <= 16000 ? ["1h", 60] : ["4h", 240];
+  const st = Math.min(ts || tf, tf) - Math.max(20, IV[1] * 12) * 60e3, en = tx + Math.max(6, IV[1] * 4) * 60e3;
   try {
     let K = null, src = "";
     for (const base of [t.base, "https://fapi.binance.com"].filter(Boolean)) {
-      try { const r = await fetch(`${base}/fapi/v1/klines?symbol=${sym}&interval=1m&startTime=${st}&endTime=${en}&limit=200`); if (!r.ok) continue; const J = await r.json(); if (Array.isArray(J) && J.length) { K = J.map((k) => [+k[0], +k[1], +k[2], +k[3], +k[4]]); src = base; break; } } catch (e) { /* thử sàn khác */ }
+      try { const r = await fetch(`${base}/fapi/v1/klines?symbol=${sym}&interval=${IV[0]}&startTime=${st}&endTime=${en}&limit=${Math.min(1500, Math.ceil((en - st) / 60e3 / IV[1]) + 3)}`); if (!r.ok) continue; const J = await r.json(); if (Array.isArray(J) && J.length) { K = J.map((k) => [+k[0], +k[1], +k[2], +k[3], +k[4]]); src = base; break; } } catch (e) { /* thử sàn khác */ }
     }
     if (!K) throw new Error(bi("không có nến", "no candles"));
-    const c = { K, note: t.base && src !== t.base ? `<p class="faint sc-cap">${bi("Không đọc được nến của sàn Demo – đang hiện nến sàn thật.", "Couldn't read Demo candles – showing real-market candles.")}</p>` : t.base ? `<p class="faint sc-cap">${bi("Nến của sàn Demo.", "Demo candles.")}</p>` : "" };
+    const c = { K, iv: IV[1], note: t.base && src !== t.base ? `<p class="faint sc-cap">${bi("Không đọc được nến của sàn Demo – đang hiện nến sàn thật.", "Couldn't read Demo candles – showing real-market candles.")}</p>` : t.base ? `<p class="faint sc-cap">${bi("Nến của sàn Demo.", "Demo candles.")}</p>` : "" };
     if (!HKO.has(key)) return;      // anh đã đóng trong lúc tải
     HKO.set(key, c);
     const live = document.querySelector(`[data-hkbox="${CSS.escape(key)}"]`) || box; box = live; draw(c);
   } catch (e) { HKO.delete(key); box.innerHTML = `<p class="faint">${bi("Không lấy được nến từ Binance", "Couldn't load candles from Binance")} (${esc(e.message)}).</p>`; }
 }
-function hkSvg(K, t, ts, tf, tx, W0) {
+const ivLbl = (m) => (m < 60 ? `${m} ${bi("phút", "min")}` : `${m / 60} ${bi("giờ", "h")}`);
+function hkSvg(K, t, ts, tf, tx, W0, ivM = 1) {
   // nến 1 phút quanh lệnh: trước lệnh mờ đi, khoảng giữ lệnh nổi lên; các mức giá chỉ vẽ từ lúc sốc; nhãn giá xếp ở lề phải không đè nhau; rê chuột xem từng nến
   const W = Math.max(320, Math.round(W0 || 720)), mob = W < 560, H = mob ? 250 : 300, pl = mob ? 6 : 8, pr = mob ? 104 : 132, pt = 26, pb = 24, n = K.length;
   const up = css("--up"), dn = css("--down"), br = css("--brass") || css("--brand"), ink3 = css("--ink-3"), win = (t.usd ?? t.pnl ?? 0) >= 0;
@@ -2165,13 +2173,16 @@ function hkSvg(K, t, ts, tf, tx, W0) {
     { v: t.e, c: css("--brand"), lab: mob ? bi("TB", "avg") : bi("vào TB", "avg in"), k: "e" }, { v: t.x, c: win ? up : dn, lab: bi("ra", "exit"), k: "x" }].filter((l) => l && isNum(l.v));
   let mn = Math.min(...K.map((k) => k[3]), ...lv.map((l) => l.v)), mx = Math.max(...K.map((k) => k[2]), ...lv.map((l) => l.v)); const pd = (mx - mn) * 0.08 || mx * 0.01; mn -= pd; mx += pd;
   const cw = W - pl - pr, X = (i) => pl + (i + 0.5) / n * cw, Y = (v) => pt + (1 - (v - mn) / (mx - mn)) * (H - pt - pb), bw = Math.max(1.6, cw / n * 0.6);
-  const ix = (ms) => Math.max(0, Math.min(n - 1, Math.round((ms - K[0][0]) / 60000)));
+  const ix = (ms) => Math.max(0, Math.min(n - 1, Math.floor((ms - K[0][0]) / (ivM * 60e3))));
   const iS = ts ? ix(ts) : ix(tf), iA = ix(tf), iB = ix(tx), fmtT = (ms) => new Date(ms).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" });
-  let s = `<svg class="svgchart hk2" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${bi("Nến 1 phút quanh lệnh", "1-minute candles around the trade")}">`;
+  let s = `<svg class="svgchart hk2" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${bi(`Nến ${ivLbl(ivM)} quanh lệnh`, `${ivM}-minute candles around the trade`)}">`;
   // khoảng giữ lệnh: nền nhẹ + nhãn thời gian giữ phía trên
   const xa = X(iA) - bw, xb = X(iB) + bw, hold = Math.round((tx - tf) / 60000);
   s += `<rect x="${xa}" y="${pt - 8}" width="${Math.max(4, xb - xa)}" height="${H - pt - pb + 8}" rx="6" fill="var(--fill)"/>`;
-  s += `<text x="${(xa + xb) / 2}" y="${pt - 12}" text-anchor="middle" class="hk-hold">${bi("giữ", "held")} ${hold} ${bi("phút", "min")}</text>`;
+  const isHk = !t.strat || t.strat === "hook", sgT = ts ? (isHk ? `${sd > 0 ? "▲" : "▼"} ${bi("sốc", "shock")}${t.shock || t.R ? ` ${sd > 0 ? "−" : "+"}${nf((t.shock || t.R) / 100, 1)}%` : ""}` : bi("tín hiệu", "signal")) : "", sgL = ts && X(iS) < 70;      // chỉ Bắt râu sập mới có "cú sốc" – lệnh phương pháp khác: mốc này là lúc có TÍN HIỆU
+  const hdT = `${bi("giữ", "held")} ${hold < 120 ? `${hold} ${bi("phút", "min")}` : hold < 2880 ? `${nf(hold / 60, hold < 600 ? 1 : 0)} ${bi("giờ", "h")}` : `${nf(hold / 1440, 1)} ${bi("ngày", "d")}`}${ivM > 1 ? ` · ${bi("nến", "candles")} ${ivLbl(ivM)}` : ""}`;
+  const hx = sgL ? Math.max((xa + xb) / 2, X(iS) + 4 + sgT.length * 6 + 10 + hdT.length * 2.9) : (xa + xb) / 2;      // nhãn mốc tín hiệu sát lề trái → đẩy nhãn "giữ …" sang phải, không chồng chữ
+  s += `<text x="${hx}" y="${pt - 12}" text-anchor="middle" class="hk-hold">${hdT}</text>`;
   // lưới ngang nhạt + giá ở lề phải (sau nhãn mức)
   niceTicks(mn, mx, mob ? 3 : 4).forEach((v) => { const y = Y(v); if (y < pt - 2 || y > H - pb + 2) return; s += `<line x1="${pl}" x2="${pl + cw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="hk-g"/>`; });
   // nến: trước lệnh & sau khi ra mờ đi
@@ -2180,7 +2191,7 @@ function hkSvg(K, t, ts, tf, tx, W0) {
   lv.forEach((l) => { const x1 = l.k === "e" ? X(iA) : X(iS), x2 = l.k === "x" ? X(iB) : pl + cw; if (l.k === "x") return;
     s += `<line x1="${x1}" x2="${x2}" y1="${Y(l.v)}" y2="${Y(l.v)}" stroke="${l.c}" stroke-width="${l.k === "e" ? 1.6 : 1}" ${l.k === "e" ? "" : 'stroke-dasharray="3 4"'} opacity="${l.dim ? 0.45 : 0.9}"/>`; });
   // cú sốc: mũi tên nhỏ ở nến sốc
-  if (ts) { s += `<line x1="${X(iS)}" x2="${X(iS)}" y1="${pt - 6}" y2="${H - pb}" stroke="${br}" stroke-width="1" opacity=".45"/><text x="${X(iS) - 4}" y="${pt - 12}" text-anchor="end" class="hk-sk" style="fill:${br}">${sd > 0 ? "▲" : "▼"} ${bi("sốc", "shock")}${t.shock || t.R ? ` ${sd > 0 ? "−" : "+"}${nf((t.shock || t.R) / 100, 1)}%` : ""}</text>`; }
+  if (ts) { s += `<line x1="${X(iS)}" x2="${X(iS)}" y1="${pt - 6}" y2="${H - pb}" stroke="${br}" stroke-width="1" opacity=".45"/><text x="${sgL ? X(iS) + 4 : X(iS) - 4}" y="${pt - 12}" text-anchor="${sgL ? "start" : "end"}" class="hk-sk" style="fill:${br}">${sgT}</text>`; }
   // vào / ra: chấm
   s += `<circle cx="${X(iA)}" cy="${Y(t.e)}" r="4.5" fill="${css("--brand")}" stroke="var(--surface)" stroke-width="2"/>`;
   s += `<line x1="${X(iB)}" x2="${pl + cw}" y1="${Y(t.x)}" y2="${Y(t.x)}" stroke="${win ? up : dn}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/><circle cx="${X(iB)}" cy="${Y(t.x)}" r="5" fill="${win ? up : dn}" stroke="var(--surface)" stroke-width="2"/>`;
@@ -2202,7 +2213,7 @@ function hkSvg(K, t, ts, tf, tx, W0) {
   const head = `<div class="hk-hd"><span class="hk-k"><i style="background:${css("--brand")}"></i>${bi("vào", "in")} ${hms(t.t0)} · ${px(t.e)}</span><span class="hk-k"><i style="background:${win ? up : dn}"></i>${bi("ra", "out")} ${hms(t.t1)} · ${px(t.x)}</span><b class="${win ? "up" : "down"}">${isNum(res) ? `${res >= 0 ? "+" : "−"}${usd2(Math.abs(res))}` : ""}${isNum(bpsV) ? ` <small>${bpsV >= 0 ? "+" : ""}${nf(bpsV / 100, 2)}%</small>` : ""}</b></div>`;
   const id = "hk" + Math.random().toString(36).slice(2, 8);
   window.__hkK = window.__hkK || {}; window.__hkK[id] = { K, X0: pl, cw, n, H, pt, pb };
-  return `<div class="sc-hk hk2w" data-hk="${id}">${head}<div class="hk-box">${s}<div class="hk-tip" hidden></div></div>${t.c0 || t.man ? "" : `<p class="faint sc-cap">${bi("Lệnh cũ – chưa lưu giá sau sốc & mức chờ.", "Older trade – post-shock price & levels not stored.")}</p>`}</div>`;
+  return `<div class="sc-hk hk2w" data-hk="${id}">${head}<div class="hk-box">${s}<div class="hk-tip" hidden></div></div>${t.c0 || t.man || !isHk ? "" : `<p class="faint sc-cap">${bi("Lệnh cũ – chưa lưu giá sau sốc & mức chờ.", "Older trade – post-shock price & levels not stored.")}</p>`}</div>`;
 }
 // rê chuột / chạm trên biểu đồ nến quanh lệnh: đường dọc + ô giá của nến đó
 document.addEventListener("pointermove", (e) => {

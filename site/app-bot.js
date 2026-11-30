@@ -1916,7 +1916,7 @@ async function viewScalp() { const H0 = location.hash;
   if ($(".sc-evf")) evApply();
   // 📈 nến quanh lệnh: gắn nút, và mở lại các biểu đồ anh đang xem trước lần tự làm mới (dùng nến đã tải, không nháy)
   const bindCh = (root = document) => [...$$("[data-hkc]", root).map((b) => [b, HT[+b.dataset.hkc], "#hkc" + b.dataset.hkc]),
-   ...$$("[data-lvc]", root).filter((b) => !b.closest("#lvEqBox")).map((b) => { const h = LHr[+b.dataset.lvc]; return [b, h && { k: lvk(h), t0: h.t1, t1: h.t2, e: h.e, x: h.x, usd: h.pnl, ts: h.ts, c0: h.c0, lvp: h.lvp, net: h.net, base: lvBase, side: h.side, nl: h.nl, R: h.R, man: h.strat === "man" }, "#lvc" + b.dataset.lvc]; })]
+   ...$$("[data-lvc]", root).filter((b) => !b.closest("#lvEqBox")).map((b) => { const h = LHr[+b.dataset.lvc]; return [b, h && { k: lvk(h), t0: h.t1, t1: h.t2, e: h.e, x: h.x, usd: h.pnl, ts: h.ts, c0: h.c0, lvp: h.lvp, net: h.net, base: lvBase, side: h.side, nl: h.nl, R: h.R, man: h.strat === "man", strat: h.strat }, "#lvc" + b.dataset.lvc]; })]
     .forEach(([b, t, sel]) => { if (!t) return; const box = $(sel); if (box && box.dataset.hkbox !== hkKey(t)) box.dataset.hkbox = hkKey(t); b.onclick = () => hkChartOpen(t, $(sel)); if (HKO.has(hkKey(t))) hkChartOpen(t, box, true); });
   bindCh(); window.__clBindCh = bindCh;
   rsTables($("#app"));

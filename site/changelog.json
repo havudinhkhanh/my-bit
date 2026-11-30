@@ -9,6 +9,12 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "t": "Biểu đồ nến quanh lệnh: không còn phóng to bất thường; lệnh giữ lâu dùng nến 5 phút / 15 phút / 1 giờ nên thấy trọn đến điểm ra; lệnh không phải Bắt râu sập ghi “tín hiệu” thay vì “sốc”",
+     "te": "Trade candle chart: no more oversized rendering; long holds use 5m/15m/1h candles so the whole trade to exit is visible; non-wick trades label the signal instead of “shock”"
+    },
+    {
      "c": "imp",
      "a": "port",
      "t": "Danh mục: giá thanh lý lấy số thật Binance (ghi rõ ký quỹ chung / riêng); chưa có số Binance mới dùng ước tính và ghi “ước tính”",
