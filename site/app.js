@@ -599,7 +599,6 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const f 
 // Màn hình rộng không tràn → bảng y như cũ.
 const TW_OPT = [/^Phân vị/, /^Funding TB/, /^OI 24h/, /^Kỳ$/, /^Mua & giữ sụt/, /^Lệnh$/, /^Thắng$/, /^2 năm gần/, /^Số ngày$/, /^180 ngày sau/, /^Xấu nhất/, /^Bán rã/, /^Giữ$/, /^Lẽ ra/, /^Trễ tốt nhất/, /^Mạnh nhất 7n/, /^Đang tăng$/, /^KL 24h$/, /^Số lần/, /^Tới MT1/, /^90 ngày$/, /^Giá \/ BTC/, /^Funding năm/, /^Percentile/, /^Avg funding/];
 let TWN = 0;
-function twFit(tw) { twFitAll([tw]); }
 // đo theo LƯỢT cho mọi bảng: gỡ lớp hết → đọc tràn hết → thêm "fit" hết → đọc lại hết… (trước đây đo xen kẽ từng bảng → trình duyệt tính lại bố cục cả trang mỗi bảng, đổi sàn / đổi thẻ rất chậm)
 function twFitAll(tws) {
   const L = [];
@@ -1604,13 +1603,6 @@ function botMenu(anchor, up) {
   }, true);
   document.addEventListener("contextmenu", (e) => { const a = e.target.closest?.(sel); if (!a || !MOB.matches) return; e.preventDefault(); botMenu(a, true); });
 })();
-function botSeg() {
-  if (!botCur()) return;
-  const h = $("#app > .ph h1"); if (!h || h.classList.contains("ttl-m")) return;
-  h.classList.add("ttl-m"); h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-haspopup", "menu"); h.title = "Chuyển sang bot khác";
-  h.insertAdjacentHTML("beforeend", '<svg class="ttl-cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
-  h.onclick = () => botMenu(h, false); h.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); botMenu(h, false); } };
-}
 // 11/2026: bỏ menu ở tiêu đề "Bot Phản Xạ ▾" – thanh vị trí phía trên (‹ › · nhóm ▾ · trang ▾) đã chuyển trang được, 2 chỗ cùng việc là thừa
 
 // ================================================================ ĐIỆN THOẠI: cảm giác như ứng dụng iPhone
@@ -2090,8 +2082,9 @@ function sclApply() {
   // 📏 thang giá của lệnh tay: chấm giá hiện tại + vệt lời/lỗ từ giá vào
   document.querySelectorAll("[data-lad]").forEach((el) => {
     const m = SCL.px[el.dataset.lad]; if (!m) return; const lo = +el.dataset.lo, hi = +el.dataset.hi, e = +el.dataset.e, P = (v) => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)), a = P(m), b = P(e);
-    const c = el.querySelector(".cur"), f = el.querySelector(".fill"), L = a.toFixed(1) + "%"; if (c && c.style.left !== L) c.style.left = L;
-    if (f) { f.style.left = Math.min(a, b).toFixed(1) + "%"; f.style.width = Math.abs(a - b).toFixed(1) + "%"; }
+    // ⚡ 60fps: chấm giá & vệt lời/lỗ chạy bằng translate/scale (GPU, theo đơn vị cqw của thang) – trước đổi left/width = tính lại bố cục mỗi khung hình
+    const c = el.querySelector(".cur"), f = el.querySelector(".fill"), L = a.toFixed(1); if (c && c.style.getPropertyValue("--x") !== L) c.style.setProperty("--x", L);
+    if (f) { const fl = Math.min(a, b).toFixed(1), fs = (Math.abs(a - b) / 100).toFixed(4); if (f.style.getPropertyValue("--fl") !== fl) f.style.setProperty("--fl", fl); if (f.style.getPropertyValue("--fs") !== fs) f.style.setProperty("--fs", fs); }
     el.classList.toggle("win", +el.dataset.sd * (m - e) >= 0); el.classList.toggle("out", m < lo || m > hi);
     ladSweep(el, m, P);
   });
@@ -2108,7 +2101,7 @@ function sclApply() {
   if (u && nn) { setC(u, "sc-up " + cls(+tot.toFixed(2))); const t = `${+tot.toFixed(2) > 0 ? "+" : ""}${usd2(tot)}`; if (u.textContent !== t) { const o = u.__v; u.__v = tot; setT(u, t); if (o != null) numRoll(u, tot > o ? 1 : tot < o ? -1 : 0); } }
   document.querySelectorAll("[data-lt0]").forEach((el) => {
     const t0 = +el.dataset.lt0, h = +el.dataset.lh, left = Math.max(0, h - (now - t0) / 1000), f = el.querySelector(".sc-cd i"), s = el.querySelector("small");
-    if (f) { const W = `${(100 - left / h * 100).toFixed(1)}%`; if (f.style.width !== W) f.style.width = W; }
+    if (f) { const W = (1 - left / h).toFixed(4); if (f.style.getPropertyValue("--p") !== W) f.style.setProperty("--p", W); }      // thanh đếm ngược: scale (GPU) thay width
     if (s) setT(s, left >= 86400 ? `${Math.floor(left / 86400)} ngày ${Math.floor((left % 86400) / 3600)} giờ` : left >= 3600 ? `${Math.floor(left / 3600)}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(Math.floor(left % 60)).padStart(2, "0")}` : left >= 60 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}` : `${Math.ceil(left)}s`);
   });
   const lv = document.getElementById("scLive");
@@ -2644,10 +2637,6 @@ const SB_M = { market: ["sentiment", "btcval", "funding", "oi"], ideas: ["r", "c
   sectors: ["rrg", "corr"], sector: ["rrg", "valuation", "supply"], futures: ["funding", "oi", "basis", "carry"], pairs: ["pairs", "corr"], radar: ["rt", "mtf", "choch"], live: ["cvd", "funding", "oi"],
   bot: ["r", "gov", "mtf", "spotfut"], paper: ["spotfut", "gov", "r"], portfolio: ["gov", "r"], backtest: ["r", "ema", "sentiment"], tools: ["gov", "atr", "r"], coins: ["valuation", "funding", "ema"] };
 const sbOpen = () => SB.open || (SB.open = pnLS("blk") || {});
-function sbBlk(key, title, body, extra = "") {
-  if (!body) return "";
-  return `<details class="sb" data-b="${key}" ${sbOpen()[key] === false ? "" : "open"}><summary><span>${title}</span>${extra ? `<em>${extra}</em>` : ""}</summary><div class="sb-b">${body}</div></details>`;
-}
 const sbRow = (l, v, x = "", href = "") => `${href ? `<a class="sbr" href="${href}">` : `<div class="sbr">`}<span class="sbl">${l}</span><span class="sbv">${v}</span>${x ? `<small class="sbx">${x}</small>` : ""}${href ? "</a>" : "</div>"}`;
 const sbPx = (k) => `<b data-lk="${k}">${px(BYK?.[k]?.p)}</b> <i data-lr="${k}" class="${cls(BYK?.[k]?.r1)}">${pct(BYK?.[k]?.r1, 1)}</i>`;
 const sbDot = (c) => `<i class="sbdot ${c || ""}"></i>`;
@@ -2770,23 +2759,6 @@ async function pageSkim() {
   } catch (e) { return { r, err: 1 }; }      // tải không được → mèo im (không nói bậy "danh mục trống")
 }
 window.pageSkim = pageSkim;
-function sbMarket(M) {
-  if (!M) return "";
-  const b = M.btc || {}, F = M.fng || {}, l = M.light || {}, dom = M.global?.dom || {};
-  return `${sbRow("Đèn thị trường", `${sbDot(l.color)}${LIGHT_VI[l.color] || "—"}`, esc((l.text || "").split("–")[0]), "#/")}
-    ${sbRow("BTC", sbPx("BTC"), spark((b.sp || []).slice(-30), { w: 70, h: 16 }), "#/c/BTC")}
-    ${sbRow("ETH", sbPx("ETH"), "", "#/c/ETH")}
-    ${sbRow("Sợ hãi & Tham lam", `${nf(F.now, 0)} · ${esc(F.zone || "")}`, spark((F.series || []).slice(-30).map((x) => x[1]), { w: 70, h: 16, color: css("--brand") }))}
-    ${sbRow("Funding TB", `<span class="${f8c(M.agg?.f8)}">${f8s(M.agg?.f8)}</span>`, "", "#/futures")}
-    ${sbRow("BTC dominance", isNum(dom.btc) ? nf(dom.btc, 1) + "%" : "—", isNum(M.alt?.idx) ? `mùa altcoin ${nf(M.alt.idx, 0)}/100` : "")}
-    ${(M.alerts || []).slice(0, 2).map((x) => `<a class="sbal" href="#/c/${enc(x.k)}"><b>⚠️ ${esc(x.k)}</b> ${esc(x.t)}</a>`).join("")}`;
-}
-async function sbWatch(items) {
-  try { await WL.load(); } catch (e) { return ""; }
-  const ks = [...WL.set].filter((k) => BYK?.[k]).slice(0, 14);
-  if (!ks.length) return `<p class="sbp faint">Bấm ☆ Theo dõi ở trang coin để ghim coin vào đây (giá trực tiếp).</p>`;
-  return ks.map((k) => { const y = items.find((z) => z.k === k && z.edge); return `<a class="sbw" href="#/c/${enc(k)}"><b>${esc(k)}</b>${y ? `<small class="${y.side === "long" ? "up" : "down"}">${y.side === "long" ? "Long" : "Short"} ${y.tf === "d" ? "ngày" : "4h"}</small>` : "<small></small>"}<span>${sbPx(k)}</span></a>`; }).join("");
-}
 function sbPaper() {
   if (!PAP) return "";
   const sp = Object.entries(PAP.spot || {}).filter(([, h]) => h.q > 1e-12);
@@ -4887,7 +4859,6 @@ function liveTickets(host, items, opt = {}) {
 // ================================================================ CƠ HỘI – chia làn Mua spot / Long futures / Short futures, giá & trạng thái trực tiếp
 let SECT = null;
 async function sectorsData() { if (!SECT) SECT = await tryLoad("data/sectors.json"); return SECT; }
-const secLink = (g) => (g ? `<a class="pill tag" href="#/sector/${enc(g)}">${esc(g)}</a>` : "");
 const LANES = [
   { k: "spot", t: "🟢 MUA SPOT", sub: "Long bằng tiền thật trên Binance Spot – không đòn bẩy, không bị thanh lý, không funding. Lời khi giá tăng." },
   { k: "flong", t: "🔵 LONG FUTURES", sub: "Coin không có spot Binance (hoặc muốn khoá ít vốn) – Long hợp đồng perp, đòn bẩy do hệ thống giới hạn. Lời khi giá tăng." },
@@ -6814,7 +6785,6 @@ async function i18nInit() {
 // + 1 tệp từ điển i18n-<mã>.json (khoá là câu tiếng Việt như i18n-en.json) – nút ngôn ngữ, menu, đổi định dạng số/ngày tự nhận.
 const LANGS = [["vi", "Tiếng Việt", "Tiếng Việt", "VI"], ["en", "English", "Tiếng Anh", "EN"]];
 function langSet(k) { if (k === I18N.lang || !LANGS.some((l) => l[0] === k)) return; lsSet("lang", k); location.reload(); }
-function langToggle() { langSet(I18N.lang === "vi" ? "en" : "vi"); }
 const LANG_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z"/></svg>';
 function langClose() { const m = $("#lgMenu"); if (!m) return; m.classList.add("out"); setTimeout(() => m.remove(), 180); $("#lang")?.setAttribute("aria-expanded", "false"); }
 function langMenu(anchor = $("#lang")) {
@@ -8030,15 +8000,6 @@ async function api(path, method = "GET", body) {
 }
 
 // ---- khoá tính năng theo gói
-function lockBox(feature, title, small = false) {
-  return `<section class="panel lockp ${small ? "sm" : ""}"><div class="ph"><h2>🔒 ${esc(title || featName(feature))}</h2><span class="pill brand">Gói Pro</span></div>
-    <p class="muted">${small ? "Phần này dành cho gói Pro." : "Tính năng này dành cho thành viên gói Pro."} Gói hiện tại của anh/chị: <b>${esc(ME?.plan_name || "Miễn phí")}</b>.</p>
-    <a class="btn primary" href="#/account">Xem quyền lợi các gói</a></section>`;
-}
-async function lockView(feature) {
-  await plansData();
-  app().innerHTML = lockBox(feature) + `<section class="panel sec">${planTable()}</section>`;
-}
 
 
 // ---- chuông thông báo – GIỐNG HỆT ở MyBit & VN-Stock: máy tính = bảng thả xuống dưới chuông, điện thoại = bảng trượt từ dưới lên
@@ -9137,17 +9098,6 @@ function lvsItems(D) {
   }
   for (const p of L?.swp || []) I.push({ o: 1, h: `🧪 <b>${esc(String(p.sym).replace(/USDT$/, ""))}</b> <span class="down">Short</span>`, s: `${bi("đang mở", "open")} ${qty(p.q)} @ ${px(p.ap)} · <span class="${cls(p.upnl)}">${p.upnl >= 0 ? "+" : ""}${usd2(p.upnl)}</span> ${bi("tạm tính", "unrealized")}`, r: p.exp ? `${bi("còn", "")} ${lvsLeft(lvsT(p.exp) - Date.now())}${bi("", " left")}` : "" });
   return I;
-}
-function lvsHtml(D) {
-  if (!D?.at) return "";
-  const L = D.live, fresh = Date.now() - lvsT(D.at) < 150e3, live = L && (L.on || L.ev?.length || L.swp?.length);
-  if (live) {
-    const I = lvsItems(D), w = I.filter((x) => !x.o).length, o = I.filter((x) => x.o).length, day = L.day;
-    const st = !fresh ? "off" : L.halt ? "warn" : "on";
-    return `<span class="lvs-dot ${st}"></span><b>${EIC.live}${L.env === "live" ? bi("Thật", "Live") : "Demo"}</b>${w ? `<span>⏳ ${w} ${bi("chờ", "pending")}</span>` : ""}${o ? `<span>📌 ${o} ${bi("mở", "open")}</span>` : ""}${!w && !o ? `<span class="faint">${L.halt ? bi("đang dừng", "halted") : bi("không có lệnh", "no trades")}</span>` : ""}${isNum(day) ? `<span class="${cls(day)}">${nz(day, 2) > 0 ? "+" : ""}${usd2(day)}</span>` : ""}`;
-  }
-  const n = (D.paper?.hk || 0) + (D.paper?.pos || 0);
-  return `<span class="lvs-dot ${fresh ? "on" : "off"}"></span><b>🧪 ${bi("Sàn thử", "Paper")}</b><span>${D.paper?.hk ? `⏳ ${D.paper.hk} ${bi("chờ", "pending")} ` : ""}${D.paper?.pos ? `📌 ${D.paper.pos} ${bi("mở", "open")}` : ""}${n ? "" : bi("không có lệnh", "no trades")}</span>`;
 }
 function lvsPopClose() { const p = document.getElementById("lvsPop"); if (p) { p.classList.add("out"); setTimeout(() => p.remove(), 150); } }
 function lvsPop(btn) {

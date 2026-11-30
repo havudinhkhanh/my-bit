@@ -9,6 +9,30 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "perf",
+     "a": "perf",
+     "t": "Nhẹ hơn & mượt hơn: bỏ giao diện cũ không dùng, chuyển động chạy bằng GPU",
+     "te": "Lighter & smoother: unused old UI removed, motion on the GPU",
+     "d": "Bỏ ~190 khối kiểu chữ, 13 hiệu ứng và 10 hàm không còn dùng. Chấm giá & vệt lời/lỗ trên thang giá, thanh đếm ngược của lệnh giờ chạy bằng dịch chuyển/co giãn (GPU) thay vì tính lại bố cục mỗi khung hình – mượt 60 khung hình/giây khi nhiều thẻ lệnh cùng nhảy giá.",
+     "de": "Removed ~190 style blocks, 13 animations and 10 functions no longer used. The price dot & P/L bar on price ladders and trade countdown bars now move with GPU translate/scale instead of re-layout every frame – smooth 60fps with many live cards."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "t": "Kết quả & sổ lệnh: bỏ dòng \"Giờ Việt Nam…\", nút Ảnh kết quả ngày / Tổng kết tháng lên cùng hàng tab",
+     "te": "Results & log: \"Vietnam time…\" line removed, Day image / Monthly wrap buttons move to the tab row",
+     "d": "Ngày vẫn tính theo giờ Việt Nam (ghi trong chú thích khi rê chuột).",
+     "de": "Days are still in Vietnam time (shown in the tooltip)."
+    },
+    {
+     "c": "imp",
+     "a": "notif",
+     "t": "Thông báo đã đọc gọn hơn, không chìm",
+     "te": "Read notifications: tighter and easier to read",
+     "d": "Khoảng cách giữa các thông báo nhỏ lại; thông báo đã đọc vẫn có nền thẻ nhạt, tiêu đề đậm vừa, biểu tượng rõ – chưa đọc nổi bằng nền nhấn và chấm xanh.",
+     "de": "Less spacing; read items keep a light card background, semi-bold title and clear icon – unread stand out with an accent background and dot."
+    },
+    {
      "c": "new",
      "a": "bot",
      "hi": 1,
