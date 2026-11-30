@@ -44,7 +44,8 @@
         "brief",
         "themes",
         "wrapped",
-        "sharecard"
+        "sharecard",
+        "pf_pro"
       ],
       "limits": {
         "holdings": 200,
@@ -75,6 +76,7 @@
     "themes": "Thêm 4 màu nhấn cho giao diện",
     "wrapped": "Tổng kết tháng của bot dạng story",
     "sharecard": "Ảnh kết quả ngày không hình mờ",
+    "pf_pro": "Danh mục nâng cao: rủi ro nếu chạm cắt lỗ, so với giữ BTC, mức sụt từ đỉnh",
     "plan_pro": "Lên kế hoạch nâng cao: SMC tuần, Kỹ thuật, Tích luỹ spot, quét cả list, thống kê nhật ký"
   },
   "paths": [],

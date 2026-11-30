@@ -8375,3 +8375,32 @@ ul.alerts .ck,.bot-rl .ck,.kh-mini>span>.ck{display:inline;line-height:inherit}
 ul.alerts .ck small,.bot-rl .ck small,.kh-mini>span>.ck small{display:none}
 .pc-lq .lq-src{margin-left:4px;padding:1px 6px;border-radius:99px;background:var(--sunk);color:var(--ink-3);font-size:.625rem;font-weight:600;white-space:nowrap}      /* nguồn giá thanh lý: Binance (số thật) hay ước tính */
 .pc-lq{grid-template-columns:minmax(0,1fr) auto;row-gap:5px}.pc-lq>i{grid-column:1/-1;grid-row:2}      /* nhãn + khoảng cách ở trên, thanh đủ dài ở dưới – trước thanh bị ép ngắn khi thêm nhãn nguồn */
+/* ===== Danh mục v3 (30/11): nguồn bot, giá trực tiếp, lời/lỗ sau phí, sắp xếp & bảng, đường giá 24h, rủi ro theo cắt lỗ, so với BTC ===== */
+.pf-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.pf-ctl .pf-pf{margin-bottom:0}.pf-ctl .pf-sp1{flex:1 1 0;min-width:0}
+.pf-sortb{white-space:nowrap}
+.pf-tw.pf-pl{display:block}
+.pc-h>.pc-sp{margin-left:auto;align-self:center}
+.pc-sp{display:inline-flex;align-items:center;gap:5px;flex:none}.pc-sp svg{display:block}.pc-sp small{font-size:.6875rem;font-weight:600;font-variant-numeric:tabular-nums}
+.pc-src{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;background:var(--sunk);font-size:.75rem;min-width:0}
+.pc-src small{color:var(--ink-3)}.pc-src .pc-go{font-size:.75rem;font-weight:600;white-space:nowrap}
+table.pf-tbl{width:100%;font-variant-numeric:tabular-nums}
+table.pf-tbl td{vertical-align:middle;white-space:nowrap}
+table.pf-tbl td small{display:block;font-size:.6875rem;color:var(--ink-3);font-weight:500}
+table.pf-tbl td.pc-pnl{display:table-cell;text-align:right}
+table.pf-tbl td.pc-pnl b{display:block}
+table.pf-tbl .pf-tsrc{font-size:.75rem;color:var(--ink-2)}
+table.pf-tbl .pf-tact{text-align:right}.pf-tact .chip+.chip{margin-left:4px}
+.pf-pl[data-f="fut"] tr[data-k="spot"],.pf-pl[data-f="spot"] tr[data-k="fut"]{display:none}
+.pf-eqh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pf-eqh .pf-rg{align-self:auto}
+.pf-lk{font-size:.75rem}
+.pf-vs{margin-top:2px}
+.pf-dd{margin-top:6px}.pf-dd .sbh{margin:0 0 2px;font-size:.75rem}
+.rk-sl{margin:4px 0 8px;padding:10px;border-radius:12px;background:var(--sunk);display:flex;flex-direction:column;gap:8px}
+.rk-slh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.rk-slh>span{font-size:.8125rem;color:var(--ink-2)}.rk-slh>b{font-size:1.0625rem;font-variant-numeric:tabular-nums}.rk-slh>small{font-size:.6875rem;color:var(--ink-3);flex-basis:100%}
+.rk-nsl>small{font-size:.75rem;color:var(--ink-2)}.rk-nl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pf-js{margin-bottom:10px}
+@media (max-width:760px){.pf-ctl .pf-sp1{display:none}.pc-sp small{display:none}}
+.pf-dd .cbt{display:none!important}      /* biểu đồ sụt nhỏ: không cần nút cỡ S/M/L riêng */
+table.pf-tbl .ck small{display:none}      /* bảng gọn: chỉ mã coin, tên đầy đủ khi rê chuột */
+.pc-a .s{display:none}@media (max-width:760px){.pc-a .l{display:none}.pc-a .s{display:inline}}      /* điện thoại: nhãn ngắn để 4 nút thẻ spot nằm 1 hàng */

@@ -9,6 +9,26 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "new",
+     "a": "port",
+     "hi": 1,
+     "t": "Danh mục: ghi rõ vị thế nào của bot, tổng tài sản & spot chạy theo giá trực tiếp, xem lời/lỗ sau phí, sắp xếp & xem dạng bảng, đường giá 24 giờ, đặt cắt lỗ ngay trên thẻ",
+     "te": "Portfolio: bot positions labelled, live total & spot, P&L after fees, sort & table view, 24h sparklines, set stops on cards",
+     "d": "Thẻ vị thế ghi nguồn (Bắt râu sập, Short coin vừa bơm…) kèm đường sang Bot Phản Xạ. Chọn “Như Binance” hoặc “Sau phí” (trừ phí & funding như Sổ lệnh). Khung “Lệnh đã đóng” gộp cả lệnh bot tiền thật; khung trống không còn chiếm chỗ.",
+     "de": "Cards show the source strategy with a link to Reflex Bot. Toggle “Like Binance” / “After fees” (fees & funding like the trade book). “Closed trades” now includes the bot's real trades; empty panels are hidden.",
+     "go": "#/portfolio"
+    },
+    {
+     "c": "new",
+     "a": "port",
+     "f": "pf_pro",
+     "t": "Danh mục: “nếu chạm hết cắt lỗ thì mất bao nhiêu”, đường “nếu chỉ giữ BTC” và biểu đồ sụt từ đỉnh",
+     "te": "Portfolio: loss if every stop is hit, a “just hold BTC” line and a drawdown chart",
+     "d": "Ô Kiểm soát rủi ro tính tổng lời/lỗ nếu mọi vị thế chạm cắt lỗ (tính từ giá hiện tại, gồm phí) và liệt kê vị thế chưa có cắt lỗ. Biểu đồ tài sản vẽ thêm đường cùng số vốn nhưng chỉ giữ BTC, cho biết hơn / kém BTC bao nhiêu, kèm biểu đồ sụt từ đỉnh.",
+     "de": "Risk panel totals P&L if every stop is hit (from current price, incl. fees) and lists positions without a stop. The equity chart adds a same-capital BTC line with the gap, plus a drawdown chart.",
+     "go": "#/portfolio"
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "Biểu đồ nến quanh lệnh: không còn phóng to bất thường; lệnh giữ lâu dùng nến 5 phút / 15 phút / 1 giờ nên thấy trọn đến điểm ra; lệnh không phải Bắt râu sập ghi “tín hiệu” thay vì “sốc”",
