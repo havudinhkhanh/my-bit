@@ -2055,7 +2055,7 @@ function scLiveSt() { const last = Math.max(0, ...Object.values(SCL.at)), ok = l
 function scLiveTag() { const [c, t] = scLiveSt(); return `<span id="scLive" class="sc-lv hz2-lv${c}">${t}</span>`; }
 function sclKick() { if (!SCL.tm) SCL.tm = setTimeout(() => { SCL.tm = 0; sclApply(); }, 200); }
 function sclApply() {
-  if (location.hash !== "#/bot/scalp" || !document.getElementById("app")) { sclStop(); return; }
+  if (!/^#\/(bot\/scalp|portfolio)$/.test(location.hash) || !document.getElementById("app")) { sclStop(); return; }
   if (document.hidden) return;
   const now = Date.now(), up = css("--up"), dn = css("--down");
   document.querySelectorAll("[data-lpx]").forEach((el) => {
@@ -2079,6 +2079,14 @@ function sclApply() {
     if (el._lp.b.className) el._lp.b.className = "";      // màu chỉ đặt ở khung ngoài (theo giá trực tiếp) – chữ không giữ màu cũ của bản vẽ từ máy chủ
     setT(el._lp.b, `${+usd.toFixed(2) > 0 ? "+" : ""}${usd2(usd)}`); setT(el._lp.s, bal > 0 ? `${pctB(b)} ${bi("lệnh", "trade")} · ${usd >= 0 ? "+" : "-"}${nf(Math.abs(usd / bal * 100), Math.abs(usd / bal * 100) < 10 ? 2 : 1)}% ${bi("tài khoản", "account")}` : pctB(b)); if (el._lp.i) { const L = w.toFixed(0) + "%"; if (el._lp.i.style.left !== L) el._lp.i.style.left = L; }
   });
+  // 💼 Danh mục: thẻ vị thế futures chạy theo giá trực tiếp (giá, khối lượng, lời/lỗ) + tổng "Lãi/lỗ đang mở"
+  const sg = (u) => `${+u.toFixed(2) > 0 ? "+" : ""}${usd2(u)}`; let fpl = 0, fpn = 0;
+  document.querySelectorAll("[data-pfx]").forEach((el) => { const m = SCL.px[el.dataset.pfx]; if (m) setT(el, px(m)); });
+  document.querySelectorAll("[data-pfn]").forEach((el) => { const m = SCL.px[el.dataset.pfn]; if (m) setT(el, usd2(+el.dataset.q * m)); });
+  document.querySelectorAll("[data-pfl]").forEach((el) => { const m = SCL.px[el.dataset.pfl], e = +el.dataset.e, q = +el.dataset.q, sd = +el.dataset.sd, mg = +el.dataset.mg; if (!m) { fpn = NaN; return; }
+    const u = sd * q * (m - e); fpl += u; fpn++; setC(el, "pc-pnl " + cls(+u.toFixed(2))); setT(el.querySelector("b"), sg(u)); setT(el.querySelector("small"), `${pct(sd * (m / e - 1) * 100, 1)} giá · ${pct(mg ? u / mg * 100 : 0, 0)} ký quỹ`); });
+  const ps = fpn > 0 && document.querySelector("[data-pfsum]");      // chỉ khi MỌI vị thế đã có giá trực tiếp (thiếu 1 mã → giữ tổng lúc vẽ trang)
+  if (ps) { const sp = +ps.dataset.sp || 0, t = sp + fpl, dd = ps.querySelector("dd"); if (dd) { setC(dd, cls(+t.toFixed(2))); setT(dd, sg(t)); } setT(ps.querySelector("small"), [ps.dataset.spc ? `spot ${sg(sp)}` : "", `futures ${sg(fpl)}`].filter(Boolean).join(" · ")); }
   // 📏 thang giá của lệnh tay: chấm giá hiện tại + vệt lời/lỗ từ giá vào
   document.querySelectorAll("[data-lad]").forEach((el) => {
     const m = SCL.px[el.dataset.lad]; if (!m) return; const lo = +el.dataset.lo, hi = +el.dataset.hi, e = +el.dataset.e, P = (v) => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)), a = P(m), b = P(e);
@@ -7299,8 +7307,14 @@ async function viewPortfolio() {
     const inv = isNum(h.usdt) ? h.usdt : c, invV = isNum(h.vnd) ? h.vnd : inv * fx;
     return { h, i, r, p, v, pnl, inv, invV };
   });
+  // giá futures: giá Binance futures trực tiếp (trình duyệt nối luồng, ≤ 1 phút) → giá đánh dấu máy chủ đọc từ tài khoản (5 phút/lần, nếu mới hơn) → giá spot của bảng giá (có thể trễ vài phút)
+  //   – trước chỉ dùng giá bảng giá → lời/lỗ ở Danh mục khác hẳn Sổ lệnh (giá trực tiếp), có lúc ngược dấu
+  const wAt = BW ? Date.parse(BW.at + "Z") || 0 : 0, MK = {};
+  if (BW && Array.isArray(BW.pos) && Date.now() - wAt < 15 * 60e3) { const fbf = {}; for (const r of Object.values(BYK || {})) if (r.bf) fbf[r.bf] = r;
+    for (const [sym, , , mk] of BW.pos) { const r = fbf[sym] || BYK?.[String(sym).replace(/USDT$|USDC$/, "")]; if (r && mk > 0) MK[r.k] = mk / (r.bfm || 1); } }
+  const fPx = (k) => { const id = k + ":F", L = (BYK[k]?.bfm || 1) === 1 ? SCL.px[id] : 0; return L && Date.now() - (SCL.at[id] || 0) < 60e3 ? L : MK[k] || BYK[k]?.p; };
   const FUD = PF.futures.map((f, i) => {
-    const r = BYK[f.symbol] || {}, p = r.p, s = f.side === "short" ? -1 : 1, n = isNum(p) ? f.qty * p : null;
+    const r = BYK[f.symbol] || {}, p = fPx(f.symbol), s = f.side === "short" ? -1 : 1, n = isNum(p) ? f.qty * p : null;
     const pnl = isNum(p) ? s * f.qty * (p - f.entry) : null, margin = f.qty * f.entry / (f.lev || 1), roe = pnl != null ? pnl / margin * 100 : null;
     const liq = liqPrice(f.side, f.entry, f.lev || 1), dist = isNum(p) && liq ? (s > 0 ? (p - liq) / p : (liq - p) / p) * 100 : null;
     const fd = isNum(r.f8) && n ? -s * n * r.f8 / 100 * 3 : null;
@@ -7356,7 +7370,7 @@ async function viewPortfolio() {
     ${EH.length > 2 ? `<div class="pf-eq"><div class="bseg pf-rg" role="tablist" aria-label="Khoảng thời gian">${RG.map(([k, t]) => `<button type="button" role="tab" data-pfrg="${k}" class="${k === rg ? "on" : ""}" aria-selected="${k === rg}">${t}</button>`).join("")}</div><div id="pfEqC">${eqChart()}</div></div>` : ""}
     ${eq > 0 ? `<div class="pf-mx" aria-label="Cơ cấu tài sản"><div class="mx-b">${mix.map(([t, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join("")}</div><div class="mx-l">${mix.map(([t, v, c]) => `<span><i style="background:${c}"></i>${t} <b>${nf(v / eq * 100, 0)}%</b> <small>${usd2(v)}</small></span>`).join("")}</div></div>` : ""}
     <dl class="pf-kp">
-      ${kp("Lãi/lỗ đang mở", PF.holdings.length || PF.futures.length ? sg$(upnl) : "—", cls(upnl), [spotC ? `spot ${sg$(spPnl)}` : "", PF.futures.length ? `futures ${sg$(futPnl)}` : ""].filter(Boolean).join(" · ") || "chưa có vị thế")}
+      ${kp("Lãi/lỗ đang mở", PF.holdings.length || PF.futures.length ? sg$(upnl) : "—", cls(upnl), [spotC ? `spot ${sg$(spPnl)}` : "", PF.futures.length ? `futures ${sg$(futPnl)}` : ""].filter(Boolean).join(" · ") || "chưa có vị thế").replace('<div class="pf-k">', `<div class="pf-k"${PF.futures.length ? ` data-pfsum data-sp="${spPnl}" data-spc="${spotC ? 1 : ""}"` : ""}>`)}
       ${kp("Tiền mặt", usd2(cash), "", eq > 0 ? `${nf(cash / eq * 100, 0)}% tài sản · sẵn để vào lệnh` : "stablecoin trên sàn")}
       ${kp("Phơi nhiễm ròng", `${netDelta < -0.005 ? "-" : ""}${usd2(Math.abs(netDelta))}`, "", `x${nf(eff, 2)} tài sản${lgN || shN ? ` · Long ${usd(lgN + spotV)} · Short ${usd(shN)}` : ""}`)}
       ${PF.futures.length ? kp("Funding mỗi ngày", sg$(fundDay), cls(fundDay), "dương = nhận · âm = trả") : kp("Spot", usd2(spotV), "", spotC ? `đã bỏ ra ${usd2(spotC)}` : `${PF.holdings.length} coin`)}
@@ -7368,8 +7382,8 @@ async function viewPortfolio() {
   const fCard = (x) => { const { f, i, p, s, n, pnl, margin, roe, liq, dist, fd, pp } = x, over = (f.lev || 1) > (f._cap || 99);
     const lw = isNum(dist) ? Math.max(3, Math.min(100, dist / 50 * 100)) : 0, lc = !isNum(dist) ? "" : dist < 15 ? "b" : dist < 30 ? "w" : "g";
     return `<article class="pf-pc" data-k="fut"><header class="pc-h"><span class="pc-c">${coinLink(f.symbol, "/fut")}<span class="pill ${s > 0 ? "buy" : "sell"}">${s > 0 ? "Long" : "Short"} x${nf(f.lev, 0)}</span>${over ? `<span class="pill sell" title="Vượt mức hệ thống cho phép">tối đa x${f._cap}</span>` : ""}</span>
-      <span class="pc-pnl ${cls(pnl)}"><b>${isNum(pnl) ? sg$(pnl) : "—"}</b><small>${isNum(pp) ? `${pct(pp, 1)} giá · ${pct(roe, 0)} ký quỹ` : ""}</small></span></header>
-      <div class="pc-g">${cell("Giá hiện tại", px(p), `vào ${px(f.entry)}`)}${cell("Khối lượng", usd2(n), `ký quỹ ${usd2(margin)} · ${qty(f.qty)} ${esc(f.symbol)}`)}${cell("Cắt lỗ", f.stop ? px(f.stop) : `<span class="faint">chưa đặt</span>`, f.stop && isNum(p) ? `cách ${nf(Math.abs(p / f.stop - 1) * 100, 1)}%` : "")}${cell("Funding", fd != null ? `<span class="${cls(fd)}">${sg$(fd)}</span>` : "—", fd != null ? "mỗi ngày" : "")}</div>
+      <span class="pc-pnl ${cls(pnl)}" data-pfl="${esc(f.symbol)}:F" data-e="${f.entry}" data-q="${f.qty}" data-sd="${s}" data-mg="${margin}"><b>${isNum(pnl) ? sg$(pnl) : "—"}</b><small>${isNum(pp) ? `${pct(pp, 1)} giá · ${pct(roe, 0)} ký quỹ` : ""}</small></span></header>
+      <div class="pc-g">${cell("Giá hiện tại", `<span data-pfx="${esc(f.symbol)}:F">${px(p)}</span>`, `vào ${px(f.entry)}`)}${cell("Khối lượng", `<span data-pfn="${esc(f.symbol)}:F" data-q="${f.qty}">${usd2(n)}</span>`, `ký quỹ ${usd2(margin)} · ${qty(f.qty)} ${esc(f.symbol)}`)}${cell("Cắt lỗ", f.stop ? px(f.stop) : `<span class="faint">chưa đặt</span>`, f.stop && isNum(p) ? `cách ${nf(Math.abs(p / f.stop - 1) * 100, 1)}%` : "")}${cell("Funding", fd != null ? `<span class="${cls(fd)}">${sg$(fd)}</span>` : "—", fd != null ? "mỗi ngày" : "")}</div>
       ${liq ? `<div class="pc-lq ${lc}"><span>Thanh lý ≈ ${px(liq)}</span><i><b style="width:${lw.toFixed(0)}%"></b></i><span>${isNum(dist) ? `cách ${nf(dist, 1)}%` : ""}</span></div>` : ""}
       <footer class="pc-a"><button class="chip" data-cf="${i}">Đóng & ghi sổ</button><button class="chip" data-df="${i}" title="Xoá dòng (nhập nhầm)">Xoá</button></footer></article>`; };
   const sCard = (x) => { const { h, i, r, p, v, pnl, inv, invV } = x;
@@ -7510,6 +7524,7 @@ async function viewPortfolio() {
     if (hm === "vnd") $("#hV").value = nf(h.vnd, 0); else $("#hU").value = String(+(isNum(h.usdt) ? h.usdt : h.qty * h.cost).toFixed(2));
     $("#hRep").checked = true; calc(); $("#pfMan").open = true; $("#pfAdd").scrollIntoView({ behavior: "smooth", block: "center" }); $("#pfAdd").classList.add("flash");
   });
+  { const ids = PF.futures.filter((f) => (BYK[f.symbol]?.bfm || 1) === 1).map((f) => f.symbol + ":F"); if (ids.length) sclSync(ids); }      // giá futures trực tiếp cho thẻ vị thế – cùng nguồn với Sổ lệnh / Bot Phản Xạ
   if ($("#pfSync")) $("#pfSync").onclick = async () => {
     const b = $("#pfSync"), t0 = Date.now(); b.disabled = true; b.textContent = "⏳ Đang đọc số dư Binance…";
     try { const r = await Store.net("scalp"), Cq = r.data && typeof r.data === "object" ? r.data : null; if (Cq) { Cq.wal_req = new Date().toISOString(); delete Cq.syms; await Store.put("scalp", Cq); } } catch (e) { /* vẫn dùng số dư gần nhất */ }

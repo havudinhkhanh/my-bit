@@ -10,6 +10,13 @@
    "it": [
     {
      "c": "fix",
+     "a": "port",
+     "t": "Danh mục: vị thế futures chạy theo giá Binance futures trực tiếp – lời/lỗ khớp Sổ lệnh, không còn lệch (có lúc ngược dấu) vì giá bảng giá trễ",
+     "te": "Portfolio: futures positions now follow live Binance futures prices – P&L matches the trade book instead of lagging (sometimes with the opposite sign)",
+     "go": "#/portfolio"
+    },
+    {
+     "c": "fix",
      "a": "ui",
      "t": "Danh sách “Cần chú ý”, cảnh báo, bài học: mã coin không còn khoảng trắng phía sau (tên đầy đủ hiện khi rê chuột)",
      "te": "“Needs attention”, alerts, lessons: no more blank gap after the coin symbol (full name on hover)"
