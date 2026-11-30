@@ -9,6 +9,14 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Hoạ tiết thẻ không còn bị cắt ngang ở thẻ rộng / cao",
+     "te": "Card patterns no longer cut off on wide or tall cards",
+     "d": "Hoạ tiết mờ dần trong chính khung của nó (trước mờ theo kích thước thẻ nên thẻ rộng thấy đường bị cắt cụt giữa chừng).",
+     "de": "The pattern now fades within its own frame (it used to fade relative to the card, so wide cards showed lines cut off midway)."
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,
