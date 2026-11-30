@@ -9,6 +9,13 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Cài đặt giao diện: đổi màu nhấn / hoạ tiết không còn làm thanh “Không khí Giáng sinh” nháy qua lựa chọn khác, và không kéo thanh tab dưới lên giữa màn hình",
+     "te": "Appearance settings: changing accent / pattern no longer flickers the Christmas switch or lifts the bottom tab bar",
+     "go": "#/settings"
+    },
+    {
      "c": "imp",
      "a": "chart",
      "t": "Sổ lệnh ở Sàn thử lệnh tay giống sàn thật: số lẻ đều theo bước giá, cột Tổng cộng dồn, vệt độ sâu, mức đổi khối lượng nháy màu, giá giữa có hướng tăng/giảm, thanh tỷ lệ Mua/Bán, rê chuột xem giá TB nếu ăn tới mức đó",

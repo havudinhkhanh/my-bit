@@ -484,7 +484,8 @@ const GPOS = new Map();
 const gOn = (g) => [...g.querySelectorAll(":scope > button, :scope > a")].find((b) => b.offsetParent && (b.classList.contains("on") || b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-current") === "page"));
 const gKey = (g) => `${location.hash.split("?")[0]}|${g.className.split(/\s+/).filter((c) => c && !/^(gseg|on|pv|ovx-.*)$/.test(c)).join(" ")}|${g.getAttribute("aria-label") || ""}|${g.querySelectorAll(":scope > button, :scope > a").length}`;      // bỏ lớp thay đổi theo trạng thái (gseg, bóng cuộn ovx-…) – không thì thanh vẽ lại có khoá khác → kính nhảy về chỗ cũ rồi mới trượt
 function gPlaceAll(list) {
-  const R = [];
+  const R = [], KI = new Map(), KC = {};      // khoá nhớ vị trí theo THỨ TỰ trong trang: 2 thanh giống nhau (cùng lớp, cùng số nút – vd Sáng/Tối và Giáng sinh) không còn dùng chung 1 vị trí cũ
+  for (const g of document.querySelectorAll(GSEL)) { const b = gKey(g); KC[b] = (KC[b] || 0) + 1; KI.set(g, b + "#" + KC[b]); }
   const G = [...list].filter((g) => g.isConnected && !g.classList.contains("czseg") && !g.closest(".cbt"));
   G.forEach((g) => { if (!g.classList.contains("gseg")) g.classList.add("gseg"); });      // ghi 1 lượt (khung thành gốc toạ độ) …
   for (const g of G) {      // … rồi đọc hết, rồi mới ghi tiếp. Thanh 1 hàng: viên kính cao đúng lòng thanh (không lòi ra khi nút cao hơn thanh)
@@ -500,7 +501,7 @@ function gPlaceAll(list) {
     let th = g.querySelector(":scope > .gthumb");
     if (!p) { if (th) th.style.opacity = "0"; continue; }
     if (!th) { th = document.createElement("i"); th.className = "gthumb"; th.setAttribute("aria-hidden", "true"); th.setAttribute("data-nd", ""); g.prepend(th); g.classList.add("gseg"); }
-    const k = gKey(g), prev = GPOS.get(k), put = (q) => {
+    const k = KI.get(g) || gKey(g), prev = GPOS.get(k), put = (q) => {
       // thanh 1 hàng: viên kính neo trên + dưới theo lề trong của thanh (luôn nằm gọn trong lòng thanh, kể cả khi thanh đổi cao sau đó), chỉ trượt ngang
       if (q.one) { g.dataset.one = 1; g.style.setProperty("--gpt", q.pt + "px"); g.style.setProperty("--gpb", q.pb + "px"); th.style.height = ""; th.style.transform = `translateX(${q.x}px)`; }
       else { delete g.dataset.one; th.style.height = q.h + "px"; th.style.transform = `translate(${q.x}px,${q.y}px)`; }
@@ -9218,7 +9219,12 @@ function thPrefHtml() {
     + acRow("Nền theo nhịp thị trường", "Phía sau trang ngả xanh khi đèn thị trường xanh, vàng khi lưỡng lự, đỏ khi xấu – rất nhạt, đổi từ từ. Chỉ là màu nền, không phải tín hiệu mua / bán", `<input type="checkbox" class="acp-sw" id="uiMood" ${UIP.mood === false ? "" : "checked"} aria-label="Nền theo nhịp thị trường">`, "th-row");
 }
 function thPrefBind() {
-  const re = () => { const R = $$(".th-row"); if (!R.length) return; const tmp = document.createElement("div"); tmp.innerHTML = thPrefHtml(); R.slice(1).forEach((x) => x.remove()); R[0].replaceWith(...tmp.children); thPrefBind(); };
+  // vẽ lại các dòng cài đặt bằng VÁ (morph): chỉ đổi phần khác – trước thay hết các dòng → các thanh chọn (Giáng sinh, Tuyết…) dựng lại, viên sáng trượt từ chỗ sai ("nháy qua Tắt rồi về Bật"),
+  //   chiều cao trang nhảy 1 nhịp → iPhone đẩy thanh tab dưới lên giữa màn hình
+  const re = () => { const R = $$(".th-row"); if (!R.length) return; const tmp = document.createElement("div"); tmp.innerHTML = thPrefHtml(); const N = [...tmp.children];
+    if (N.length === R.length) R.forEach((x, i) => { if (x.className !== N[i].className) x.className = N[i].className; morphHtml(x, N[i].innerHTML); });
+    else { R.slice(1).forEach((x) => x.remove()); R[0].replaceWith(...N); }
+    thPrefBind(); };
   const o = $("#uiOled"); if (o) o.onchange = async () => { UIP = { ...UIP, oled: o.checked }; await uiSave(); if (o.checked && document.documentElement.dataset.theme === "light") toast("Đen tuyền chỉ hiện khi anh chuyển sang Tối"); };
   const m = $("#uiMood"); if (m) m.onchange = async () => { UIP = { ...UIP, mood: m.checked }; await uiSave(); };
   $$("[data-uiacc]").forEach((b) => (b.onclick = async () => { if (b.classList.contains("lock")) { toast("★ Màu này dành cho gói Pro – xem các gói ở Hồ sơ & gói", { type: "info" }); return; } UIP = { ...UIP, acc: b.dataset.uiacc }; await uiSave(); re(); }));
