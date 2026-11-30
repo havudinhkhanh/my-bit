@@ -8291,3 +8291,32 @@ html.oc-ic .sc-oc .sc-mxr>button.sc-keep.on:not(#_i){width:auto;padding:0 8px!im
   html:not(.oc-ic) .sc-oc .sc-mxr>button svg,html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab svg{width:16px!important;height:16px!important;margin:0!important}
   .sc-ext{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.sc-ext::-webkit-scrollbar{display:none}.sc-ext>*{flex:none}
 }
+/* 🎛 v2 (30/11): ô nút thẻ lệnh – nhãn ngắn (data-s) không bao giờ tràn ô, nền trung tính đồng nhất, chỉ Đóng có sắc đỏ; biểu tượng mang màu vai trò */
+.sc-oc .sc-mxr>button:not(#_v),.sc-oc .sc-mxr>.oc-ab:not(#_v){background:var(--btn-f,var(--sunk))!important;color:var(--ink)!important;border:0!important}
+.sc-oc .sc-mxr>button:not(#_v):hover,.sc-oc .sc-mxr>.oc-ab:not(#_v):hover{background:var(--btn-fh,var(--sunk-2))!important}
+.sc-oc .sc-mxr>.sc-me svg,.sc-oc .sc-mxr>.oc-clip svg{color:var(--brand)}
+.sc-oc .sc-mxr>button[data-mclose]:not(#_v),.sc-oc .sc-mxr>.sc-mcm:not(#_v){background:color-mix(in srgb,var(--down) 10%,transparent)!important;color:var(--down)!important}
+.sc-oc .sc-mxr>button[data-mclose]:not(#_v):hover,.sc-oc .sc-mxr>.sc-mcm:not(#_v):hover{background:color-mix(in srgb,var(--down) 16%,transparent)!important}
+@media (max-width:760px){
+  html:not(.oc-ic) .sc-oc .sc-mxr:not(#_m){gap:6px}
+  html:not(.oc-ic) .sc-oc .sc-mxr>button:not([hidden]):not(#_m),html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab:not(#_m){height:52px;gap:5px;border-radius:12px!important;font-weight:600;letter-spacing:-.01em}
+  html:not(.oc-ic) .sc-oc .sc-mxr>[data-s]:not([hidden]):not(#_m):not(#_n){font-size:0!important}
+  html:not(.oc-ic) .sc-oc .sc-mxr>[data-s]>:not(svg){display:none!important}
+  html:not(.oc-ic) .sc-oc .sc-mxr>[data-s]::after{content:attr(data-s);display:block;max-width:100%;padding:0 2px;font-size:.6875rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.oc-ic) .sc-oc .sc-mxr>button svg,html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab svg{width:18px!important;height:18px!important}
+}
+.sc-oc .sc-mxr>[data-s].busy::after{content:"…"!important}
+/* 🧊 phong cách kính mờ (Jason 30/11 thích: thẻ kính xám trong, đơn sắc, nền xám dịu có đường đồng mức rất nhẹ, chấm trạng thái + chữ phụ mờ)
+   – chỉ dùng cho bề mặt "trình diễn" (khối đầu trang Danh mục), KHÔNG dùng cho nút (nút vẫn phẳng) */
+.pf-hero:not(#_g){--gl-bg:linear-gradient(155deg,#d3d8de 0%,#e7eaee 48%,#cfd5dc 100%);--gl-line:rgba(255,255,255,.55);--gl-card:rgba(255,255,255,.52);--gl-bd:rgba(255,255,255,.75);--gl-hi:rgba(255,255,255,.85);
+  position:relative;overflow:hidden;isolation:isolate;border:0!important;border-radius:22px!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320' fill='none' stroke='white' stroke-opacity='.5' stroke-width='1'%3E%3Cpath d='M-20 60 C80 20 160 110 260 70 S440 10 520 60 S640 100 680 70'/%3E%3Cpath d='M-20 110 C70 80 170 160 270 120 S430 60 530 110 S640 150 680 120'/%3E%3Cpath d='M-20 170 C90 140 180 220 280 180 S440 120 540 170 S640 210 680 180'/%3E%3Cpath d='M-20 230 C80 200 170 280 270 240 S430 180 530 230 S640 270 680 240'/%3E%3Cpath d='M-20 290 C90 260 180 340 280 300 S440 240 540 290 S640 330 680 300'/%3E%3C/svg%3E") center/640px 320px repeat,var(--gl-bg)!important}
+:root[data-theme="dark"] .pf-hero:not(#_g){--gl-bg:linear-gradient(155deg,#1b2431 0%,#121a25 50%,#1a2330 100%);--gl-card:rgba(255,255,255,.06);--gl-bd:rgba(255,255,255,.12);--gl-hi:rgba(255,255,255,.14)}
+:root[data-theme="dark"] .pf-hero:not(#_g){background-blend-mode:soft-light,normal}
+.pf-hero .pf-k,.pf-hero .pf-cg,.pf-hero .pf-eq,.pf-hero .pf-sync{background:var(--gl-card)!important;border:1px solid var(--gl-bd);box-shadow:inset 0 1px 0 var(--gl-hi),0 10px 30px -18px rgba(15,23,42,.35);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+.pf-hero .pf-k{border-radius:16px}
+.pf-hero .pf-cg{border-radius:14px}
+.pf-hero .pf-eq{border-radius:18px;padding:10px 12px 6px}
+.pf-hero .pf-sync{border-radius:14px;padding:8px 12px;border-top:1px solid var(--gl-bd)!important}
+.pf-hero .pf-k dt,.pf-hero .pf-cg small,.pf-hero .pf-tot small{letter-spacing:.01em}
+.pf-hero .mx-b i{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}

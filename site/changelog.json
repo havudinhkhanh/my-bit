@@ -9,6 +9,22 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "t": "Thanh nút thẻ lệnh trên điện thoại: chữ không còn tràn ô",
+     "te": "Phone trade-card toolbar: labels no longer overflow",
+     "d": "Mỗi ô dùng nhãn ngắn 1 dòng (Biểu đồ · Clip · Vào thêm · Cắt lỗ · Đóng), nền trung tính đồng nhất, chỉ nút Đóng có sắc đỏ, biểu tượng mang màu vai trò.",
+     "de": "Each tile uses a short one-line label (Chart · Clip · Add · Stop · Close), uniform neutral background, only Close is red, icons carry the role colour."
+    },
+    {
+     "c": "imp",
+     "a": "port",
+     "t": "Danh mục: khối tổng tài sản kiểu kính mờ",
+     "te": "Portfolio: frosted-glass overview block",
+     "d": "Nền xám dịu có đường đồng mức rất nhẹ, các ô số liệu và biểu đồ là thẻ kính mờ trong – đơn sắc, dễ đọc, bớt chói.",
+     "de": "A soft grey backdrop with faint contour lines; figures and chart sit on translucent frosted cards – monochrome, readable, less glare."
+    },
+    {
      "c": "imp",
      "a": "bot",
      "hi": 1,

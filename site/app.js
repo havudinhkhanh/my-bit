@@ -3404,7 +3404,7 @@ document.addEventListener("contextmenu", (e) => { const b = e.target.closest?.(O
 // tên nút khi chỉ hiện biểu tượng: ô nhỏ nổi phía trên nút (không thêm thuộc tính vào nút – trang tự vá lại thẻ mỗi nhịp)
 { let tip = null; const hide = () => { if (tip) tip.hidden = true; };
   document.addEventListener("mouseover", (e) => { const b = e.target.closest?.(OC_BTN); if (!b || !document.documentElement.classList.contains("oc-ic")) return hide();
-    const t = (b.textContent || "").replace(/\s+/g, " ").trim(); if (!t || b.matches("[data-mclose],.sc-mcm")) return hide();
+    const t = (b.dataset.s || b.textContent || "").replace(/\s+/g, " ").trim(); if (!t || b.matches("[data-mclose],.sc-mcm")) return hide();
     if (!tip) { tip = document.createElement("div"); tip.className = "oc-tip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip); }
     const r = b.getBoundingClientRect(); tip.textContent = t; tip.hidden = false; tip.style.left = Math.round(r.left + r.width / 2) + "px"; tip.style.top = Math.round(r.top - 6) + "px"; });
   addEventListener("scroll", hide, { passive: true, capture: true }); }
@@ -3412,7 +3412,7 @@ function ocDeco(root = document) {
   root.querySelectorAll?.(".sc-oc:not([data-occ])").forEach((c) => {
     c.dataset.occ = 1; if (!c.querySelector(".r1 > span")) return;
     // nút có CHỮ ở hàng thao tác cuối thẻ (Jason 30/11: "nút thì phải là nút, không chỉ biểu tượng") – trước là 2 biểu tượng nhỏ cạnh tên coin
-    const acts = `<button type="button" class="oc-ab" data-nd data-occh title="${bi("Mở biểu đồ: xu hướng, khung 1 giây … năm, giá vào / cắt lỗ / chốt lời", "Open chart: trend, 1s … 1y, entry / stop / target")}" aria-label="${bi("Biểu đồ", "Chart")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>${bi("Biểu đồ", "Chart")}</button><button type="button" class="oc-ab oc-clip" data-nd data-occlip title="${bi("Clip xem lại: giá chạy từ lúc chờ khớp tới bây giờ", "Replay clip")}" aria-label="${bi("Clip xem lại", "Replay clip")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>${bi("Clip", "Clip")}</button>`;
+    const acts = `<button type="button" class="oc-ab" data-nd data-s="${bi("Biểu đồ", "Chart")}" data-occh title="${bi("Mở biểu đồ: xu hướng, khung 1 giây … năm, giá vào / cắt lỗ / chốt lời", "Open chart: trend, 1s … 1y, entry / stop / target")}" aria-label="${bi("Biểu đồ", "Chart")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>${bi("Biểu đồ", "Chart")}</button><button type="button" class="oc-ab oc-clip" data-nd data-s="Clip" data-occlip title="${bi("Clip xem lại: giá chạy từ lúc chờ khớp tới bây giờ", "Replay clip")}" aria-label="${bi("Clip xem lại", "Replay clip")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>${bi("Clip", "Clip")}</button>`;
     // 1 hàng duy nhất: [Biểu đồ][Clip] ···· [Vào thêm][Gia hạn][Đóng] – không còn 2–3 hàng nút lên xuống (Jason 30/11)
     const mr = c.querySelector(":scope > .sc-mxr"); if (mr) mr.insertAdjacentHTML("afterbegin", acts + '<i class="oc-sp" data-nd aria-hidden="true"></i>'); else c.insertAdjacentHTML("beforeend", `<div class="sc-mxr oc-acts" data-nd>${acts}</div>`);
   });
