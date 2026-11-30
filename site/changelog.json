@@ -53,8 +53,8 @@
      "a": "bot",
      "t": "Thẻ Short coin vừa bơm (tiền thật) đủ thông tin như thẻ khác",
      "te": "Real pumped-coin short card as complete as other cards",
-     "d": "Tên phương pháp đậm như các thẻ khác, thang giá có vệt mờ giá đã quét qua từ lúc vào, khoảng cách tới mức mất trắng (giá ×2), funding đã trả/nhận.",
-     "de": "Bold method name like other cards, price ladder with the range swept since entry, distance to the wipe-out level (2× price), funding paid/received."
+     "d": "Tên phương pháp đậm và nhãn \"x1 · cô lập\" như các thẻ khác, thang giá có vệt mờ giá đã quét qua từ lúc vào, khoảng cách tới mức mất trắng (giá ×2), funding đã trả/nhận.",
+     "de": "Bold method name and an \"x1 · isolated\" tag like other cards, price ladder with the range swept since entry, distance to the wipe-out level (2× price), funding paid/received."
     },
     {
      "c": "imp",
