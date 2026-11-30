@@ -9,6 +9,14 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Mục đang chọn ở thanh bên & thanh dưới: kiểu kính mờ phẳng",
+     "te": "Selected item in the sidebar & bottom bar: flat frosted glass",
+     "d": "Bỏ hiệu ứng chuyển màu; thẻ kính trong với viền sáng mảnh và bóng mềm, thêm vạch nhấn bên trái và chữ đậm để vẫn nổi bật.",
+     "de": "No more gradient; a translucent card with a thin light edge and soft shadow, plus an accent bar and bold label so it still stands out."
+    },
+    {
      "c": "new",
      "a": "ui",
      "t": "Chuột phải vào thanh nút: chọn Biểu tượng và chữ / Chỉ biểu tượng / Chỉ chữ (như macOS)",

@@ -8328,3 +8328,18 @@ html.tb-env-i .sc-env>button .ei{margin:0!important}
 html.tb-nt-i .nt-bar>.nt-tb>span{display:none}
 html.tb-nt-i .nt-bar>.nt-tb{width:32px;padding:0;justify-content:center;font-size:0}
 html.tb-nt-i .nt-bar>.nt-tb svg{width:15px;height:15px}
+/* 🧊 mục đang chọn ở thanh bên / thanh dưới: thẻ kính mờ phẳng (không gradient) – viền sáng mảnh, ánh sáng mép trên, bóng mềm; vẫn nổi bật bằng vạch nhấn + chữ đậm (Jason 30/11) */
+@media (min-width:980px){
+  .tabs.gnav>.nthumb:not(.mthumb):not(#_g){background:color-mix(in srgb,var(--surface) 88%,transparent)!important;-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 1px 0 #fff,0 0 0 .5px color-mix(in srgb,var(--ink) 12%,transparent),0 8px 20px -12px rgba(15,23,42,.38)!important;border-radius:10px!important}
+  .tabs.gnav>.nthumb:not(.mthumb)::before{content:"";position:absolute;left:4px;top:28%;bottom:28%;width:3px;border-radius:3px;background:var(--brass,var(--brand))}
+  :root:not([data-theme=light]) .tabs.gnav>.nthumb:not(.mthumb):not(#_g){background:color-mix(in srgb,var(--ink) 9%,transparent)!important;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.14),0 8px 20px -12px rgba(0,0,0,.7)!important}
+  .tabs.gnav a.on .nav-t{font-weight:650}
+}
+.tabs.gnav>.nthumb.mthumb:not(#_g){background:color-mix(in srgb,var(--surface) 72%,transparent)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),inset 0 1px 0 #fff,0 0 0 .5px rgba(15,23,42,.10),0 6px 16px -8px rgba(15,23,42,.30)!important}
+.tabs.gnav>.nthumb.mthumb.press:not(#_g){background:color-mix(in srgb,var(--surface) 55%,transparent)!important}
+:root:not([data-theme=light]) .tabs.gnav>.nthumb.mthumb:not(#_g){background:color-mix(in srgb,var(--ink) 11%,transparent)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.16),0 6px 16px -8px rgba(0,0,0,.65)!important}
+:root:not([data-theme=light]) .tabs.gnav>.nthumb.mthumb.press:not(#_g){background:color-mix(in srgb,var(--ink) 16%,transparent)!important}
