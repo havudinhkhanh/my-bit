@@ -332,6 +332,25 @@ def idsetdx(D):
     return o
 
 
+def _after(D, side, lo=None, hi=None, cap=0.2):
+    """Luật "sau cú chạy mạnh" (rút ra từ nhìn lại tuần 23/11/2026 – research/week_scan.py; ngưỡng 10% / 20% đặt TRƯỚC khi xem kết quả, không dò):
+    trong 100 coin khối lượng lớn nhất (bỏ hợp đồng cổ phiếu / hàng hoá), coin nào HÔM QUA (giá đóng so với giá đóng hôm kia) chạy quá ngưỡng thì hôm nay
+    vào ở giá mở cửa, giữ đúng 1 ngày. Chia đều 1× vốn, mỗi mã tối đa `cap`; ngày không có mã nào thì đứng ngoài."""
+    C = pd.DataFrame(D.C); r1 = (C.shift(1) / C.shift(2) - 1).values
+    m = (D.rank < 100) & ~_tradfi(D)[None, :] & np.isfinite(D.O) & np.isfinite(r1)
+    if lo is not None: m &= r1 <= lo
+    if hi is not None: m &= r1 >= hi
+    n = m.sum(1, keepdims=True); return _out(D, side * np.where(m, np.minimum(1.0 / np.maximum(n, 1), cap), 0.0))
+
+
+def dip10(D):
+    return _after(D, +1, lo=-0.10)      # hôm qua giảm ≥ 10% → Long 1 ngày
+
+
+def fade20(D):
+    return _after(D, -1, hi=0.20)      # hôm qua tăng ≥ 20% → Short 1 ngày
+
+
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
            coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
@@ -343,6 +362,7 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            mtf=dict(t="Quantpedia – How to Design a Simple Multi-Timeframe Trend Strategy on Bitcoin", u="https://quantpedia.com/how-to-design-a-simple-multi-timeframe-trend-strategy-on-bitcoin/"),
            mao=dict(t="Concretum – Seasonality in Bitcoin Intraday Trend Trading (Monday Asia Open Effect)", u="https://concretumgroup.com/seasonality-in-bitcoin-intraday-trend-trading/"),
            qh=dict(t="The Quarter-Hour Effect: Periodic Algorithmic Trading and Return Predictability in Cryptocurrency Futures (arXiv 2607.09426)", u="https://arxiv.org/abs/2607.09426"),
+           wk=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 23/11/2026", u="#/bot"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"))
 
 METHODS = [
@@ -402,6 +422,14 @@ METHODS = [
     dict(id="macdmt", fn=macdmt, name="BTC: MACD hai khung (ngày + giờ)", name_en="BTC two-timeframe MACD (daily + hourly)", hold="giữ vài giờ · chỉ Long", hold_en="holds hours · long only",
          desc="Chỉ BTC. Khi xu hướng theo nến ngày đang lên và nến giờ vừa bật tăng trở lại (MACD cắt lên) thì mua; giữ chừng nào nến giờ còn xanh, gặp nến giờ đỏ đầu tiên là bán. Bài gốc không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
          desc_en="BTC only. When the daily trend is up and the hourly chart turns up again (MACD cross), buy; hold while hourly candles stay green and sell at the first red one. The source ignores fees – here every entry and exit pays full costs.", src=[SRC["mtf"]]),
+    dict(id="dip10", fn=dip10, name="Bắt đáy sau ngày giảm ≥ 10% (giữ 1 ngày)", name_en="Buy after a −10% day (1-day hold)", hold="giữ 1 ngày · chỉ Long", hold_en="holds 1 day · long only",
+         desc="Rút ra từ nhìn lại tuần 23/11/2026. Trong 100 coin lớn nhất, coin nào hôm qua giảm từ 10% trở lên thì sáng nay mua, giữ đúng 1 ngày rồi bán; vốn chia đều, mỗi coin tối đa 20%. Ngày không có coin nào giảm mạnh thì đứng ngoài. Ngưỡng 10% đặt trước khi xem kết quả, không dò.",
+         desc_en="Drawn from the look-back at the week of 23 Nov 2026. Among the 100 largest coins, buy any coin that fell 10% or more yesterday, hold exactly one day; equal split, max 20% per coin. No such coin → stay out. The 10% threshold was fixed before looking at results.", src=[SRC["wk"]],
+         warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả – chỉ kết quả kiểm lịch sử dài và theo dõi trên giấy mới có giá trị.", warn_en="The idea comes from looking back at one known week – only the long history check and paper-tracking count."),
+    dict(id="fade20", fn=fade20, name="Short sau ngày tăng ≥ 20% (giữ 1 ngày)", name_en="Short after a +20% day (1-day hold)", hold="giữ 1 ngày · chỉ Short", hold_en="holds 1 day · short only",
+         desc="Rút ra từ nhìn lại tuần 23/11/2026. Trong 100 coin lớn nhất, coin nào hôm qua tăng từ 20% trở lên thì sáng nay bán khống, giữ đúng 1 ngày rồi đóng; vốn chia đều, mỗi coin tối đa 20%. Không có cắt lỗ trong ngày: coin tăng gấp đôi thêm thì phần vốn ở coin đó mất trắng. Ngưỡng 20% đặt trước khi xem kết quả, không dò.",
+         desc_en="Drawn from the look-back at the week of 23 Nov 2026. Among the 100 largest coins, short any coin that rose 20% or more yesterday, hold exactly one day; equal split, max 20% per coin. No intraday stop: if a coin doubles again, the capital in that coin is lost. The 20% threshold was fixed before looking at results.", src=[SRC["wk"]],
+         warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả – chỉ kết quả kiểm lịch sử dài và theo dõi trên giấy mới có giá trị.", warn_en="The idea comes from looking back at one known week – only the long history check and paper-tracking count."),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
