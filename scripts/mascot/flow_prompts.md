@@ -45,3 +45,20 @@ A plain off-white (very light, almost white) sisal scratching post stands just i
 
 ### slip.mp4
 The cat walks slowly to the right with confident, elegant steps, then its paws suddenly slip on the smooth floor: legs splay, it stumbles and tips over onto its side. It quickly scrambles back to its feet, sits down facing right with its head held high, and licks its shoulder twice as if nothing happened, proud and unbothered. Ends sitting upright facing right.
+
+## Nhóm 4 (30/11): cầu thang đàng hoàng · ngủ bên lò sưởi · chui vào rổ tre (dán SAU khối chung)
+
+### stairs_up.mp4
+A short staircase of 5 low steps made of plain white blocks, the same white as the background with only very faint light-gray edges, rises from the left to the right; each step is about a quarter of the cat's standing height and about half a cat body length deep, with a flat landing at the top right. The whole staircase stays inside the frame and the cat fills about one third of the frame height. The cat starts standing at the bottom left, facing right, and climbs the stairs gracefully and confidently, one step at a time: a small, smooth hop for each step, front paws first then hind paws, back level, tail held high, head up like a proud aristocrat. It reaches the top landing, takes two elegant steps and sits upright facing right, chin raised.
+
+### stairs_down.mp4
+The same short staircase of 5 low plain white steps (same white as the background, only very faint light-gray edges), this time descending from the top left to the bottom right, with a flat landing at the top left. The whole staircase stays inside the frame and the cat fills about one third of the frame height. The cat starts standing on the top landing facing right and walks down the stairs elegantly, one step at a time, front paws reaching down first, body controlled and smooth, tail up. At the bottom it takes two calm steps on the floor and sits upright facing right.
+
+### fireplace.mp4
+Imagine a warm fireplace just outside the frame on the right (do NOT show it, no orange light, keep lighting neutral white). The cat walks in calmly from the left, stops in the middle facing right toward the warmth, turns around once in place, then lies down on its side with its belly and front paws stretched toward the right as if enjoying the heat. Its eyes slowly close, it gives a long relaxed stretch of the front paws, then falls into deep sleep, breathing slowly and gently until the end.
+
+### basket_in.mp4
+A round woven bamboo basket, whitewashed and very pale, almost white, about as tall as the cat's shoulder, stands in the center of the frame. The cat runs in from the left, leaps into the basket in one smooth, light jump, turns around inside and settles down so that only its head, ears and the tip of its tail show above the rim. It peeks out over the rim facing right, blinks slowly, content and cozy, and stays like that until the end. The basket stays very pale the whole time.
+
+### basket_out.mp4
+The same whitewashed, very pale, almost white round woven bamboo basket stands in the center of the frame, with the cat inside: only its head and ears show above the rim, facing right. The cat looks around, rises up, places its front paws on the rim, hops out lightly to the right, lands softly on all four paws, takes two steps and sits upright facing right.
