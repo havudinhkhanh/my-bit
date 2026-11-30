@@ -5,9 +5,17 @@
    "v": "2026.11.30",
    "t": "Đèn Noel chạy lần lượt",
    "te": "Chasing Christmas lights",
-   "s": "Dây đèn Giáng sinh loé sáng nối nhau từng bóng.",
-   "se": "Christmas lights now flash bulb by bulb.",
+   "s": "Dây đèn Giáng sinh loé sáng nối nhau từng bóng, quả châu ánh lên theo.",
+   "se": "Christmas lights flash bulb by bulb, and baubles gleam along.",
    "it": [
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "🎄 Quả châu ánh lên theo đèn",
+     "te": "🎄 Baubles catch the light",
+     "d": "Khi bóng đèn bên cạnh loé, quả châu sáng bóng lên như được đèn hắt vào, rồi tối dần.",
+     "de": "When a nearby bulb flashes, the bauble gleams as if lit by it, then fades."
+    },
     {
      "c": "imp",
      "a": "ui",
