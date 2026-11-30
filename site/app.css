@@ -8235,3 +8235,8 @@ a.tr-clip:hover{background:var(--brand);color:var(--brand-ink,#fff)}
   html.has-topnav .sc-tbar>.sc-tmeta a:hover{color:var(--ink)}
   html.has-topnav .sc-tbar>.sc-tabs:not(#_t){flex:0 1 auto}
 }
+/* tổng lời/lỗ tạm tính ở cuối hàng "ĐANG MỞ n" */
+.sc-osh .sc-osum{order:2;margin-left:4px;text-transform:none;letter-spacing:0;font:500 .75rem/1.2 inherit;color:var(--ink-3);white-space:nowrap}
+.sc-osh::after{order:1}
+.sc-osh .sc-osum b{font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sc-osh .sc-osum b.up{color:var(--up)}.sc-osh .sc-osum b.down{color:var(--down)}

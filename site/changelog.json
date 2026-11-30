@@ -9,6 +9,15 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "t": "Tổng lời/lỗ tạm tính ngay đầu nhóm \"Đang mở\"",
+     "te": "Total unrealized P&L at the top of \"Open\"",
+     "d": "Cộng lời/lỗ của mọi lệnh đang mở theo giá trực tiếp (đã trừ phí, gồm funding), kèm % số dư futures – không phải nhìn viên Live nữa. Thẻ Short coin vừa bơm giờ cũng nhảy số theo giá trực tiếp.",
+     "de": "Sums every open trade's P&L at live prices (net of fees, incl. funding) with % of futures balance – no need to watch the Live pill. Pumped-coin short cards now update live too."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Bỏ hàng trống đầu trang, nội dung lên cao hơn",
