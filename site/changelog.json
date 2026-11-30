@@ -11,6 +11,12 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Khung chờ tải không còn dán sát / đè lên thanh trên; thanh trên hiện sẵn tên trang ngay lúc đang tải",
+     "te": "Loading skeleton no longer sticks to / overlaps the top bar; the top bar shows the page name while loading"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Hoạ tiết thẻ không còn bị cắt ngang ở thẻ rộng / cao",
      "te": "Card patterns no longer cut off on wide or tall cards",
      "d": "Hoạ tiết mờ dần trong chính khung của nó (trước mờ theo kích thước thẻ nên thẻ rộng thấy đường bị cắt cụt giữa chừng).",

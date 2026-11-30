@@ -5033,6 +5033,11 @@ body.tp-pull-on .pnfab{opacity:0;transition:opacity .15s}      /* nút Bảng ph
 .skw-c{display:flex;align-items:center;gap:10px;padding:10px 0 12px}
 
 main#app:has(>.skw){padding-top:0!important}      /* khung xương bắt đầu đúng chỗ trang thật (trang thật: thanh vị trí sát trên, không lề trên) */
+main#app{display:flow-root}      /* lề trên của khối đầu trang nằm TRONG vùng nội dung (không tràn ra ngoài) → khung xương nhớ bố cục đo đúng khoảng cách dưới thanh trên, không dán sát / đè lên thanh trên */
+@media (min-width:980px){
+  main#app>.skw:not(.skm){margin-top:14px}
+  main#app>.skw:not(.skm)>.skw-c,main#app>.skw:not(.skm)>.skh{display:none}      /* máy tính: tên trang nằm trên thanh trên → khung xương không chừa chỗ đường dẫn / tiêu đề lớn */
+}
 .pvs .pvs-a{padding:0!important;background:transparent!important;align-items:stretch}
 .pvs .pvs-a>.btn{width:100%;min-height:100%;padding:0 18px;border-radius:12px!important;background:var(--fill)!important;font-weight:650}
 .pvs .pvs-a>.btn:hover{background:var(--fill-h)!important}

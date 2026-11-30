@@ -990,7 +990,7 @@ function crDock() {
     if (real) { const h = document.createElement("div"); h.className = "crumb crumb-ph"; h.dataset.nd = ""; h.hidden = true; real.replaceWith(h);
       const old = slot.querySelector(".cr-cur")?.textContent; slot.replaceChildren(real);
       const cur = real.querySelector(".cr-cur"); if (cur && old !== cur.textContent && !RM.matches && cur.animate) cur.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }); }      // đổi trang → tên trang mới trượt lên nhẹ
-    else if (!ph) {      // trang không có đường dẫn (Thông báo, Tài khoản…) → thanh trên vẫn hiện TÊN TRANG, bỏ tiêu đề lớn trong trang như mọi trang khác (Jason 30/11)
+    else if (!ph && !app_.querySelector(":scope > .skw")) {      // đang tải (khung xương): giữ tên trang skTop đã đặt · trang không có đường dẫn (Thông báo, Tài khoản…) → thanh trên vẫn hiện TÊN TRANG, bỏ tiêu đề lớn trong trang như mọi trang khác (Jason 30/11)
       const h1 = app_.querySelector(":scope > .ph:not(.stk) > h1"), t = (h1?.textContent || "").trim();
       if (t) { if (slot.querySelector(".crumb-t .cr-cur")?.textContent !== t) slot.innerHTML = `<div class="crumb crumb-t"><b class="cr-b cr-cur">${esc(t)}</b></div>`; }
       else if (slot.firstChild) slot.replaceChildren();
@@ -2219,11 +2219,11 @@ const skTabs = (n = 5) => `<div class="skt">${Array.from({ length: n }, (_, i) =
 const skHead = () => `<div class="skh">${sk("120px", 10)}${sk("min(260px,60%)", 26, "sk-t")}${sk("min(420px,80%)", 11)}</div>`;
 // 🧠 KHUNG XƯƠNG NHỚ BỐ CỤC THẬT: mỗi lần trang hiện xong, ghi lại vị trí các khối (thanh vị trí, tiêu đề, thanh tab, các khung) của trang đó;
 //    lần sau mở lại → khung xương vẽ ĐÚNG các khối ấy (cùng chỗ, cùng cỡ) → nội dung thật hiện ra không nhảy. Lần đầu (chưa có) dùng mẫu theo loại trang.
-const SKM_K = "skm2", skmKey = (h = location.hash) => String(h || "#/").split("?")[0].replace(/^#\/(c|t|plan|paper|sector|s)\/.*/, "#/$1/*").replace(/\/\d{4}-\d{2}-\d{2}$/, "/*") + (innerWidth < 980 ? "|m" : "|d");
+const SKM_K = "skm3", skmKey = (h = location.hash) => String(h || "#/").split("?")[0].replace(/^#\/(c|t|plan|paper|sector|s)\/.*/, "#/$1/*").replace(/\/\d{4}-\d{2}-\d{2}$/, "/*") + (innerWidth < 980 ? "|m" : "|d");
 const SKM_AT = {};
 function skmSave() {
   const root = $("#app"); if (!root || root.querySelector(".skw") || !root.firstElementChild) return;
-  const cs = getComputedStyle(root), R0 = root.getBoundingClientRect(), R = { left: R0.left + parseFloat(cs.paddingLeft), top: R0.top + parseFloat(cs.paddingTop), width: root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }, lim = innerHeight * 1.6, B = [];      // toạ độ theo vùng NỘI DUNG (trừ lề trong) – khung xương đặt trong cùng vùng đó
+  const cs = getComputedStyle(root), R0 = root.getBoundingClientRect(), R = { left: R0.left + parseFloat(cs.paddingLeft), top: R0.top, width: root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }, lim = innerHeight * 1.6, B = [];      // toạ độ theo vùng NỘI DUNG (trừ lề trong trái/phải; tính từ MÉP TRÊN vì lúc tải khung xương bỏ lề trên) – khung xương đặt trong cùng vùng đó
   const push = (t, el) => { const r = el.getBoundingClientRect(); if (r.height < 8 || r.width < 20 || r.top - R.top > lim) return; B.push([t, Math.round(r.left - R.left), Math.round(r.top - R.top), Math.round(r.width), Math.round(Math.min(r.height, lim - (r.top - R.top)))]); };
   root.querySelectorAll(":scope > .crumb[data-nd]").forEach((e) => push("c", e));
   root.querySelectorAll(".ph").forEach((e) => { if (!e.closest(".panel")) push("h", e); });
@@ -2255,7 +2255,14 @@ function skmPage() {
   return `<div class="skw skm" role="status" aria-busy="true" aria-label="${SKL()}" style="height:${H}px">${M.b.map(blk).join("")}</div>`;
 }
 // hình khung theo từng trang – gần đúng bố cục thật để khi nội dung hiện ra không bị nhảy
+// máy tính: lúc đang tải, thanh trên hiện sẵn TÊN TRANG (lấy từ mục lục bên trái) – trước trống, chỉ có vạch mờ, rồi tên trang mới nhảy vào
+function skTop(r, a0) {
+  try { const slot = document.getElementById("topNav"); if (!slot || !CRQ.matches) return;
+    const a = $(`#tabs a[href="#/${r || ""}${a0 ? "/" + a0 : ""}"]`) || $(`#tabs a[href="#/${r || ""}"]`) || (r ? $(`#tabs a[href^="#/${r}/"]`) : null), t = (a?.querySelector(".nav-t")?.textContent || "").replace(/^[★↻]\s*/, "").trim(); if (!t) return;
+    if (slot.querySelector(".cr-cur")?.textContent !== t) slot.innerHTML = `<div class="crumb crumb-t"><b class="cr-b cr-cur">${esc(t)}</b></div>`; document.documentElement.classList.add("has-topnav"); requestAnimationFrame(() => { try { topFit(); } catch (e) { /* bỏ qua */ } }); } catch (e) { /* bỏ qua */ }
+}
 function skPage(r, a0) {
+  skTop(r, a0);
   const mem = skmPage(); if (mem) return mem;
   const tbl = (n) => skCard(`${sk("30%", 14)}${skRows(n)}`);
   let b;
