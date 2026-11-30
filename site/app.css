@@ -8404,3 +8404,7 @@ table.pf-tbl .pf-tact{text-align:right}.pf-tact .chip+.chip{margin-left:4px}
 .pf-dd .cbt{display:none!important}      /* biểu đồ sụt nhỏ: không cần nút cỡ S/M/L riêng */
 table.pf-tbl .ck small{display:none}      /* bảng gọn: chỉ mã coin, tên đầy đủ khi rê chuột */
 .pc-a .s{display:none}@media (max-width:760px){.pc-a .l{display:none}.pc-a .s{display:inline}}      /* điện thoại: nhãn ngắn để 4 nút thẻ spot nằm 1 hàng */
+/* thẻ vị thế cùng hàng: thanh thanh lý + hàng nút luôn nằm sát đáy thẻ → ngang hàng nhau dù nội dung phía trên dài ngắn khác nhau (có / không dòng nguồn bot, dòng phụ cắt lỗ…) */
+.pf-pl>.pf-pc{align-self:stretch}
+.pf-pc>.pc-lq,.pf-pc>.pc-a{margin-top:auto}
+.pf-pc>.pc-lq+.pc-a{margin-top:0}

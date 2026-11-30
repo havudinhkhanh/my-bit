@@ -9,6 +9,12 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "port",
+     "t": "Danh mục: các thẻ vị thế cùng hàng ngang hàng nhau – số liệu thẳng hàng ở trên, thanh thanh lý và hàng nút luôn sát đáy thẻ",
+     "te": "Portfolio: position cards in a row line up – figures aligned at the top, liquidation bar and buttons pinned to the bottom"
+    },
+    {
      "c": "new",
      "a": "port",
      "hi": 1,
