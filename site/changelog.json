@@ -11,10 +11,10 @@
     {
      "c": "fix",
      "a": "bot",
-     "t": "Thẻ lệnh: “funding +$x đã nhận” không còn bị bẻ dòng",
-     "te": "Trade cards: “funding +$x received” no longer splits across lines",
-     "d": "Cụm funding luôn đi liền một khối, số dùng bề ngang cố định nên dòng không nhảy khi giá chạy.",
-     "de": "The funding chunk stays together and numbers keep a fixed width, so the line no longer jumps as prices move."
+     "t": "Thẻ lệnh: dòng funding luôn nằm riêng dưới số lời/lỗ",
+     "te": "Trade cards: funding always sits on its own line under P/L",
+     "d": "Cụm “funding +$x đã nhận” có dòng cố định, không còn lúc trên lúc dưới hay bị bẻ đôi khi giá chạy.",
+     "de": "“funding +$x received” has a fixed line of its own, so it no longer jumps or splits as prices move."
     },
     {
      "c": "fix",

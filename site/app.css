@@ -8597,4 +8597,5 @@ html.xm-on.xm-cap #app .panel:not(.panel .panel){position:relative}
 
 /* thẻ lệnh: cụm "funding +$x đã nhận" không bị bẻ đôi; số % giữ bề ngang cố định → dòng không nhảy khi giá chạy */
 .sc-oc .r2 .r2-nw,.sc-oc .r2 small>small{white-space:nowrap}
+.sc-oc .r2 .r2-nw{display:block;margin-top:3px}      /* funding luôn ở dòng riêng dưới số lời/lỗ → không lúc trên lúc dưới theo độ dài số */
 .sc-oc .r2 small{font-variant-numeric:tabular-nums}
