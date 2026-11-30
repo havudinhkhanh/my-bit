@@ -9,6 +9,16 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "go": "#/settings",
+     "t": "Hoạ tiết thẻ: 8 kiểu đường nét trang trí, chọn trong Cài đặt",
+     "te": "Card patterns: 8 decorative line styles, pick in Settings",
+     "d": "Nét mảnh mờ dần ở góc mỗi thẻ, không đè lên chữ: Đồng mức (mặc định), Dòng chảy, Vòng tròn, Lưới điểm, Vẽ tay, Giáng sinh, Tết – hoặc Theo mùa (tự đổi Giáng sinh tháng 12, Tết quanh Tết âm lịch). Cài đặt › Giao diện › Hoạ tiết thẻ, lưu theo tài khoản.",
+     "de": "Thin lines fading from each card's corner, never over text: Contour (default), Flow, Rings, Dot grid, Doodle, Christmas, Lunar New Year – or Seasonal (Christmas in December, Tết around Lunar New Year). Settings › Appearance › Card pattern, saved to your account."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "Điện thoại – Bot Phản Xạ: thanh tab & hàng lọc không còn trượt vài px khi bắt đầu cuộn",

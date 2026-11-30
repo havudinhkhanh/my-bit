@@ -8809,6 +8809,14 @@ async function viewAdmin(sub = "users") {
 // ---------------------------------------------------------------- 🎨 CÁ NHÂN HOÁ: ảnh đại diện (ảnh / biểu tượng / màu) + cỡ chữ toàn app – lưu "ui" (đồng bộ mọi máy), bản sao trên máy để áp ngay khi mở
 let UIP = lsGet("ui_cache", {}) || {};
 const UI_EMO = ["", "😎", "🦊", "🐯", "🦁", "🐼", "🚀", "💎", "⚡", "🌙"], UI_COL = ["", "#0f766e", "#1d4ed8", "#7c3aed", "#be123c", "#b45309", "#334155"];
+// 🎨 hoạ tiết thẻ (Cài đặt › Giao diện): đường nét mảnh mờ dần ở góc trên phải mỗi thẻ – [mã, tên, mô tả, cần Pro]
+const UI_PAT = [["", "Tắt", "thẻ trơn"], ["topo", "Đồng mức", "đường địa hình mềm"], ["flow", "Dòng chảy", "dải lụa song song"], ["arc", "Vòng tròn", "đồng tâm, tối giản"], ["dot", "Lưới điểm", "chấm đều, rất nhẹ"],
+  ["doodle", "Vẽ tay", "nét vẽ nguệch ngoạc vui"], ["xmas", "Giáng sinh", "bông tuyết, cây thông, ngôi sao"], ["tet", "Tết", "hoa mai, đèn lồng"], ["season", "Theo mùa", "Giáng sinh tháng 12 · Tết quanh Tết âm lịch · còn lại Đồng mức"]];
+// 📅 Theo mùa: tháng 12 = Giáng sinh; từ 20 ngày trước tới 15 ngày sau mùng 1 Tết = Tết; còn lại = Đồng mức
+const TET_DAY = ["2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23", "2032-02-11"];
+const patSeason = (t = Date.now()) => { const d = new Date(t + 7 * 3600e3); if (d.getUTCMonth() === 11) return "xmas";
+  return TET_DAY.some((x) => { const m = Date.parse(x + "T00:00:00+07:00"); return t >= m - 20 * 864e5 && t <= m + 15 * 864e5; }) ? "tet" : "topo"; };
+const uiPat = (raw) => { const k = UIP.pat ?? "topo"; if (raw) return UI_PAT.some((x) => x[0] === k) ? k : "topo"; return k === "season" ? patSeason() : UI_PAT.some((x) => x[0] === k) ? k : "topo"; };      // mọi gói đều dùng được (Jason 30/11)
 const UI_FS = [["s", "Nhỏ", 15], ["m", "Vừa", 16], ["l", "Lớn", 17], ["xl", "Rất lớn", 18]];
 function uiAvHtml() { const ini = esc(((ME?.name || ME?.email || "?").trim()[0] || "?").toUpperCase()); return UIP.av ? "" : UIP.emo ? UIP.emo : ini; }
 function uiAvStyle(el) { if (!el) return; el.textContent = uiAvHtml(); el.classList.toggle("has-img", !!UIP.av); el.style.backgroundImage = UIP.av ? `url("${UIP.av}")` : UIP.col ? "none" : ""; el.style.backgroundColor = !UIP.av && UIP.col ? UIP.col : ""; el.style.color = !UIP.av && UIP.col ? "#fff" : ""; el.classList.toggle("has-emo", !UIP.av && !!UIP.emo); }
@@ -8820,7 +8828,8 @@ function uiApply() {
   { const d = document.documentElement, A = UI_ACC.find(([k]) => k === UIP.acc), acc = A && A[0] !== "brass" && !(A[3] && ME && !uiPro()) ? A[0] : "";
     if ((d.dataset.acc || "") !== acc) { if (acc) d.dataset.acc = acc; else delete d.dataset.acc; }
     if (!!d.dataset.oled !== !!UIP.oled) { if (UIP.oled) d.dataset.oled = "1"; else delete d.dataset.oled; }
-    d.classList.toggle("mood-off", UIP.mood === false); }
+    d.classList.toggle("mood-off", UIP.mood === false);
+    const pt = uiPat(); if ((d.dataset.pat || "") !== pt) { if (pt) d.dataset.pat = pt; else delete d.dataset.pat; } }
   uiAvStyle($("#meBtn")); uiAvStyle($("#acAv")); uiAvStyle($("#navMeAv"));
   munBoot();
 }
@@ -8861,6 +8870,7 @@ function thPrefHtml() {
   const pro = uiPro(), cur = UIP.acc || "brass";
   return acRow("Đen tuyền (OLED)", "Khi đang ở chế độ Tối: nền đen hẳn – sâu hơn, đỡ tốn pin trên màn OLED", `<input type="checkbox" class="acp-sw" id="uiOled" ${UIP.oled ? "checked" : ""} aria-label="Đen tuyền (OLED)">`, "th-row")
     + acRow("Màu nhấn", pro ? "Màu của mục đang chọn, nút nhấn, viền sáng" : "Màu của mục đang chọn, nút nhấn, viền sáng · ★ Gói Pro mở thêm 4 màu", `<div class="acc-sw" role="radiogroup" aria-label="Màu nhấn">${UI_ACC.map(([k, t, c, p]) => `<button type="button" role="radio" aria-checked="${cur === k}" data-uiacc="${k}" class="${p && !pro ? "lock" : ""}" style="--c:${c}" title="${t}${p && !pro ? " · ★ Pro" : ""}" aria-label="${t}"><i></i>${p && !pro ? "<b>★</b>" : ""}</button>`).join("")}</div>`, "th-row")
+    + acRow("Hoạ tiết thẻ", "Đường nét mảnh mờ dần ở góc mỗi thẻ – không đè lên chữ", `<div class="pat-sw" role="radiogroup" aria-label="Hoạ tiết thẻ">${UI_PAT.map(([k, t, d]) => { const v = k === "season" ? patSeason() : k; return `<button type="button" role="radio" aria-checked="${uiPat(1) === k}" data-uipat="${k}" title="${t} – ${d}"><i style="${v ? `--pat:var(--pat-${v})` : ""}"></i><span>${t}</span></button>`; }).join("")}</div>`, "th-row")
     + acRow("Nền theo nhịp thị trường", "Phía sau trang ngả xanh khi đèn thị trường xanh, vàng khi lưỡng lự, đỏ khi xấu – rất nhạt, đổi từ từ. Chỉ là màu nền, không phải tín hiệu mua / bán", `<input type="checkbox" class="acp-sw" id="uiMood" ${UIP.mood === false ? "" : "checked"} aria-label="Nền theo nhịp thị trường">`, "th-row");
 }
 function thPrefBind() {
@@ -8868,6 +8878,7 @@ function thPrefBind() {
   const o = $("#uiOled"); if (o) o.onchange = async () => { UIP = { ...UIP, oled: o.checked }; await uiSave(); if (o.checked && document.documentElement.dataset.theme === "light") toast("Đen tuyền chỉ hiện khi anh chuyển sang Tối"); };
   const m = $("#uiMood"); if (m) m.onchange = async () => { UIP = { ...UIP, mood: m.checked }; await uiSave(); };
   $$("[data-uiacc]").forEach((b) => (b.onclick = async () => { if (b.classList.contains("lock")) { toast("★ Màu này dành cho gói Pro – xem các gói ở Hồ sơ & gói", { type: "info" }); return; } UIP = { ...UIP, acc: b.dataset.uiacc }; await uiSave(); re(); }));
+  $$("[data-uipat]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, pat: b.dataset.uipat }; await uiSave(); re(); }));
 }
 function uiPrefHtml() {      // ảnh đại diện: bấm thẳng vào ảnh trên đầu trang Tài khoản (avPick) – không còn khu vực riêng
   return `${acRow("Cỡ chữ", "áp dụng cho toàn bộ app, mọi trang cùng một cỡ", `<div class="bseg" id="uiFs">${UI_FS.map(([k, t]) => `<button type="button" data-uifs="${k}" class="${(UIP.fs || "m") === k ? "on" : ""}">${t}</button>`).join("")}</div>`)}`;
