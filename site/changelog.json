@@ -10,6 +10,22 @@
    "it": [
     {
      "c": "fix",
+     "a": "bot",
+     "t": "Thẻ lệnh: “funding +$x đã nhận” không còn bị bẻ dòng",
+     "te": "Trade cards: “funding +$x received” no longer splits across lines",
+     "d": "Cụm funding luôn đi liền một khối, số dùng bề ngang cố định nên dòng không nhảy khi giá chạy.",
+     "de": "The funding chunk stays together and numbers keep a fixed width, so the line no longer jumps as prices move."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "❄️ Bỏ lớp tuyết lơ lửng trên thanh tab trang Bot",
+     "te": "❄️ Removed stray snow over the Bot tab bar",
+     "d": "Ô thu gọn không còn hiện tuyết; tuyết không bao giờ cao hơn thẻ chứa nó.",
+     "de": "Collapsed boxes no longer show snow; snow is never taller than its card."
+    },
+    {
+     "c": "fix",
      "a": "ui",
      "t": "🎄 Đèn nháy chậm, êm hơn; quả châu không còn bị cột trái che",
      "te": "🎄 Slower, calmer lights; baubles no longer hidden by the sidebar",
