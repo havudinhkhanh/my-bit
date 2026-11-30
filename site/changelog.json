@@ -2,6 +2,23 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.11.30",
+   "t": "Đèn Noel chạy lần lượt",
+   "te": "Chasing Christmas lights",
+   "s": "Dây đèn Giáng sinh loé sáng nối nhau từng bóng.",
+   "se": "Christmas lights now flash bulb by bulb.",
+   "it": [
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "🎄 Dây đèn Giáng sinh chạy lần lượt từng bóng",
+     "te": "🎄 Christmas lights now chase bulb by bulb",
+     "d": "Mỗi bóng loé sáng rồi tắt dần, nối nhau chạy dọc dây; buổi tối chạy nhanh và sáng hơn. Nếu máy bật Giảm chuyển động thì đèn đứng yên.",
+     "de": "Each bulb flashes then fades, one after another along the strand; faster and brighter at night. With Reduce Motion on, the lights stay still."
+    }
+   ]
+  },
+  {
    "v": "2026.11.29",
    "t": "Mượt hơn trên điện thoại",
    "te": "Smoother on phones",
