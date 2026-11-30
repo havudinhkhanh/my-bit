@@ -9,6 +9,12 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Điện thoại: dải mờ dưới thanh tab đang dính ôm theo góc bo của thanh, trải hết bề ngang – hết mép vuông cắt thô",
+     "te": "Phone: the blur under sticky tabs follows the bar's rounded corners and spans the full width – no more hard edges"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Điện thoại: mép cuộn kiểu iOS – nội dung trượt tới sát thanh trên, thanh tab đang dính hoặc thanh tab dưới thì mờ dần (đậm ở sát viền, nhạt dần ra)",
