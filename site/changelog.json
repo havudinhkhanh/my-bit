@@ -9,6 +9,12 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Điện thoại: mép cuộn kiểu iOS – nội dung trượt tới sát thanh trên, thanh tab đang dính hoặc thanh tab dưới thì mờ dần (đậm ở sát viền, nhạt dần ra)",
+     "te": "Phone: iOS-style scroll edge – content blurs progressively as it slides under the top bar, sticky tabs or the bottom tab bar"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Điện thoại: mép dưới thanh điều hướng không còn nhoè – bỏ bóng đổ lớn loang xuống nội dung, thay bằng viền mảnh sắc nét (thanh tab dưới, thanh tab Bot, thanh dính trên cùng)",

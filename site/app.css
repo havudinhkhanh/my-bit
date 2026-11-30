@@ -8493,3 +8493,20 @@ a.rk-r.kl{border-radius:8px;margin:-4px -6px;padding:4px 6px}a.rk-r.kl:hover{bac
 .sc-tabs:not(#_s){box-shadow:none}
 html.top-sc .top:not(#_s){box-shadow:0 .5px 0 var(--bd)!important}
 @media (min-width:761px){.sc-tbar.stuck::before{box-shadow:none!important}}
+/* 🌫️ (30/11) MÉP CUỘN KIỂU iOS: nội dung trượt tới sát thanh điều hướng thì mờ dần (đậm nhất ở sát viền, nhạt dần ra) – thay cho bóng đổ.
+   Dải mờ = lớp kính (backdrop-filter) + mặt nạ chuyển sắc → mờ tăng dần, không có đường cắt; không bắt chạm (pointer-events:none) */
+@media (max-width:979px){
+  .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px;pointer-events:none;
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);background:linear-gradient(color-mix(in srgb,var(--bg) 55%,transparent),transparent);
+    -webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent)}
+  html.sub-stuck .top::after{display:none}      /* thanh tab đang dính ngay dưới → dải mờ chuyển xuống dưới thanh tab */
+  #app .sc-tbar.stuck::after{content:"";position:absolute;left:-12px;right:-12px;top:100%;height:20px;pointer-events:none;
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);background:linear-gradient(color-mix(in srgb,var(--bg) 50%,transparent),transparent);
+    -webkit-mask-image:linear-gradient(#000 15%,transparent);mask-image:linear-gradient(#000 15%,transparent)}
+  /* đáy màn hình: nội dung mờ dần khi trôi xuống sau thanh tab nổi */
+  body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:28;pointer-events:none;height:calc(var(--tb-h,60px) + 34px + env(safe-area-inset-bottom,0px));
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 45%,transparent));
+    -webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
+  body.pn-sheet::after,body.kb-on::after{display:none}
+}
+@media (prefers-reduced-transparency:reduce){.top::after,#app .sc-tbar.stuck::after,body::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
