@@ -9,6 +9,12 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Điện thoại: hàng lọc đang dính (Tất cả · Đang mở · Đã đóng…) cũng mờ dần nội dung phía dưới thay vì cắt ngọt",
+     "te": "Phone: the sticky filter row (All · Open · Closed…) now blurs content beneath it instead of a hard cut"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Điện thoại: dải mờ dưới thanh tab đang dính ôm theo góc bo của thanh, trải hết bề ngang – hết mép vuông cắt thô",

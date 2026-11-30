@@ -8503,10 +8503,16 @@ html.top-sc .top:not(#_s){box-shadow:0 .5px 0 var(--bd)!important}
   #app .sc-tbar.stuck::after{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);right:calc(50% - 50vw);top:calc(100% - 16px);height:40px;pointer-events:none;      /* trải hết bề ngang màn hình + bắt đầu NẤP sau đáy thanh, mặt nạ mở dần từ trong ra → quanh góc bo của thanh mờ mềm theo đường cong, không còn mép vuông cắt thô; phần nằm sau thanh trong suốt (thanh kính không bị ám xám) */
     -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);background:linear-gradient(transparent 30%,color-mix(in srgb,var(--bg) 45%,transparent) 42%,transparent);
     -webkit-mask-image:linear-gradient(transparent 22%,#000 42%,#000 52%,transparent);mask-image:linear-gradient(transparent 22%,#000 42%,#000 52%,transparent)}
+  /* hàng lọc dính thứ 2 (Tất cả · Đang mở · Đã đóng…) – cùng dải mờ; 2 hàng cùng dính thì chỉ hàng dưới cùng có dải mờ */
+  #app .sc-body>.sc-ofl.stuck::after{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);right:calc(50% - 50vw);top:calc(100% - 16px);height:40px;pointer-events:none;
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);background:linear-gradient(transparent 30%,color-mix(in srgb,var(--bg) 45%,transparent) 42%,transparent);
+    -webkit-mask-image:linear-gradient(transparent 22%,#000 42%,#000 52%,transparent);mask-image:linear-gradient(transparent 22%,#000 42%,#000 52%,transparent)}
+  html.ofl-stuck #app .sc-tbar.stuck::after{display:none}
+  #app .sc-body>.sc-ofl.stuck::before{-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}      /* nền che phía sau hàng lọc nhạt dần ở đáy (trước cắt ngọt) → nội dung lộ dần vào dải mờ */
   /* đáy màn hình: nội dung mờ dần khi trôi xuống sau thanh tab nổi */
   body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:28;pointer-events:none;height:calc(var(--tb-h,60px) + 34px + env(safe-area-inset-bottom,0px));
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 45%,transparent));
     -webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
   body.pn-sheet::after,body.kb-on::after{display:none}
 }
-@media (prefers-reduced-transparency:reduce){.top::after,#app .sc-tbar.stuck::after,body::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-transparency:reduce){.top::after,#app .sc-tbar.stuck::after,#app .sc-body>.sc-ofl.stuck::after,body::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
