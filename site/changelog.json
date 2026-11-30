@@ -9,6 +9,14 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "t": "Điện thoại – Bot Phản Xạ: thanh tab & hàng lọc không còn trượt vài px khi bắt đầu cuộn",
+     "te": "Phone – Bot: tab and filter rows no longer slide a few px when you start scrolling",
+     "d": "Thanh tab nằm sẵn đúng vị trí dính ngay từ đầu (trước cách thanh trên 10px rồi trượt lên 6px mới đứng).",
+     "de": "The tab bar now sits exactly at its sticky position from the start (it used to sit 10px down and slide 6px before stopping)."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Mục đang chọn ở thanh bên & thanh dưới: kiểu kính mờ phẳng",

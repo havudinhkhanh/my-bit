@@ -8343,3 +8343,5 @@ html.tb-nt-i .nt-bar>.nt-tb svg{width:15px;height:15px}
 :root:not([data-theme=light]) .tabs.gnav>.nthumb.mthumb:not(#_g){background:color-mix(in srgb,var(--ink) 11%,transparent)!important;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.16),0 6px 16px -8px rgba(0,0,0,.65)!important}
 :root:not([data-theme=light]) .tabs.gnav>.nthumb.mthumb.press:not(#_g){background:color-mix(in srgb,var(--ink) 16%,transparent)!important}
+/* điện thoại – Bot Phản Xạ: thanh tab nằm SẴN đúng chỗ dính (khoảng cách tới thanh trên lúc chưa cuộn = lúc dính) → bắt đầu cuộn không còn trượt lên 6px rồi mới đứng (Jason 30/11 "dịch vài px khi scroll") */
+@media (max-width:760px){html.hz-m #app .sc-tbar:not(#_s){top:calc(var(--stick,46px) + 6px)!important;margin-top:6px!important}}
