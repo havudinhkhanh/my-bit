@@ -11,6 +11,13 @@
     {
      "c": "imp",
      "a": "ui",
+     "t": "Cài đặt › Không khí Giáng sinh: bật / tắt riêng từng món – dây kim tuyến & đèn, cây thông, chuông Noel, nón Noel (ảnh đại diện, mèo na)",
+     "te": "Settings › Christmas mood: toggle each decoration separately – tinsel & lights, tree, Christmas bell, Santa hats",
+     "go": "#/settings"
+    },
+    {
+     "c": "imp",
+     "a": "ui",
      "t": "🎄 Buổi tối (19:00 – 6:00) dây đèn Giáng sinh nháy luân phiên đuổi nhau, sáng và toả hơn; ban ngày nháy dịu",
      "te": "🎄 In the evening (19:00 – 06:00) the Christmas lights chase in alternating groups with a warmer glow; gentle twinkle by day"
     },

@@ -8532,8 +8532,8 @@ html.xm-on main#app{margin-top:12px}      /* chừa chỗ cho quả châu treo d
 @media (max-width:380px){.xm-tree{display:none!important}}
 @media (prefers-reduced-motion:reduce){.xm-gar .xm-gl,.xm-tree .xm-tw{animation:none;opacity:1}}
 /* nón Noel trên ảnh đại diện (góc trên phải / thanh bên) */
-html.xm-on .mebtn,html.xm-on #navMeAv{overflow:visible!important;position:relative}
-html.xm-on .mebtn::after,html.xm-on #navMeAv::after{content:"";position:absolute;width:62%;aspect-ratio:26/22;left:-14%;top:-30%;transform:rotate(-16deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M3 16 C4 7 10 2.5 16.5 3.5 C20 4 22.5 7 22 10.5 C20 8.5 17.5 8.4 16 10 L19.5 16 Z' fill='%239E2B36'/%3E%3Cpath d='M12 16 C13 10 14.5 6 16.5 3.5 C20 4 22.5 7 22 10.5 C20 8.5 17.5 8.4 16 10 L19.5 16 Z' fill='%23000' fill-opacity='.15'/%3E%3Ccircle cx='22' cy='11' r='2.8' fill='%23F4F1EA'/%3E%3Crect x='1' y='14.6' width='21' height='5.4' rx='2.7' fill='%23F4F1EA'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+html.xm-on.xm-hat .mebtn,html.xm-on.xm-hat #navMeAv{overflow:visible!important;position:relative}
+html.xm-on.xm-hat .mebtn::after,html.xm-on.xm-hat #navMeAv::after{content:"";position:absolute;width:62%;aspect-ratio:26/22;left:-14%;top:-30%;transform:rotate(-16deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M3 16 C4 7 10 2.5 16.5 3.5 C20 4 22.5 7 22 10.5 C20 8.5 17.5 8.4 16 10 L19.5 16 Z' fill='%239E2B36'/%3E%3Cpath d='M12 16 C13 10 14.5 6 16.5 3.5 C20 4 22.5 7 22 10.5 C20 8.5 17.5 8.4 16 10 L19.5 16 Z' fill='%23000' fill-opacity='.15'/%3E%3Ccircle cx='22' cy='11' r='2.8' fill='%23F4F1EA'/%3E%3Crect x='1' y='14.6' width='21' height='5.4' rx='2.7' fill='%23F4F1EA'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
 /* 🔮📐 (30/11) bảng Kịch bản / Mẫu hình nổi trên biểu đồ: gọn – nhẹ – nằm TRONG vùng vẽ (chừa trục giá phải & trục giờ dưới), 2 bảng xếp chồng ngay ngắn */
 .cd-dock{position:absolute;z-index:7;left:8px;right:calc(var(--cd-pax,64px) + 8px);bottom:calc(var(--cd-tax,26px) + 8px);display:flex;flex-direction:column;gap:5px;pointer-events:none;max-height:62%}
 .cd-dock:empty{display:none}
@@ -8560,3 +8560,4 @@ html.wx-snow body::before{--mood-c:rgba(120,170,235,.16)!important}
 :root[data-theme="dark"].wx-snow body::before{--mood-c:rgba(140,190,255,.12)!important}
 html.wx-snow body::before{background:radial-gradient(120% 70% at 92% -14%,var(--mood-c),transparent 62%),radial-gradient(90% 60% at -8% 108%,var(--mood-c),transparent 60%)!important}
 .wx-ln{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}.wx-ln small{flex:1 1 100%;font-size:.75rem;color:var(--ink-2)}
+.xm-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.xm-pick>small{flex:1 1 100%;font-size:.75rem;color:var(--ink-3)}.xm-pick[data-off] .chip{opacity:.6}

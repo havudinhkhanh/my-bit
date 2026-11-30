@@ -197,7 +197,7 @@
   }
   function cvShape(R, sh, alpha, skin, dark, blink) {
     const g = R.g; if (!sh || alpha <= 0.002) return;
-    if (skin === "classic" && typeof xmasOn === "function" && xmasOn()) skin = "santa";      // 🎄 mùa Giáng sinh: na đội nón Noel
+    if (skin === "classic" && typeof xmasOn === "function" && xmasOn() && (typeof xmd !== "function" || xmd("hat"))) skin = "santa";      // 🎄 mùa Giáng sinh: na đội nón Noel
     g.globalAlpha = alpha;
     const body = cvPath(sh, [0, 1]), e = sh.eye, k = sh.eyeK ?? 1;
     // nền tối: viền sáng mảnh 1 điểm ảnh (trước 1,5 điểm ảnh mờ 50% → trông nhoè); nền sáng: không vẽ bóng lệch quanh thân nữa (tạo mép xám đôi) – đã có bóng dưới chân
