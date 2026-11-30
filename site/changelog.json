@@ -13,16 +13,16 @@
      "a": "ui",
      "t": "🎄 Quả châu ánh lên theo đèn",
      "te": "🎄 Baubles catch the light",
-     "d": "Khi bóng đèn bên cạnh loé, quả châu sáng bóng lên như được đèn hắt vào, rồi tối dần.",
-     "de": "When a nearby bulb flashes, the bauble gleams as if lit by it, then fades."
+     "d": "Khi bóng đèn bên cạnh loé, quả châu sáng tươi lên như được đèn hắt vào, rồi tối dần.",
+     "de": "When a nearby bulb flashes, the bauble glows vividly as if lit by it, then fades."
     },
     {
      "c": "imp",
      "a": "ui",
-     "t": "🎄 Dây đèn Giáng sinh chạy lần lượt từng bóng",
-     "te": "🎄 Christmas lights now chase bulb by bulb",
-     "d": "Mỗi bóng loé sáng rồi tắt dần, nối nhau chạy dọc dây; buổi tối chạy nhanh và sáng hơn. Nếu máy bật Giảm chuyển động thì đèn đứng yên.",
-     "de": "Each bulb flashes then fades, one after another along the strand; faster and brighter at night. With Reduce Motion on, the lights stay still."
+     "t": "🎄 Dây đèn Giáng sinh nhiều màu, chạy lần lượt từng bóng",
+     "te": "🎄 Multicolour Christmas lights chase bulb by bulb",
+     "d": "Bóng vàng, đỏ, xanh lá, xanh dương loé sáng rực rồi tắt dần, nối nhau dọc dây; buổi tối chạy nhanh và sáng hơn. Nếu máy bật Giảm chuyển động thì đèn đứng yên.",
+     "de": "Gold, red, green and blue bulbs flash brightly then fade, one after another; faster and brighter at night. With Reduce Motion on, the lights stay still."
     }
    ]
   },
