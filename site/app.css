@@ -8360,3 +8360,7 @@ html[data-pat="dot"]{--pat:var(--pat-dot);--pat-ink:color-mix(in srgb,var(--ink)
 .pat-sw i:not([style*="--pat"])::after{display:none}
 :root[data-theme=light][data-pat]{--pat-ink:color-mix(in srgb,var(--ink) 21%,transparent)}
 :root[data-theme=light][data-pat="dot"]{--pat-ink:color-mix(in srgb,var(--ink) 30%,transparent)}
+/* 🎄 chuông Noel + ❄️ lớp tuyết */
+#snowFx{position:fixed;inset:0;z-index:45;pointer-events:none;width:100vw;height:100vh}
+.bell.bell-x svg.bell-xs{width:22px;height:22px;margin:-2px}
+@media print{#snowFx{display:none}}

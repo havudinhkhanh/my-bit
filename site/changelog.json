@@ -13,6 +13,16 @@
      "a": "ui",
      "hi": 1,
      "go": "#/settings",
+     "t": "Không khí Giáng sinh: chuông Noel & tuyết rơi",
+     "te": "Christmas mood: holiday bell & falling snow",
+     "d": "Tháng 12 chuông thông báo tự đổi thành chuông Noel (lá nhựa ruồi, quả châu, nơ đỏ) và có tuyết rơi nhẹ trên trang. Cài đặt › Giao diện: Không khí Giáng sinh (Tự động tháng 12 · Bật · Tắt) và Tuyết rơi (Tự động · Tắt · Nhẹ · Vừa · Nhiều). Tuyết không che nút, tự dừng khi ẩn tab hoặc máy bật giảm chuyển động.",
+     "de": "In December the notification bell becomes a Christmas bell (holly, baubles, red bow) with light snowfall. Settings › Appearance: Christmas mood (Auto in December · On · Off) and Snow (Auto · Off · Light · Medium · Heavy). Snow never blocks buttons and pauses when the tab is hidden or reduced motion is on."
+    },
+    {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "go": "#/settings",
      "t": "Hoạ tiết thẻ: 8 kiểu đường nét trang trí, chọn trong Cài đặt",
      "te": "Card patterns: 8 decorative line styles, pick in Settings",
      "d": "Nét mảnh mờ dần ở góc mỗi thẻ, không đè lên chữ: Đồng mức (mặc định), Dòng chảy, Vòng tròn, Lưới điểm, Vẽ tay, Giáng sinh, Tết – hoặc Theo mùa (tự đổi Giáng sinh tháng 12, Tết quanh Tết âm lịch). Cài đặt › Giao diện › Hoạ tiết thẻ, lưu theo tài khoản.",

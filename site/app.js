@@ -8829,7 +8829,8 @@ function uiApply() {
     if ((d.dataset.acc || "") !== acc) { if (acc) d.dataset.acc = acc; else delete d.dataset.acc; }
     if (!!d.dataset.oled !== !!UIP.oled) { if (UIP.oled) d.dataset.oled = "1"; else delete d.dataset.oled; }
     d.classList.toggle("mood-off", UIP.mood === false);
-    const pt = uiPat(); if ((d.dataset.pat || "") !== pt) { if (pt) d.dataset.pat = pt; else delete d.dataset.pat; } }
+    const pt = uiPat(); if ((d.dataset.pat || "") !== pt) { if (pt) d.dataset.pat = pt; else delete d.dataset.pat; }
+    try { bellDecor(); snowApply(); } catch (e) { /* bỏ qua */ } }
   uiAvStyle($("#meBtn")); uiAvStyle($("#acAv")); uiAvStyle($("#navMeAv"));
   munBoot();
 }
@@ -8871,6 +8872,8 @@ function thPrefHtml() {
   return acRow("Đen tuyền (OLED)", "Khi đang ở chế độ Tối: nền đen hẳn – sâu hơn, đỡ tốn pin trên màn OLED", `<input type="checkbox" class="acp-sw" id="uiOled" ${UIP.oled ? "checked" : ""} aria-label="Đen tuyền (OLED)">`, "th-row")
     + acRow("Màu nhấn", pro ? "Màu của mục đang chọn, nút nhấn, viền sáng" : "Màu của mục đang chọn, nút nhấn, viền sáng · ★ Gói Pro mở thêm 4 màu", `<div class="acc-sw" role="radiogroup" aria-label="Màu nhấn">${UI_ACC.map(([k, t, c, p]) => `<button type="button" role="radio" aria-checked="${cur === k}" data-uiacc="${k}" class="${p && !pro ? "lock" : ""}" style="--c:${c}" title="${t}${p && !pro ? " · ★ Pro" : ""}" aria-label="${t}"><i></i>${p && !pro ? "<b>★</b>" : ""}</button>`).join("")}</div>`, "th-row")
     + acRow("Hoạ tiết thẻ", "Đường nét mảnh mờ dần ở góc mỗi thẻ – không đè lên chữ", `<div class="pat-sw" role="radiogroup" aria-label="Hoạ tiết thẻ">${UI_PAT.map(([k, t, d]) => { const v = k === "season" ? patSeason() : k; return `<button type="button" role="radio" aria-checked="${uiPat(1) === k}" data-uipat="${k}" title="${t} – ${d}"><i style="${v ? `--pat:var(--pat-${v})` : ""}"></i><span>${t}</span></button>`; }).join("")}</div>`, "th-row")
+    + acRow("Không khí Giáng sinh", "Chuông thông báo đổi thành chuông Noel (lá nhựa ruồi, quả châu, nơ) và có tuyết rơi nhẹ", `<div class="bseg" id="uiXm">${[["auto", "Tự động tháng 12"], ["on", "Bật"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-uixm="${k}" class="${(UIP.xmas || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "th-row")
+    + acRow("Tuyết rơi", "Bông tuyết nhỏ bay chậm trên toàn trang – không che nút, tự dừng khi ẩn tab hoặc máy bật giảm chuyển động", `<div class="bseg" id="uiSn">${[["auto", "Tự động"], ["off", "Tắt"], ["light", "Nhẹ"], ["mid", "Vừa"], ["more", "Nhiều"]].map(([k, t]) => `<button type="button" data-uisn="${k}" class="${(UIP.snow || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "th-row")
     + acRow("Nền theo nhịp thị trường", "Phía sau trang ngả xanh khi đèn thị trường xanh, vàng khi lưỡng lự, đỏ khi xấu – rất nhạt, đổi từ từ. Chỉ là màu nền, không phải tín hiệu mua / bán", `<input type="checkbox" class="acp-sw" id="uiMood" ${UIP.mood === false ? "" : "checked"} aria-label="Nền theo nhịp thị trường">`, "th-row");
 }
 function thPrefBind() {
@@ -8879,6 +8882,8 @@ function thPrefBind() {
   const m = $("#uiMood"); if (m) m.onchange = async () => { UIP = { ...UIP, mood: m.checked }; await uiSave(); };
   $$("[data-uiacc]").forEach((b) => (b.onclick = async () => { if (b.classList.contains("lock")) { toast("★ Màu này dành cho gói Pro – xem các gói ở Hồ sơ & gói", { type: "info" }); return; } UIP = { ...UIP, acc: b.dataset.uiacc }; await uiSave(); re(); }));
   $$("[data-uipat]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, pat: b.dataset.uipat }; await uiSave(); re(); }));
+  $$("[data-uixm]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, xmas: b.dataset.uixm }; await uiSave(); re(); }));
+  $$("[data-uisn]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, snow: b.dataset.uisn }; await uiSave(); re(); }));
 }
 function uiPrefHtml() {      // ảnh đại diện: bấm thẳng vào ảnh trên đầu trang Tài khoản (avPick) – không còn khu vực riêng
   return `${acRow("Cỡ chữ", "áp dụng cho toàn bộ app, mọi trang cùng một cỡ", `<div class="bseg" id="uiFs">${UI_FS.map(([k, t]) => `<button type="button" data-uifs="${k}" class="${(UIP.fs || "m") === k ? "on" : ""}">${t}</button>`).join("")}</div>`)}`;
@@ -8919,12 +8924,41 @@ function uiPrefBind() {
   $$("[data-uifs]").forEach((b) => (b.onclick = async () => { UIP.fs = b.dataset.uifs; await uiSave(); re(); toast("Đã đổi cỡ chữ cho toàn app"); }));
   const av = $("#acAv"); if (av) av.onclick = (e) => { e.stopPropagation(); avPick(av); };
 }
+// 🎄 KHÔNG KHÍ GIÁNG SINH (Jason 30/11): tháng 12 chuông thông báo đổi thành chuông Noel (lá nhựa ruồi, quả châu, nơ) + tuyết rơi nhẹ.
+//    Cài đặt › Giao diện: "Không khí Giáng sinh" (Tự động tháng 12 · Bật · Tắt) và "Tuyết rơi" (Tự động · Tắt · Nhẹ · Vừa · Nhiều).
+const xmasOn = () => { const v = UIP.xmas || "auto"; return v === "on" || (v === "auto" && new Date(Date.now() + 7 * 3600e3).getUTCMonth() === 11); };
+const BELL_N = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+const BELL_X = '<svg class="bell-xs" width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 12a5.5 5.5 0 1 1 11 0c0 6.2 2.8 8 2.8 8H5.7s2.8-1.8 2.8-8"/><path d="M12.4 23.4a1.8 1.8 0 0 0 3.2 0"/></g>'
+  + '<path d="M14 6.4c-1.6-1.3-3.6-1-4.1.1-.5 1.1.8 2.1 4.1-.1Zm0 0c1.6-1.3 3.6-1 4.1.1.5 1.1-.8 2.1-4.1-.1Z" fill="#D23B3B"/><circle cx="14" cy="6.5" r="1.1" fill="#B02A2A"/>'
+  + '<path d="M3.2 6.8c1.3-.9 3.3-.6 4.2.6-1.1.9-3 1-4.2-.6Zm4.2.6c.3-1.5 1.8-2.7 3.3-2.6-.1 1.5-1.7 2.6-3.3 2.6Z" fill="#2E8B57"/><circle cx="7.6" cy="8.6" r="1.25" fill="#D23B3B"/><circle cx="5.9" cy="9.1" r="1" fill="#E24B4B"/>'
+  + '<circle cx="22.6" cy="21.6" r="2" fill="#D9A441"/><path d="M22 19.4h1.2" stroke="#B88A2E" stroke-width="1.2" stroke-linecap="round"/><circle cx="25" cy="17.8" r="1.25" fill="#3F7CD8"/></svg>';
+const bellSvg = () => (xmasOn() ? BELL_X : BELL_N);
+function bellDecor() { const b = document.getElementById("bell"); if (!b) return; const x = String(xmasOn()); if (b.dataset.x === x) return; b.dataset.x = x; const n = b.querySelector("#bellN"); b.querySelector("svg")?.remove(); b.insertAdjacentHTML("afterbegin", bellSvg()); if (n && !b.contains(n)) b.appendChild(n); b.classList.toggle("bell-x", x === "true"); }
+// ❄️ tuyết: 1 lớp vẽ (canvas) phủ cả màn hình, không nhận chuột; dừng khi ẩn tab / người dùng chọn "giảm chuyển động"
+const SNOW = { cv: null, cx: null, raf: 0, F: [], n: 0, t0: 0 };
+const snowN = () => { const v = UIP.snow || "auto"; if (v === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  const k = v === "auto" ? (xmasOn() ? "light" : "") : v; return { light: 26, mid: 55, more: 100 }[k] || 0; };
+function snowApply() {
+  const n = snowN(); SNOW.n = n;
+  if (!n) { cancelAnimationFrame(SNOW.raf); SNOW.raf = 0; SNOW.cv?.remove(); SNOW.cv = null; return; }
+  if (!SNOW.cv) { const c = document.createElement("canvas"); c.id = "snowFx"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); SNOW.cv = c; SNOW.cx = c.getContext("2d");
+    const fit = () => { if (!SNOW.cv) return; SNOW.cv.width = innerWidth; SNOW.cv.height = innerHeight; }; fit(); addEventListener("resize", fit, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(SNOW.raf); SNOW.raf = 0; } else if (SNOW.cv && !SNOW.raf) SNOW.raf = requestAnimationFrame(snowTick); }); }
+  const W = innerWidth, H = innerHeight; while (SNOW.F.length < n) SNOW.F.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2, s: 0.25 + Math.random() * 0.7, p: Math.random() * 6.28, w: 0.4 + Math.random() * 0.8 });
+  SNOW.F.length = n; if (!SNOW.raf) SNOW.raf = requestAnimationFrame(snowTick);
+}
+function snowTick(t) {
+  const c = SNOW.cv, x = SNOW.cx; if (!c) return; const dt = Math.min(50, t - (SNOW.t0 || t)) / 16.7; SNOW.t0 = t;
+  const W = c.width, H = c.height, dark = document.documentElement.dataset.theme !== "light"; x.clearRect(0, 0, W, H); x.fillStyle = dark ? "rgba(255,255,255,.75)" : "rgba(148,163,184,.55)";
+  x.beginPath(); for (const f of SNOW.F) { f.y += f.s * dt; f.p += 0.012 * dt; f.x += Math.sin(f.p) * f.w * 0.35 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } if (f.x > W + 4) f.x = -4; else if (f.x < -4) f.x = W + 4; x.moveTo(f.x + f.r, f.y); x.arc(f.x, f.y, f.r, 0, 6.2832); } x.fill();
+  SNOW.raf = requestAnimationFrame(snowTick);
+}
 function initAccountUI() {
   if (!multiUser()) return;
   const th = $("#theme");
   const bell = document.createElement("button");
   bell.className = "iconbtn bell"; bell.id = "bell"; bell.title = "Thông báo"; bell.setAttribute("aria-label", "Thông báo");
-  bell.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="bellN" hidden></span>`;
+  bell.innerHTML = `${bellSvg()}<span id="bellN" hidden></span>`; bell.dataset.x = String(xmasOn());
   const meb = document.createElement("button");
   meb.className = "iconbtn mebtn"; meb.id = "meBtn"; meb.title = ME.email; meb.setAttribute("aria-label", "Tài khoản");
   meb.textContent = ((ME.name || ME.email || "?").trim()[0] || "?").toUpperCase(); setTimeout(uiApply, 0);
