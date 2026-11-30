@@ -362,7 +362,7 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            mtf=dict(t="Quantpedia – How to Design a Simple Multi-Timeframe Trend Strategy on Bitcoin", u="https://quantpedia.com/how-to-design-a-simple-multi-timeframe-trend-strategy-on-bitcoin/"),
            mao=dict(t="Concretum – Seasonality in Bitcoin Intraday Trend Trading (Monday Asia Open Effect)", u="https://concretumgroup.com/seasonality-in-bitcoin-intraday-trend-trading/"),
            qh=dict(t="The Quarter-Hour Effect: Periodic Algorithmic Trading and Return Predictability in Cryptocurrency Futures (arXiv 2607.09426)", u="https://arxiv.org/abs/2607.09426"),
-           wk=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 23/11/2026", u="#/bot"),
+           wk=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 23/11/2026", u="#/bot/scalp/cand"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"))
 
 METHODS = [

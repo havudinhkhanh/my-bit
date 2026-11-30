@@ -35,3 +35,18 @@ Bỏ & vì sao:
 - crypto-stat-arb (GitHub): đảo chiều phần dư so với BTC theo giờ trên 12 cặp – trùng hướng đã thử (đảo chiều 1 ngày, lệch nhịp BTC), mẫu ngắn & mô tả không khớp, tham số từ lưới dò.
 - Quantpedia xoay vòng BTC ↔ NASDAQ / vàng, "Halving clock": cần tài sản ngoài crypto hoặc không có kiểm chứng.
 - Không đọc được: Unravel "Cross-Sectional Alpha Factors" (chuyển tên miền, bị chặn), Robot Wealth YOLO (trả tiền), "Cryptocurrency momentum has (not) its moments" (Springer chặn) → thử lại lượt sau.
+
+## 30/11/2026 – nhìn lại tuần 23/11 → 29/11 (lượt thứ Hai hằng tuần)
+NHÌN LẠI = đã biết kết quả → chỉ để gợi giả thuyết, không phải bằng chứng. Số của tuần là TẠM TÍNH tới 28/11 (tệp ngày 29/11 của Binance chưa có lúc chạy; ô kiểm chứng sẽ tự tính lại ở lượt sau).
+Bối cảnh: BTC −3,1% (6 ngày), 100 mã lớn: 52 tăng / 48 giảm, trung vị +0,5% – chững lại sau 8 tuần giảm liên tiếp của rổ coin lớn. Tin trong tuần (chưa đối chiếu được hết): quỹ ETF BTC ở Mỹ bị rút ròng, tâm lý "sợ hãi tột độ".
+Kiểu chơi của bot (site/verify.json): RSI(2) +203 bps/lệnh (23 lệnh, thắng 83%) · Short coin vừa bơm +28,7% (1 lệnh) · Cặp coin −3 bps/lệnh · ORB −52 bps/lệnh (47 lệnh) · Short coin mới niêm yết −9,6%/lệnh (2 lệnh) ·
+Bắt râu sập (mô hình) −85 bps/lệnh, ≈ −4,7% tài khoản, thắng 71%: 6 lệnh lỗ nặng nhất đều là hợp đồng cổ phiếu (SKDD −2231, SOXS −1307, NBIS −1237, CRWV −1176, IREN −831, MUU −800 bps); bỏ 6 lệnh này thì 43 lệnh còn lại ≈ +79 bps/lệnh.
+Tệp mới `research/week_scan.py` (chạy qua research.yml; `--synthetic` để thử): ~24 nhóm luật cố định × Long/Short – thứ trong tuần, khung 6 giờ, cỡ coin, sau cú tăng/giảm mạnh, funding, đà 14 ngày, ngày BTC hôm trước – in tuần cần xem và chính nhóm đó ở 8 tuần trước.
+Kết quả quét (ròng, 1× vốn): lời nhất là các nhóm 1 ngày (Short rổ lớn thứ Ba +7,1%, Long thứ Hai +6,0% – 8 tuần trước âm, coi như may). Nhóm vừa lời tuần này vừa dương ≥ 5/8 tuần trước: Long sau ngày giảm ≥ 10% (+4,9%; TB trước +10,3%, dao động −27 … +62%/tuần),
+Short sau ngày tăng ≥ 20% (+4,1%; TB trước +4,4%), Short nhóm yếu nhất 14 ngày (+3,9%; 6/8 – nhưng 8 tuần đó thị trường giảm liên tục, Short gì cũng lời → không tính), Short rổ lớn thứ Năm (+1,1%).
+Thêm 2 ứng viên (ngưỡng 10% / 20% viết trong week_scan.py TRƯỚC khi xem kết quả, không dò; chỉ coin; chia đều, tối đa 20%/mã; giữ 1 ngày; qua `_out(D, W)`):
+- `dip10` – Long coin hôm qua giảm ≥ 10%: KHÔNG đạt. Sharpe 0,65, +88%/năm trung bình nhưng sụt tối đa 83,5%, bỏ 5 ngày tốt nhất thì lỗ; theo năm 2023 −39% · 2024 −10% · 2025 +192% · 2026 −3%; funding nhận được chiếm phần lớn lời (0,14%/ngày trên 0,24%/ngày).
+- `fade20` – Short coin hôm qua tăng ≥ 20%: KHÔNG đạt. Sharpe −0,48, cả giai đoạn −98,8%, ngày xấu nhất −63%; trả funding 0,24%/ngày.
+  Kiểm trên dữ liệu ngẫu nhiên (seed 3 / 5 / 11), trước phí: dip10 +0,034 / +0,011 / −0,035 %/ngày (t = 1,0 / 0,4 / −1,0); fade20 ≈ 0 (1–2 ngày có lệnh) – không có lợi thế giả.
+Lưu ý: `dip10` cả giai đoạn dương (+55%) nên web tự hiện 2 công tắc theo cơ chế sẵn có – mặc định TẮT, không ai bật; nó trượt cổng và từng sụt 83%.
+Để lượt sau: kiểm "Bắt râu sập bỏ hợp đồng cổ phiếu" bằng mô hình nến 1 phút (round22) trên toàn bộ 01/2025 → nay – máy chấm theo ngày không làm được; giả thuyết "chỉ bắt cú sập khi nhiều coin cùng sốc" của tuần 16/11 cũng còn chờ cùng lý do.

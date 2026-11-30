@@ -28,6 +28,17 @@
     "Giả thuyết để lượt nhìn lại kế tiếp đưa vào máy chấm: chỉ bắt cú sập khi có nhiều coin cùng sốc trong 60 phút; bỏ cú sập lẻ một mã.",
     "ORB lỗ cả 3 tuần (−101, +1, −179 bps/lệnh); Funding âm → Long lỗ nặng ở tuần có dữ liệu – hai kiểu này chưa thấy lý do để bật."
    ]
+  },
+  {
+   "wk": "2026-11-23",
+   "at": "2026-11-30T04:25:00Z",
+   "sum": "Số tạm tính tới 28/11 (chưa có dữ liệu Chủ nhật). Thị trường chững lại sau 8 tuần giảm: BTC −3,1%, một nửa trong 100 mã lớn tăng, một nửa giảm. Có lời: RSI(2) +203 bps/lệnh (23 lệnh, thắng 83%); Short coin vừa bơm +28,7% (1 lệnh, BLESS); Mạnh mua – yếu bán 2 tuần +4,1% (7 ngày tới 28/11). Lỗ: Bắt râu sập theo mô hình −85 bps/lệnh, ≈ −4,7% tài khoản dù thắng 71% – 6 lệnh lỗ nặng nhất đều là hợp đồng cổ phiếu (SKDD, SOXS, NBIS, CRWV, IREN, MUU); ORB −52 bps/lệnh (47 lệnh); Short coin mới niêm yết −9,6%/lệnh (2 lệnh); Cặp coin −3 bps/lệnh.",
+   "ideas": [
+    "Nhìn lại, tuần này lời nhất là mua coin vừa giảm ≥ 10% hôm trước (+4,9%) và Short coin vừa tăng ≥ 20% hôm trước (+4,1%), giữ 1 ngày – cả hai cũng dương 5/8 tuần trước đó.",
+    "Đã đưa cả hai vào máy chấm (từ 07/2023), đều KHÔNG đạt: bắt đáy sau ngày giảm ≥ 10% Sharpe 0,65, từng sụt 83%, bỏ 5 ngày tốt nhất là lỗ; Short sau ngày tăng ≥ 20% mất 99% vốn.",
+    "Bắt râu sập: bỏ 6 lệnh hợp đồng cổ phiếu thì 43 lệnh còn lại khoảng +79 bps/lệnh. Giả thuyết cần kiểm bằng mô hình nến 1 phút trên lịch sử dài: cú sập ở hợp đồng cổ phiếu không bật lại như coin – chưa kiểm.",
+    "Short rổ coin lớn lời cả 8 tuần trước, tuần này hoà (−0,6%) – chiều Short theo đà giảm đã hết dễ khi thị trường đi ngang."
+   ]
   }
  ]
 }
