@@ -2941,7 +2941,7 @@ async function coins() {
   if (!COINS_P) COINS_P = (async () => { const C = await load("data/coins.json"); BYK = Object.fromEntries(C.rows.map((r) => [r.k, r])); COINS = C; await liveData(); return C; })().finally(() => { COINS_P = null; });
   return COINS_P;
 }
-const coinLink = (k, sub = "") => { const r = BYK?.[k]; return `<a href="#/c/${enc(k)}${sub}" class="ck"><b>${esc(k)}</b>${r && r.n && r.n.toUpperCase() !== k ? `<small>${esc(r.n)}</small>` : ""}</a>`; };
+const coinLink = (k, sub = "") => { const r = BYK?.[k]; return `<a href="#/c/${enc(k)}${sub}" class="ck"${r?.n ? ` title="${esc(r.n)}"` : ""}><b>${esc(k)}</b>${r && r.n && r.n.toUpperCase() !== k ? `<small>${esc(r.n)}</small>` : ""}</a>`; };
 function coinMini(k, extra = "") {
   const r = BYK?.[k]; if (!r) return "";
   return `<a class="row" href="#/c/${enc(k)}"><div class="rm"><b>${esc(k)}</b><small class="muted">${esc(r.n || "")}</small></div><div class="rv"><span>${px(r.p)}</span><small class="${cls(r.r1)}">${pct(r.r1)}</small></div>${extra ? `<div class="rx">${extra}</div>` : ""}</a>`;

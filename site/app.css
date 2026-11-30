@@ -8369,3 +8369,7 @@ html[data-pat="dot"]{--pat:var(--pat-dot);--pat-ink:color-mix(in srgb,var(--ink)
 #snowFx{position:fixed;inset:0;z-index:45;pointer-events:none;width:100vw;height:100vh}
 .bell.bell-x svg.bell-xs{width:22px;height:22px;margin:-2px}
 @media print{#snowFx{display:none}}
+
+/* mã coin nằm GIỮA câu (Cần chú ý, cảnh báo, bài học, kế hoạch rút gọn): chỉ hiện mã, tên đầy đủ khi rê chuột – trước tên dài xuống dòng dưới làm ô mã rộng ra, để khoảng trắng sau mã */
+ul.alerts .ck,.bot-rl .ck,.kh-mini>span>.ck{display:inline;line-height:inherit}
+ul.alerts .ck small,.bot-rl .ck small,.kh-mini>span>.ck small{display:none}

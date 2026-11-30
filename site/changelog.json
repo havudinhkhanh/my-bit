@@ -11,6 +11,12 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Danh sách “Cần chú ý”, cảnh báo, bài học: mã coin không còn khoảng trắng phía sau (tên đầy đủ hiện khi rê chuột)",
+     "te": "“Needs attention”, alerts, lessons: no more blank gap after the coin symbol (full name on hover)"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Khung chờ tải không còn dán sát / đè lên thanh trên; thanh trên hiện sẵn tên trang ngay lúc đang tải",
      "te": "Loading skeleton no longer sticks to / overlaps the top bar; the top bar shows the page name while loading"
     },
