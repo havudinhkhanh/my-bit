@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "imp",
+     "a": "perf",
+     "t": "Đổi tab Hồ sơ & bảo mật ↔ Cài đặt gần như tức thì",
+     "te": "Switching Profile & security ↔ Settings is near-instant",
+     "d": "Trước mỗi lần đổi tab phải chờ tải lại cài đặt thông báo và danh sách thiết bị nhận thông báo (2–3 giây); giờ dùng lại số đã tải trong 3 phút, lưu thay đổi thì tải lại.",
+     "de": "Each switch used to reload notification settings and push devices (2–3 s); now reuses what was loaded in the last 3 minutes, reloading after a save."
+    },
+    {
+     "c": "imp",
      "a": "ui",
      "t": "Máy tính: tên trang trên thanh trên to hơn, bỏ tiêu đề lớn lặp lại trong trang",
      "te": "Desktop: larger page name in the top bar, no repeated big title in the page",
