@@ -9,6 +9,20 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "t": "Chuột phải vào thanh nút: chọn Biểu tượng và chữ / Chỉ biểu tượng / Chỉ chữ (như macOS)",
+     "te": "Right-click a button bar: Icon and Text / Icon Only / Text Only (like macOS)",
+     "d": "Có ở nút trên thẻ lệnh, nút chọn sàn (Binance thật · Sàn thử) và thanh thao tác thông báo; nhớ riêng từng thanh trên máy này, \"Mặc định\" để trả về như cũ. Điện thoại: giữ lâu vào nút.",
+     "de": "On trade-card buttons, the venue switch (Binance live · Paper) and the notifications action bar; remembered per bar on this device, \"Default\" resets. On phones: long-press a button."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "t": "Biểu tượng nằm đúng giữa nút khi chỉ hiện biểu tượng",
+     "te": "Icons centred in icon-only buttons"
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "Thanh nút thẻ lệnh trên điện thoại: chữ không còn tràn ô",

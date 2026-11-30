@@ -3384,18 +3384,29 @@ function manPendOf(sym) {
 function ocInfo0(card, n) { const g = (sel, a) => card.querySelector(sel)?.dataset?.[a];
   return { e: n(g("[data-lpnl]", "e")), sl: n(g("[data-lpnl]", "sl")) || n(g("[data-lsd]", "sl")), tp: n(g("[data-lpnl]", "tp")), q: n(g("[data-lpnl]", "q")), f0: +g("[data-lpnl]", "f0") || 0, fr: +g("[data-lpnl]", "fr") || 0.05,
     fund: +g("[data-lpnl]", "fund") || 0, liq: n(g("[data-lpnl]", "liq")), side: +g("[data-lpnl]", "sd") > 0 ? 1 : -1, end: null }; }
-// 🎛 nút trên thẻ lệnh: máy tính mặc định CHỈ BIỂU TƯỢNG (rê chuột hiện tên), điện thoại hiện chữ; nút Đóng luôn có chữ.
-//    Chuột phải (giữ lâu trên điện thoại) vào nút bất kỳ → chọn "Chỉ biểu tượng" / "Hiện chữ" / "Theo thiết bị" – nhớ trên máy này (Jason 30/11)
-function ocIcApply() { let v = null; try { v = lsGet("ocic", null); } catch (e) { /* bỏ qua */ } const on = v == null ? matchMedia("(hover:hover) and (pointer:fine)").matches : !!v; document.documentElement.classList.toggle("oc-ic", on); }
+// 🎛 THANH NÚT kiểu macOS (Jason 30/11): chuột phải (giữ lâu trên điện thoại) vào 1 thanh nút → "Biểu tượng và chữ" / "Chỉ biểu tượng" / "Chỉ chữ" / "Mặc định",
+//    nhớ riêng từng thanh trên máy này. Thẻ lệnh: mặc định máy tính chỉ biểu tượng (rê chuột hiện tên), điện thoại biểu tượng + chữ; nút Đóng luôn có chữ.
+const TBG = {
+  oc: { sel: ".sc-oc .sc-mxr > button, .sc-oc .sc-mxr > .oc-ab", name: "Nút trên thẻ lệnh", auto: () => (matchMedia("(hover:hover) and (pointer:fine)").matches ? "i" : "it") },
+  env: { sel: ".sc-env > button", name: "Nút chọn sàn (Binance thật · Sàn thử)", auto: () => "it" },
+  nt: { sel: ".nt-bar > .nt-tb", name: "Thanh thao tác thông báo", auto: () => "it" },
+};
+const TB_ALL = Object.values(TBG).map((g) => g.sel).join(", ");
+const tbGrp = (el) => Object.keys(TBG).find((g) => el.closest?.(TBG[g].sel));
+function tbModes() { let M = {}; try { M = lsGet("tbm", null) || {}; const o = lsGet("ocic", null); if (o != null && !M.oc) { M.oc = o ? "i" : "it"; lsSet("tbm", M); lsSet("ocic", null); } } catch (e) { /* bỏ qua */ } return M; }
+function ocIcApply() { const M = tbModes(), R = document.documentElement;
+  for (const g of Object.keys(TBG)) { const m = M[g] || TBG[g].auto(); for (const x of ["i", "t"]) { const c = `tb-${g}-${x}`; if (R.classList.contains(c) !== (m === x)) R.classList.toggle(c, m === x); } }
+  R.classList.toggle("oc-ic", R.classList.contains("tb-oc-i")); }
 ocIcApply();
-const OC_BTN = ".sc-oc .sc-mxr > button, .sc-oc .sc-mxr > .oc-ab";
+const OC_BTN = TB_ALL;
 function ocIcMenu(b, x, y) {
-  if ($("#iosMenu")) iosMenuClose(); const v = lsGet("ocic", null), vw = document.documentElement.clientWidth, W = 240, left = Math.max(8, Math.min(vw - W - 8, x - W / 2)), up = y > innerHeight / 2;
-  const it = (k, t, d) => `<button type="button" role="menuitemradio" aria-checked="${v === k}" data-ocic="${k === null ? "" : k}"><span>${t}</span><small class="faint">${d}</small>${v === k ? " ✓" : ""}</button>`;
+  const g = tbGrp(b); if (!g) return; if ($("#iosMenu")) iosMenuClose();
+  const M = tbModes(), v = M[g] || null, vw = document.documentElement.clientWidth, W = 236, left = Math.max(8, Math.min(vw - W - 8, x - 12)), up = y > innerHeight / 2;
+  const it = (k, t) => `<button type="button" role="menuitemradio" aria-checked="${v === k}" data-tbm="${k || ""}"><span>${t}</span></button>`;
   const m = document.createElement("div"); m.id = "iosMenu"; m.className = "ios-menu";
-  m.innerHTML = `<div class="ios-menu-bg" data-x></div><div class="ios-menu-in oc-icm" role="menu" aria-label="Nút trên thẻ lệnh" style="left:${left}px;width:${W}px;${up ? `bottom:${Math.round(innerHeight - y + 8)}px` : `top:${Math.round(y + 8)}px`}"><div class="ios-menu-h">Nút trên thẻ lệnh</div>${it(true, "Chỉ biểu tượng", "gọn 1 hàng · rê chuột xem tên")}${it(false, "Hiện chữ", "rõ ràng, có thể xuống dòng")}${it(null, "Theo thiết bị", "máy tính biểu tượng · điện thoại chữ")}</div>`;
+  m.innerHTML = `<div class="ios-menu-bg" data-x></div><div class="ios-menu-in oc-icm" role="menu" aria-label="${esc(TBG[g].name)}" style="left:${left}px;width:${W}px;${up ? `bottom:${Math.round(innerHeight - y + 6)}px` : `top:${Math.round(y + 6)}px`}"><div class="ios-menu-h">${esc(TBG[g].name)}</div>${it("it", "Biểu tượng và chữ")}${it("i", "Chỉ biểu tượng")}${it("t", "Chỉ chữ")}<hr>${it(null, "Mặc định")}</div>`;
   document.body.appendChild(m); m.querySelector("[data-x]").onclick = iosMenuClose;
-  m.querySelectorAll("[data-ocic]").forEach((o) => (o.onclick = () => { const k = o.dataset.ocic; lsSet("ocic", k === "" ? null : k === "true"); ocIcApply(); iosMenuClose(); }));
+  m.querySelectorAll("[data-tbm]").forEach((o) => (o.onclick = () => { const M2 = tbModes(), k = o.dataset.tbm; if (k) M2[g] = k; else delete M2[g]; lsSet("tbm", M2); ocIcApply(); iosMenuClose(); }));
 }
 document.addEventListener("contextmenu", (e) => { const b = e.target.closest?.(OC_BTN); if (!b) return; e.preventDefault(); ocIcMenu(b, e.clientX, e.clientY); });
 { let lp = 0, fired = 0; document.addEventListener("touchstart", (e) => { const b = e.target.closest?.(OC_BTN); if (!b) return; clearTimeout(lp); fired = 0; const t = e.touches[0]; lp = setTimeout(() => { fired = Date.now(); navigator.vibrate?.(8); ocIcMenu(b, t.clientX, t.clientY); }, 550); }, { passive: true });
@@ -3403,7 +3414,7 @@ document.addEventListener("contextmenu", (e) => { const b = e.target.closest?.(O
   document.addEventListener("click", (e) => { if (fired && Date.now() - fired < 900 && e.target.closest?.(OC_BTN)) { e.preventDefault(); e.stopPropagation(); fired = 0; } }, true); }      // giữ lâu mở menu → không bấm luôn nút
 // tên nút khi chỉ hiện biểu tượng: ô nhỏ nổi phía trên nút (không thêm thuộc tính vào nút – trang tự vá lại thẻ mỗi nhịp)
 { let tip = null; const hide = () => { if (tip) tip.hidden = true; };
-  document.addEventListener("mouseover", (e) => { const b = e.target.closest?.(OC_BTN); if (!b || !document.documentElement.classList.contains("oc-ic")) return hide();
+  document.addEventListener("mouseover", (e) => { const b = e.target.closest?.(OC_BTN), g = b && tbGrp(b); if (!b || !document.documentElement.classList.contains(`tb-${g}-i`)) return hide();
     const t = (b.dataset.s || b.textContent || "").replace(/\s+/g, " ").trim(); if (!t || b.matches("[data-mclose],.sc-mcm")) return hide();
     if (!tip) { tip = document.createElement("div"); tip.className = "oc-tip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip); }
     const r = b.getBoundingClientRect(); tip.textContent = t; tip.hidden = false; tip.style.left = Math.round(r.left + r.width / 2) + "px"; tip.style.top = Math.round(r.top - 6) + "px"; });
