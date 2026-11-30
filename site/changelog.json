@@ -9,6 +9,15 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "Các trang nối với nhau: thẻ xem nhanh coin, lối tắt “Liên quan”, nhảy tới đúng chỗ + nút quay lại, ô số liệu bấm được",
+     "te": "Pages now link together: coin quick-look, “Related” shortcuts, jump-to-spot with a back button, clickable figures",
+     "d": "Rê chuột (máy tính) hoặc nhấn giữ (điện thoại) mã coin ở bất kỳ đâu để xem nhanh giá, xu hướng, vị thế của anh, lệnh bot, kế hoạch. Đầu trang có lối tắt tính từ dữ liệu của anh (vd đang giữ coin này, vị thế do bot giữ). Bấm lối tắt hay ô số liệu sẽ tới đúng thẻ / phần liên quan, kèm nút “← Quay lại” về đúng chỗ đang xem.",
+     "de": "Hover (desktop) or long-press (phone) any coin symbol for a quick look: price, trend, your position, bot trades, plans. Pages show shortcuts from your data. Shortcuts and figures jump to the exact card, with a “← Back” button to where you were."
+    },
+    {
      "c": "fix",
      "a": "port",
      "t": "Danh mục: các thẻ vị thế cùng hàng ngang hàng nhau – số liệu thẳng hàng ở trên, thanh thanh lý và hàng nút luôn sát đáy thẻ",
