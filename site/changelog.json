@@ -9,6 +9,12 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Điện thoại: mép dưới thanh điều hướng không còn nhoè – bỏ bóng đổ lớn loang xuống nội dung, thay bằng viền mảnh sắc nét (thanh tab dưới, thanh tab Bot, thanh dính trên cùng)",
+     "te": "Phone: navigation bars no longer have a blurry bottom edge – large drop shadows replaced with crisp hairlines"
+    },
+    {
      "c": "new",
      "a": "ui",
      "t": "Cài đặt giao diện: rê chuột lên Hoạ tiết thẻ hoặc Màu nhấn để xem thử ngay trên mọi thẻ của trang – bấm mới lưu (xem thử được cả màu của gói Pro)",

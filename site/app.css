@@ -8483,3 +8483,13 @@ a.rk-r.kl{border-radius:8px;margin:-4px -6px;padding:4px 6px}a.rk-r.kl:hover{bac
 .ob-tip{position:fixed;z-index:85;display:grid;gap:2px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--surface);font-size:.6875rem;color:var(--ink-2);white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.12)}
 .ob-tip span:first-child{color:var(--ink-3);font-weight:600}.ob-tip b{color:var(--ink)}
 .pv-note{display:block;margin-top:8px;font-size:.75rem;color:var(--brand);font-weight:600;animation:goIn2 .2s ease-out both}      /* dòng "đang xem thử" khi rê chuột lên hoạ tiết / màu nhấn */
+/* 📱 (30/11) mép dưới thanh điều hướng trên iPhone bị nhoè: bóng đổ lớn (14–34px mờ) loang xuống nội dung → đổi sang viền tóc sắc + bóng rất ngắn (phẳng, đúng quy ước giao diện)
+   áp chung cho: thanh tab dưới nổi, thanh tab Bot Phản Xạ, thanh tab đang dính trên cùng, thanh trên khi cuộn */
+@media (max-width:979px){
+  .tabs:not(#_t):not(#_u){box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px color-mix(in srgb,var(--ink) 14%,transparent),0 1px 2px rgba(15,23,42,.08)!important}
+  :root:not([data-theme=light]) .tabs:not(#_t):not(#_u){box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 .5px rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5)!important}
+  html.cr-mg #app .sc-tbar.stuck:not(#_s){box-shadow:0 .5px 0 color-mix(in srgb,var(--ink) 12%,transparent),0 -14px 0 8px var(--bg)!important}
+}
+.sc-tabs:not(#_s){box-shadow:none}
+html.top-sc .top:not(#_s){box-shadow:0 .5px 0 var(--bd)!important}
+@media (min-width:761px){.sc-tbar.stuck::before{box-shadow:none!important}}
