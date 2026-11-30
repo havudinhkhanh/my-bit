@@ -638,7 +638,7 @@
     // ---- vẽ lại khi biểu đồ thay đổi (cuộn, phóng, đổi kích thước, kéo trục giá)
     const onRange = () => req(), onCross = () => req();
     ts.subscribeVisibleLogicalRangeChange(onRange); c.subscribeCrosshairMove(onCross);
-    const ro = new ResizeObserver(() => pump(200)); ro.observe(el);
+    const ro = new ResizeObserver(() => { pump(200); dockPax(); }); ro.observe(el);
     const wake = () => pump(); el.addEventListener("wheel", wake, { passive: true }); el.addEventListener("pointerdown", wake); el.addEventListener("pointerup", wake);
     // ---- lớp "mẫu hình đã xảy ra" (tự tìm, không lưu vào hình vẽ của anh)
     const AP = { on: false, R: null, sh: { fib: true, tri: true, ell: true }, focus: null, box: null };
@@ -646,7 +646,9 @@
     const XI = (i) => { const v = ts.logicalToCoordinate(i); return v == null ? NaN : v; };
     // bảng mẫu hình / kịch bản: biểu đồ cao cố định (cửa sổ biểu đồ lệnh, toàn màn hình) → nổi đè đáy biểu đồ, thu gọn 1 dòng (chèn xuống dưới sẽ bóp biểu đồ về 0)
     const tight = () => !!el.closest(".occ-p,.cv-fs") || parseFloat(getComputedStyle(el).flexGrow) > 0;
-    const hostBox = (box) => { if (tight()) { box.classList.add("cd-ov", "mini"); el.appendChild(box); } else (el.closest(".lwbox") || el).after(box); };
+    // bảng nổi trên biểu đồ: gom vào 1 "khay" ở đáy vùng vẽ – chừa trục giá bên phải & trục giờ bên dưới (trước trải hết bề ngang → tràn ra ngoài trục)
+    const dockPax = () => { const d = el.querySelector(":scope > .cd-dock"); if (!d) return; let w = 0; try { w = Math.round(c.priceScale("right").width()) || 0; } catch (e) { /* bỏ qua */ } let h = 0; try { h = Math.round(ts.height()) || 0; } catch (e) { /* bỏ qua */ } d.style.setProperty("--cd-pax", w + "px"); d.style.setProperty("--cd-tax", h + "px"); };
+    const hostBox = (box) => { if (tight()) { box.classList.add("cd-ov", "mini"); let d = el.querySelector(":scope > .cd-dock"); if (!d) { d = document.createElement("div"); d.className = "cd-dock"; el.appendChild(d); } d.appendChild(box); dockPax(); } else (el.closest(".lwbox") || el).after(box); };
     const ovBtn = (box) => (box?.classList.contains("cd-ov") ? `<button type="button" class="cd-ovt" data-ovt aria-expanded="${!box.classList.contains("mini")}">${box.classList.contains("mini") ? "Chi tiết ▴" : "Thu gọn ▾"}</button>` : "");
     const rc = (it) => (it.res === true ? CO.ok : it.res === false ? CO.bad : CO.pend), rs = (it) => (it.res === true ? "✓" : it.res === false ? "✗" : "…");
     const f2 = (v) => String(+v.toFixed(3)).replace(".", ",");
@@ -699,7 +701,7 @@
       if (!AP.box || !AP.box.isConnected) { AP.box = document.createElement("div"); AP.box.className = "cd-ap"; hostBox(AP.box); AP.box.addEventListener("click", apClick); }
       const S = AP.R.st, f = S.fib, T = S.tri, E = S.ell, it = AP.R.items.filter((x) => AP.sh[x.k]);
       const nm = (x) => (x.k === "fib" ? `Fib ${f2(x.lv)}` : x.k === "tri" ? x.kind : `Elliott ${x.sc}/100`);
-      AP.box.innerHTML = `<div class="cd-ap-h"><b>📐 Mẫu hình đã xảy ra trên biểu đồ này</b>${ovBtn(AP.box)}
+      AP.box.innerHTML = `<div class="cd-ap-h"><b>📐 Mẫu hình<span class="cd-lt"> đã xảy ra trên biểu đồ này</span></b>${ovBtn(AP.box)}
         ${[["fib", "Fibonacci"], ["tri", "Tam giác / nêm"], ["ell", "Elliott"]].map(([k, n]) => `<button type="button" class="cd-chip ${AP.sh[k] ? "on" : ""}" data-sh="${k}" style="--cc:${CO[k]}">${n}</button>`).join("")}
         <button type="button" class="cd-x" data-x title="Tắt lớp mẫu hình">✕</button></div>
         <div class="cd-ap-s">
@@ -855,7 +857,7 @@
       }
       const tb2 = pro && B ? `<table class="cd-fs-t"><thead><tr><th>Cách</th><th>Lần</th><th>Trúng</th><th>Giả dược</th><th>Chênh</th><th>Kết luận</th></tr></thead><tbody>${["ell", "fib", "smc", "trend"].filter((k) => FSK.includes(k)).map((k) => { const b = B[k], v = fsVerdict(b);
         return `<tr><td>${SCN[k]}</td><td>${b?.n || 0}</td><td>${p1(b?.hit)}</td><td>${p1(b?.pl)}</td><td class="${v[1] === "ok" ? "up" : v[1] === "bad" ? "down" : ""}">${e1(b?.edge)}</td><td><span class="cd-fs-p ${v[1]}">${v[0]}</span></td></tr>`; }).join("")}</tbody></table>` : "";
-      FS.box.innerHTML = `<div class="cd-ap-h"><b>🔮 Kịch bản giá tương lai</b>${ovBtn(FS.box)}<button type="button" class="cd-x" data-x title="Tắt lớp kịch bản">✕</button></div><div class="cd-fs-m" role="group" aria-label="Cách dựng kịch bản">${chips}</div>${sum}${body}
+      FS.box.innerHTML = `<div class="cd-ap-h"><b>🔮 Kịch bản<span class="cd-lt"> giá tương lai</span></b>${ovBtn(FS.box)}<button type="button" class="cd-x" data-x title="Tắt lớp kịch bản">✕</button></div><div class="cd-fs-m" role="group" aria-label="Cách dựng kịch bản">${chips}</div>${sum}${body}
         <details class="cd-ap-d"><summary>Kiểm chứng mọi cách & cách dựng</summary>${tb2}<ul>
           <li><b>Kiểm chứng:</b> cứ vài nến lại dựng lại kịch bản chỉ bằng dữ liệu trước thời điểm đó (đỉnh / đáy chỉ dùng khi đã xác nhận), rồi xem giá thật chạm mục tiêu hay mức sai trước (cùng nến → tính là sai). <b>Giả dược</b> = cùng hướng, cùng khoảng cách % tới mục tiêu / mức sai, đặt vào thời điểm ngẫu nhiên khác của chính mã (con số gộp: coin khác ngẫu nhiên ở CÙNG thời điểm, khoảng cách quy theo biến động) → chênh lệch mới là phần cách chơi đóng góp. Các lần kiểm chứng chồng lên nhau nên chỉ kết luận "có lợi thế" khi đủ ≥ 30 lần độc lập và chênh lớn hơn 2 lần sai số; con số gộp trên mọi coin đáng tin hơn con số của riêng 1 biểu đồ.</li>
           <li><b>Elliott:</b> đếm sóng tự động (sóng 2 không về quá gốc, sóng 3 không ngắn nhất, sóng 4 không chồng sóng 1), chọn cách đếm khớp tỉ lệ Fibonacci nhất; mục tiêu theo vị trí sóng hiện tại (sóng 3 = 1,618 × sóng 1, sóng 5 ≈ sóng 1, A-B-C về 0,382–0,618…).</li>
@@ -886,7 +888,7 @@
       fsPanel(); pump(300);
     }
     let dead = false;
-    function cleanup() { if (dead) return; dead = true; AP.box?.remove(); FS.box?.remove(); clearTimeout(FS.bq); el.removeEventListener("pointerdown", down, true); el.removeEventListener("mousedown", block, true); el.removeEventListener("touchstart", block, true); try { ro.disconnect(); ts.unsubscribeVisibleLogicalRangeChange(onRange); c.unsubscribeCrosshairMove(onCross); } catch (e) { /* biểu đồ đã huỷ */ } document.removeEventListener("keydown", key, true); if (OPEN_TB === inst) OPEN_TB = null; }
+    function cleanup() { if (dead) return; dead = true; AP.box?.remove(); FS.box?.remove(); el.querySelector(":scope > .cd-dock")?.remove(); clearTimeout(FS.bq); el.removeEventListener("pointerdown", down, true); el.removeEventListener("mousedown", block, true); el.removeEventListener("touchstart", block, true); try { ro.disconnect(); ts.unsubscribeVisibleLogicalRangeChange(onRange); c.unsubscribeCrosshairMove(onCross); } catch (e) { /* biểu đồ đã huỷ */ } document.removeEventListener("keydown", key, true); if (OPEN_TB === inst) OPEN_TB = null; }
     const inst = { c, toggle, render: req, alive: () => svg.isConnected, destroy: () => { cleanup(); svg.remove(); tb.remove(); qc.remove(); AP.box?.remove(); FS.box?.remove(); }, measure, ap: (v) => apOn(v ?? !AP.on), fs: (v) => fsOn(v ?? !FS.on), get count() { return D.length; } };
     el._cd = inst;
     setTool("cur"); draw(); setTimeout(req, 60); setTimeout(req, 400);

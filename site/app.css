@@ -8533,3 +8533,18 @@ html.xm-on main#app{margin-top:12px}      /* chừa chỗ cho quả châu treo d
 /* nón Noel trên ảnh đại diện (góc trên phải / thanh bên) */
 html.xm-on .mebtn,html.xm-on #navMeAv{overflow:visible!important;position:relative}
 html.xm-on .mebtn::after,html.xm-on #navMeAv::after{content:"";position:absolute;width:62%;aspect-ratio:26/22;left:-14%;top:-30%;transform:rotate(-16deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M3 16 C4 7 10 2.5 16.5 3.5 C20 4 22.5 7 22 10.5 C20 8.5 17.5 8.4 16 10 L19.5 16 Z' fill='%239E2B36'/%3E%3Cpath d='M12 16 C13 10 14.5 6 16.5 3.5 C20 4 22.5 7 22 10.5 C20 8.5 17.5 8.4 16 10 L19.5 16 Z' fill='%23000' fill-opacity='.15'/%3E%3Ccircle cx='22' cy='11' r='2.8' fill='%23F4F1EA'/%3E%3Crect x='1' y='14.6' width='21' height='5.4' rx='2.7' fill='%23F4F1EA'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+/* 🔮📐 (30/11) bảng Kịch bản / Mẫu hình nổi trên biểu đồ: gọn – nhẹ – nằm TRONG vùng vẽ (chừa trục giá phải & trục giờ dưới), 2 bảng xếp chồng ngay ngắn */
+.cd-dock{position:absolute;z-index:7;left:8px;right:calc(var(--cd-pax,64px) + 8px);bottom:calc(var(--cd-tax,26px) + 8px);display:flex;flex-direction:column;gap:5px;pointer-events:none;max-height:62%}
+.cd-dock:empty{display:none}
+.cd-dock>.cd-ap.cd-ov{position:static;left:auto;right:auto;bottom:auto;pointer-events:auto;max-height:none;min-height:0;overflow:auto;padding:5px 6px 5px 10px;border-radius:12px;font-size:.6875rem;
+  border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:none;background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
+.cd-dock>.cd-ap.cd-ov:not(.mini){flex:1 1 auto;padding:8px 10px}
+.cd-dock>.cd-ap.cd-ov.mini .cd-ap-h{margin:0;flex-wrap:nowrap;gap:5px;min-width:0}
+.cd-dock>.cd-ap.cd-ov .cd-ap-h>b{flex:none;font-size:.71875rem;font-weight:650;white-space:nowrap;margin-right:2px}
+.cd-dock>.cd-ap.cd-ov.mini .cd-ap-h>.cd-chip{flex:none;padding:1px 8px;font-size:.6875rem}
+.cd-dock>.cd-ap.cd-ov.mini .cd-ap-h{overflow-x:auto;scrollbar-width:none}.cd-dock>.cd-ap.cd-ov.mini .cd-ap-h::-webkit-scrollbar{display:none}
+.cd-dock>.cd-ap.cd-ov.mini .cd-fs-m{margin-top:4px}
+.cd-dock .cd-ovt{flex:none;padding:1px 8px;font-size:.65625rem;background:transparent;border-color:color-mix(in srgb,var(--ink) 12%,transparent)}
+.cd-dock .cd-x{flex:none;width:22px;height:22px;display:inline-grid;place-items:center;border-radius:50%;font-size:.75rem}
+.cd-dock>.cd-ap.cd-fs.mini .cd-fs-sum{margin:3px 0 0;font-size:.6875rem}
+@media (max-width:760px){.cd-dock{left:6px;right:calc(var(--cd-pax,56px) + 4px);bottom:calc(var(--cd-tax,24px) + 6px)}.cd-lt{display:none}}

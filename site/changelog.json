@@ -9,6 +9,12 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "chart",
+     "t": "Biểu đồ: bảng “Kịch bản giá tương lai” và “Mẫu hình đã xảy ra” gọn, nhẹ hơn (kính mờ, chữ nhỏ) và nằm trong vùng vẽ – không còn tràn qua trục giá / trục giờ; 2 bảng xếp chồng ngay ngắn; điện thoại tên rút gọn",
+     "te": "Chart: “Future scenarios” and “Patterns” panels are slimmer and lighter and stay inside the plot – no more spilling over the price / time axes; stacked neatly; short titles on phones"
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,
