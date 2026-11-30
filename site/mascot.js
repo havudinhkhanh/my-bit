@@ -162,6 +162,12 @@
   //  Giờ: 1 canvas, mỗi khung tô lại đúng hình (cùng dữ liệu, cùng khung Jason duyệt), bóng / viền sáng tự vẽ (không dùng bộ lọc) → nhẹ hơn nhiều, khung hình đều hơn.
   //  Hình xem trước (chọn bộ đồ, vườn) vẫn là SVG tĩnh ở trên.
   const ACCD = {
+    // 🎅 nón ông già Noel – tự đội khi bật "Không khí Giáng sinh" (bộ đồ Cổ điển); vẽ cùng chỗ với mũ phớt
+    santa: (g) => { g.lineJoin = "round"; g.lineCap = "round";
+      g.fillStyle = "#9E2B36"; g.beginPath(); g.moveTo(-21, -6); g.bezierCurveTo(-17, -31, 3, -43, 22, -37); g.bezierCurveTo(30, -34, 34, -27, 32, -20); g.bezierCurveTo(27, -25, 21, -24, 17, -19); g.lineTo(22, -11); g.closePath(); g.fill();
+      g.fillStyle = "rgba(0,0,0,.16)"; g.beginPath(); g.moveTo(8, -9); g.bezierCurveTo(12, -22, 16, -30, 22, -37); g.bezierCurveTo(30, -34, 34, -27, 32, -20); g.bezierCurveTo(27, -25, 21, -24, 17, -19); g.lineTo(22, -11); g.closePath(); g.fill();
+      g.strokeStyle = "#F4F1EA"; g.lineWidth = 8.5; g.beginPath(); g.moveTo(-23, -4); g.lineTo(23, -11.5); g.stroke();
+      g.fillStyle = "#F4F1EA"; g.beginPath(); g.arc(32, -19, 5.2, 0, 6.2832); g.fill(); },
     fedora: (g, gold) => { const P = (pts) => { g.beginPath(); for (let i = 0; i < pts.length; i += 2) g[i ? "lineTo" : "moveTo"](pts[i], pts[i + 1]); g.closePath(); };
       g.lineJoin = "round"; g.lineWidth = 0.8; g.strokeStyle = "#5a5e66"; g.fillStyle = "#141417";
       P([-30, -4, 30, -12, 33, -7, -27, 2]); g.fill(); g.stroke(); P([-20, -6, -17, -30, -3, -34, 4, -30, 19, -32, 22, -11]); g.fill(); g.stroke();
@@ -191,6 +197,7 @@
   }
   function cvShape(R, sh, alpha, skin, dark, blink) {
     const g = R.g; if (!sh || alpha <= 0.002) return;
+    if (skin === "classic" && typeof xmasOn === "function" && xmasOn()) skin = "santa";      // 🎄 mùa Giáng sinh: na đội nón Noel
     g.globalAlpha = alpha;
     const body = cvPath(sh, [0, 1]), e = sh.eye, k = sh.eyeK ?? 1;
     // nền tối: viền sáng mảnh 1 điểm ảnh (trước 1,5 điểm ảnh mờ 50% → trông nhoè); nền sáng: không vẽ bóng lệch quanh thân nữa (tạo mép xám đôi) – đã có bóng dưới chân
@@ -204,7 +211,7 @@
     if (gd) { g.fillStyle = "#C8A064"; g.fill(cvPath(sh, [2])); }
     if (pk) { g.fillStyle = "#E8687F"; g.fill(cvPath(sh, [3])); }
     const hat = gd && e && sh.polys.some((q) => q.t === 2 && q.cy < e[1] - 6);      // vàng NẰM TRÊN mắt = băng mũ (hình vẽ cũ); vàng dưới mắt = vòng cổ (mèo từ video) → vẫn đeo kính / mũ
-    if (ACCD[skin] && e && !hat && k > 0.01) { g.save(); g.globalAlpha = alpha * k; g.translate(e[0] - (skin === "fedora" ? 8 : 0), e[1] - (skin === "fedora" ? 16 : 0)); ACCD[skin](g, "#C8A064"); g.restore(); }
+    if (ACCD[skin] && e && !hat && k > 0.01) { g.save(); g.globalAlpha = alpha * k; g.translate(e[0] - (skin === "fedora" || skin === "santa" ? 8 : 0), e[1] - (skin === "fedora" || skin === "santa" ? 16 : 0)); ACCD[skin](g, "#C8A064"); g.restore(); }
     g.globalAlpha = 1;
   }
   function cvDraw(R, sh, ops, skin, gh, ga, gb, blink) {

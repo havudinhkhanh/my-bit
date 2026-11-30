@@ -9,6 +9,14 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "🎄 Không khí Giáng sinh đầy đủ hơn: dây kim tuyến treo quả châu tông trầm (đỏ rượu vang, vàng đồng, xanh ngọc, xanh đêm) với đèn nháy dưới thanh trên, cây thông cạnh chuông, nón ông già Noel trên ảnh đại diện và mèo na",
+     "te": "🎄 Fuller Christmas mood: tinsel garland with muted baubles and twinkling lights under the top bar, a tree next to the bell, Santa hats on your avatar and on na the cat",
+     "go": "#/settings"
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "Nút “Đặt lại lệnh chờ” ở thùng lệnh hụt dùng biểu tượng khôi phục (mũi tên quay lại) thay cho ghim bản đồ",

@@ -9172,7 +9172,7 @@ function uiApply() {
     if (!!d.dataset.oled !== !!UIP.oled) { if (UIP.oled) d.dataset.oled = "1"; else delete d.dataset.oled; }
     d.classList.toggle("mood-off", UIP.mood === false);
     const pt = uiPat(); if ((d.dataset.pat || "") !== pt) { if (pt) d.dataset.pat = pt; else delete d.dataset.pat; }
-    try { bellDecor(); snowApply(); } catch (e) { /* bỏ qua */ } }
+    try { bellDecor(); snowApply(); xmasDecor(); } catch (e) { /* bỏ qua */ } }
   uiAvStyle($("#meBtn")); uiAvStyle($("#acAv")); uiAvStyle($("#navMeAv"));
   munBoot();
 }
@@ -9214,7 +9214,7 @@ function thPrefHtml() {
   return acRow("Đen tuyền (OLED)", "Khi đang ở chế độ Tối: nền đen hẳn – sâu hơn, đỡ tốn pin trên màn OLED", `<input type="checkbox" class="acp-sw" id="uiOled" ${UIP.oled ? "checked" : ""} aria-label="Đen tuyền (OLED)">`, "th-row")
     + acRow("Màu nhấn", pro ? "Màu của mục đang chọn, nút nhấn, viền sáng" : "Màu của mục đang chọn, nút nhấn, viền sáng · ★ Gói Pro mở thêm 4 màu", `<div class="acc-sw" role="radiogroup" aria-label="Màu nhấn">${UI_ACC.map(([k, t, c, p]) => `<button type="button" role="radio" aria-checked="${cur === k}" data-uiacc="${k}" class="${p && !pro ? "lock" : ""}" style="--c:${c}" title="${t}${p && !pro ? " · ★ Pro" : ""}" aria-label="${t}"><i></i>${p && !pro ? "<b>★</b>" : ""}</button>`).join("")}</div>`, "th-row")
     + acRow("Hoạ tiết thẻ", "Đường nét mảnh mờ dần ở góc mỗi thẻ – không đè lên chữ", `<div class="pat-sw" role="radiogroup" aria-label="Hoạ tiết thẻ">${UI_PAT.map(([k, t, d]) => { const v = k === "season" ? patSeason() : k; return `<button type="button" role="radio" aria-checked="${uiPat(1) === k}" data-uipat="${k}" title="${t} – ${d}"><i style="${v ? `--pat:var(--pat-${v})` : ""}"></i><span>${t}</span></button>`; }).join("")}</div>`, "th-row")
-    + acRow("Không khí Giáng sinh", "Chuông thông báo đổi thành chuông Noel (lá nhựa ruồi, quả châu, nơ) và có tuyết rơi nhẹ", `<div class="bseg" id="uiXm">${[["auto", "Tự động tháng 12"], ["on", "Bật"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-uixm="${k}" class="${(UIP.xmas || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "th-row")
+    + acRow("Không khí Giáng sinh", "Dây kim tuyến treo quả châu dưới thanh trên, cây thông cạnh chuông, chuông Noel, nón ông già Noel trên ảnh đại diện và mèo na, tuyết rơi nhẹ", `<div class="bseg" id="uiXm">${[["auto", "Tự động tháng 12"], ["on", "Bật"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-uixm="${k}" class="${(UIP.xmas || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "th-row")
     + acRow("Tuyết rơi", "Bông tuyết nhỏ bay chậm trên toàn trang – không che nút, tự dừng khi ẩn tab hoặc máy bật giảm chuyển động", `<div class="bseg" id="uiSn">${[["auto", "Tự động"], ["off", "Tắt"], ["light", "Nhẹ"], ["mid", "Vừa"], ["more", "Nhiều"]].map(([k, t]) => `<button type="button" data-uisn="${k}" class="${(UIP.snow || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "th-row")
     + acRow("Nền theo nhịp thị trường", "Phía sau trang ngả xanh khi đèn thị trường xanh, vàng khi lưỡng lự, đỏ khi xấu – rất nhạt, đổi từ từ. Chỉ là màu nền, không phải tín hiệu mua / bán", `<input type="checkbox" class="acp-sw" id="uiMood" ${UIP.mood === false ? "" : "checked"} aria-label="Nền theo nhịp thị trường">`, "th-row");
 }
@@ -9294,6 +9294,27 @@ const BELL_X = '<svg class="bell-xs" width="22" height="22" viewBox="0 0 28 28" 
   + '<circle cx="22.6" cy="21.6" r="2" fill="#D9A441"/><path d="M22 19.4h1.2" stroke="#B88A2E" stroke-width="1.2" stroke-linecap="round"/><circle cx="25" cy="17.8" r="1.25" fill="#3F7CD8"/></svg>';
 const bellSvg = () => (xmasOn() ? BELL_X : BELL_N);
 function bellDecor() { const b = document.getElementById("bell"); if (!b) return; const x = String(xmasOn()); if (b.dataset.x === x) return; b.dataset.x = x; const n = b.querySelector("#bellN"); b.querySelector("svg")?.remove(); b.insertAdjacentHTML("afterbegin", bellSvg()); if (n && !b.contains(n)) b.appendChild(n); b.classList.toggle("bell-x", x === "true"); }
+// 🎄 TRANG TRÍ GIÁNG SINH (bật cùng "Không khí Giáng sinh"): dây quả châu + đèn nháy dưới thanh trên, cây thông ở thanh bên (máy tính),
+//    nón ông già Noel trên ảnh đại diện, mèo na đội nón Noel – tất cả không nhận chuột, không che chữ, tắt hiệu ứng nháy khi máy bật giảm chuyển động
+const XM_TREE = '<svg viewBox="0 0 64 84" width="58" height="76" aria-hidden="true"><path d="M32 4 L33.8 9 39 9 34.8 12 36.4 17 32 14 27.6 17 29.2 12 25 9 30.2 9Z" fill="#D4B26A"/>'
+  + '<path d="M32 15 L46 34 H38 L52 52 H42 L58 72 H6 L22 52 H12 L26 34 H18Z" fill="#2A5E45"/><path d="M32 15 L46 34 H38 L52 52 H42 L58 72 H32Z" fill="#214D38"/>'
+  + '<path d="M22 33 Q32 39 43 32 M16 51 Q32 58 48 50 M11 70 Q32 77 54 69" fill="none" stroke="#C9A86A" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>'
+  + '<circle class="xm-tw" cx="27" cy="36" r="2.6" fill="#8E2A37"/><circle class="xm-tw t2" cx="39" cy="31" r="2.2" fill="#C9A86A"/><circle class="xm-tw t3" cx="20" cy="53" r="2.8" fill="#C9A86A"/>'
+  + '<circle class="xm-tw t2" cx="34" cy="55" r="2.4" fill="#8E2A37"/><circle class="xm-tw" cx="45" cy="50" r="2.4" fill="#34497A"/><circle class="xm-tw t3" cx="15" cy="72" r="2.6" fill="#C9A86A"/>'
+  + '<circle class="xm-tw" cx="28" cy="74" r="3" fill="#8E2A37"/><circle class="xm-tw t2" cx="42" cy="73" r="2.6" fill="#C9A86A"/><circle class="xm-tw t3" cx="51" cy="69" r="2.2" fill="#34497A"/>'
+  + '<rect x="28" y="72" width="8" height="8" rx="1.5" fill="#7A4B2A"/><rect x="40" y="75" width="9" height="8" rx="1.5" fill="#8E2A37"/><path d="M44.5 75v8M40 79h9" stroke="#D4B26A" stroke-width="1.3"/>'
+  + '<rect x="15" y="76" width="8" height="7" rx="1.5" fill="#34497A"/><path d="M19 76v7" stroke="#fff" stroke-width="1.2"/></svg>';
+function xmasDecor() {
+  const on = xmasOn(), R = document.documentElement; if (R.classList.contains("xm-on") !== on) R.classList.toggle("xm-on", on);
+  const top = document.querySelector("header.top"); let g = document.getElementById("xmGar");
+  if (on && top && !g) { g = document.createElement("div"); g.id = "xmGar"; g.className = "xm-gar"; g.setAttribute("aria-hidden", "true"); g.innerHTML = '<i class="xm-gl"></i>'; top.append(g); }
+  else if (!on && g) g.remove();
+  // cây thông nhỏ trên thanh trên, ngay trước chuông (máy tính & điện thoại – thanh bên không đủ chỗ trên màn thấp)
+  let t = document.getElementById("xmTree"); const bell = document.getElementById("bell");
+  if (on && bell) { if (!t) { t = document.createElement("span"); t.id = "xmTree"; t.className = "xm-tree"; t.setAttribute("aria-hidden", "true"); t.innerHTML = XM_TREE; } if (t.nextElementSibling !== bell) bell.before(t); const o = getComputedStyle(bell).order; if (t.style.order !== o) t.style.order = o; }      // thanh trên xếp nút bằng order → cây cùng order với chuông (đứng ngay trước chuông)
+  else if (!on && t) t.remove();
+  try { window.MUN?.apply?.(); } catch (e) { /* bỏ qua */ }
+}
 // ❄️ tuyết: 1 lớp vẽ (canvas) phủ cả màn hình, không nhận chuột; dừng khi ẩn tab / người dùng chọn "giảm chuyển động"
 const SNOW = { cv: null, cx: null, raf: 0, F: [], n: 0, t0: 0 };
 const snowN = () => { const v = UIP.snow || "auto"; if (v === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
