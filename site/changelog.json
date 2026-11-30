@@ -9,6 +9,13 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "fix",
+     "a": "mascot",
+     "t": "Cài đặt › Bộ đồ của na: ô xem trước hiện đúng từng bộ (Cổ điển không còn dính nón Noel khi đang mùa Giáng sinh)",
+     "te": "Settings › na's outfit: previews show each outfit as-is (Classic no longer wears the Santa hat in the Christmas season)",
+     "go": "#/settings"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "🎄 Đèn Giáng sinh to và sáng hơn, nhấp nháy rõ (cả trên điện thoại), quả châu có ánh lấp lánh lướt qua",

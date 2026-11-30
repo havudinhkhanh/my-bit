@@ -200,15 +200,15 @@
   let GOLDK = 0;      // mức "mèo vàng" hiện tại (0 = đen, 1 = vàng) – khai báo sớm, dùng trong cvShape
   // 🟡 màu mèo vàng: trộn dần từ đen sang vàng cam (k 0 → 1), đổ bóng nhẹ phía dưới cho có khối
   function goldFill(g, dark, k) { const a = dark ? [6, 7, 8] : [10, 10, 11], b = [226, 160, 74], m = a.map((x, i) => Math.round(x + (b[i] - x) * k)); return `rgb(${m.join(",")})`; }
-  function cvShape(R, sh, alpha, skin, dark, blink) {
+  function cvShape(R, sh, alpha, skin, dark, blink, raw) {      // raw: hình xem trước bộ đồ – vẽ đúng bộ đồ gốc (không tự đội nón Noel, không hoá mèo vàng)
     const g = R.g; if (!sh || alpha <= 0.002) return;
-    if (skin === "classic" && typeof xmasOn === "function" && xmasOn() && (typeof xmd !== "function" || xmd("hat"))) skin = "santa";      // 🎄 mùa Giáng sinh: na đội nón Noel
+    if (!raw && skin === "classic" && typeof xmasOn === "function" && xmasOn() && (typeof xmd !== "function" || xmd("hat"))) skin = "santa";      // 🎄 mùa Giáng sinh: na đội nón Noel
     g.globalAlpha = alpha;
     const body = cvPath(sh, [0, 1]), e = sh.eye, k = sh.eyeK ?? 1;
     // nền tối: viền sáng mảnh 1 điểm ảnh (trước 1,5 điểm ảnh mờ 50% → trông nhoè); nền sáng: không vẽ bóng lệch quanh thân nữa (tạo mép xám đôi) – đã có bóng dưới chân
     if (dark) { g.lineJoin = "round"; g.lineWidth = 2 / R.k; g.strokeStyle = "rgba(255,255,255,.42)"; g.stroke(sh.pe ? cvPath(sh, [0]) : body); }      // viền sáng chỉ quanh thân ngoài – không viền quanh lỗ (khe nhỏ thành vệt sáng loé)
     if (e && dark && k > 0.01 && !sh.pe) { g.globalAlpha = alpha * k; g.fillStyle = "#ECE6D6"; g.beginPath(); g.arc(e[0], e[1], 9, 0, 6.2832); g.fill(); g.globalAlpha = alpha; }
-    const gk = GOLDK; g.fillStyle = gk > 0.01 ? goldFill(g, dark, gk) : dark ? "#060708" : "#0a0a0b"; g.fill(body, "nonzero");
+    const gk = raw ? 0 : GOLDK; g.fillStyle = gk > 0.01 ? goldFill(g, dark, gk) : dark ? "#060708" : "#0a0a0b"; g.fill(body, "nonzero");
     // 😑 chớp mắt: mí đen kéo từ trên xuống che lỗ mắt rồi mở ra (blink 0 → 1 → 0)
     if (e && sh.pe && k > 0.01) cvEyes(g, sh.pe, e, alpha * k, alpha, dark, blink);
     else if (e && blink > 0.02 && k > 0.5) { g.save(); g.beginPath(); g.arc(e[0], e[1], 11.5, 0, 6.2832); g.clip(); g.fillRect(e[0] - 12, e[1] - 12, 24, 24 * blink); g.restore(); }
@@ -258,7 +258,7 @@
       const g = R.g, k = Math.min(h / 275, w / (opt.uw || 380)), dark = document.documentElement.dataset.theme === "dark"; R.k = k / dpr;
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k * (opt.face || 1), 0, 0, k, w * (opt.ax || 0.5) - cx0 * k * (opt.face || 1), h - 3 * dpr);
       g.save(); g.translate(0, 1); g.scale(1, 0.13); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 120); gr.addColorStop(0, `rgba(0,0,0,${dark ? 0.45 : 0.18})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 120, 0, 6.2832); g.fill(); g.restore();
-      cvShape(R, sh, 1, skin, dark, blink); return true; };
+      cvShape(R, sh, 1, skin, dark, blink, true); return true; };
     const go = () => { if (!raf && vis && !dead && !opt.still) raf = requestAnimationFrame(tick); };
     function tick(t) {
       raf = 0; if (!vis || dead) return; const dt = Math.min(0.1, (t - (last || t)) / 1000); last = t;
