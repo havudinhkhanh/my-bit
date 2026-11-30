@@ -2,6 +2,25 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.01",
+   "t": "Lệnh vừa đóng trong tầm tay",
+   "te": "Closed trades at hand",
+   "s": "Vuốt từ mép trái để xem nhanh các lệnh vừa đóng.",
+   "se": "Swipe in from the left to see recently closed trades.",
+   "it": [
+    {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "t": "⏪ Vuốt từ mép trái: danh sách lệnh vừa đóng",
+     "te": "⏪ Swipe from the left edge: recently closed trades",
+     "d": "Cùng kiểu bảng thông báo, trượt từ trái vào: mọi lệnh vừa đóng (tiền thật · demo · sàn thử, bot & lệnh tay) gom theo ngày, lời/lỗ sau phí, lý do đóng, giá vào → ra, giữ bao lâu; lọc theo sàn / lệnh tay / lời / lỗ; bấm 1 lệnh để xem chi tiết. Đặt ngón tay cách mép trái một chút rồi vuốt vào (sát mép vẫn là quay lại trang trước). Máy tính: phím L.",
+     "de": "Same style as notifications, sliding in from the left: every recently closed trade (live · demo · paper, bot & manual) grouped by day with net P/L, exit reason, entry → exit and hold time; filter by account / manual / wins / losses; tap one for details. Start the swipe a finger's width in from the left edge (the very edge still goes back). Desktop: press L.",
+     "go": "#/bot/days"
+    }
+   ]
+  },
+  {
    "v": "2026.11.30",
    "t": "Đèn Noel chạy lần lượt",
    "te": "Chasing Christmas lights",

@@ -8705,19 +8705,19 @@ async function ntPeek(n, touch = false) {
 function bellClose() { const b = $("#bellBox"); if (!b || b.classList.contains("out")) return; b.classList.add("out"); document.body.classList.remove("nt-on"); setTimeout(() => b.remove(), b.classList.contains("side") ? 260 : 220); }
 // ↔ ngăn kéo bên phải (chuông / tài khoản mở từ đầu trang trên điện thoại): kéo sang PHẢI để đóng, bảng đi theo ngón tay
 //    skip(target) = true → chỗ đó không bắt kéo (vd. danh sách thông báo đang dùng vuốt ngang để đổi mục)
-function sideDrag(sh, bg, close, skip) {
+function sideDrag(sh, bg, close, skip, dir = 1) {
   if (!sh) return; let D = null;
   sh.addEventListener("touchstart", (e) => { D = null; if (e.touches.length !== 1 || (skip && skip(e.target))) return; D = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, t0: Date.now(), dx: 0, on: false }; }, { passive: true });
   sh.addEventListener("touchmove", (e) => {
     if (!D) return; const dx = e.touches[0].clientX - D.x0, dy = e.touches[0].clientY - D.y0;
-    if (!D.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { D = null; return; } if (dx < 8) return; D.on = true; sh.style.transition = "none"; if (bg) bg.style.transition = "none"; }
-    if (e.cancelable) e.preventDefault(); D.dx = Math.max(0, dx); const W = sh.offsetWidth + 12;
-    sh.style.transform = `translateX(${D.dx}px)`; if (bg) bg.style.opacity = String(Math.max(0, 1 - D.dx / W));
+    if (!D.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { D = null; return; } if (dx * dir < 8) return; D.on = true; sh.style.transition = "none"; if (bg) bg.style.transition = "none"; }
+    if (e.cancelable) e.preventDefault(); D.dx = Math.max(0, dx * dir); const W = sh.offsetWidth + 12;
+    sh.style.transform = `translateX(${D.dx * dir}px)`; if (bg) bg.style.opacity = String(Math.max(0, 1 - D.dx / W));
   }, { passive: false });
   sh.addEventListener("touchend", () => {
     if (!D) return; const d = D; D = null; if (!d.on) return; const W = sh.offsetWidth, v = d.dx / Math.max(1, Date.now() - d.t0);
     sh.style.transition = "transform .26s cubic-bezier(.32,.72,0,1)"; if (bg) bg.style.transition = "opacity .26s";
-    if (d.dx > W * 0.3 || (v > 0.45 && d.dx > 30)) { sh.style.transform = "translateX(calc(100% + 12px))"; if (bg) bg.style.opacity = "0"; setTimeout(close, 200); }
+    if (d.dx > W * 0.3 || (v > 0.45 && d.dx > 30)) { sh.style.transform = dir > 0 ? "translateX(calc(100% + 12px))" : "translateX(calc(-100% - 12px))"; if (bg) bg.style.opacity = "0"; setTimeout(close, 200); }
     else { sh.style.transform = ""; if (bg) bg.style.opacity = ""; }
   }, { passive: true });
 }
@@ -8780,6 +8780,97 @@ async function bellOpen(o = {}) {
   const j = await api("notifications?limit=60").catch(() => ({ items: [] }));
   items = j?.items || []; if (box.isConnected) draw();
 }
+// ---------------------------------------------------------------- ⏪ LỆNH VỪA ĐÓNG – ngăn kéo bên TRÁI, cùng kiểu bảng thông báo (điện thoại: vuốt vào từ mép trái; máy tính: phím L)
+//   mọi sàn (tiền thật · demo · sàn thử, bot & lệnh tay) gộp 1 danh sách, mới nhất trước, gom theo ngày; lọc theo sàn / lời / lỗ; bấm 1 lệnh → trang chi tiết lệnh
+const CL_ST = { hook: ["Bot sốc giá", "Shock bot"], sec: ["Bot sốc giá", "Shock bot"], pump: ["Short coin vừa bơm", "Short fresh pumps"], list: ["Short coin mới niêm yết", "Short new listings"], man: ["Lệnh tay", "Manual"] };
+const CL_ACC = { live: ["real", "Tiền thật", "Live"], demo: ["demo", "Demo", "Demo"], paper: ["paper", "Sàn thử", "Paper"] };
+function clRow(r) {
+  const sym = String(r.k || "").split(":")[0], acc = CL_ACC[r.env] || CL_ACC.paper, t = jT(r.t2), pct = r.bps / 100, why = (typeof JWHY !== "undefined" && JWHY[r.why]) || r.why || "";
+  const ic = r.strat === "man" ? EIC.hand : r.env === "paper" ? EIC.paper : r.env === "live" ? EIC.live : EIC.bot, st = CL_ST[r.strat] || CL_ST[String(r.strat).replace(/^q:/, "")];
+  return `<div class="nt-i rd nt-${acc[0]} cl-i${r.pnl >= 0 ? " cl-w" : " cl-l"}"><a class="nt-a" href="#/t/${r.env}/${enc(sym)}/${t}"><span class="nt-ic" aria-hidden="true">${ic}</span>
+    <span class="nt-b"><span class="nt-h1"><b>${esc(sym)} <span class="${r.side > 0 ? "up" : "down"}">${r.side > 0 ? "Long" : "Short"}</span></b></span>
+      <span class="nt-pl ${r.pnl >= 0 ? "up" : "down"}"><b>${r.pnl >= 0 ? "+" : "−"}$${nf(Math.abs(r.pnl), Math.abs(r.pnl) < 1 ? 3 : 2)}</b><small>${pct >= 0 ? "+" : "−"}${nf(Math.abs(pct), 2)}%</small></span>
+      <span class="nt-t">${why ? `${esc(why)} · ` : ""}${bi("vào", "in")} ${px(r.e)} → ${bi("ra", "out")} ${px(r.x)} · ${bi("giữ", "held")} ${jHold(r.hold)}</span>
+      <small class="nt-m"><span class="nt-acc a-${acc[0]}">${bi(acc[1], acc[2])}</span>${st ? `<span>${bi(st[0], st[1])}</span>` : ""}<span class="nt-ago">${new Date(t).toLocaleTimeString(NLOC, { hour: "2-digit", minute: "2-digit" })}${Date.now() - t < 864e5 ? ` · ${agoShort(new Date(t).toISOString())}` : ""}</span></small></span></a></div>`;
+}
+function clClose() { const b = $("#clBox"); if (!b || b.classList.contains("out")) return; b.classList.add("out"); document.body.classList.remove("nt-on"); setTimeout(() => b.remove(), 260); }
+// o.drag: đang kéo từ mép trái → bảng đi theo ngón tay (clDrag), chưa chạy hiệu ứng mở
+function clOpen(o = {}) {
+  if ($("#clBox")) { if (!o.drag) clClose(); return $("#clBox"); }
+  bellClose();
+  const box = document.createElement("div"); box.id = "clBox"; box.className = "ntp lft" + (o.drag ? " drag" : "");
+  box.innerHTML = `<div class="ntp-bg" data-x></div><div class="ntp-in" role="dialog" aria-label="${bi("Lệnh vừa đóng", "Recently closed trades")}">
+    <div class="ntp-h"><b>${bi("Lệnh vừa đóng", "Just closed")}</b><span class="ntp-n"></span><span class="ntp-ic gbar">
+      <a class="gib" href="#/bot/days" title="${bi("Kết quả & sổ lệnh đầy đủ", "Full results & trade log")}" aria-label="${bi("Sổ lệnh", "Trade log")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></a>
+      <button type="button" class="gib ntp-x" data-x aria-label="${bi("Đóng", "Close")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
+    <div class="clz-sum"></div><div class="nt-cs"></div><div class="ntp-l">${skRows(5, 1)}</div></div>`;
+  document.body.appendChild(box); document.body.classList.add("nt-on"); wheelChain(box);
+  sideDrag(box.querySelector(".ntp-in"), box.querySelector(".ntp-bg"), clClose, (t) => !!t.closest("button, a, .nt-cs"), -1);      // kéo sang TRÁI = đóng
+  $$("[data-x]", box).forEach((x) => (x.onclick = clClose)); box.querySelector('a[href="#/bot/days"]').addEventListener("click", clClose);
+  const esc_ = (e) => { if (e.key === "Escape") { clClose(); document.removeEventListener("keydown", esc_); } }; document.addEventListener("keydown", esc_);
+  addEventListener("hashchange", clClose, { once: true });
+  let A = [], f = lsGet("clf", "all");
+  const FL = { all: () => true, live: (r) => r.env === "live", demo: (r) => r.env === "demo", paper: (r) => r.env === "paper", man: (r) => r.strat === "man", win: (r) => r.pnl > 0, loss: (r) => r.pnl <= 0 };
+  const draw = () => {
+    if (!box.isConnected) return; if (!FL[f]) f = "all";
+    const C = [["all", bi("Tất cả", "All")], ["live", bi("Tiền thật", "Live")], ["demo", "Demo"], ["paper", bi("Sàn thử", "Paper")], ["man", bi("Lệnh tay", "Manual")], ["win", bi("Lời", "Wins")], ["loss", bi("Lỗ", "Losses")]]
+      .map(([k, t]) => [k, t, A.filter(FL[k]).length]).filter(([k, , n]) => k === "all" || k === f || n);
+    box.querySelector(".nt-cs").innerHTML = C.map(([k, t, n]) => `<button type="button" class="nt-c ${k === f ? "on" : ""}" data-nf="${k}">${esc(t)}${n ? ` <i>${n}</i>` : ""}</button>`).join("");
+    const L = A.filter(FL[f]), TD = vnDayOf(new Date().toISOString().slice(0, 19)), td = L.filter((r) => r.d === TD), sum = td.reduce((a, r) => a + r.pnl, 0), w = td.filter((r) => r.pnl > 0).length;
+    box.querySelector(".ntp-n").textContent = A.length ? bi(`${L.length} lệnh`, `${L.length} trades`) : "";
+    box.querySelector(".clz-sum").innerHTML = td.length ? `<span>${bi("Hôm nay", "Today")} <b class="${cls(sum)}">${sum >= 0 ? "+" : "−"}$${nf(Math.abs(sum), 2)}</b> · ${td.length} ${bi("lệnh", "trades")} · ${bi("thắng", "won")} ${w}/${td.length}</span>` : `<span class="faint">${bi("Hôm nay chưa đóng lệnh nào", "No trades closed today")}</span>`;
+    const by = []; for (const r of L) { const d = ntfDay(new Date(jT(r.t2)).toISOString()); if (!by.length || by[by.length - 1][0] !== d) by.push([d, []]); by[by.length - 1][1].push(r); }
+    box.querySelector(".ntp-l").innerHTML = !L.length ? `<p class="nt-empty">${A.length ? bi("Không có lệnh nào trong mục này.", "No trades in this filter.") : bi("Chưa có lệnh nào đóng. Lệnh bot / lệnh tay vừa đóng sẽ hiện ở đây.", "No closed trades yet.")}</p>`
+      : by.map(([d, X]) => `<h4 class="nt-d"><span>${esc(d)}</span><em class="${cls(X.reduce((a, r) => a + r.pnl, 0))}">${(() => { const v = X.reduce((a, r) => a + r.pnl, 0); return `${v >= 0 ? "+" : "−"}$${nf(Math.abs(v), 2)}`; })()}</em></h4>${X.map(clRow).join("")}`).join("");
+    $$("[data-nf]", box).forEach((b) => (b.onclick = () => { f = b.dataset.nf; lsSet("clf", f); draw(); }));
+    $$(".cl-i .nt-a", box).forEach((a) => a.addEventListener("click", clClose));
+  };
+  ntTabSwipe(box.querySelector(".ntp-in"), () => box.querySelector(".ntp-l"), (k) => { f = k; lsSet("clf", f); draw(); });
+  (async () => {
+    try {
+      await lazyJs("app-bot.js");
+      const [rs, rl] = await Promise.all([Store.get("scalpstate"), Store.get("scalpledger").catch(() => ({ data: null }))]);
+      A = jRows(rl?.data || null, rs?.data || {}).slice(0, 120);
+    } catch (e) { A = []; }
+    draw();
+  })();
+  return box;
+}
+// 👉 vuốt từ mép TRÁI vào (điện thoại / máy tính bảng): bảng "Lệnh vừa đóng" đi theo ngón tay, thả quá 1/4 hoặc vuốt nhanh thì mở hẳn.
+//    Sát mép (≤ 16px trên iPhone, ≤ 24px khi còn trang trước để lùi) vẫn là cử chỉ quay lại trang trước – bắt đầu hơi vào trong một chút là kéo bảng này.
+(function clSwipe() {
+  const mq = matchMedia("(max-width:1179px)");
+  const ok = () => multiUser() && !!ME && (typeof can !== "function" || can("bot"));
+  const busy = () => document.body.classList.contains("pn-sheet") || document.body.classList.contains("nt-on") || document.body.classList.contains("cmdk-on") || document.documentElement.classList.contains("lb-lock") || $("#iosSheet") || $("#iosMenu") || ($("#msheet") && !$("#msheet").hidden);
+  const hScr = (t) => { for (let n = t; n && n !== document.body; n = n.parentElement) { if (n.matches?.(".occ-c,.occ-rsi,.tv-lightweight-charts,canvas,input,textarea,select,[data-noswipe],#mun")) return true; if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+  let st = null;
+  addEventListener("touchstart", (e) => {
+    st = null; if (!mq.matches || e.touches.length !== 1 || !ok() || busy()) return;
+    const x = e.touches[0].clientX, y = e.touches[0].clientY, lo = NATIVE_SWIPE ? 16 : navI() > 1 ? 25 : 0;
+    if (x < lo || x > 56 || hScr(e.target)) return;
+    st = { x, y, t: Date.now(), lock: false, off: 0, W: 0 };
+  }, { passive: true, capture: true });
+  addEventListener("touchmove", (e) => {
+    if (!st) return; const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+    if (!st.lock) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) { st = null; return; }
+      if (dx < 8) { if (dx < -8) st = null; return; }
+      const b = clOpen({ drag: true }); st.lock = true; st.in = b.querySelector(".ntp-in"); st.bg = b.querySelector(".ntp-bg"); st.W = st.in.offsetWidth + 12; st.x0 = e.touches[0].clientX;
+      st.in.style.transition = "none"; st.bg.style.transition = "none";
+    }
+    e.stopPropagation(); if (e.cancelable) e.preventDefault();
+    st.off = Math.max(0, Math.min(st.W, e.touches[0].clientX - st.x0)); const p = st.off / st.W;
+    st.in.style.transform = `translateX(${st.off - st.W}px)`; st.bg.style.opacity = String(p);
+  }, { passive: false, capture: true });
+  const end = (e) => {
+    if (!st) return; const s = st; st = null; if (!s.lock) return; e?.stopPropagation?.();
+    const v = s.off / Math.max(1, Date.now() - s.t), open = s.off / s.W > 0.25 || v > 0.35;
+    s.in.style.transition = "transform .3s cubic-bezier(.32,.72,0,1)"; s.bg.style.transition = "opacity .3s";
+    if (open) { s.in.style.transform = ""; s.bg.style.opacity = ""; navigator.vibrate?.(6); setTimeout(() => { s.in.style.transition = ""; s.bg.style.transition = ""; $("#clBox")?.classList.remove("drag"); }, 320); }
+    else { s.in.style.transform = `translateX(${-s.W}px)`; s.bg.style.opacity = "0"; setTimeout(() => { $("#clBox")?.remove(); document.body.classList.remove("nt-on"); }, 300); }
+  };
+  addEventListener("touchend", end, { capture: true }); addEventListener("touchcancel", end, { capture: true });
+})();
 async function viewNotifications() {
   if (!multiUser()) { app().innerHTML = NLEGACY; return; }
   let items = [], more = true, f = lsGet("ntf_f", "all");
@@ -10280,6 +10371,7 @@ const KS = [
     { k: ["r"], t: ["Tải lại dữ liệu trang này (không tải lại cả web)", "Reload this page's data (not the whole site)"], run: ksReload, sel: "[data-ksr]" },
     { k: ["t"], t: ["Đổi giao diện: Sáng → Tối → Theo hệ thống", "Cycle theme: Light → Dark → System"], run: ksTheme, sel: "#theme" },
     { k: ["Shift+L"], t: ["Đổi ngôn ngữ", "Switch language"], run: () => { const i = LANGS.findIndex((l) => l[0] === I18N.lang); langSet(LANGS[(i + 1) % LANGS.length][0]); }, sel: "#lang" },
+    { k: ["l"], t: ["Mở / đóng danh sách lệnh vừa đóng", "Open / close recently closed trades"], run: () => { if (!multiUser() || !ME || (typeof can === "function" && !can("bot"))) return false; clOpen(); return true; } },
     { k: ["n"], t: ["Mở / đóng thông báo", "Open / close notifications"], run: () => { if (!$("#bell")) return false; bellOpen(); return true; }, sel: "#bell" },
     { k: ["p"], t: ["Mở / đóng bảng phụ (tóm tắt, đi tới, của tôi, tính lệnh)", "Open / close the side panel"], run: () => ksClick("#pnFab"), sel: "#pnFab, #pnHide" },
     { k: ["["], t: ["Ghim / tự thu gọn thanh bên (máy tính)", "Pin / auto-hide the sidebar (desktop)"], sel: "#railPin" },
