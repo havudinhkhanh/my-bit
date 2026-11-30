@@ -2454,7 +2454,7 @@ body.cmdk-on{overflow:hidden}
 .nt-rd:hover{border-color:var(--up)}
 .nt-empty{color:var(--ink-3);font-size:.84375rem;padding:18px 10px;text-align:center}
 
-.nt-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.nt-page{padding-top:10px}.nt-page .nt-cs{padding-left:0;padding-right:0}.nt-page .ntp-l{padding:0}.nt-page .nt-t{-webkit-line-clamp:unset;display:block}
+.nt-page{padding-top:10px}.nt-page .nt-cs{padding-left:0;padding-right:0}.nt-page .ntp-l{padding:0}.nt-page .nt-t{-webkit-line-clamp:unset;display:block}
 /* điện thoại / máy tính bảng dọc: bảng trượt từ dưới lên, chiều cao theo phần màn hình ĐANG thấy */
 @media (max-width:979px){
   .ntp-bg{background:rgba(0,0,0,.4);animation:ntFade .2s ease}
@@ -2466,7 +2466,6 @@ body.cmdk-on{overflow:hidden}
   body.nt-on{overflow:hidden}
 }
 @keyframes ntUp{from{transform:translateY(100%)}to{transform:none}}@keyframes ntFade{from{opacity:0}to{opacity:1}}
-@media (max-width:979px){.nt-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px}.nt-bar .btn{font-size:.75rem;padding:7px 8px;justify-content:center;text-align:center}.nt-bar .btn:last-child{grid-column:1/-1}}
 
 /* ================= 👤 TRANG TÀI KHOẢN – cùng giao diện MyBit & VN-Stock ================= */
 .acp{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px;font-size:.9375rem}
@@ -5625,7 +5624,6 @@ pre.cmdl{background:var(--sunk);padding:8px 10px;border-radius:6px;font-size:.78
 /* nút đánh dấu: chưa đọc → "✓" ; đã đọc → chấm rỗng (đánh dấu chưa đọc) */
 .nt-i.new .nt-rd{border-color:color-mix(in srgb,var(--nt-un) 35%,var(--bd));color:var(--nt-un)}
 /* trang Thông báo trên điện thoại: 3 nút đầu trang không tràn ra ngoài màn hình */
-@media (max-width:700px){.nt-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}.nt-bar .btn{min-width:0;white-space:normal;justify-content:center;text-align:center;font-size:.8125rem;padding:9px 8px;line-height:1.25}.nt-bar .btn:last-child{grid-column:1/-1}}
 /* v4 · các ô số còn sót (Bot tự động vs can thiệp tay, Cơ hội, Kế hoạch lệnh, Sàn thử, Đội bot, phương pháp, Phái sinh…) → cùng kiểu ô nổi */
 :is(.iv-k,.opp-sum .os-g>div,.tk-b,.pvs>div,.lm-st,.bexp>div,.fbt):not(#_k){--kt-base:var(--kt-in);--kt-tint:linear-gradient(transparent,transparent);position:relative;
   background:var(--kt-tint),var(--kt-hl),var(--kt-base)!important;box-shadow:var(--kt-sh-in)!important;border:0!important;border-radius:var(--r-in,8px)!important}
@@ -7388,7 +7386,7 @@ select[aria-expanded="true"]{outline:2px solid color-mix(in srgb,var(--brand) 50
 .dt-menu .dt-in .dt-nv[disabled]{opacity:.35;cursor:default}
 .dt-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .dt-g i{font-style:normal;text-align:center;font-size:.6875rem;font-weight:650;color:var(--ink-3);padding:2px 0 4px}
-.dt-menu .dt-in .dt-d{display:grid!important;place-items:center;height:34px;min-height:0!important;padding:0!important;border:0;border-radius:9px!important;background:transparent!important;color:var(--ink)!important;font:500 .8125rem/1 inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.dt-menu .dt-in .dt-d{display:grid!important;place-items:center;height:34px;min-height:0!important;padding:0!important;border:0;border-radius:9px!important;background:transparent!important;color:var(--ink)!important;font-family:inherit;font-weight:500;font-size:.8125rem;line-height:1;font-variant-numeric:tabular-nums;cursor:pointer}
 .dt-menu .dt-in .dt-d:hover{background:var(--fill)!important}
 .dt-menu .dt-in .dt-d.o{color:var(--ink-3)!important;opacity:.55}
 .dt-menu .dt-in .dt-d.t{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--brand) 60%,transparent)}
@@ -8202,7 +8200,7 @@ body.pn-sheet .pn-coll{visibility:hidden}      /* tấm trượt (điện thoạ
 @media (min-width:980px){.topnav .crumb-t .cr-b{cursor:default;display:inline-flex;align-items:center}.topnav .crumb-t .cr-b:hover{background:transparent}}
 /* nút trong cột "Xem lại" / "Thao tác": có CHỮ (không chỉ biểu tượng), phẳng – không bóng, không gradient (Jason 30/11) */
 .lvt-cs{gap:6px}
-.lvt-cs .lvt-c:not(#_l){width:auto;height:28px;padding:0 10px;gap:5px;display:inline-flex;align-items:center;border:0;border-radius:8px;background:var(--btn-f,var(--sunk));color:var(--ink-2);font:600 .75rem/1 inherit;white-space:nowrap;box-shadow:none;background-image:none}
+.lvt-cs .lvt-c:not(#_l){width:auto;height:28px;padding:0 10px;gap:5px;display:inline-flex;align-items:center;border:0;border-radius:8px;background:var(--btn-f,var(--sunk));color:var(--ink-2);font-family:inherit;font-weight:600;font-size:.75rem;line-height:1;white-space:nowrap;box-shadow:none;background-image:none}
 .lvt-cs .lvt-c:not(#_l):hover{background:var(--btn-fh,var(--sunk-2));color:var(--ink)}
 .lvt-cs .lvt-c svg{width:12px;height:12px;flex:none}
 .lvt-cs .lvt-p:not(#_l){color:var(--brand)}
@@ -8232,7 +8230,7 @@ body.pn-sheet .pn-coll{visibility:hidden}      /* tấm trượt (điện thoạ
   html.has-topnav .sc-tbar>.sc-tabs:not(#_t){flex:0 1 auto}
 }
 /* tổng lời/lỗ tạm tính ở cuối hàng "ĐANG MỞ n" */
-.sc-osh .sc-osum{order:2;margin-left:4px;text-transform:none;letter-spacing:0;font:500 .75rem/1.2 inherit;color:var(--ink-3);white-space:nowrap}
+.sc-osh .sc-osum{order:2;margin-left:4px;text-transform:none;letter-spacing:0;font-family:inherit;font-weight:500;font-size:.75rem;line-height:1.2;color:var(--ink-3);white-space:nowrap}
 .sc-osh::after{order:1}
 .sc-osh .sc-osum b{font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .sc-osh .sc-osum b.up{color:var(--up)}.sc-osh .sc-osum b.down{color:var(--down)}
@@ -8259,3 +8257,37 @@ body.pn-sheet .pn-coll{visibility:hidden}      /* tấm trượt (điện thoạ
 .nt-i.rd:not(#_n) .nt-t{color:var(--ink-2)!important}
 .nt-i.rd:not(#_n) .nt-ic{opacity:1;filter:none}
 .nt-i.rd:not(#_n) .nt-pl{opacity:1}
+/* 🎛 thẻ lệnh – 1 hàng nút: [Biểu đồ][Clip] ···· [thao tác]; máy tính mặc định chỉ biểu tượng (html.oc-ic), nút Đóng luôn có chữ (Jason 30/11) */
+.sc-oc .sc-mxr{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;row-gap:6px}
+.sc-oc .sc-mxr>.oc-sp{flex:1 1 0;min-width:0}
+.sc-oc .sc-mxr.oc-acts{justify-content:flex-start}
+.sc-oc .sc-mxr>button,.sc-oc .sc-mxr>.oc-ab{box-shadow:none!important;background-image:none}
+html.oc-ic .sc-oc .sc-mxr{flex-wrap:nowrap}
+html.oc-ic .sc-oc .sc-mxr>button:not([data-mclose]):not(.sc-mcm):not([hidden]):not(#_i),html.oc-ic .sc-oc .sc-mxr>.oc-ab:not(#_i){font-size:0!important;gap:0!important;width:30px;min-width:30px;height:28px;padding:0!important;display:inline-grid!important;place-items:center;border-radius:9px!important;flex:none}
+html.oc-ic .sc-oc .sc-mxr>button:not([data-mclose]):not(.sc-mcm) svg,html.oc-ic .sc-oc .sc-mxr>.oc-ab svg{width:15px!important;height:15px!important;margin:0!important}
+html.oc-ic .sc-oc .sc-mxr>button.sc-keep.on:not(#_i){width:auto;padding:0 8px!important}
+.oc-tip{position:fixed;z-index:80;transform:translate(-50%,-100%);padding:4px 8px;border-radius:7px;background:var(--ink);color:var(--surface);font-size:.6875rem;font-weight:600;white-space:nowrap;pointer-events:none}
+.oc-tip[hidden]{display:none}
+.oc-icm button{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+/* 🔔 trang Thông báo: thao tác gọn trên cùng hàng lọc (máy tính); điện thoại = thanh nổi ở đáy, ngón cái với tới (Jason 30/11) */
+.nt-top{display:flex;align-items:center;gap:10px;min-width:0}
+.nt-top>.nt-cs{flex:1 1 auto;min-width:0}
+.nt-bar:not(#_n){display:inline-flex;flex:none;flex-wrap:nowrap;gap:4px;margin:0}
+.nt-tb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:9px;background:var(--btn-f,var(--sunk));color:var(--ink-2);font-family:inherit;font-weight:600;font-size:.75rem;line-height:1;white-space:nowrap;cursor:pointer;text-decoration:none;box-shadow:none}
+.nt-tb:hover{background:var(--btn-fh,var(--sunk-2));color:var(--ink)}
+.nt-tb:disabled{opacity:.45;cursor:default}
+.nt-tb svg{width:14px;height:14px;flex:none}
+@media (max-width:760px){
+  .nt-bar:not(#_n){position:fixed;z-index:29;left:0;right:0;width:max-content;max-width:calc(100% - 24px);margin:0 auto;bottom:calc(var(--tb-h,64px) + 12px + var(--tb-b,0px));translate:0 var(--vvd,0px);padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--bd);box-shadow:0 6px 20px -8px rgba(15,23,42,.28)}
+  .nt-tb{height:34px;padding:0 12px}
+  .nt-page{padding-bottom:64px}
+}
+/* điện thoại: hàng nút thẻ lệnh = thanh công cụ chia đều (biểu tượng trên, chữ nhỏ dưới) – luôn 1 hàng, ngón cái bấm dễ */
+.sc-oc .sc-mxr>[hidden]{display:none!important}
+@media (max-width:760px){
+  html:not(.oc-ic) .sc-oc .sc-mxr:not(#_m){display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+  html:not(.oc-ic) .sc-oc .sc-mxr>.oc-sp{display:none}
+  html:not(.oc-ic) .sc-oc .sc-mxr>button:not([hidden]):not(#_m),html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab:not(#_m){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:46px;padding:4px 2px!important;border-radius:11px!important;font-size:.625rem!important;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.oc-ic) .sc-oc .sc-mxr>button svg,html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab svg{width:16px!important;height:16px!important;margin:0!important}
+  .sc-ext{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.sc-ext::-webkit-scrollbar{display:none}.sc-ext>*{flex:none}
+}

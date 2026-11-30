@@ -9,6 +9,23 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "hi": 1,
+     "t": "Thẻ lệnh: nút gọn 1 hàng, máy tính chỉ biểu tượng, điện thoại thanh công cụ chia đều",
+     "te": "Trade cards: one tidy button row – icons on desktop, an even toolbar on phones",
+     "d": "Máy tính: [Biểu đồ][Clip] ···· [Vào thêm][Gia hạn][Đóng lệnh] trên 1 hàng, chỉ biểu tượng (rê chuột hiện tên), nút Đóng luôn có chữ. Điện thoại: thanh công cụ chia đều, biểu tượng trên – chữ nhỏ dưới, luôn 1 hàng, ngón cái bấm dễ. Chuột phải (hoặc giữ lâu trên điện thoại) vào nút bất kỳ để chọn Chỉ biểu tượng / Hiện chữ / Theo thiết bị.",
+     "de": "Desktop: [Chart][Clip] ···· [Add][Extend][Close] in one row, icons only (hover for names), Close always labelled. Phone: an even toolbar, icon above a small label, always one row and thumb-friendly. Right-click (or long-press on phone) any button to choose Icons only / Show labels / By device."
+    },
+    {
+     "c": "imp",
+     "a": "notif",
+     "t": "Trang Thông báo: thao tác gọn, điện thoại đưa xuống đáy",
+     "te": "Notifications page: compact actions, at the bottom on phones",
+     "d": "3 nút to (Đánh dấu đã đọc, Xoá đã đọc, Cài đặt) thành 3 nút nhỏ cùng hàng lọc trên máy tính; trên điện thoại là thanh nổi ở đáy màn hình – ngón cái với tới.",
+     "de": "The 3 big buttons became small ones beside the filters on desktop; on phones a floating bar at the bottom – within thumb reach."
+    },
+    {
      "c": "perf",
      "a": "perf",
      "t": "Nhẹ hơn & mượt hơn: bỏ giao diện cũ không dùng, chuyển động chạy bằng GPU",

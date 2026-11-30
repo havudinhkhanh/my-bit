@@ -3384,12 +3384,37 @@ function manPendOf(sym) {
 function ocInfo0(card, n) { const g = (sel, a) => card.querySelector(sel)?.dataset?.[a];
   return { e: n(g("[data-lpnl]", "e")), sl: n(g("[data-lpnl]", "sl")) || n(g("[data-lsd]", "sl")), tp: n(g("[data-lpnl]", "tp")), q: n(g("[data-lpnl]", "q")), f0: +g("[data-lpnl]", "f0") || 0, fr: +g("[data-lpnl]", "fr") || 0.05,
     fund: +g("[data-lpnl]", "fund") || 0, liq: n(g("[data-lpnl]", "liq")), side: +g("[data-lpnl]", "sd") > 0 ? 1 : -1, end: null }; }
+// 🎛 nút trên thẻ lệnh: máy tính mặc định CHỈ BIỂU TƯỢNG (rê chuột hiện tên), điện thoại hiện chữ; nút Đóng luôn có chữ.
+//    Chuột phải (giữ lâu trên điện thoại) vào nút bất kỳ → chọn "Chỉ biểu tượng" / "Hiện chữ" / "Theo thiết bị" – nhớ trên máy này (Jason 30/11)
+function ocIcApply() { let v = null; try { v = lsGet("ocic", null); } catch (e) { /* bỏ qua */ } const on = v == null ? matchMedia("(hover:hover) and (pointer:fine)").matches : !!v; document.documentElement.classList.toggle("oc-ic", on); }
+ocIcApply();
+const OC_BTN = ".sc-oc .sc-mxr > button, .sc-oc .sc-mxr > .oc-ab";
+function ocIcMenu(b, x, y) {
+  if ($("#iosMenu")) iosMenuClose(); const v = lsGet("ocic", null), vw = document.documentElement.clientWidth, W = 240, left = Math.max(8, Math.min(vw - W - 8, x - W / 2)), up = y > innerHeight / 2;
+  const it = (k, t, d) => `<button type="button" role="menuitemradio" aria-checked="${v === k}" data-ocic="${k === null ? "" : k}"><span>${t}</span><small class="faint">${d}</small>${v === k ? " ✓" : ""}</button>`;
+  const m = document.createElement("div"); m.id = "iosMenu"; m.className = "ios-menu";
+  m.innerHTML = `<div class="ios-menu-bg" data-x></div><div class="ios-menu-in oc-icm" role="menu" aria-label="Nút trên thẻ lệnh" style="left:${left}px;width:${W}px;${up ? `bottom:${Math.round(innerHeight - y + 8)}px` : `top:${Math.round(y + 8)}px`}"><div class="ios-menu-h">Nút trên thẻ lệnh</div>${it(true, "Chỉ biểu tượng", "gọn 1 hàng · rê chuột xem tên")}${it(false, "Hiện chữ", "rõ ràng, có thể xuống dòng")}${it(null, "Theo thiết bị", "máy tính biểu tượng · điện thoại chữ")}</div>`;
+  document.body.appendChild(m); m.querySelector("[data-x]").onclick = iosMenuClose;
+  m.querySelectorAll("[data-ocic]").forEach((o) => (o.onclick = () => { const k = o.dataset.ocic; lsSet("ocic", k === "" ? null : k === "true"); ocIcApply(); iosMenuClose(); }));
+}
+document.addEventListener("contextmenu", (e) => { const b = e.target.closest?.(OC_BTN); if (!b) return; e.preventDefault(); ocIcMenu(b, e.clientX, e.clientY); });
+{ let lp = 0, fired = 0; document.addEventListener("touchstart", (e) => { const b = e.target.closest?.(OC_BTN); if (!b) return; clearTimeout(lp); fired = 0; const t = e.touches[0]; lp = setTimeout(() => { fired = Date.now(); navigator.vibrate?.(8); ocIcMenu(b, t.clientX, t.clientY); }, 550); }, { passive: true });
+  ["touchend", "touchmove", "touchcancel"].forEach((k) => document.addEventListener(k, () => clearTimeout(lp), { passive: true }));
+  document.addEventListener("click", (e) => { if (fired && Date.now() - fired < 900 && e.target.closest?.(OC_BTN)) { e.preventDefault(); e.stopPropagation(); fired = 0; } }, true); }      // giữ lâu mở menu → không bấm luôn nút
+// tên nút khi chỉ hiện biểu tượng: ô nhỏ nổi phía trên nút (không thêm thuộc tính vào nút – trang tự vá lại thẻ mỗi nhịp)
+{ let tip = null; const hide = () => { if (tip) tip.hidden = true; };
+  document.addEventListener("mouseover", (e) => { const b = e.target.closest?.(OC_BTN); if (!b || !document.documentElement.classList.contains("oc-ic")) return hide();
+    const t = (b.textContent || "").replace(/\s+/g, " ").trim(); if (!t || b.matches("[data-mclose],.sc-mcm")) return hide();
+    if (!tip) { tip = document.createElement("div"); tip.className = "oc-tip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip); }
+    const r = b.getBoundingClientRect(); tip.textContent = t; tip.hidden = false; tip.style.left = Math.round(r.left + r.width / 2) + "px"; tip.style.top = Math.round(r.top - 6) + "px"; });
+  addEventListener("scroll", hide, { passive: true, capture: true }); }
 function ocDeco(root = document) {
   root.querySelectorAll?.(".sc-oc:not([data-occ])").forEach((c) => {
     c.dataset.occ = 1; if (!c.querySelector(".r1 > span")) return;
     // nút có CHỮ ở hàng thao tác cuối thẻ (Jason 30/11: "nút thì phải là nút, không chỉ biểu tượng") – trước là 2 biểu tượng nhỏ cạnh tên coin
     const acts = `<button type="button" class="oc-ab" data-nd data-occh title="${bi("Mở biểu đồ: xu hướng, khung 1 giây … năm, giá vào / cắt lỗ / chốt lời", "Open chart: trend, 1s … 1y, entry / stop / target")}" aria-label="${bi("Biểu đồ", "Chart")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>${bi("Biểu đồ", "Chart")}</button><button type="button" class="oc-ab oc-clip" data-nd data-occlip title="${bi("Clip xem lại: giá chạy từ lúc chờ khớp tới bây giờ", "Replay clip")}" aria-label="${bi("Clip xem lại", "Replay clip")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>${bi("Clip", "Clip")}</button>`;
-    const mr = c.querySelector(":scope > .sc-mxr"), row = `<div class="oc-acts" data-nd>${acts}</div>`; if (mr) mr.insertAdjacentHTML("beforebegin", row); else c.insertAdjacentHTML("beforeend", row);      // hàng riêng "xem" (biểu đồ, clip) ngay trên hàng thao tác lệnh
+    // 1 hàng duy nhất: [Biểu đồ][Clip] ···· [Vào thêm][Gia hạn][Đóng] – không còn 2–3 hàng nút lên xuống (Jason 30/11)
+    const mr = c.querySelector(":scope > .sc-mxr"); if (mr) mr.insertAdjacentHTML("afterbegin", acts + '<i class="oc-sp" data-nd aria-hidden="true"></i>'); else c.insertAdjacentHTML("beforeend", `<div class="sc-mxr oc-acts" data-nd>${acts}</div>`);
   });
 }
 new MutationObserver((M) => { for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches?.(".sc-oc")) ocDeco(n.parentElement || document); else if (n.querySelector?.(".sc-oc")) ocDeco(n); } }).observe(document.documentElement, { childList: true, subtree: true });
@@ -8408,8 +8433,9 @@ async function viewNotifications() {
   const draw = () => {
     const un = items.filter((n) => !n.read_at).length;
     app().innerHTML = `<div class="ph"><h1>Thông báo</h1><span class="meta">${un ? `${un} chưa đọc` : "đã đọc hết"} · ${items.length}${more ? "+" : ""} thông báo gần nhất</span></div>
-      <div class="nt-bar"><button class="btn" id="nAll">✓ Đánh dấu tất cả đã đọc</button><button class="btn" id="nDel">🗑 Xoá thông báo đã đọc</button><a class="btn" href="#/settings">⚙️ Cài đặt nhận thông báo</a></div>
-      <section class="panel nt-page"><div class="nt-cs">${ntfChips(items, f)}</div><div class="ntp-l">${ntfList(items, f)}</div>
+      <section class="panel nt-page"><div class="nt-top"><div class="nt-cs">${ntfChips(items, f)}</div>
+        <div class="nt-bar" role="toolbar" aria-label="Thao tác thông báo"><button type="button" class="nt-tb" id="nAll" title="Đánh dấu tất cả đã đọc"${un ? "" : " disabled"}>✓ <span>Đã đọc hết</span></button><button type="button" class="nt-tb" id="nDel" title="Xoá các thông báo đã đọc">🗑 <span>Xoá đã đọc</span></button><a class="nt-tb" href="#/settings" title="Cài đặt nhận thông báo">⚙️ <span>Cài đặt</span></a></div></div>
+        <div class="ntp-l">${ntfList(items, f)}</div>
       ${more ? '<button class="btn" id="nMore" style="margin-top:10px">Xem thêm</button>' : ""}</section>`;
     bindNtf(app(), items, draw);
     $$("[data-nf]", app()).forEach((b) => (b.onclick = () => { f = b.dataset.nf; lsSet("ntf_f", f); draw(); }));

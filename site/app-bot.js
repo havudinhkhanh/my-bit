@@ -819,7 +819,7 @@ async function viewScalp() { const H0 = location.hash;
   // ✋ nút ĐÓNG TAY trên mỗi lệnh đang mở / đang chờ (gửi yêu cầu qua thiết lập, máy chủ xử lý ≤ 30 giây)
   // MXE[key] = số liệu để ƯỚC TÍNH lời/lỗ ròng nếu đóng ngay: e giá vào, q khối lượng, sd 1/−1, f0 phí đã trả, fr % phí taker lúc đóng, fund funding đã nhận(+)/trả(−) (null = chưa biết), pk mã giá sống, m giá dự phòng, sl % trượt giá ước tính
   const MXE = (window.__MXE = {});
-  const mxRow = (key, name, real, est) => { const b = window.__mClosing?.[key]; if (est) MXE[key] = est; return `<div class="sc-mxr"><button type="button" class="sc-mx${real ? " real" : ""}${b ? " busy" : ""}" data-mclose="${esc(key)}" data-mname="${esc(name)}" data-mreal="${real ? 1 : 0}" ${b ? "disabled" : ""}>${b ? (est?.nofill ? bi("⏳ Đang huỷ…", "⏳ Cancelling…") : bi("⏳ Đang gửi lệnh đóng…", "⏳ Closing…")) : est?.nofill ? bi("✕ Huỷ lệnh chờ", "✕ Cancel") : bi("✕ Đóng lệnh", "✕ Close")}</button></div>`; };
+  const mxRow = (key, name, real, est) => { const b = window.__mClosing?.[key]; if (est) MXE[key] = est; return `<div class="sc-mxr"><button type="button" class="sc-mx${real ? " real" : ""}${b ? " busy" : ""}" data-mclose="${esc(key)}" data-mname="${esc(name)}" data-mreal="${real ? 1 : 0}" ${b ? "disabled" : ""}>${b ? (est?.nofill ? bi("⏳ Đang huỷ…", "⏳ Cancelling…") : bi("⏳ Đang gửi lệnh đóng…", "⏳ Closing…")) : est?.nofill ? bi("❌ Huỷ lệnh chờ", "❌ Cancel") : bi("❌ Đóng lệnh", "❌ Close")}</button></div>`; };
   // ✋ "Vào ngay" cho lệnh Bắt râu sập đang chờ khớp (sàn thử / Binance): huỷ lệnh chờ còn lại, vào phần còn thiếu bằng giá thị trường
   const enterBtn = (key, name, real) => { const b = window.__mEntering?.[key]; return `<button type="button" class="sc-mx sc-me${real ? " real" : ""}${b ? " busy" : ""}" data-menter="${esc(key)}" data-mname="${esc(name)}" data-mreal="${real ? 1 : 0}" ${b ? "disabled" : ""}>${b ? bi("⏳ Đang gửi…", "⏳ Sending…") : `⚡ ${bi("Vào ngay", "Enter now")}`}</button>`; };
   // ⏱ GIA HẠN / GIỮ LỆNH đã khớp (sàn thử & Binance): thêm 5/10/30 phút (giờ / ngày với lệnh nhiều ngày), ra ở đỉnh nhịp nảy, ra khi về hoà vốn, giữ tay; áp lại chiến lược gốc
@@ -2267,7 +2267,7 @@ async function viewScalp() { const H0 = location.hash;
     R[key] = now; C.close_req = R; delete C.syms;
     b.disabled = true; b.classList.add("busy"); b.textContent = bi("⏳ Đang gửi lệnh đóng…", "⏳ Closing…");
     if (await Store.put("scalp", C)) { (window.__mClosing ||= {})[key] = now; toast(bi("Đã gửi – máy chủ đóng lệnh trong vài giây", "Sent – the server closes it in a few seconds")); setTimeout(() => { delete window.__mClosing?.[key]; }, 90e3); }
-    else { b.disabled = false; b.classList.remove("busy"); b.textContent = bi("✕ Đóng lệnh", "✕ Close"); }
+    else { b.disabled = false; b.classList.remove("busy"); b.innerHTML = bi("❌ Đóng lệnh", "❌ Close"); }
   })); if (window.__hzInfo) { const d = $(".hz2 > .sc-i"); if (d) d.open = true; }
   hzTop();
   $("#scOn").onclick = async () => {
