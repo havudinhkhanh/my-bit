@@ -9,6 +9,13 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "t": "Cài đặt giao diện: rê chuột lên Hoạ tiết thẻ hoặc Màu nhấn để xem thử ngay trên mọi thẻ của trang – bấm mới lưu (xem thử được cả màu của gói Pro)",
+     "te": "Appearance settings: hover a card pattern or accent to preview it live on every card – click to save (Pro colours can be previewed too)",
+     "go": "#/settings"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Cài đặt giao diện: đổi màu nhấn / hoạ tiết không còn làm thanh “Không khí Giáng sinh” nháy qua lựa chọn khác, và không kéo thanh tab dưới lên giữa màn hình",

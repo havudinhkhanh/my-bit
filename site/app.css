@@ -8482,3 +8482,4 @@ a.rk-r.kl{border-radius:8px;margin:-4px -6px;padding:4px 6px}a.rk-r.kl:hover{bac
 .ob2 .ob-ps span{white-space:nowrap}.ob2 .ob-ps b{font-weight:650}
 .ob-tip{position:fixed;z-index:85;display:grid;gap:2px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--surface);font-size:.6875rem;color:var(--ink-2);white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.12)}
 .ob-tip span:first-child{color:var(--ink-3);font-weight:600}.ob-tip b{color:var(--ink)}
+.pv-note{display:block;margin-top:8px;font-size:.75rem;color:var(--brand);font-weight:600;animation:goIn2 .2s ease-out both}      /* dòng "đang xem thử" khi rê chuột lên hoạ tiết / màu nhấn */

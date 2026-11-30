@@ -9229,6 +9229,19 @@ function thPrefBind() {
   const m = $("#uiMood"); if (m) m.onchange = async () => { UIP = { ...UIP, mood: m.checked }; await uiSave(); };
   $$("[data-uiacc]").forEach((b) => (b.onclick = async () => { if (b.classList.contains("lock")) { toast("★ Màu này dành cho gói Pro – xem các gói ở Hồ sơ & gói", { type: "info" }); return; } UIP = { ...UIP, acc: b.dataset.uiacc }; await uiSave(); re(); }));
   $$("[data-uipat]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, pat: b.dataset.uipat }; await uiSave(); re(); }));
+  // 👀 XEM THỬ (máy tính): rê chuột lên 1 ô hoạ tiết / màu nhấn → mọi thẻ trên trang đổi ngay (chưa lưu), dòng chú thích báo đang xem thử; rời hàng → trả lại; bấm mới lưu
+  if (matchMedia("(hover:hover)").matches) {
+    const D = document.documentElement, note = (box, t) => { let n = box.parentElement.querySelector(":scope > .pv-note"); if (!t) { n?.remove(); return; } if (!n) { n = document.createElement("small"); n.className = "pv-note"; box.after(n); } n.textContent = t; };
+    const pv = (box, sel, on, off) => { if (!box) return;
+      box.onpointerover = (e) => { const b = e.target.closest(sel); if (!b || e.pointerType !== "mouse" || b.getAttribute("aria-checked") === "true") { if (b) { off(); note(box, ""); } return; } on(b); };
+      box.onpointerleave = () => { off(); note(box, ""); }; };
+    const patBox = $(".pat-sw");
+    pv(patBox, "[data-uipat]", (b) => { const k = b.dataset.uipat, v = k === "season" ? patSeason() : k; if (v) D.dataset.pat = v; else delete D.dataset.pat; note(patBox, `Đang xem thử “${b.querySelector("span")?.textContent || ""}” trên mọi thẻ của trang – bấm để chọn`); },
+      () => { const pt = uiPat(); if ((D.dataset.pat || "") !== pt) { if (pt) D.dataset.pat = pt; else delete D.dataset.pat; } });
+    const accBox = $(".acc-sw");
+    pv(accBox, "[data-uiacc]", (b) => { const k = b.dataset.uiacc; if (k && k !== "brass") D.dataset.acc = k; else delete D.dataset.acc; note(accBox, `Đang xem thử màu “${b.getAttribute("aria-label") || b.title || k}”${b.classList.contains("lock") ? " – màu của gói Pro" : " – bấm để chọn"}`); },
+      () => { const A = UI_ACC.find(([k]) => k === UIP.acc), acc = A && A[0] !== "brass" && !(A[3] && ME && !uiPro()) ? A[0] : ""; if ((D.dataset.acc || "") !== acc) { if (acc) D.dataset.acc = acc; else delete D.dataset.acc; } });
+  }
   $$("[data-uixm]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, xmas: b.dataset.uixm }; await uiSave(); re(); }));
   $$("[data-uisn]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, snow: b.dataset.uisn }; await uiSave(); re(); }));
 }
