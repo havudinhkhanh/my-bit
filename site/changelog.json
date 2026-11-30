@@ -9,6 +9,14 @@
    "se": "Christmas lights flash bulb by bulb, and baubles gleam along.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "❄️ Tuyết đọng nằm gọn trên mép thẻ",
+     "te": "❄️ Snow now sits neatly on card edges",
+     "d": "Lớp tuyết bo theo góc thẻ, mép dưới gợn và nhỏ giọt, không còn tràn ra ngoài viền. Quả châu và quầng sáng không còn bị cắt ở đáy.",
+     "de": "The snow follows the card's rounded corners with a soft dripping edge, no longer spilling past the border. Baubles and their glow are no longer clipped at the bottom."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "🎄 Quả châu ánh lên theo đèn",
