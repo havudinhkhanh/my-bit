@@ -1090,6 +1090,10 @@ async function viewScalp() { const H0 = location.hash;
     const opts = PAPO.slice().sort((a, b) => (b.c === k.split(":")[0]) - (a.c === k.split(":")[0]) || (b.sd === sd) - (a.sd === sd));
     const lkRow = LK ? `<div class="r4${LK.exp ? "" : " r4n"}"${LK.exp ? ` data-lt0="${LK.at}" data-lh="${(LK.exp - LK.at) / 1000}"` : ""}>${LK.exp ? `<span class="sc-cd"><i></i></span><small></small>` : ""}<small class="faint">⏱ ${LK.exp ? bi("tự đóng", "auto-close") : ""}${LK.pk ? `${LK.exp ? bi(" · ", " · ") : ""}${bi("theo", "follows")} 🧪 ${esc(lkP ? `${lkP.c} ${lkP.nm}` : pkName(LK.pk, p.sym))}` : ""}</small></div>` : "";
     const extRow = LK && MAN.ctl ? `<div class="sc-ext"><small class="faint">${bi("Giữ tiếp:", "Keep longer:")}</small>${[[6, bi("+6 giờ", "+6h")], [24, bi("+1 ngày", "+1 day")], [72, bi("+3 ngày", "+3 days")]].map(([h, t]) => `<button type="button" class="mchip" data-mext="${esc(p.sym)}" data-h="${h}" data-sd="${sd}" data-ex0="${LK.exp || 0}" title="${LK.pk ? bi("Gia hạn từ giờ hẹn hiện tại và BỎ đóng theo lệnh sàn thử", "Extends from the current close time and STOPS following the paper trade") : bi("Gia hạn từ giờ hẹn hiện tại", "Extends from the current close time")}">${t}</button>`).join("")}<button type="button" class="mchip" data-mext="${esc(p.sym)}" data-h="0" data-sd="${sd}" title="${bi("Bỏ mọi hẹn đóng – lệnh giữ tới khi anh tự đóng (cắt lỗ / chốt trên sàn vẫn giữ)", "Remove every scheduled close – the trade stays until you close it (exchange stop / target stay)")}">${bi("Bỏ hẹn", "No timer")}</button></div>` : "";
+    // 🧪 chép thiết lập từ 1 lệnh sàn thử (nút có chữ, ngay trên thẻ – trước chỉ có ô chọn nằm sâu trong khung "Cắt lỗ · chốt") – cùng mã & chiều: chép cả cắt lỗ / chốt lời; khác: chỉ chép giờ đóng
+    const c0 = k.split(":")[0], same0 = opts.find((x) => x.c === c0 && x.sd === sd) || opts.find((x) => x.c === c0);
+    (window.__mpkO ||= {})[p.sym] = opts;
+    const cpRow = MAN.ctl && opts.length ? `<div class="sc-ext sc-cpk"><small class="faint">${bi("Sàn thử:", "Paper:")}</small><button type="button" class="mchip" data-mpk="${esc(p.sym)}" data-sd="${sd}" data-c="${esc(c0)}" aria-haspopup="menu" title="${bi("Chép giờ đóng, cắt lỗ, chốt lời từ một lệnh sàn thử – và tự đóng cùng lúc với lệnh đó", "Copy close time, stop and target from a paper trade – and close together with it")}">🧪 ${same0 ? bi(`Chép thiết lập ${same0.c} ${same0.sd > 0 ? "Long" : "Short"}`, `Copy ${same0.c} ${same0.sd > 0 ? "Long" : "Short"} setup`) : bi("Chép từ lệnh sàn thử", "Copy from a paper trade")} ▾</button></div>` : "";
     // 🎯 khung Cắt lỗ · Chốt lời · Hẹn đóng (bấm "Cắt lỗ · chốt" để mở): mỗi mức 1 khối – ô giá + ước tính lời/lỗ ngay khi gõ + nút % nhanh TÍNH TỪ GIÁ HIỆN TẠI
     //    (trước tính từ giá vào → lệnh đang lỗ nặng bấm "Cắt −10%" ra mức đã bị vượt, sàn từ chối); hẹn đóng & theo lệnh sàn thử chung 1 khối; cách hoạt động thu gọn
     const mNow = SCL.px[k] || p.mk || p.ep, inWin = sd * (mNow - p.ep) > 0;
@@ -1112,7 +1116,7 @@ async function viewScalp() { const H0 = location.hash;
       ${lvRows({ k, sd, q, e: p.ep, m: p.mk, fr, sl: SL, tp: TP, liq: p.liq, mt: p.mt, lev: p.lev, pSl: mCondPend(p.sym, "sl"), pTp: mCondPend(p.sym, "tp"), noSl: MAN.ctl ? `<button type="button" class="sc-slq" data-slq="${esc(p.sym)}" aria-expanded="false">⚠ ${bi("chưa đặt · đặt nhanh", "none · set one")}</button>` : `<small class="warn">${bi("chưa đặt", "not set")}</small>` })}
       ${!SL && MAN.ctl ? slQuick(p, q, sd, fr) : ""}
       <div class="r3 sc-meta">${heldT(p)}<small class="faint" data-fnx="${esc(p.sym)}" data-sd="${sd}" data-q="${q}" data-fs="${isNum(p.fund) ? p.fund : ""}">${isNum(p.fund) && nz(p.fund, 3) ? `💸 funding ${bi(p.fund >= 0 ? "đã nhận" : "đã trả", p.fund >= 0 ? "received" : "paid")} <b class="${cls(p.fund)}">${sg$(p.fund)}</b>` : ""}</small>${alChip(p.sym)}</div>
-      ${partRow(p)}${lkRow}${extRow}${MAN.ctl ? "" : `<div class="r4 r4n"><small class="faint">${bi("Chỉ xem – cần cập nhật máy chủ riêng để đóng / đặt cắt lỗ ngay trên trang", "View only – update the private server to close / set stops here")}${MAN.at ? ` · ${bi("đọc lúc", "read at")} ${hms(MAN.at)}` : ""}</small></div>`}${ctl}</div>`;
+      ${partRow(p)}${lkRow}${extRow}${cpRow}${MAN.ctl ? "" : `<div class="r4 r4n"><small class="faint">${bi("Chỉ xem – cần cập nhật máy chủ riêng để đóng / đặt cắt lỗ ngay trên trang", "View only – update the private server to close / set stops here")}${MAN.at ? ` · ${bi("đọc lúc", "read at")} ${hms(MAN.at)}` : ""}</small></div>`}${ctl}</div>`;
     const out = MAN.ctl ? withMx(html, "mx:" + p.sym + ":1", nm, real, est(1)).replace('<div class="sc-mxr">', `<div class="sc-mxr">${btns}`) : html;
     return window.__mClosing?.["mx:" + p.sym + ":1"] ? out : out.replace(`data-mclose="mx:${esc(p.sym)}:1"`, `data-mclose="mx:${esc(p.sym)}:1" hidden`);      // nút đóng gốc ẩn – mở từ menu "Đóng ▾" (đang gửi lệnh đóng thì hiện lại để thấy trạng thái)
   }).join("");
@@ -2340,6 +2344,24 @@ async function viewScalp() { const H0 = location.hash;
     const sym = b.dataset.mext, h = +b.dataset.h, sd = +b.dataset.sd, exp = h ? Math.max(+b.dataset.ex0 || 0, Date.now()) + h * 3600e3 : 0;
     b.disabled = true; await scCmd("close", `mlk:${sym}:${sd}:${Math.round(exp)}:`, new Date().toISOString());
     toast(h ? bi(`Đã gia hạn – tự đóng lúc ${new Date(exp).toLocaleString(LOC, { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}`, `Extended – closes at ${new Date(exp).toLocaleString(LOC, { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}`) : bi("Đã bỏ hẹn đóng – lệnh giữ tới khi anh tự đóng", "Timer removed – the trade stays until you close it"));
+  }));
+  // 🧪 chép thiết lập từ lệnh sàn thử: chọn lệnh → xem trước sẽ chép gì → gửi máy chủ (hẹn đóng theo lệnh đó + cắt lỗ / chốt lời nếu cùng mã & chiều)
+  $$("[data-mpk]").forEach((b) => (b.onclick = (ev) => {
+    const sym = b.dataset.mpk, c0 = b.dataset.c, sd = +b.dataset.sd, O = window.__mpkO?.[sym] || []; if (!O.length) return;
+    const left = (t) => { const H = Math.round(Math.max(0, t - Date.now()) / 36e5), d = Math.floor(H / 24), h = H % 24; return d ? bi(`${d} ngày ${h} giờ`, `${d}d ${h}h`) : bi(`${h} giờ`, `${h}h`); };
+    pickMenu(ev.currentTarget, bi("Chép thiết lập từ lệnh sàn thử", "Copy setup from a paper trade"), O.map((x, i) => { const same = x.c === c0 && x.sd === sd;
+      return { k: i, label: `🧪 <b>${esc(x.c)}</b> ${x.sd > 0 ? "Long" : "Short"} · ${esc(x.nm)}`, sub: [x.exp ? bi(`đóng sau ${left(x.exp)}`, `closes in ${left(x.exp)}`) : "", same ? [x.sl > 0 ? bi(`cắt lỗ ${px(x.sl)}`, `stop ${px(x.sl)}`) : bi("không cắt lỗ", "no stop"), x.tp > 0 ? bi(`chốt ${px(x.tp)}`, `target ${px(x.tp)}`) : ""].filter(Boolean).join(" · ") : bi("khác mã / chiều – chỉ chép giờ đóng", "other coin / side – close time only")].filter(Boolean).join(" · ") }; }), async (it) => {
+      const x = O[it.k], same = x.c === c0 && x.sd === sd, m = SCL.px[c0 + ":F"] || 0, ok = (v, isSl) => v > 0 && (!m || (isSl ? (sd > 0 ? v < m : v > m) : (sd > 0 ? v > m : v < m)));
+      const sl = same && ok(x.sl, 1) ? x.sl : 0, tp = same && ok(x.tp, 0) ? x.tp : 0, skip = same && ((x.sl > 0 && !sl) || (x.tp > 0 && !tp));
+      const L = [x.exp ? bi(`• Tự đóng cùng lúc lệnh sàn thử ${x.c} ${x.sd > 0 ? "Long" : "Short"} (sau ${left(x.exp)})`, `• Close together with the paper trade (in ${left(x.exp)})`) : bi(`• Đóng theo lệnh sàn thử ${x.c}`, `• Close with paper trade ${x.c}`), sl ? bi(`• Cắt lỗ ${px(sl)} (lệnh điều kiện trên Binance)`, `• Stop ${px(sl)} on Binance`) : "", tp ? bi(`• Chốt lời ${px(tp)} (lệnh điều kiện trên Binance)`, `• Target ${px(tp)} on Binance`) : "", skip ? bi("• Bỏ qua mức giá đã bị giá hiện tại vượt qua", "• Skips levels price has already crossed") : "", !same ? bi("• Lệnh sàn thử khác mã / chiều nên không chép cắt lỗ, chốt lời", "• Different coin / side: stop & target not copied") : ""].filter(Boolean).join("\n");
+      if (!(await askOk(bi(`Chép thiết lập sang lệnh thật ${c0} ${sd > 0 ? "Long" : "Short"}?\n\n${L}`, `Copy setup to the real ${c0} trade?\n\n${L}`)))) return;
+      const now = new Date().toISOString();
+      await scCmd("close", `mlk:${sym}:${sd}:${Math.round(x.exp || 0)}:${x.pk}`, now);
+      if (sl) await scCmd("close", `mst:${sym}:${sl}`, now);
+      if (tp) await scCmd("close", `mtp:${sym}:${tp}`, now);
+      (window.__mCondBusy ||= {})[sym] = 1; setTimeout(() => { delete window.__mCondBusy?.[sym]; }, 25e3);
+      toast(bi("Đã gửi – máy chủ cập nhật trên Binance trong vài giây", "Sent – the server updates Binance in a few seconds"));
+    });
   }));
   // ✕ Đóng ▾: 1 nút → menu đóng một nửa / đóng hết (bấm vào mở đúng hộp xác nhận cũ)
   $$("[data-mcm]").forEach((b) => (b.onclick = () => {

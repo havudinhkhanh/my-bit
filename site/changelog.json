@@ -9,6 +9,14 @@
    "se": "Na no longer stutters; pages with live prices are lighter.",
    "it": [
     {
+     "c": "imp",
+     "a": "live",
+     "aud": "admin",
+     "t": "Lệnh tay tiền thật: nút “🧪 Chép thiết lập từ sàn thử” ngay trên thẻ – chọn lệnh sàn thử, xem trước rồi chép giờ đóng, cắt lỗ, chốt lời",
+     "te": "Manual real trades: “🧪 Copy setup from paper” button right on the card – pick a paper trade, preview, then copy close time, stop and target",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,
