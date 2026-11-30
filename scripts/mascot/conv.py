@@ -4,10 +4,30 @@ import cv2, numpy as np, json, sys, os
 SRC = sys.argv[1]; OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 CLIPS = ["walk", "run", "sit_idle", "sit_to_stand", "stand_to_sit", "turn",
          "groom_paw", "groom_body", "stretch", "sit_to_loaf", "loaf_to_curl", "sleep", "wake",      # nhóm 2 (liếm, vươn vai, nằm, cuộn, ngủ, dậy)
-         "roll", "stalk", "meow", "annoyed", "pounce"]      # nhóm 3 (lăn ngửa, rình, kêu, cáu vẫy đuôi, vồ)
+         "roll", "stalk", "meow", "annoyed", "pounce",      # nhóm 3 (lăn ngửa, rình, kêu, cáu vẫy đuôi, vồ)
+         "look_up", "lick_lips", "loaf", "startle", "swat", "jump", "yarn", "scratch", "slip",      # nhóm 4 (30/11): thay các dáng còn dựng từ hình
+         "stairs_up", "stairs_down", "fireplace", "basket_in", "basket_out"]      # cầu thang · ngủ bên lò sưởi · rổ tre
 ONLY = [c for c in os.environ.get("ONLY", "").split(",") if c] or CLIPS      # chỉ ghi lại các clip này (cỡ vẫn tính theo cả bộ)
 LOOPS = ("walk", "run", "sit_idle", "sleep", "stalk")
-KEEP_TAIL = ("sit_to_loaf", "loaf_to_curl")      # giữ đoạn cuối nằm yên thở → làm dáng nằm / cuộn tròn (phát tới lui)
+KEEP_TAIL = ("sit_to_loaf", "loaf_to_curl", "loaf", "fireplace", "basket_in")      # giữ đoạn cuối nằm yên thở → làm dáng nằm / cuộn tròn (phát tới lui)
+SUB = int(os.environ.get("SUB", "2"))      # số khung giữa mỗi khoảng: 2 → 72 hình/giây
+EDGE = ("fireplace", "basket_in")
+# 🚶 clip mèo đi xa trong khung (cầu thang, rổ, lò sưởi, trượt té): mốc = tâm thân làm mượt + ghi đường đi (rx, đơn vị) → trình duyệt dời khung mèo theo,
+#    hình mỗi khung chỉ còn dáng (không vượt khung vẽ ±310 đơn vị)
+ROOT = ("stairs_up", "stairs_down", "fireplace", "basket_in", "basket_out", "slip")
+# 🪜 cầu thang trong video (điểm ảnh, đo tay từ khung trống): mép trước mỗi bậc [x trái, x phải, y mặt bậc] – mặt bậc chân đứng = y mép trước − chênh phối cảnh
+STAIR = {"stairs_up": {"steps": [[350, 510, 605], [510, 670, 520], [670, 830, 440], [830, 990, 355], [990, 1280, 275]], "edge": 683},
+         "stairs_down": {"steps": [[0, 420, 355], [420, 585, 470], [570, 750, 580]], "edge": 683}}
+def props_of(clip, n):      # đạo cụ màu kem (len, trụ cào, rổ) – kênh b* (vàng) cao hơn nền trắng xám; mèo đen trung tính nên không lẫn
+    out = []
+    for f in sorted(os.listdir(f"{SRC}/{clip}"))[:n]:
+        im = cv2.imread(f"{SRC}/{clip}/{f}"); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.int16)
+        m = (((lab[..., 2] - 128) > 4) & (lab[..., 0] > 120)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        nn, _, st, cen = cv2.connectedComponentsWithStats(m); big = [i for i in range(1, nn) if st[i, 4] > 1500]
+        if not big: out.append(None); continue
+        x0 = min(st[i, 0] for i in big); y0 = min(st[i, 1] for i in big); x1 = max(st[i, 0] + st[i, 2] for i in big); y1 = max(st[i, 1] + st[i, 3] for i in big)
+        out.append((x0, y0, x1, y1, sum(st[i, 4] for i in big)))
+    return out      # mèo đi vào từ mép khung → bỏ các khung đầu còn bị mép cắt
 SIT_H = 231.0          # chiều cao dáng ngồi trong hệ đơn vị hiện tại của mèo
 
 def load(clip):
@@ -175,24 +195,70 @@ for c in ("stretch", "sit_to_loaf", "loaf_to_curl"): K[c] = ks(np.median(TA[c][:
 K["roll"] = SIT_H / np.median(Hh["roll"][:12]); K["stalk"] = ks(np.median(TA["stalk"]))
 for c in ("meow", "annoyed", "pounce"): K[c] = ks(np.median(TA[c][:12]))
 K["wake"] = ks(np.median(TA["wake"][-12:])); K["sleep"] = K["wake"] * float(np.sqrt(np.median(TA["wake"][:12]) / np.median(TA["sleep"])))
+# nhóm 4: bắt đầu NGỒI → theo chiều cao ngồi; bắt đầu ĐỨNG / đi → diện tích thân; vả (khom) → so với dáng khom chờ vồ của clip vồ (khung gốc 60–69)
+for c in ("look_up", "lick_lips", "loaf", "startle", "jump", "yarn", "scratch"): K[c] = SIT_H / np.median(Hh[c][:12])
+for c in ("stairs_up", "stairs_down", "slip"): K[c] = ks(np.median(TA[c][:12]))
+K["fireplace"] = ks(np.median(TA["fireplace"][26:60])); K["basket_in"] = ks(np.median(TA["basket_in"][46:70]))
+K["basket_out"] = SIT_H / np.median(Hh["basket_out"][-12:])
+K["swat"] = K["pounce"] * float(np.sqrt(np.median(TA["pounce"][60:70]) / np.median(TA["swat"][:12])))
 print("stand units", round(ust, 1), {k: round(v, 4) for k, v in K.items()})
 
 meta = {}
 import flowlib
+def shiftv(m, d, fill=0):      # dời mặt nạ theo chiều dọc d điểm ảnh (âm = lên), chỗ trống = fill
+    d = int(round(d)); o = np.full_like(m, fill)
+    if d < 0: o[:d] = m[-d:]
+    elif d > 0: o[d:] = m[:-d]
+    else: o[:] = m
+    return o
+def fix_top(M, G, MI, MG, P=360):
+    """🦘 nhảy cao quá khung (đầu + chân trước ra khỏi mép trên ~1 giây): nới khung lên trên P điểm ảnh, các khung bị cắt dựng lại
+       = khung đủ ngay trước / sau đoạn cắt, dời lên đúng độ cao thật (đo theo chân sau – phần vẫn thấy), biến hình dần từ khung trước sang khung sau"""
+    pad = lambda L: [np.pad(m, ((P, 0), (0, 0))) for m in L]
+    M, G = pad(M), pad(G); MI = [pad(x) for x in MI]; MG = [pad(x) for x in MG]
+    n = len(M); cut = [bool(M[i][P:P + 2].any()) for i in range(n)]
+    bot = [np.nonzero(m)[0].max() for m in M]
+    i = 0
+    while i < n:
+        if not cut[i]: i += 1; continue
+        j = i
+        while j < n and cut[j]: j += 1
+        a, b = max(0, i - 1), min(n - 1, j)
+        Da, Db = sdf(M[a]), sdf(M[b])
+        for t in range(i, j):
+            w = min(1.0, max(0.0, ((t - a) / max(1, b - a) - 0.5) / 0.22 + 0.5)); w = w * w * (3 - 2 * w); da, db = bot[t] - bot[a], bot[t] - bot[b]      # giữ nguyên dáng trước / sau, chỉ hoà ở giữa (~20% đoạn) – hoà đều cả đoạn ra đầu cục
+            sa, sb = shiftv(Da, da, 50), shiftv(Db, db, 50)      # vùng lộ ra khi dời = ngoài thân
+            m = flowlib.clean((1 - w) * sa + w * sb < 0); M[t] = m
+            G[t] = (shiftv(G[a], da) if w < 0.5 else shiftv(G[b], db)) & m
+        for t in range(a, b):      # khung giữa trong đoạn dựng lại: trộn theo thời gian 2 khung chính kề
+            D0, D1 = sdf(M[t]), sdf(M[t + 1]); ms, gs = [], []
+            for q in range(1, len(MI[t]) + 1):
+                u = q / (len(MI[t]) + 1); m = flowlib.clean((1 - u) * D0 + u * D1 < 0); ms.append(m); gs.append((G[t] if u < 0.5 else G[t + 1]) & m)
+            MI[t], MG[t] = ms, gs
+        print("fix_top", i, j, "a", a, "b", b, flush=True); i = j
+    return M, G, MI, MG
+def sdf(m): m = m.astype(np.uint8); return cv2.distanceTransform(1 - m, cv2.DIST_L2, 3) - cv2.distanceTransform(m, cv2.DIST_L2, 3)
 for clip in ONLY:
     # 🎞 khung chính: mép làm mượt theo thời gian CÓ BÙ CHUYỂN ĐỘNG (luồng quang học, 1-2-1) – chân / đuôi chạy nhanh không bị nhoè như làm mềm 5 khung tại chỗ
     #    khung giữa (i+½): nội suy theo luồng quang học trên video gốc → 48 hình/giây, chân ở đúng vị trí giữa (trước nắn viền ở trình duyệt: chân dính cục, tai méo)
-    import time; _t = time.time(); M, G, MI, MG = flowlib.build(flowlib.load(SRC, clip)); print(clip, "flow build", round(time.time() - _t), "s", flush=True); k = K[clip]; gy = ground_of(M); n = len(M)
+    import time; _t = time.time(); M, G, MI, MG = flowlib.build(flowlib.load(SRC, clip), SUB); print(clip, "flow build", round(time.time() - _t), "s", flush=True)
+    if clip == "jump": M, G, MI, MG = fix_top(M, G, MI, MG)
+    k = K[clip]; gy = ground_of(M) if clip not in ("stairs_down", "basket_in", "basket_out", "stairs_up") else float(np.percentile([np.nonzero(m)[0].max() for m in M], 97)); n = len(M)
+    e0 = 0
+    if clip in EDGE:
+        for i in range(n):
+            if not (M[i][:, :3].any() or M[i][:, -3:].any()): e0 = i; break
     HH = Hh[clip].mean()
     tor = [torso(m, HH) for m in M]
     loop = clip in LOOPS
     if loop: ax = smooth([t[0] for t in tor], 25)          # vòng lặp: mốc = tâm thân làm mượt 1 giây → không trôi, giữ nhịp lắc tự nhiên
-    else: ax = np.full(n, tor[0][0])                         # chuyển dáng / quay: máy quay đứng yên → giữ đúng chuyển động thật; độ dời cuối clip trả về dx
+    elif clip in ROOT: ax = smooth([t[0] for t in tor], 9)  # đi xa trong khung: mốc chạy theo thân (làm mượt ~⅓ giây), đường đi ghi riêng (rx)
+    else: ax = np.full(n, tor[e0][0])                        # chuyển dáng / quay: máy quay đứng yên → giữ đúng chuyển động thật; độ dời cuối clip trả về dx
     # ---- cắt đoạn có chuyển động (clip chuyển dáng dài 8 giây nhưng động tác chỉ vài giây)
     a0, a1 = 0, n - 1
     if not loop:
         act = smooth(activity(M), 5); thr = 0.12 * act.max()
-        on = np.nonzero(act > thr)[0]; a0 = max(0, on[0] - 4); a1 = n - 1 if clip in KEEP_TAIL else min(n - 1, on[-1] + 4)
+        on = np.nonzero(act > thr)[0]; a0 = max(e0, on[0] - 4); a1 = n - 1 if clip in KEEP_TAIL else min(n - 1, on[-1] + 4)
     # ---- vòng lặp: chọn khung cuối khớp khung đầu nhất (mặt nạ chồng khít sau khi đặt mốc)
     def nm(i):
         m = M[i]; sx = int(round(ax[i] - ax[0])); return np.roll(m, -sx, axis=1)
@@ -214,9 +280,9 @@ for clip in ONLY:
             mj = np.roll(M[j], -sh, axis=1); gj = np.roll(G[j], -sh, axis=1)
             M[i] = ((1 - w) * sdf(M[i]) + w * sdf(mj) < 0).astype(np.uint8)
             G[i] = (G[i] if w < 0.5 else gj) & M[i]
-        for i in range(max(a0, a1 - NB), a1):      # khung giữa trong đoạn đã hoà: trung bình 2 khung chính kề nhau (luồng video không còn khớp)
-            sh = int(round(ax[i + 1] - ax[i])); mj = np.roll(M[i + 1], -sh, axis=1)
-            MI[i] = ((sdf(M[i]) + sdf(mj)) / 2 < 0).astype(np.uint8); MG[i] = G[i] & MI[i]
+        for i in range(max(a0, a1 - NB), a1):      # khung giữa trong đoạn đã hoà: trộn theo thời gian 2 khung chính kề nhau (luồng video không còn khớp)
+            sh = int(round(ax[i + 1] - ax[i])); mj = np.roll(M[i + 1], -sh, axis=1); d0, d1 = sdf(M[i]), sdf(mj)
+            MI[i] = [((1 - u) * d0 + u * d1 < 0).astype(np.uint8) for u in [q / (SUB + 1) for q in range(1, SUB + 1)]]; MG[i] = [G[i] & x for x in MI[i]]
     # 👁 mắt ỔN ĐỊNH: hình bầu dục cỡ cố định cả clip (trung vị), tâm làm mượt 3 khung – trước đồ theo đốm màu từng khung → mắt to nhỏ, méo, chớp tắt
     # 👁 MẮT VẼ LẠI: không khoét lỗ / tô vàng theo đốm màu từng khung nữa (lúc to lúc nhỏ, lúc có lúc mất → nhấp nháy);
     #    chỉ ghi VỊ TRÍ 2 mắt (mắt gần = trái, mắt xa = phải khi mèo nhìn nghiêng ¾), lấp chỗ mất ≤ 8 khung, bỏ đoạn hiện < 5 khung, làm mượt 5 khung
@@ -262,18 +328,23 @@ for clip in ONLY:
         F.append([int(round((xs.max() - xs.min()) * k)), int(round((ys.max() - ys.min()) * k)), e, ps])
     # khung giữa: i+½ cho i = a0 … a1-1 (vòng lặp: thêm khung nối a1 → a0)
     MF = []
-    def eyemid(i, j):
+    def eyemid(i, j, u):
         if E1[i] is None or E1[j] is None: return None
-        e = [int(round((E1[i][0] + E1[j][0]) / 2 * k)), int(round(((E1[i][1] + E1[j][1]) / 2 - gy) * k))]
-        if E2[i] is not None and E2[j] is not None: e += [int(round((E2[i][0] + E2[j][0]) / 2 * k)), int(round(((E2[i][1] + E2[j][1]) / 2 - gy) * k))]
+        L = lambda a, b: a + (b - a) * u
+        e = [int(round(L(E1[i][0], E1[j][0]) * k)), int(round((L(E1[i][1], E1[j][1]) - gy) * k))]
+        if E2[i] is not None and E2[j] is not None: e += [int(round(L(E2[i][0], E2[j][0]) * k)), int(round((L(E2[i][1], E2[j][1]) - gy) * k))]
         return e
     for i in range(a0, a1 + (1 if loop else 0)):
-        j = i + 1 if i < a1 else a0; axm = (ax[i] + ax[j]) / 2
-        if i < a1: m, g = MI[i], MG[i]
-        else: sh = int(round(ax[j] - ax[i])); mj = np.roll(M[j], -sh, axis=1); m = ((sdf(M[i]) + sdf(mj)) / 2 < 0).astype(np.uint8); g = G[i] & m
-        gm = g & (1 - eye_blobs(m, g)); T = (lambda x, y, axm=axm: ((x - axm) * k, (y - gy) * k))
-        ys, xs = np.nonzero(m)
-        MF.append([int(round((xs.max() - xs.min()) * k)), int(round((ys.max() - ys.min()) * k)), eyemid(i, j), polys_of(m, np.zeros_like(m), gm, T)])
+        j = i + 1 if i < a1 else a0
+        if i < a1: subs = list(zip(MI[i], MG[i]))
+        else:
+            sh = int(round(ax[j] - ax[i])); mj = np.roll(M[j], -sh, axis=1); d0, d1 = sdf(M[i]), sdf(mj); subs = []
+            for q in range(1, SUB + 1): u = q / (SUB + 1); m = ((1 - u) * d0 + u * d1 < 0).astype(np.uint8); subs.append((m, G[i] & m))
+        for q, (m, g) in enumerate(subs):
+            u = (q + 1) / (SUB + 1); axm = ax[i] + (ax[j] - ax[i]) * u
+            gm = g & (1 - eye_blobs(m, g)); T = (lambda x, y, axm=axm: ((x - axm) * k, (y - gy) * k))
+            ys, xs = np.nonzero(m)
+            MF.append([int(round((xs.max() - xs.min()) * k)), int(round((ys.max() - ys.min()) * k)), eyemid(i, j, u), polys_of(m, np.zeros_like(m), gm, T)])
     last = a1
     dx = float((tor[last][0] - ax[last]) * k) if not loop else 0.0
     # tốc độ chân (đơn vị / khung): chân chạm đất trôi ngược chiều đi với đúng tốc độ mèo (máy quay bám theo mèo)
@@ -292,7 +363,34 @@ for clip in ONLY:
         upf = float(np.median(v) * k) if v else None
         print(clip, "paw samples", len(v), "upf", upf)
     tx = [round(float((tor[i][0] - ax[i]) * k), 1) for i in range(a0, a1 + 1)]      # tâm thân từng khung (đơn vị) – clip chuyển dáng cắt giữa chừng vẫn biết mèo đã dời bao nhiêu
-    js = {"n": len(F), "loop": loop, "fps": 24, "pe": 1, "m": MF, "es": [round(float(ew * k), 1), round(float(eh * k), 1)], "dx": round(dx, 1), "upf": round(upf, 3) if upf else None, "tx": tx, "f": F}
+    ex = {}
+    U = lambda x, y: [round(float((x - ax[a0]) * k), 1), round(float((y - gy) * k), 1)]      # điểm ảnh → đơn vị (gốc = mốc khung đầu, mặt đất y = 0)
+    if clip in ROOT: ex["rx"] = [round(float((ax[i] - ax[a0]) * k), 1) for i in range(a0, a1 + 1)]
+    if clip in STAIR:
+        sg = STAIR[clip]; off = sg["edge"] - gy      # phối cảnh: mép trước bậc thấp hơn chỗ chân đứng đúng bằng mép sàn − mặt đất
+        ex["sg"] = [U(x0, y - off)[:1] + U(x1, y - off) for x0, x1, y in sg["steps"]]      # [x trái, x phải, cao (âm = lên)]
+    if clip in ("scratch", "basket_in", "basket_out", "yarn"):
+        P = props_of(clip, n)
+        if clip == "yarn":      # cuộn len chạy theo từng khung: tâm + bán kính (bán kính cố định = trung vị lúc thấy rõ), lúc bị che thì nội suy
+            full = [p for p in P if p and p[4] > 0.6 * max(q[4] for q in P if q)]; R = np.median([(p[2] - p[0] + p[3] - p[1]) / 4 for p in full])
+            C = []
+            for p in P:
+                if p and p[4] > 0.35 * np.pi * R * R: C.append(((p[0] + p[2]) / 2, p[3] - R) if p[4] < 0.8 * np.pi * R * R else ((p[0] + p[2]) / 2, (p[1] + p[3]) / 2))
+                else: C.append(None)
+            idx = [i for i in range(n) if C[i] is not None]
+            for i in range(n):
+                if C[i] is None:
+                    a = max([j for j in idx if j < i], default=None); b = min([j for j in idx if j > i], default=None)
+                    if a is None: C[i] = C[b]
+                    elif b is None: C[i] = C[a]
+                    else: u = (i - a) / (b - a); C[i] = (C[a][0] + (C[b][0] - C[a][0]) * u, C[a][1] + (C[b][1] - C[a][1]) * u)
+            cx = smooth([c[0] for c in C], 5); cy = smooth([c[1] for c in C], 5)
+            ex["pb"] = [U(cx[i], cy[i]) for i in range(a0, a1 + 1)]; ex["pr"] = round(float(R * k), 1)
+        else:      # trụ cào / rổ đứng yên: khung lớn nhất thấy rõ (trung vị các khung lộ ≥ 90% diện tích lớn nhất)
+            A_ = max(p[4] for p in P if p); B_ = [p for p in P if p and p[4] > 0.9 * A_]
+            x0, y0, x1, y1 = [float(np.median([p[q] for p in B_])) for q in range(4)]
+            ex["pp"] = U(x0, y0) + U(x1, y1)
+    js = {"n": len(F), "loop": loop, "fps": 24, "pe": 1, "ms": SUB, **ex, "m": MF, "es": [round(float(ew * k), 1), round(float(eh * k), 1)], "dx": round(dx, 1), "upf": round(upf, 3) if upf else None, "tx": tx, "f": F}
     s = json.dumps(js, separators=(",", ":"))
     open(f"{OUT}/{clip}.json", "w").write(s)
     meta[clip] = {"frames": len(F), "a0": a0, "a1": a1, "k": k, "dx": round(dx, 1), "upf": upf, "eyes": eyesN, "faceR_start": faces[0], "faceR_end": faces[-1], "kb": round(len(s) / 1024)}

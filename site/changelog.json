@@ -9,6 +9,23 @@
    "se": "Christmas lights flash bulb by bulb, and baubles gleam along.",
    "it": [
     {
+     "c": "new",
+     "a": "mascot",
+     "hi": 1,
+     "t": "🐈‍⬛ na có thêm 14 động tác quay từ video thật",
+     "te": "🐈‍⬛ na gets 14 new moves from real video",
+     "d": "Leo cầu thang gỗ từng bậc rồi bước xuống bên kia · chạy vào rổ tre ló đầu ra (chạm là nhảy ra) · nằm duỗi sưởi bên lò lửa bập bùng rồi ngủ · vờn cuộn len · cào trụ · nhảy thẳng lên bắt bướm · trượt chân té rồi làm như không có gì · nằm khoanh chân khi được vuốt · ngước nhìn / liếm mép / giật mình khi có thông báo · nhổm lên vả con trỏ.",
+     "de": "Climbs wooden stairs step by step and walks down the other side · runs into a bamboo basket and peeks out (tap to make her jump out) · stretches out by a crackling fireplace and dozes off · plays with yarn · scratches a post · leaps straight up for a butterfly · slips, then pretends nothing happened · loafs when petted · looks up, licks her lips or startles at notifications · swats at the cursor."
+    },
+    {
+     "c": "imp",
+     "a": "mascot",
+     "t": "Mèo na mượt hơn: 72 hình/giây",
+     "te": "Smoother na: 72 frames per second",
+     "d": "Mọi động tác từ video giờ có 72 hình mỗi giây (trước 48). Trên điện thoại, lúc ngồi vẫy đuôi cũng mượt như máy tính.",
+     "de": "Every video move now has 72 frames per second (was 48). On phones, the idle tail wag is as smooth as on desktop."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "Thẻ lệnh: dòng funding luôn nằm riêng dưới số lời/lỗ",

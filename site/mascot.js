@@ -33,7 +33,12 @@
     // 🎬 nhóm 2: liếm chân · cúi liếm ngực · vươn vai · đứng→nằm · đứng→cuộn tròn · ngủ (vòng lặp) · thức dậy (ngáp, vươn, đứng lên) – tải sau, lúc rảnh
     vgpaw: "__JSV_SEQ_vgpaw__", vgbody: "__JSV_SEQ_vgbody__", vstr: "__JSV_SEQ_vstr__", vs2l: "__JSV_SEQ_vs2l__", vl2c: "__JSV_SEQ_vl2c__", vsleep: "__JSV_SEQ_vsleep__", vwake: "__JSV_SEQ_vwake__",
     // 🎬 nhóm 3: lăn ngửa · rình (đi khom) · kêu meo · cáu (quất đuôi) · vồ
-    vroll: "__JSV_SEQ_vroll__", vstalk: "__JSV_SEQ_vstalk__", vmeow: "__JSV_SEQ_vmeow__", vannoy: "__JSV_SEQ_vannoy__", vpounce: "__JSV_SEQ_vpounce__" }, SHL = {};
+    vroll: "__JSV_SEQ_vroll__", vstalk: "__JSV_SEQ_vstalk__", vmeow: "__JSV_SEQ_vmeow__", vannoy: "__JSV_SEQ_vannoy__", vpounce: "__JSV_SEQ_vpounce__",
+    // 🎬 nhóm 4 (30/11): ngước nhìn · liếm mép · nằm bánh mì · giật mình · vả · nhảy bắt bướm · vờn len · cào trụ · trượt té · lên / xuống cầu thang · ngủ bên lò sưởi · vào / ra rổ tre
+    vlook: "__JSV_SEQ_vlook__", vlick: "__JSV_SEQ_vlick__", vloaf: "__JSV_SEQ_vloaf__", vstartle: "__JSV_SEQ_vstartle__", vswat: "__JSV_SEQ_vswat__", vjump: "__JSV_SEQ_vjump__",
+    vyarn: "__JSV_SEQ_vyarn__", vscratch: "__JSV_SEQ_vscratch__", vslip: "__JSV_SEQ_vslip__", vstup: "__JSV_SEQ_vstup__", vstdn: "__JSV_SEQ_vstdn__",
+    vfire: "__JSV_SEQ_vfire__", vbskin: "__JSV_SEQ_vbskin__", vbskout: "__JSV_SEQ_vbskout__" }, SHL = {};
+  const G4 = ["vlook", "vlick", "vstartle", "vswat", "vloaf", "vyarn", "vscratch", "vslip", "vjump", "vstup", "vstdn", "vfire", "vbskin", "vbskout"];
   const G2 = ["vgpaw", "vgbody", "vstr", "vs2l", "vl2c", "vsleep", "vwake", "vrun", "vroll", "vstalk", "vmeow", "vannoy", "vpounce"], hasV = (...k) => k.every((n) => SHEET[CLIP[n]?.sheet]);
   function loadSheet(nm) {
     if (SHL[nm]) return SHL[nm];
@@ -44,7 +49,10 @@
       const step = () => { const t0 = performance.now(); while (i < L + Lm && performance.now() - t0 < 6) { if (i < L) F.push(one(nm + i, d.f[i])); else MID.push(one(nm + "m" + (i - L), d.m[i - L])); i++; }
         if (i < L + Lm) return (window.requestIdleCallback || setTimeout)(step, { timeout: 300 });
         const T = [0]; (d.w || []).forEach((w, k) => T.push(T[k] + w));
-        F.T = T; F.W = d.w; F.pe = d.pe; F.mid = MID; F.hard = new Set(d.hard || []); F.dx = d.dx || 0; F.tx = d.tx || null; F.st = d.st || 0; SHEET[nm] = F;      // F.mid: khung giữa (i+½) dựng sẵn bằng luồng quang học
+        F.T = T; F.W = d.w; F.pe = d.pe; F.mid = MID; F.ms = d.ms || 1; F.hard = new Set(d.hard || []); F.dx = d.dx || 0; F.tx = d.tx || null; F.st = d.st || 0;
+        F.rx = d.rx || null; F.sg = d.sg || null; F.pp = d.pp || null; F.pb = d.pb || null; F.pr = d.pr || 0;      // đường đi (clip đi xa trong khung) · cầu thang · đạo cụ đứng yên · cuộn len theo khung
+        { let top = 0; for (let q = 0; q < F.length; q += 3) for (const pl of F[q].polys) { const p = pl.p; for (let i2 = 1; i2 < p.length; i2 += 2) if (-p[i2] > top) top = -p[i2]; } F.top = top; }      // mèo lên cao (cầu thang, nhảy) → khung vẽ cao hơn
+        SHEET[nm] = F;      // F.mid: khung giữa (i+½) dựng sẵn bằng luồng quang học
         for (const c of Object.values(CLIP)) if (c.sheet === nm && d.upf && c.upf === 0) c.upf = d.upf;      // tốc độ chân đo từ video (đơn vị / khung)
         if (nm === "sit" && !SHEET.vsit) CLIP.sit = CLIP.sitIdle; if (nm === "vsit") CLIP.sit = CLIP.vsit; if (nm === "vstalk") CLIP.stalk = CLIP.vstalk;
         // bảng vẽ cũ / video chưa có khung giữa: tính sẵn cách khớp điểm các cặp khung kề lúc rảnh (bảng có khung giữa không nắn trong clip → khỏi tính)
@@ -54,11 +62,14 @@
       step();
     })).catch(() => { delete SHL[nm]; }));
   }
+  // khung giữa dựng sẵn: ms khung mỗi khoảng (ms = 2 → 72 hình/giây; bảng cũ 1 → 48) – chọn khung gần thời điểm nhất, không nắn viền
+  const midAt = (F, i, j, u) => { const S = F.ms, q = Math.round(u * (S + 1)); return q <= 0 ? F[i] : q > S ? F[j] : F.mid[i * S + q - 1] || (u < 0.5 ? F[i] : F[j]); };
   // ưu tiên bộ video (đi, ngồi, chuyển dáng) → rồi bảng cũ cho liếm lông / lăn lộn; bảng đi cũ chỉ tải khi bộ video hỏng
+  const loadG4 = () => G4.reduce((p, n) => p.then(() => new Promise((r) => (window.requestIdleCallback || setTimeout)(r, { timeout: 6000 }))).then(() => loadSheet(n)), Promise.resolve());
   const loadG2 = () => G2.reduce((p, n) => p.then(() => new Promise((r) => (window.requestIdleCallback || setTimeout)(r, { timeout: 4000 }))).then(() => loadSheet(n)), Promise.resolve());
   const loadSheets = () => loadSheet("vsit").finally(() => loadSheet("vwalk")).then((F) => F || loadSheet("walk")).finally(() => loadSheet("vs2st")).finally(() => loadSheet("vst2s"))
     .finally(() => loadSheet("vturn")).finally(() => loadSheet("vrun")).finally(() => loadSheet("vpounce")).finally(() => loadSheet("roll"))      // chạy + vồ tải sớm (đuổi chuột / rình con trỏ dùng ngay) – trước nằm cuối hàng chờ, 10–40 giây đầu na chạy bằng dáng vẽ cũ
-    .finally(() => new Promise((r) => setTimeout(r, 6000))).finally(loadG2).finally(() => SHEET.vgpaw || loadSheet("sit"));      // bảng liếm cũ chỉ tải khi bộ video liếm hỏng
+    .finally(() => new Promise((r) => setTimeout(r, 6000))).finally(loadG2).finally(() => SHEET.vgpaw || loadSheet("sit")).finally(() => new Promise((r) => setTimeout(r, 8000))).finally(() => navigator.connection?.saveData || loadG4());      // nhóm 4 (~1,3 MB nén): tải sau cùng lúc rảnh; máy bật tiết kiệm dữ liệu thì thôi      // bảng liếm cũ chỉ tải khi bộ video liếm hỏng
   let HZ = 60; const DTS = [];      // tần số màn hình đo được
   // 🐢 CHẾ ĐỘ NHẸ (máy yếu): mỗi lần mèo đổi hình, trình duyệt phải dựng lại lớp hình cả trang – máy cũ không kịp → mèo khựng, trang ì.
   //    Bật khi máy ít nhân / ít RAM, hoặc tự đo thấy khung hình hay trễ: động tác tại chỗ ~12 hình/giây, đi / chạy 30 hình/giây đều nhịp.
@@ -223,7 +234,7 @@
     // 🤸 đang xoay / lộn nhào (bị thảy, lủng lẳng): khung canvas cao 272 đơn vị chỉ đủ cho mèo đứng → xoay ngang là mất đầu / mất đuôi.
     //    Lúc xoay: khung CAO hơn cả trên lẫn dưới mặt đất (vòng quay quanh thân ~280 đơn vị); thôi xoay 0,6 giây thì về khung thường (đỡ tốn máy)
     const rot = (ops || []).reduce((m, o) => (o[0] === "r" ? Math.max(m, Math.abs(o[1])) : m), 0), tn = performance.now();
-    if (rot > 10) R.tallT = tn; const tall = !!R.tallT && tn - R.tallT < 600, TOPU = tall ? 365 : 262, HU = tall ? 580 : 272;
+    if (rot > 10) R.tallT = tn; const tall = !!R.tallT && tn - R.tallT < 600, TOPU = Math.max(tall ? 365 : 262, R === A.R ? A.tu || 0 : 0), HU = TOPU + (tall ? 215 : 10);      // A.tu: clip lên cao (cầu thang, nhảy) → khung cao hơn
     const ss = S.s || 0.2, dpr = devicePixelRatio || 1, W = 2 * Math.round(CVW * ss * 1.17 * dpr / 2), H = Math.round(HU * ss * 1.17 * dpr);
     if (R.w !== W || R.h !== H) {      // đổi cỡ (hiếm): canvas đúng TỪNG điểm ảnh của máy (cỡ CSS = điểm ảnh / dpr, mép trái nằm trên lưới) → trình duyệt không co giãn ảnh → viền sắc
       R.cv.width = W; R.cv.height = H; R.w = W; R.h = H;
@@ -252,7 +263,7 @@
     let cur = IDLE, ph = 0, last = 0, raf = 0, vis = false, mor = null, drawn = null, end = null, nb = performance.now() + 2500, dead = false;
     const lastOf = (s, F) => Math.min(s.b ?? F.length - 1, F.length - 1);
     const shapeAt = (s, p) => { const F = SHEET[s.nm], b = lastOf(s, F), i = Math.min(b, Math.floor(p)), u = p - i, j = i < b ? i + 1 : s.loop ? s.a : i;
-      const mi = F.mid && (j === i + 1 || (s.loop && j < i && i === F.length - 1 && !s.a)) ? F.mid[i] : null; return !mi ? (u < 0.5 ? F[i] : F[j]) : u < 0.25 ? F[i] : u < 0.75 ? mi : F[j]; };
+      const ok = F.mid && (j === i + 1 || (s.loop && j < i && i === F.length - 1 && !s.a)); return !ok ? (u < 0.5 ? F[i] : F[j]) : midAt(F, i, j, u); };
     const paint = (sh, blink) => { const dpr = devicePixelRatio || 1, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (!w || !h || !sh) return false;
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const g = R.g, k = Math.min(h / 275, w / (opt.uw || 380)), dark = document.documentElement.dataset.theme === "dark"; R.k = k / dpr;
@@ -349,6 +360,8 @@
     post: [["Mài vuốt, phòng khi anh FOMO", "Sharpening, for your FOMO days"], ["Kỷ luật cũng phải mài", "Discipline needs sharpening too"]],
     fly: [["Bướm, y như tin đồn", "Butterflies, just like rumours"], ["Nhảy đúng lúc, như vào lệnh", "Jump on time, like entries"]],
     roll: [["Không ai thấy gì hết", "Nobody saw that"], ["na đang thư giãn chiến lược", "Strategically relaxing"]],
+    fire: [["Sưởi chút, đừng gọi", "Warming up. Don't call"], ["Chỗ này là của na", "This spot is mine"], ["Ấm như lúc lãi", "Warm like a winning week"]],
+    basket: [["Rổ này vừa khít", "Perfect fit"], ["Na ở đây, không tiếp khách", "In here. Not receiving visitors"], ["Hộp nào cũng là nhà", "Any box is home"]],
     slip: [["Cố ý đó", "On purpose"], ["Thị trường còn trượt nữa là", "Markets slip too"], ["Không ai thấy gì hết", "Nobody saw that"]],
     stretch: [["Vươn vai rồi làm việc", "Stretch, then work"], ["Ngủ đủ rồi", "Enough sleep"]],
     // 🖱 rê chuột vào nút vào lệnh / đóng lệnh → kháy 1 câu cho chậm lại 1 nhịp (không giảng đạo)
@@ -532,6 +545,15 @@
     vmeow: { sheet: "vmeow", fps: 24, on: [62, () => meow(1)] }, vannoy: { sheet: "vannoy", fps: 24 },
     pounce: { sheet: "vpounce", fps: 24 }, pounceF: { sheet: "vpounce", a: 46, fps: 32, md: 280 },      /* vồ nhanh hơn video gốc ~25% (32 khung/giây, vào thế 0,28 giây) – chân chạm đất sau ~1,2 giây */ ready: { sheet: "vpounce", a: 38, b: 47, yo: 1, fps: 7 }, dangle: { sheet: "vpounce", a: 70, b: 78, yo: 1, fps: 5, na: 1 },      // dangle: bị nhấc lên (khung lơ lửng giữa cú vồ)      // bảng cắt ở khung 92 (vừa đáp đất) – sau đó máy quay lia theo, chân sẽ trượt
   });
+  // 🎬 nhóm 4 · loafH / fireH / bskH: đoạn cuối nằm yên thở, phát tới–lui (yo) để giữ dáng bao lâu cũng được
+  Object.assign(CLIP, {
+    look: { sheet: "vlook", fps: 24 }, lick: { sheet: "vlick", fps: 24 }, startle: { sheet: "vstartle", fps: 24 }, swat: { sheet: "vswat", fps: 24 },
+    loafIn: { sheet: "vloaf", fps: 24, b: 84 }, loafH: { sheet: "vloaf", a: 84, yo: 1, fps: 12, lo: 1 },
+    jumpV: { sheet: "vjump", fps: 24 }, yarnV: { sheet: "vyarn", fps: 24 }, scratchV: { sheet: "vscratch", fps: 24 }, slipV: { sheet: "vslip", fps: 24 },
+    stup: { sheet: "vstup", fps: 24 }, stdn: { sheet: "vstdn", a: 4, fps: 24, md: 700 },
+    fireIn: { sheet: "vfire", fps: 24, b: 138 }, fireH: { sheet: "vfire", a: 138, yo: 1, fps: 10, lo: 1 },
+    bskIn: { sheet: "vbskin", fps: 24, b: 90 }, bskH: { sheet: "vbskin", a: 90, yo: 1, fps: 12 }, bskOut: { sheet: "vbskout", fps: 24, md: 600 },
+  });
   CLIP.walk = { sheet: "vwalk", loop: 1, fps: 24, upf: 0, fb: CLIP.walk0 }; CLIP.run0 = CLIP.run; CLIP.run = { sheet: "vrun", loop: 1, fps: 24, upf: 0, fb: CLIP.run0 }; CLIP.dash = { sheet: "vrun", loop: 1, fps: 54, upf: 0, fb: CLIP.run0 };      // dash: chạy nước rút (đuổi tia laser) – cùng clip chạy, chân nhanh gấp đôi, đi nhanh gấp đôi (không trượt chân)
   const A = { sh: POSE.sit, snap: null, map: null, t0: 0, dur: 1, clip: CLIP.sit, name: "sit", ct: 0, ph: 0, v: 0, ty: 0, rot: 0, last: 0, on: false, R: null };
   const easeIO = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
@@ -561,8 +583,8 @@
       //    nên điểm khớp đúng chỗ – trước khớp lệch làm tai, chân co lại giữa 2 khung (chu vi hụt 5–10%) → phập phồng; giờ hụt < 1%
       A.fi = [i, j, u];
       // có khung giữa dựng sẵn từ video (48 hình/giây): hiện khung chính / khung giữa gần nhất – không nắn viền ở trình duyệt (nắn viền làm chân dính cục, tai méo)
-      if (F.mid) { const mi = (j === i + 1 || (j < i && c.loop && i === F.length - 1 && !c.a)) && !(performance.now() - (S.scrT || 0) < 450) && !(c === CLIP.vsit && (MOB.matches || A.slow)) && !(A.v < 1 && Date.now() - (S.act ||= Date.now()) > 90e3) ? F.mid[i] : null;      /* anh không chạm / gõ / cuộn 1,5 phút → động tác tại chỗ chỉ vẽ khung chính 24/giây (đúng nhịp video gốc): nửa số lần vẽ lúc treo máy xem; chạm vào là mượt lại ngay */      // đang cuộn / chạm trang → chỉ khung chính (24/giây), nhường máy cho trang
-        return !mi ? (u < 0.5 ? F[i] : F[j]) : u < 0.25 ? F[i] : u < 0.75 ? mi : F[j]; }
+      if (F.mid) { const mi = (j === i + 1 || (j < i && c.loop && i === F.length - 1 && !c.a)) && !(performance.now() - (S.scrT || 0) < 450) && !(c === CLIP.vsit && A.slow) && !(A.v < 1 && Date.now() - (S.act ||= Date.now()) > 90e3) ? 1 : 0;      /* anh không chạm / gõ / cuộn 1,5 phút → động tác tại chỗ chỉ vẽ khung chính 24/giây (đúng nhịp video gốc): nửa số lần vẽ lúc treo máy xem; chạm vào là mượt lại ngay */      // đang cuộn / chạm trang → chỉ khung chính (24/giây), nhường máy cho trang
+        return !mi ? (u < 0.5 ? F[i] : F[j]) : midAt(F, i, j, u); }
       if (F.pe) { const k = u < 0.5 ? i : j; A.fi = [k, k, 0]; return F[k]; }      // bảng video cũ chưa có khung giữa: hiện khung gần nhất
       if (i === j || u < 0.004) return F[i];
       const hard = F.hard.has(i) || j < i;
@@ -592,8 +614,10 @@
     const F0 = c.sheet && SHEET[c.sheet], st = soft && c.loop && F0 && F0.st ? F0.st : 0;      // vào vòng đi / chạy từ khung giống dáng đứng nhất (đo sẵn từ video)
     const tg = st ? F0[st] : clipStart(c); A.snap = A.sh; A.map = mapOf(A.sh, tg); A.t0 = performance.now(); A.clip = c; A.name = name; A.ct = 0; A.ph = st ? (F0.W ? F0.T[st] - F0.T[c.a || 0] : st - (c.a || 0)) : 0;
     if (F0 && F0.tx && !c.loop && !c.na) { const [i, j, u] = sheetAt(c, phq(c, A.ph, sheetSpan(c))), t0 = (F0.tx[i] || 0) * (1 - u) + (F0.tx[j] || 0) * u; A.fi = [i, j, u];
-      const al = c.ae && A.sh?.eye && tg.eye ? A.sh.eye[0] - tg.eye[0] : -t0;
-      if (al) { const sn = A.snap; rebase(al); A.snap = sn ? A.sh : null; A.map = mapOf(A.sh, tg); } A.anch = 1; }      // clip máy quay đứng yên: vào giữa chừng (nằm → dậy, phát ngược) thì dời khung cho thân mèo ở đúng chỗ cũ
+      const al = c.al ? c.al() : c.ae && A.sh?.eye && tg.eye ? A.sh.eye[0] - tg.eye[0] : -t0;      // c.al: clip tự tính chỗ đặt (ra khỏi rổ: khớp rổ đang đứng · xuống cầu thang: khớp bậc)
+      if (al) { const sn = A.snap; rebase(al); A.snap = sn ? A.sh : null; A.map = mapOf(A.sh, tg); } A.anch = 1; }
+    // 🚶 clip đi xa trong khung (cầu thang, rổ, lò sưởi, trượt té): khung mèo chạy theo đường đi đo từ video (rx); A.ox = gốc toạ độ clip trên màn hình (đặt đạo cụ)
+    A.root = !!(F0 && F0.rx && !c.loop); A.rx0 = S.x; A.rxa = A.root ? F0.rx[c.a || 0] || 0 : 0; A.ox = S.x + (345 * S.s) / 2; A.tu = F0 && F0.top > 250 ? Math.ceil((F0.top + 16) / 20) * 20 : 0;      // clip máy quay đứng yên: vào giữa chừng (nằm → dậy, phát ngược) thì dời khung cho thân mèo ở đúng chỗ cũ
     A.dis = !soft && A.map.cost > 0.4 && !tg.pe && !A.sh?.pe;      // hoà tan (bóng mờ) chỉ còn cho dáng vẽ cũ; mèo từ video luôn nắn hình      // 2 dáng khác hẳn → hoà tan (dáng cũ nhích nhẹ + mờ, dáng mới hiện lên) thay vì nắn hình → không lổn nhổn giữa chừng
     if (A.dis) A.rmap = mapOf(tg, A.snap);
     A.dur = RM.matches ? 1 : dur || (A.dis ? 380 : ["curl", "lie", "roll", "stretch"].includes(name) ? 620 : 420); A.dur *= MUN_ART.slow || 1;
@@ -609,7 +633,9 @@
     if (d > 0 && d < 0.05 && DTS.length < 90) { DTS.push(d); if (DTS.length === 90) { const m = DTS.slice().sort((x, y) => x - y)[45]; HZ = Math.max(30, Math.min(144, Math.round(1 / m))); } } }
     if (A.skipN > 0 && !A.snap) { A.skipN--; requestAnimationFrame(loop); return; }
     const dt = A.last ? Math.min(0.1, (t - A.last) / 1000) : 0; A.last = t; A.ct += dt;      // nhịp vẽ thưa (15–30/giây) vẫn đúng thời gian thật
-    A.gx = null; const c = A.clip, tgt = clipShape(c, A.snap ? 0 : dt); let sh = tgt;      // đang nắn sang clip mới: clip CHỜ ở khung đầu (trước: clip vẫn chạy ngầm → nắn xong nhảy cóc vài khung = giật / nháy ở mọi chỗ nối)
+    A.gx = null; const c = A.clip, tgt = clipShape(c, A.snap ? 0 : dt); let sh = tgt;
+    if (A.root && A.fi) { const F = SHEET[c.sheet], [i, j, u] = A.fi, r = (F.rx[i] ?? 0) * (1 - u) + (F.rx[j] ?? F.rx[i] ?? 0) * u - A.rxa; S.x = A.rx0 + S.face * r * U2P();      // đường đi trong clip → dời khung mèo (chân không trượt)
+      if (S.el.style.transition !== "none") S.el.style.transition = "none"; setT(`translate3d(${snap(S.x)}px,${-Math.round(S.yo || 0)}px,0)`); }      // đang nắn sang clip mới: clip CHỜ ở khung đầu (trước: clip vẫn chạy ngầm → nắn xong nhảy cóc vài khung = giật / nháy ở mọi chỗ nối)
     let gh = A.gx ? A.gx[0] : null, ga = A.gx ? A.gx[1] : 0, gb = A.gx ? A.gx[2] : 1;
     if (A.snap) { const u = Math.min(1, (t - A.t0) / A.dur); if (u >= 1) A.snap = null;
       else if (A.dis) { const e = easeIO(u); gh = morphMap(A.map, e * 0.3, true); sh = morphMap(A.rmap, (1 - e) * 0.3, true); gb = Math.min(1, u / 0.5); ga = Math.min(1, (1 - u) / 0.5); }
@@ -733,7 +759,7 @@
   }
   // rời 1 clip máy quay đứng yên (chuyển dáng, liếm, nằm…): dời khung tới đúng chỗ thân mèo đang ở (khung vừa vẽ) → clip sau nối tiếp không trượt
   function leave(flip) {
-    if (!A.anch) return; A.anch = 0; const F = A.clip && SHEET[A.clip.sheet]; if (!F || !F.tx || !A.fi) return;
+    A.root = false; if (!A.anch) return; A.anch = 0; const F = A.clip && SHEET[A.clip.sheet]; if (!F || !F.tx || !A.fi) return;
     const [i, j, u] = A.fi, t = (F.tx[i] || 0) * (1 - u) + (F.tx[j] || 0) * u; if (t || flip) rebase(t, flip);
   }
   // chạy lần lượt các clip (ngồi→đứng, quay đầu, liếm, nằm…) rồi gọi done; tk: huỷ giữa chừng khi mèo được giao việc khác
@@ -745,7 +771,7 @@
     setTimeout(() => { if (tk !== S.walkTk || !S.el || A.clip !== c) return; leave(k === "turn" || k === "turnQ" || k === "turnF"); runSeq(L, done, tk); }, ms);
   }
   const PFT = (f) => ((CLIP.pounceF.md || 360) + (f - 46) / CLIP.pounceF.fps * 1000);      // ms từ lúc bắt đầu vồ (pounceF đứng đầu chuỗi) tới khung f của bảng vồ · 76 = chân trước chạm đất
-  const SITS = new Set(["sit", "gpaw", "gbody", "vroll"]), STANDS = new Set(["enter", "walk", "run", "dash", "s2st", "s2stQ", "turn", "turnQ", "turnF", "stalk", "vstretch", "l2st", "wake", "ready", "pounce", "pounceF", "vmeow", "vannoy"]), LIES = new Set(["s2l", "vlie"]), NAPS = new Set(["l2c", "vcurl", "sleep"]);
+  const SITS = new Set(["sit", "gpaw", "gbody", "vroll", "look", "lick", "startle", "yarnV", "scratchV", "jumpV", "slipV", "stdn"]), STANDS = new Set(["enter", "walk", "run", "dash", "s2st", "s2stQ", "turn", "turnQ", "turnF", "stalk", "vstretch", "l2st", "wake", "ready", "pounce", "pounceF", "vmeow", "vannoy", "swat", "bskOut"]), LIES = new Set(["s2l", "vlie", "loafIn", "loafH", "fireIn", "fireH"]), NAPS = new Set(["l2c", "vcurl", "sleep"]);
   const napping = () => NAPS.has(S.pose) || S.pose === "curl";
   // các clip để ĐỨNG lên từ dáng hiện tại (ngồi → đứng dậy · nằm → chống chân đứng lên · cuộn / ngủ → [duỗi ra] thức dậy, ngáp, vươn vai)
   const upSeq = () => { const p = S.pose; if (SITS.has(p)) return SHEET.vs2st ? ["s2st"] : []; if (LIES.has(p)) return hasV("l2st") ? ["l2st"] : [];
@@ -803,6 +829,7 @@
   }
   // 🫠 trượt té: đang đi thì trượt chân, lăn ra, vươn vai đứng dậy, chối
   function slip() {
+    if (hasV("slipV") && slipV()) { S.busy = true; say(pick("slip"), 3000, 2); return; }      // 🎬 trượt chân té thật rồi ngồi dậy làm như không có gì
     halt(); S.busy = true; const t0 = performance.now(), dir = S.face;
     play("roll", 260); say(pick("slip"), 3000, 2);
     const f = (t) => { const u = (t - t0) / 700; A.rot = u < 1 ? -dir * 70 * Math.sin(Math.min(1, u) * Math.PI) * 0.6 : 0; if (u < 1) requestAnimationFrame(f); else A.rot = 0; }; requestAnimationFrame(f);
@@ -818,6 +845,9 @@
   const catCX = () => S.x + (345 * S.s) / 2;
   function toy(kind, force) {      // chơi len / cào trụ / bắt bướm
     if (!S.el || S.chasing || S.busy || S.away || (RM.matches && !force)) return false;
+    if (kind === "yarn" && yarnV()) return true;
+    if (kind === "post" && scratchV()) return true;
+    if (kind === "fly" && hasV("jumpV") && (!hasV("pounceF", "ready", "s2st") || Math.random() < 0.5) && jumpV()) return true;      // 🦋 nửa số lần: bướm lượn trên đầu → nhảy thẳng lên chụp
     const tr = track(), u = U2P(), d = S.face; S.busy = true; clearTimeout(S.tm); halt();
     if (kind === "yarn") {
       const sz = 48 * u, el = prop("yarn", sz, sz), bx = () => catCX() + d * 112 * u - sz / 2; let x = bx() + d * 160 * u, t0 = performance.now(), on = true;
@@ -859,15 +889,144 @@
     const f = (t) => { const k = (t - t0) / 700; A.ty = -Math.sin(Math.min(1, k) * Math.PI) * 70; if (k < 1) requestAnimationFrame(f); else { A.ty = 0; play("sit"); S.busy = false; sched(idle, rnd(4e3, 7e3)); } }; requestAnimationFrame(f);
     setTimeout(() => { if (caught) { el.classList.add("poof"); say(pick("catch"), 2600, 2); meow(1); setTimeout(() => el.remove(), 400); } else { const r = el.getBoundingClientRect(); el.style.transition = "transform 1.6s ease-in, opacity 1.6s"; el.style.transform = `translate3d(${r.left + S.face * 160}px,${-(VH - r.top + 120)}px,0)`; el.style.opacity = "0"; say(pick("miss"), 2600, 2); setTimeout(() => el.remove(), 1700); } }, 330);
   }
+  // ================================================================ 🎬 nhóm 4 (30/11): đạo cụ theo video – đứng SAU mèo. Video quay mèo che đạo cụ đúng chỗ (chân đặt lên miệng rổ, thân khuất trong rổ
+  //    thì hình mèo không có phần khuất) → vẽ đạo cụ phía sau là khớp đúng như video
+  const W2S = (xu, yu = 0) => [A.ox + S.face * (xu - A.rxa) * U2P(), track().b - yu * U2P()];      // toạ độ clip đang chạy (đơn vị) → màn hình [x, khoảng cách từ đáy]
+  function gprop(cls, svg, x0u, x1u, yTopU, yBotU = 0) {
+    const u = U2P(), [xa] = W2S(x0u), [xb] = W2S(x1u), [, b0] = W2S(0, yBotU), el = document.createElement("div");
+    el.className = "mun-prop mg " + cls; el.innerHTML = svg;
+    el.style.cssText = `left:${Math.min(xa, xb).toFixed(1)}px;bottom:${b0.toFixed(1)}px;width:${Math.abs(xb - xa).toFixed(1)}px;height:${((yBotU - yTopU) * u).toFixed(1)}px;transform:${S.face < 0 ? "scaleX(-1)" : "none"}`;
+    document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in"))); return el;
+  }
+  const gOut = (el, ms = 520) => { if (!el || el._out) return; el._out = 1; el.classList.remove("in"); setTimeout(() => el.remove(), ms); };
+  // chờ clip k bắt đầu chạy thật (sau các clip đứng dậy / quay đầu) rồi gọi fn – lúc đó A.ox đã là gốc toạ độ của clip
+  function onClip(k, fn, tk) { const c = CLIP[k]; const w = () => { if (tk !== S.walkTk || !S.el) return; if (A.clip === c) return fn(); requestAnimationFrame(w); }; requestAnimationFrame(w); }
+  // chạy fn mỗi khung hình chừng nào còn đúng lượt (tk) và cond() đúng; hết thì gọi end
+  function tick(tk, cond, fn, end) { const w = () => { if (tk !== S.walkTk || !S.el || !cond()) return end?.(); fn(); requestAnimationFrame(w); }; requestAnimationFrame(w); }
+  const fiAt = () => { const [i, j, u] = A.fi || [0, 0, 0]; return [i, j, u]; };
+  const extX = (sh) => { let x1 = -1e9; for (const q of sh.polys) if (q.t === 0) { const p = q.p; for (let i = 0; i < p.length; i += 2) if (p[i] > x1) x1 = p[i]; } return x1; };
+  const SV = (vb, body) => `<svg ${NS} viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
+  // 🪜 cầu thang gỗ: các bậc [x0, x1, cao (âm = lên)] – vẽ theo khung đơn vị, y lật (SVG xuống dưới là dương)
+  function stairSvg(L, x0, x1, top) {
+    let d = `M${L[0][0]} 0`; for (const [a, b, h] of L) d += `L${a} ${h}L${b} ${h}`; d += `L${L[L.length - 1][1]} 0Z`;      // h âm = lên (SVG: mặt đất y = 0 ở đáy khung)
+    const tr = L.map(([a, b, h]) => `<path class="t" d="M${a} ${h}H${b}"/>`).join(""), rs = L.map(([a, , h], i) => `<path class="r" d="M${a + 2} ${h + 3}V${i ? Math.min(0, L[i - 1][2]) : 0}"/>`).join("");
+    return SV(`${x0} ${top} ${x1 - x0} ${-top}`, `<path class="b" d="${d}"/>${rs}${tr}`);
+  }
+  // 🧺 rổ tre đan
+  const BASKET = SV("0 0 200 120", `<path class="bk" d="M6 16 L24 111 Q100 121 176 111 L194 16 Z"/>${[30, 46, 62, 78, 94].map((y) => `<path class="bw" d="M${8 + y * 0.18} ${y} Q100 ${y + 7} ${192 - y * 0.18} ${y}"/>`).join("")}${Array.from({ length: 15 }, (_, i) => `<path class="bv" d="M${18 + i * 11.7} ${20 + (i % 2) * 6} l${(i - 7) * 0.9} ${84 - (i % 2) * 6}"/>`).join("")}<rect class="br" x="0" y="6" width="200" height="15" rx="7.5"/>${Array.from({ length: 16 }, (_, i) => `<path class="bt" d="M${8 + i * 12} 8 l6 11"/>`).join("")}`);
+  // 🔥 lò sưởi gạch, lửa bập bùng (mùa Giáng sinh thêm 2 chiếc tất)
+  const FIRE = () => SV("0 0 200 230", `<defs><radialGradient id="munFg"><stop offset="0" stop-color="#FFB347" stop-opacity=".55"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient></defs><ellipse class="fg" cx="100" cy="200" rx="150" ry="60" fill="url(#munFg)"/><rect class="fb" x="12" y="40" width="176" height="190" rx="3"/>${[60, 82, 104, 126, 148, 170, 192, 214].map((y, i) => `<path class="fl" d="M12 ${y}H188${Array.from({ length: 5 }, (_, j) => `M${30 + j * 36 + (i % 2) * 18} ${y - 22}V${y}`).join("")}"/>`).join("")}<path class="fo" d="M46 230V128Q100 78 154 128V230Z"/><rect class="fw" x="64" y="210" width="72" height="9" rx="4"/><rect class="fw" x="72" y="203" width="56" height="8" rx="4" transform="rotate(-6 100 207)"/><g class="ff"><path class="f1" d="M100 208C72 196 76 164 92 146C92 166 106 166 102 136C122 156 132 186 100 208Z"/><path class="f2" d="M100 208C84 198 86 178 96 166C98 180 106 178 106 160C118 176 118 196 100 208Z"/><path class="f3" d="M100 208C92 202 92 190 98 182C100 190 106 190 106 182C110 194 108 204 100 208Z"/></g><rect class="fm" x="0" y="26" width="200" height="18" rx="3"/>${typeof xmasOn === "function" && xmasOn() ? `<path class="fs" d="M40 44h20v26l10 8c4 4 0 11-6 9l-20-9c-4-2-4-6-4-9z"/><path class="fs w" d="M40 44h20v7h-20z"/><path class="fs" d="M140 44h20v26l10 8c4 4 0 11-6 9l-20-9c-4-2-4-6-4-9z"/><path class="fs w" d="M140 44h20v7h-20z"/>` : ""}`);
+  // 🌀 trụ cào: đế rộng + cột quấn thừng (đo từ video: cột lệch phải 43%, rộng 25% khung)
+  const POST = SV("0 0 100 100", `<rect class="pb" x="0" y="91" width="100" height="9" rx="2"/><rect class="pc" x="30.5" y="0" width="25.5" height="92" rx="2"/>${Array.from({ length: 22 }, (_, i) => `<path class="pr" d="M30.5 ${3 + i * 4.1}L56 ${5 + i * 4.1}"/>`).join("")}`);
+  // ---------------------------------------------------------------- 🪜 lên cầu thang (video lên) → qua đỉnh → xuống phía bên kia (video xuống) → ngồi
+  //  hình (đơn vị, gốc = mèo lúc bắt đầu leo): 2 bậc của video lên → đỉnh = bậc 3 video lên ≈ bậc giữa video xuống (chênh 8 đơn vị) → bậc thấp video xuống → sàn
+  function stairsV(force) {
+    if (!hasV("stup", "stdn") || !S.el || S.chasing || S.away || S.napTill > now() || (RM.matches && !force)) return false;
+    const FU = SHEET.vstup, FD = SHEET.vstdn, cB = CLIP.stdn, u = U2P(), OFF = 125, D = 8, Xp = 140 + OFF, Xl = 253.6 + OFF;
+    const L = [[FU.sg[0][0], FU.sg[0][1], -38], [FU.sg[1][0], FU.sg[1][1], -88], [FU.sg[2][0], Xp, -142], [Xp, Xl, -76]];
+    const need = (Xl + (FD.rx[FD.length - 1] - FD.rx[cB.a]) + 140) * u, cc = S.x + (345 * S.s) / 2;
+    if ((S.face > 0 ? VW - 8 - cc : cc - 8) < need) return false;
+    let el = null, o0 = 0, tk = 0;
+    const clean = () => { gOut(el, 700); S.noSh = false; S.yo = 0; S.chasing = false; };
+    const ok = act([...upSeq(), "stup"], null, () => {      // leo xong: ngồi trên bậc ngắm 2,5 giây rồi bước qua đỉnh
+      if (tk !== S.walkTk) return clean(); say(pick("top"), 3600, 2);
+      setTimeout(() => { if (tk !== S.walkTk || !S.el) return clean();
+        CLIP.stdn.al = () => Xp - 140 + FD.rx[cB.a] - ((S.x + (345 * S.s) / 2 - o0) * S.face) / U2P();      // dời khung tới đúng chỗ của video xuống (mèo bước tới ~60 đơn vị trong lúc nắn hình)
+        tick(tk, () => A.clip === cB || A.clip === CLIP.stup, () => { if (A.clip !== cB) return; const [i] = fiAt(), k = Math.min(1, Math.max(0, (i - (cB.a + 12)) / 18)); S.yo = -D * (1 - k) * U2P(); });      // bậc video xuống cao hơn 8 đơn vị → hạ mèo 8, chân xuống sàn thì về 0
+        runSeq(["stdn"], () => { S.yo = 0; play("sit", 520, true); clean(); sched(idle, rnd(4e3, 7e3)); }, tk);
+      }, 2500);
+    }, 300);
+    if (!ok) return false;
+    tk = S.walkTk; S.chasing = true; S.noSh = true; if (S.cfg.talk !== "q" && Math.random() < 0.6) say(pick("climb"), 2400, 1);
+    onClip("stup", () => { o0 = A.ox; el = gprop("mg-st", stairSvg(L, L[0][0] - 4, Xl + 4, -150), L[0][0] - 4, Xl + 4, -150); }, tk);
+    tick(tk, () => S.chasing, () => {}, () => { if (S.chasing && tk !== S.walkTk) { clean(); if (S.el && S.yo) { S.yo = 0; setT(`translate3d(${snap(S.x)}px,0,0)`); } } });      // bị chạm / kéo giữa chừng → dọn cầu thang, mèo về mặt đất
+    return true;
+  }
+  // ---------------------------------------------------------------- 🔥 ngủ bên lò sưởi: lò hiện trước mặt, na đi tới nằm duỗi sưởi rồi ngủ; dậy (chạm / cuộn) thì lò tắt dần
+  function fireNap() {
+    if (!hasV("fireIn", "fireH") || !S.el || S.chasing || S.busy || RM.matches) return false;
+    const F = SHEET.vfire, last = F[F.length - 1], fx = F.rx[F.length - 1] + extX(last) + 24, u = U2P(), cc = S.x + (345 * S.s) / 2;
+    if ((S.face > 0 ? VW - 8 - cc : cc - 8) < (fx + 200) * u) return false;
+    const ok = act([...upSeq(), "fireIn"], "fireH", () => { S.busy = false; if (S.cfg.talk !== "q") say(pick("fire"), 2800, 0); }, 600); if (!ok) return false;
+    const tk = S.walkTk; let el = null; S.busy = true;      // đang đi tới lò: không cho việc khác chen ngang
+    tick(tk, () => S.busy, () => {}, () => { if (tk !== S.walkTk && S.busy) S.busy = false; });
+    onClip("fireIn", () => { el = gprop("mg-fire", FIRE(), fx, fx + 200, -230); }, tk);
+    const w = () => { if (!S.el || (el && S.pose !== "fireIn" && S.pose !== "fireH")) return gOut(el, 900); setTimeout(w, 400); }; setTimeout(w, 1200);
+    return true;
+  }
+  // ---------------------------------------------------------------- 🧺 chạy vào rổ tre → ló đầu nằm trong rổ → (8–14 giây / chạm) nhảy ra, ngồi
+  function basketPlay() {
+    if (!hasV("bskIn", "bskH", "bskOut") || !S.el || S.chasing || S.busy || RM.matches) return false;
+    const FI = SHEET.vbskin, FO = SHEET.vbskout, pp = FI.pp, u = U2P(), cc = S.x + (345 * S.s) / 2;
+    if (!pp || !FO.pp || (S.face > 0 ? VW - 8 - cc : cc - 8) < (pp[2] + 120) * u) return false;
+    const ok = act([...upSeq(), "bskIn"], "bskH", () => { if (S.cfg.talk !== "q") say(pick("basket"), 2600, 0); S.bsk.t = setTimeout(out, rnd(8e3, 14e3)); }, 600); if (!ok) return false;
+    const tk = S.walkTk; S.busy = true; let el = null;
+    const B = (S.bsk = { tk, out: null });
+    const out = () => { if (B.done || !S.el) return; B.done = 1; clearTimeout(B.t); const tk2 = (S.walkTk = (S.walkTk || 0) + 1);
+      const r0 = el?.getBoundingClientRect(), c0 = r0 ? r0.left + r0.width / 2 : 0, w0 = r0?.width || 0, h0 = r0?.height || 0;
+      CLIP.bskOut.al = () => ((c0 - (S.x + (345 * S.s) / 2)) * S.face) / U2P() - (FO.pp[0] + FO.pp[2]) / 2;      // khớp tâm rổ đang đứng với rổ trong video ra
+      if (el) { const w1 = (FO.pp[2] - FO.pp[0]) * U2P(), h1 = (pp[3] - FO.pp[1]) * U2P(); el.style.transition = "width .6s, height .6s, left .6s, opacity .35s, scale .5s"; el.style.left = (c0 - w1 / 2).toFixed(1) + "px"; el.style.width = w1.toFixed(1) + "px"; el.style.height = h1.toFixed(1) + "px"; void w0; void h0; }      // 2 video rổ cỡ khác nhau → rổ co / giãn nhẹ lúc mèo đổi dáng (đáy giữ nguyên, miệng rổ khớp video ra)
+      runSeq(["bskOut"], () => { play("sit", 520, true); S.busy = false; S.bsk = null; gOut(el, 700); sched(idle, rnd(4e3, 7e3)); }, tk2); };
+    B.out = out;
+    onClip("bskIn", () => { el = gprop("mg-bsk", BASKET, pp[0], pp[2], pp[1], pp[3]); }, tk);
+    tick(tk, () => !B.done, () => {}, () => { if (!B.done) { B.done = 1; clearTimeout(B.t); S.busy = false; S.bsk = null; gOut(el); } });      // bị kéo đi giữa chừng → cất rổ
+    return true;
+  }
+  // ---------------------------------------------------------------- 🧶 vờn len (video): cuộn len lăn tới đúng chỗ, sau đó chạy theo từng khung (tâm đo từ video)
+  function yarnV() {
+    if (!hasV("yarnV") || !S.el || S.chasing || RM.matches) return false;
+    const F = SHEET.vyarn; if (!F.pb) return false;
+    const ok = act([...toSit(), "yarnV"], "sit", () => { S.busy = false; gOut(el, 500); sched(idle, rnd(4e3, 7e3)); }, 420); if (!ok) return false;
+    const tk = S.walkTk, R = F.pr; let el = null; S.busy = true; say(pick("yarn"), 2600, 1);
+    onClip("yarnV", () => { const [cx, cy] = F.pb[CLIP.yarnV.a || 0]; el = gprop("mg-yarn", PROP.yarn.replace('viewBox="-14 -14 28 28"', 'viewBox="-14 -14 28 28" preserveAspectRatio="none"'), cx - R, cx + R, cy - R, cy + R);
+      const b0 = parseFloat(el.style.bottom), l0 = parseFloat(el.style.left), [x0] = W2S(cx), y0 = cy;
+      tick(tk, () => A.clip === CLIP.yarnV, () => { const [i, j, uu] = fiAt(), p = F.pb[i], q = F.pb[j] || p, x = p[0] + (q[0] - p[0]) * uu, y = p[1] + (q[1] - p[1]) * uu, [sx] = W2S(x);
+        el.style.translate = `${(sx - x0).toFixed(1)}px ${((y - y0) * U2P()).toFixed(1)}px`; el.style.rotate = `${((x - cx) * 2.2).toFixed(0)}deg`; void b0; void l0; }); }, tk);
+    return true;
+  }
+  // ---------------------------------------------------------------- 🌀 cào trụ (video): trụ mọc lên đúng chỗ trong video
+  function scratchV() {
+    if (!hasV("scratchV") || !S.el || S.chasing || RM.matches) return false;
+    const F = SHEET.vscratch, pp = F.pp; if (!pp) return false;
+    const ok = act([...toSit(), "scratchV"], "sit", () => { S.busy = false; gOut(el, 500); sched(idle, rnd(5e3, 8e3)); }, 420); if (!ok) return false;
+    const tk = S.walkTk; let el = null; S.busy = true;
+    onClip("scratchV", () => { el = gprop("mg-post", POST, pp[0], pp[2], pp[1], pp[3]); setTimeout(() => { if (tk === S.walkTk) { say(pick("post"), 2800, 1); navigator.vibrate?.([4, 30, 4, 30, 4]); } }, 1400); }, tk);
+    return true;
+  }
+  // ---------------------------------------------------------------- 🦋 nhảy thẳng lên bắt bướm (video): bướm bay tới đúng chỗ chân vươn cao nhất, đúng lúc
+  function jumpV(el0) {
+    if (!hasV("jumpV") || !S.el || S.chasing || RM.matches) return false;
+    const F = SHEET.vjump, c = CLIP.jumpV; let ap = 0, top = 0, ax = 0;
+    for (let i = 0; i < F.length; i++) for (const q of F[i].polys) { const p = q.p; for (let k = 1; k < p.length; k += 2) if (-p[k] > top) { top = -p[k]; ap = i; ax = p[k - 1]; } }
+    const ok = act([...toSit(), "jumpV"], "sit", () => { S.busy = false; sched(idle, rnd(4e3, 7e3)); }, 420); if (!ok) return false;
+    const tk = S.walkTk, sz = 62 * U2P(), el = el0 || prop("fly", sz, sz), caught = Math.random() < 0.55; S.busy = true; say(pick("fly"), 2600, 1); el.style.bottom = "0px";
+    let pre = true, px = 0, py = 0; const p0 = performance.now(), cx0 = S.x + (345 * S.s) / 2, by0 = track().b;
+    const hover = (t) => { if (!pre || tk !== S.walkTk) return; const q = (t - p0) / 1000; px = cx0 + S.face * (210 + 40 * Math.sin(q * 1.3)) * U2P(); py = by0 + (300 + 30 * Math.sin(q * 2.1)) * U2P();      // bướm lượn phía trước, trên đầu – chờ na ngồi xuống
+      el.style.transform = `translate3d(${(px - sz / 2).toFixed(1)}px,${(-py).toFixed(1)}px,0)`; requestAnimationFrame(hover); }; requestAnimationFrame(hover); tick(tk, () => pre, () => {}, () => { if (pre) el.remove(); });
+    onClip("jumpV", () => { pre = false; const t0 = performance.now(), T = (c.md || 360) + ((ap - (c.a || 0)) / c.fps) * 1000, [tx, ty] = W2S(ax + 6, -top - 8), sx = px, sy = py;
+      const path = (k) => { const e = k * k * (3 - 2 * k); return [sx + (tx - sx) * e + Math.sin(k * 9) * 14 * (1 - k), sy + (ty - sy) * e + Math.cos(k * 7) * 12 * (1 - k)]; };
+      const f = (t) => { if (tk !== S.walkTk || !S.el) { el.remove(); return; } const k = Math.min(1, (t - t0) / T), [x, y] = path(k); el.style.transform = `translate3d(${(x - sz / 2).toFixed(1)}px,${(-y).toFixed(1)}px,0)`;
+        if (k < 1) return requestAnimationFrame(f);
+        if (caught) { el.classList.add("poof"); say(pick("catch"), 2600, 2); meow(1); setTimeout(() => el.remove(), 400); }
+        else { el.style.transition = "transform 1.6s ease-in, opacity 1.6s"; el.style.transform = `translate3d(${(x - sz / 2 + S.face * 220).toFixed(1)}px,${(-(y + 260)).toFixed(1)}px,0)`; el.style.opacity = "0"; say(pick("miss"), 2600, 2); setTimeout(() => el.remove(), 1700); } };
+      requestAnimationFrame(f); }, tk);
+    return true;
+  }
+  // nằm bánh mì (được vuốt) · ngước nhìn / liếm mép / giật mình (thông báo) · trượt té – các clip video ngắn, thiếu bảng thì nơi gọi dùng dáng cũ
+  const loafV = (ms) => (S.pose === "loafH" ? (sched(idle, ms || rnd(8e3, 14e3)), true) : act([...toSit(), "loafIn"], "loafH", () => sched(idle, ms || rnd(9e3, 16e3)), 300));
+  const lookV = (lick) => act([...toSit(), "look", ...(lick && hasV("lick") ? ["lick"] : [])], "sit", () => {}, 300);
+  const startleV = () => act(["startle"], "sit", () => {}, 200);
+  const slipV = () => act(["slipV"], "sit", () => { S.busy = false; sched(idle, rnd(4e3, 7e3)); }, 260);
   function idle() {
     if (!S.el) return;
-    if (S.away || S.napTill > now() || S.chasing || S.busy || ST.on || NT.cur || (S.bat && now() - S.bat < 25e3)) { sched(idle, 1500); return; }
+    if (S.away || S.napTill > now() || S.chasing || S.busy || S.bsk || ST.on || NT.cur || (S.bat && now() - S.bat < 25e3)) { sched(idle, 1500); return; }
     if (S.nextStairs && now() > S.nextStairs && now() - S.act < 60e3 && !(typeof userBusy === "function" && userBusy(3000))) { S.nextStairs = now() + rnd(12, 25) * 60e3; if (stairs()) return; }
     if (S.nextMouse && now() > S.nextMouse && now() - S.act < 60e3 && !(typeof userBusy === "function" && userBusy(3000))) { S.nextMouse = now() + rnd(8, 18) * 60e3; if (chase()) return; }
     if (S.nextHide && now() > S.nextHide && now() - S.act < 60e3 && mob() && !(typeof userBusy === "function" && userBusy(3000))) { S.nextHide = now() + rnd(10, 20) * 60e3; if (hideSeek()) return; }
     if (S.nextBat && now() > S.nextBat && now() - S.act < 90e3) { S.nextBat = now() + rnd(5, 11) * 60e3; if (batObj()) return; }
     if (S.nextToy && now() > S.nextToy && now() - S.act < 90e3) { S.nextToy = now() + rnd(4, 9) * 60e3; if (toy(["yarn", "post", "fly"][Math.floor(Math.random() * 3)])) return; }
-    if (now() - S.act > 120e3) { if (!napping() && !napV()) play("curl"); sched(idle, 4000); return; }      // 2 phút anh không chạm / cuộn / gõ → mèo đi ngủ, vẽ thưa (Jason 27/11; trước 3 phút)
+    if (now() - S.act > 120e3) { const h = new Date().getHours(), cozy = (typeof xmasOn === "function" && xmasOn()) || h >= 19 || h < 6;      // 🔥 mùa Noel / buổi tối: hay ra nằm sưởi bên lò
+      if (!napping() && S.pose !== "fireH" && !(cozy && Math.random() < 0.6 && fireNap()) && !napV()) play("curl"); sched(idle, 4000); return; }      // 2 phút anh không chạm / cuộn / gõ → mèo đi ngủ, vẽ thưa (Jason 27/11; trước 3 phút)
     talkMaybe(); if (meowMaybe()) return;
     const r = Math.random(), tr = track();
     const still = [["sit", 5, 10], ["lookup", 3, 6], ["loaf", 5, 9], ["groom", 3, 6], ["lickbody", 3, 5], ["licklip", 2, 3.5], ["lie", 5, 10], ["stretch", 2, 3]];
@@ -879,6 +1038,7 @@
     }
     else if (r < 0.55) { const [p, a, b] = still[Math.floor(Math.random() * still.length)]; if (p === "groom" && groomPlay()) return; play(p); if (p === "stretch" && Math.random() < 0.5) say(pick("stretch"), 2400, 0); sched(idle, rnd(a, b) * 1000); }
     else if (r < 0.63) rollPlay();
+    else if (r < 0.7 && G4.every((n) => SHEET[n])) { const q = Math.random(); if (!(q < 0.3 ? basketPlay() : q < 0.55 ? lookV(false) : q < 0.8 ? loafV() : stairsV())) sched(idle, 2000); else if (q >= 0.3 && q < 0.55) sched(idle, rnd(4e3, 7e3)); }      // 🎬 nhóm 4: chui rổ · ngước nhìn · nằm bánh mì · leo cầu thang
     else { const sp = tr.r - tr.l; let x = rnd(tr.l + sp * 0.08, tr.r - sp * 0.08); if (Math.abs(x - S.x) < 70) x = S.x + (S.x - tr.l > tr.r - S.x ? -1 : 1) * rnd(80, 180); walkTo(x, () => sched(idle, rnd(3e3, 7e3)), { slip: Math.random() < 0.06 }); }      // đi dạo: tránh sát 2 mép
   }
   function seqPlay(name, talk, talkAt) {      // chạy trọn 1 chuỗi khung; bị chạm / đổi dáng giữa chừng thì thôi
@@ -1065,7 +1225,8 @@
       <div class="na"><span class="e">${act ? "" : esc2(ntTip(body + " " + (o.title || ""), tp) || pk(NE[tp]))}</span>${act ? `<button type="button" class="go">${esc2(L("Xem ngay", "Open"))}</button>` : ""}<button type="button" class="x">${esc2(L("Biết rồi", "Got it"))}</button></div><i class="tp" style="animation-duration:${ms}ms"></i>`;
     if (!bubble(html, ms, 9, "nt")) { NT.cur = null; orig?.(msg, o); return ntNext(); }
     if (tp === "err" || Math.random() < 0.35) meow(1);
-    halt(); play(tp === "err" ? "crouch" : "lookup"); setTimeout(() => { if (S.pose === "lookup" || S.pose === "crouch") play(tp === "ok" ? "licklip" : "sit"); }, 1800); sched(idle, ms + 2000);
+    if (!S.chasing && !S.bsk && !(tp === "err" ? hasV("startle") && startleV() : hasV("look") && lookV(tp === "ok"))) { halt(); play(tp === "err" ? "crouch" : "lookup"); setTimeout(() => { if (S.pose === "lookup" || S.pose === "crouch") play(tp === "ok" ? "licklip" : "sit"); }, 1800); }      // 🎬 có video: lỗi → giật mình thủ thế · khác → ngước nhìn (tin tốt thì liếm mép)
+    sched(idle, ms + 2000);
     const b = S.el.querySelector(".mun-say"), go = () => { sayOut(); if (o.onclick) o.onclick(); if (o.href) location.hash = o.href.replace(/^[^#]*#/, "#"); };
     b.querySelector(".x").onclick = (e) => { e.stopPropagation(); sayOut(); };
     const g = b.querySelector(".go"); if (g) g.onclick = (e) => { e.stopPropagation(); go(); };
@@ -1079,6 +1240,7 @@
   function poke() {
     if (S.hide) { if (S.hide.peek && !S.hide.found) { S.hide.found = true; navigator.vibrate?.(10); S.hide.res?.(); } return; }      // trốn tìm: chạm trúng cái đầu đang ló = tìm ra
     if (S.chasing) return;
+    if (S.bsk?.out) { S.act = now(); S.bsk.out(); return; }      // đang nằm trong rổ: chạm = nhảy ra
     if (S.busy) return;
     if (!napping() && Math.random() < 0.15 && now() - (S.ignAt || 0) > 60e3) { S.ignAt = now(); say(pick("ignore"), 2200, 2); return; }      // mèo độc lập: có lúc chẳng thèm tiếp
     if (napping() || LIES.has(S.pose)) { S.act = now(); S.napTill = 0; if (wakeV(() => sched(idle, 5000))) { say(pick("wake"), 3500, 2); if (Math.random() < 0.5) meow(1); return; } }
@@ -1092,9 +1254,10 @@
   }
   // 🐾 cào: xù lên thủ thế + 3 vết cào ngay chỗ ngón tay
   function swipe(px, py) {
-    if (!S.el) return; halt(); play("crouch", 160); navigator.vibrate?.([8, 30, 8]);
-    S.el.classList.remove("hop"); void S.el.offsetWidth; S.el.classList.add("hop");
-    setTimeout(() => { if (S.pose === "crouch") play("sit"); }, 900);
+    if (!S.el) return; navigator.vibrate?.([8, 30, 8]);
+    if (!(hasV("swat") && act(["swat"], "sit", () => sched(idle, rnd(4e3, 7e3)), 160))) {      // 🎬 có video: nhổm lên vả 2 phát
+      halt(); play("crouch", 160); S.el.classList.remove("hop"); void S.el.offsetWidth; S.el.classList.add("hop");
+      setTimeout(() => { if (S.pose === "crouch") play("sit"); }, 900); }
     if (px != null) setTimeout(() => {
       const m = document.createElement("div"); m.className = "mun-scr"; m.style.left = px - 24 + "px"; m.style.top = py - 24 + "px";
       m.innerHTML = `<svg ${NS} viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M10 6 Q20 22 16 42"/><path pathLength="1" d="M22 4 Q32 22 28 44"/><path pathLength="1" d="M34 6 Q43 22 39 40"/></svg>`;
@@ -1106,7 +1269,7 @@
     if (S.chasing || !S.el) return; S.act = now(); clearTimeout(S.tm);
     if (S.busy) return;
     if (dir === S.face) { say(pick("against"), 3200, 2); if (hasV("vannoy") && (STANDS.has(S.pose) || Math.random() < 0.35)) { annoyV(); return; } if (Math.random() < 0.6) swipe(px, py); else { S.el.classList.remove("hop"); void S.el.offsetWidth; S.el.classList.add("hop"); } }
-    else { const wl = LIES.has(S.pose); if (wl || !lieV(12e3)) { if (!LIES.has(S.pose)) pose("loaf"); } say(pick("purr"), 3200, 2); A.slowBl = performance.now() + (wl ? 500 : 3500); purr(); navigator.vibrate?.([8, 32, 8, 32, 8, 32, 8, 32, 8, 32, 8]); }      // nheo mắt khi đã nằm yên (đang nằm xuống thì chờ nằm xong)
+    else { const wl = LIES.has(S.pose); if (wl || !(hasV("loafIn", "loafH") && Math.random() < 0.6 ? loafV(12e3) : lieV(12e3))) { if (!LIES.has(S.pose)) pose("loaf"); } say(pick("purr"), 3200, 2); A.slowBl = performance.now() + (wl ? 500 : 3500); purr(); navigator.vibrate?.([8, 32, 8, 32, 8, 32, 8, 32, 8, 32, 8]); }      // nheo mắt khi đã nằm yên (đang nằm xuống thì chờ nằm xong)
     if (!LIES.has(S.pose)) sched(idle, 7000);
   }
 
@@ -1434,7 +1597,7 @@
     else { if (d0 !== S.face) face(d0); if (hasV("ready")) play("ready", 500, true); else play("crouch"); }      // thấy chuột: thủ thế ngoáy mông · dừng hẳn lượt đi dở trước, rồi mới lấy vị trí hiện tại (không thì na "dịch chuyển")
     let LG = null, mx = fromL ? -mw - 10 : VW + 10, cx = S.x, t0 = performance.now(), last = t0, pauseTill = 0, sniffed = false, fled = false, cruise = null, vm = 160, v = 0, shout = false, done = false;
     const end = (caught) => { if (done) return; done = true; S.chasing = false; zoomSet(false, caught ? 3600 : 2200); S.el?.classList.remove("run");
-      if (caught && hasV("pounceF")) { S.chasing = false; act(["pounceF", "st2s"], "sit", () => sched(idle, rnd(6e3, 9e3)), 420); const tk = S.walkTk;      // 🐭 chuột đứng hình → na khom rồi vồ, chạm chuột đúng lúc vươn chân cao nhất
+      if (caught && hasV("pounceF")) { S.chasing = false; act(["pounceF", "st2s", ...(hasV("lick") ? ["lick"] : [])], "sit", () => sched(idle, rnd(6e3, 9e3)), 420); const tk = S.walkTk;      // 🐭 chuột đứng hình → na khom rồi vồ, chạm chuột đúng lúc vươn chân cao nhất
         setTimeout(() => { squash(m); if (tk === S.walkTk) { say(pick("catch"), 3600, 2); meow(1); } }, PFT(76)); return; }      // khung 76 = chân trước chạm đất (đo từ video)
       if (caught) { squash(m); sitDown("licklip"); setTimeout(() => { say(pick("catch"), 3600, 2); meow(1); }, 200); setTimeout(() => { if (S.pose === "licklip") play("sit"); }, 2600); }
       else { sitDown("sit"); setTimeout(() => say(pick("miss"), 3600, 2), 300); }
@@ -1498,7 +1661,8 @@
     requestAnimationFrame(step); return true;
   }
   // ---------------------------------------------------------------- 🪜 leo cầu thang: các nét cầu thang hiện dần từng nét, na nhảy lên từng bậc, ngồi trên đỉnh ngắm, rồi xuống – cầu thang xoá dần
-  function stairs(force) {
+  function stairs(force) { return stairsV(force) || stairs0(force); }
+  function stairs0(force) {
     if (!S.el || S.chasing || S.away || S.napTill > now() || (RM.matches && !force)) return false;
     S.chasing = true; clearTimeout(S.tm); halt(); play("sit");
     const tr = track(), cw = 345 * S.s, k = S.s / 0.235, n = 5, w = Math.round(30 * k), h = Math.round(15 * k), land = Math.round(cw * 0.55), Wd = n * w + land, Ht = n * h;
@@ -1544,7 +1708,7 @@
   const overCat = (e) => { if (!S.el?.contains(e.target)) return false; const x = e.clientX, y = e.clientY, inR = (q) => q && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom;
     const say = S.el.querySelector(".mun-say:not([hidden])"); return inR(S.el.querySelector(".mun-c")?.getBoundingClientRect()) || inR(say?.getBoundingClientRect()); };
   function stalkMove(e) {
-    if (e.pointerType !== "mouse" || !S.el || S.away || S.chasing || S.napTill > now() || mob() || RM.matches) return;
+    if (e.pointerType !== "mouse" || !S.el || S.away || S.chasing || S.bsk || S.napTill > now() || mob() || RM.matches) return;
     const tr = track(), near = LZ.on || e.clientY > VH - tr.b - (ST.on ? Math.max(260, VH * 0.45) : 150 * (S.s / 0.28) + 40);      // tia laser: chấm đỏ ở đâu cũng rình · đang rình thì con trỏ lên cao hơn vẫn đuổi tiếp
     if (!near) { if (ST.on) stalkEnd(false); return; }
     if (!ST.on && overCat(e)) return;      // rê chuột lên chính con mèo (đọc chữ, định vuốt) → không coi là con mồi, mèo đứng yên
@@ -1575,6 +1739,7 @@
     if (!ST.on || !S.el || ST.over) return; const cw = 345 * S.s;
     const ahead = (ST.px - (S.x + cw / 2)) * S.face;      // con trỏ ở phía trước mặt mèo bao xa
     if (hasV("pounceF") && now() - ST.last > 900 && !(ahead > (LZ.on ? -0.2 : 0.3) * cw && ahead < (LZ.on ? 1.6 : 1.1) * cw) && ["ready", "sit", "stalk"].includes(S.pose) && !A.v) { ST.last = now(); stalkGo(ST.px); }      // chuột dừng mà mèo chưa tới chỗ → đi tiếp
+    if (hasV("swat") && !LZ.on && now() - ST.mv > 900 && ahead > -0.15 * cw && ahead <= 0.3 * cw && (S.pose === "ready" || SITS.has(S.pose)) && !A.v && now() - (ST.sw || 0) > 2500) { ST.sw = now(); say(pick("pounce"), 2000, 2); act(["swat"], "ready", () => {}, 200); return; }      // 🐾 con trỏ dừng ngay trước mũi (gần quá, không vồ được) → nhổm lên vả
     if (hasV("pounceF")) { if (now() - ST.mv > (LZ.on ? 800 : 1100) && ahead > (LZ.on ? -0.2 : 0.3) * cw && ahead < (LZ.on ? 1.6 : 1.1) * cw && (S.pose === "ready" || SITS.has(S.pose))) {      // tia laser: vồ dễ hơn (đằng nào cũng trượt)      // 🎬 vồ con trỏ thật – chỉ khi đã đứng chờ / ngồi yên, không cắt ngang lúc đang đứng dậy, quay đầu
       ST.on = false; ST.cool = now() + (LZ.on ? 2200 : 90e3); if (!LZ.on) zoomSet(false, 3200); if (LZ.on) { setTimeout(() => { LZ.el?.classList.remove("zip"); void LZ.el?.offsetWidth; LZ.el?.classList.add("zip"); if (S.cfg.talk !== "q" && Math.random() < 0.6) say(pick("laserMiss"), 2200, 1); }, PFT(76)); } else say(pick("pounce"), 2200, 2); act([...(STANDS.has(S.pose) ? [] : upSeq()), "pounceF", "st2s"], "sit", () => sched(idle, rnd(3e3, 5e3)), 420); } return; }
     if (now() - ST.mv > 1100 && Math.abs(ST.px - (S.x + cw / 2)) < 60 && S.pose !== "walk") { play("chase", 120); S.el.classList.remove("hop"); void S.el.offsetWidth; S.el.classList.add("hop"); setTimeout(() => play("crouch"), 260); say(pick("pounce"), 2200, 2); ST.cool = now() + 90e3; stalkEnd(false); }
@@ -1660,7 +1825,7 @@
     // 🔔 có thông báo mới của bot (khớp / đóng lệnh) → na chạy tới vồ cái chuông (≥ 90 giây / lần; đang bận thì chỉ lắc chuông)
     onBell: (L) => { const b = document.getElementById("bell"); if (!S.el || !b || !b.getClientRects().length || !(L || []).some((n) => /^(scalp|bot)/.test(n.kind || "") || /khớp|vào lệnh|đóng lệnh|chốt|cắt lỗ/i.test(n.title || ""))) return;
       const wig = () => { b.classList.remove("mun-bat"); void b.offsetWidth; b.classList.add("mun-bat"); setTimeout(() => b.classList.remove("mun-bat"), 700); };
-      if (now() - (S.bellAt || 0) < 90e3 || !batObj(true, b, "bell")) { wig(); return; } S.bellAt = now(); }, _stairs: () => { S.chasing = false; S.busy = false; return stairs(true); }, _chase: (w) => { S.chasing = false; S.busy = false; return chase(true, w); }, _bat: () => batObj(true), _hd: () => S.hide && { ...S.hide, res: 0 }, roll: () => { clearTimeout(S.tm); return rollPlay(); }, lick: () => { clearTimeout(S.tm); return groomPlay(); }, _pose: (p) => { S.chasing = true; clearTimeout(S.tm); halt(); play(p); }, _tread: (clip, v) => { clearTimeout(S.tm); halt(); S.chasing = true; play(clip); A.v = v; }, _act: (k, o) => { clearTimeout(S.tm); S.chasing = false; S.busy = false; return { gpaw: () => groomV("gpaw"), gbody: () => groomV("gbody"), stretch: stretchV, lie: () => lieV(o || 6e3), nap: () => napV(o), wake: () => wakeV(() => {}), sleep: () => play("sleep", 1300, true), roll: rollV, meow: meowV, annoy: () => annoyV(() => sitDown("sit")), pounce: () => act([...upSeq(), "pounceF", "st2s"], "sit"), mouse: () => chase(true) }[k]?.(); }, _g2: () => loadG2(), _skim: () => skimTalk(true), _skimText: (F) => skimText(F), _walk: (dx) => { clearTimeout(S.tm); S.chasing = false; S.busy = false; walkTo(S.x + dx); }, _st: () => ({ sw: Math.round((A.sw || 0) * 10) / 10, dc: A.dc, mv: [A.snap ? 1 : 0, A.v, A.ty, A.rot, A.skipN, HZ], pose: S.pose, x: S.x, face: S.face, clip: A.name, sheets: Object.keys(SHEET) }), SKINS };
+      if (now() - (S.bellAt || 0) < 90e3 || !batObj(true, b, "bell")) { wig(); return; } S.bellAt = now(); }, _stairs: () => { S.chasing = false; S.busy = false; return stairs(true); }, _g4: (k) => { S.chasing = false; S.busy = false; return ({ stairs: () => stairsV(true), fire: fireNap, basket: basketPlay, yarn: yarnV, scratch: scratchV, jump: () => jumpV(), look: () => lookV(true), loaf: () => loafV(), startle: startleV, swat: () => act(["swat"], "sit", () => {}, 160), slip: slipV })[k]?.(); }, _g4ok: () => G4.map((n) => n + ":" + !!SHEET[n]).join(" "), _s4: () => ({ pose: S.pose, x: S.x, yo: S.yo, fi: A.fi, root: A.root }), _chase: (w) => { S.chasing = false; S.busy = false; return chase(true, w); }, _bat: () => batObj(true), _hd: () => S.hide && { ...S.hide, res: 0 }, roll: () => { clearTimeout(S.tm); return rollPlay(); }, lick: () => { clearTimeout(S.tm); return groomPlay(); }, _pose: (p) => { S.chasing = true; clearTimeout(S.tm); halt(); play(p); }, _tread: (clip, v) => { clearTimeout(S.tm); halt(); S.chasing = true; play(clip); A.v = v; }, _act: (k, o) => { clearTimeout(S.tm); S.chasing = false; S.busy = false; return { gpaw: () => groomV("gpaw"), gbody: () => groomV("gbody"), stretch: stretchV, lie: () => lieV(o || 6e3), nap: () => napV(o), wake: () => wakeV(() => {}), sleep: () => play("sleep", 1300, true), roll: rollV, meow: meowV, annoy: () => annoyV(() => sitDown("sit")), pounce: () => act([...upSeq(), "pounceF", "st2s"], "sit"), mouse: () => chase(true) }[k]?.(); }, _g2: () => loadG2(), _skim: () => skimTalk(true), _skimText: (F) => skimText(F), _walk: (dx) => { clearTimeout(S.tm); S.chasing = false; S.busy = false; walkTo(S.x + dx); }, _st: () => ({ sw: Math.round((A.sw || 0) * 10) / 10, dc: A.dc, mv: [A.snap ? 1 : 0, A.v, A.ty, A.rot, A.skipN, HZ], pose: S.pose, x: S.x, face: S.face, clip: A.name, sheets: Object.keys(SHEET) }), SKINS };
   // ---------------------------------------------------------------- giao diện
   const st = document.createElement("style"); st.id = "munCss";
   st.textContent = `
@@ -1691,6 +1856,22 @@ canvas.mun-cat,:root[data-theme=dark] canvas.mun-cat{filter:none;display:block;p
 .mp-fly svg{animation:munFlap .16s ease-in-out infinite alternate}
 @keyframes munFlap{to{transform:scaleX(.3)}}
 .mun-prop.poof{opacity:0;transform:scale(0)!important;transition:opacity .3s,transform .3s}
+.mun-prop.mg{z-index:39;opacity:0;scale:1 .15;transform-origin:50% 100%;transition:opacity .35s ease,scale .5s cubic-bezier(.2,.8,.2,1)}
+.mun-prop.mg.in{opacity:1;scale:1 1}
+.mun-prop.mg.mg-yarn{transform-origin:50% 50%}.mun-prop.mg.mg-yarn:not(.in){scale:.2}
+.mg-st .b{fill:#E9DCC3;stroke:#C4AE86;stroke-width:1.4;stroke-linejoin:round}.mg-st .t{stroke:#FFF7E8;stroke-width:2.4;stroke-linecap:round}.mg-st .r{stroke:#D7C4A0;stroke-width:5;opacity:.55}
+:root[data-theme=dark] .mg-st .b{fill:#3B342B;stroke:#5E5444}:root[data-theme=dark] .mg-st .t{stroke:#6E6350}:root[data-theme=dark] .mg-st .r{stroke:#2E2820}
+.mg-bsk .bk{fill:#D7B276}.mg-bsk .bw{fill:none;stroke:#A9793E;stroke-width:3;opacity:.6}.mg-bsk .bv{stroke:#B8884C;stroke-width:4;opacity:.45}.mg-bsk .br{fill:#C8975A;stroke:#9E6F37;stroke-width:1.5}.mg-bsk .bt{stroke:#9E6F37;stroke-width:2;opacity:.7}
+.mg-post .pb{fill:#E8DCC6;stroke:#C9B89A}.mg-post .pc{fill:#E3D3B1}.mg-post .pr{stroke:#C4AE84;stroke-width:1}
+:root[data-theme=dark] .mg-post .pb{fill:#4A4237;stroke:#5E5444}
+.mg-fire .fb{fill:#A4513F}.mg-fire .fl{fill:none;stroke:#7E3B2D;stroke-width:1.6}.mg-fire .fm{fill:#5B4030}.mg-fire .fo{fill:#1E1411}.mg-fire .fw{fill:#6B4428}
+.mg-fire .fs{fill:#B3262E}.mg-fire .fs.w{fill:#F4F1EA}
+.mg-fire .fg{opacity:.6;animation:munGlow 2.2s ease-in-out infinite alternate}
+.mg-fire .ff path{transform-box:fill-box;transform-origin:50% 100%;animation:munFlame 1.1s ease-in-out infinite alternate}
+.mg-fire .f1{fill:#E8612C}.mg-fire .f2{fill:#F6A33A;animation-duration:.8s!important;animation-delay:-.3s!important}.mg-fire .f3{fill:#FFE08A;animation-duration:.6s!important;animation-delay:-.2s!important}
+@keyframes munFlame{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.94,1.08) skewX(3deg)}100%{transform:scale(1.04,.93) skewX(-3deg)}}
+@keyframes munGlow{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mg-fire .ff path,.mg-fire .fg{animation:none}}
 .mun-scr{position:fixed;width:48px;height:48px;z-index:96;pointer-events:none}
 .mun-scr svg{width:100%;height:100%;overflow:visible}
 .mun-scr path{fill:none;stroke:#D64545;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;animation:munScr .16s ease-out forwards}

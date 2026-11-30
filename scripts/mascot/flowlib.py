@@ -34,8 +34,9 @@ class Flow:
     def warp(self, X, fl, s):      # lấy mẫu X tại x + s·luồng (luồng phóng lên đủ độ phân giải)
         f = cv2.resize(fl, (self.W, self.H), interpolation=cv2.INTER_LINEAR) * 2.0 * s
         return cv2.remap(X, self.gx + f[..., 0], self.gy + f[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-def build(ims):
-    """→ khung chính đã làm mượt mép theo thời gian (bù chuyển động 1-2-1) + khung giữa (i+½) nội suy theo luồng; mỗi khung (mặt nạ thân, mặt nạ vàng)"""
+def build(ims, SUB=2):
+    """→ khung chính đã làm mượt mép theo thời gian (bù chuyển động 1-2-1) + SUB khung giữa mỗi khoảng (i + s/(SUB+1)) nội suy theo luồng
+       SUB=2 → 72 hình/giây (trước: 1 khung giữa = 48/giây); Mi[i], MG[i] = danh sách SUB mặt nạ"""
     n = len(ims); S = []; G0 = []
     for im in ims: S.append(((soft(im) > 0.5) | (goldmask(im) > 0)).astype(np.uint8)); G0.append(goldmask(im))
     R = [clean(m) for m in S]; del S
@@ -47,7 +48,11 @@ def build(ims):
         if i < n - 1: acc = acc + fl.warp(D[i + 1], fl.FW[i], 1.0); gacc = gacc + fl.warp(Gf[i + 1].astype(np.float32), fl.FW[i], 1.0); w += 1
         m = clean(acc / w < 0); K.append(m); KG.append(((gacc / w) >= 0.5).astype(np.uint8) & m)
     for i in range(n - 1):
-        a = fl.warp(D[i], fl.BW[i], 0.5); b = fl.warp(D[i + 1], fl.FW[i], 0.5)
-        m = clean((a + b) / 2 < 0); Mi.append(m)
-        ga = fl.warp(Gf[i].astype(np.float32), fl.BW[i], 0.5); gb = fl.warp(Gf[i + 1].astype(np.float32), fl.FW[i], 0.5); MG.append((((ga + gb) / 2) >= 0.45).astype(np.uint8) & m)
+        ms, gs = [], []
+        for q in range(1, SUB + 1):
+            t = q / (SUB + 1)      # thời điểm giữa: lấy mẫu khung i lùi theo luồng t, khung i+1 tiến theo luồng 1−t, trộn theo khoảng cách thời gian
+            a = fl.warp(D[i], fl.BW[i], t); b = fl.warp(D[i + 1], fl.FW[i], 1 - t)
+            m = clean((1 - t) * a + t * b < 0); ms.append(m)
+            ga = fl.warp(Gf[i].astype(np.float32), fl.BW[i], t); gb = fl.warp(Gf[i + 1].astype(np.float32), fl.FW[i], 1 - t); gs.append((((1 - t) * ga + t * gb) >= 0.45).astype(np.uint8) & m)
+        Mi.append(ms); MG.append(gs)
     return K, KG, Mi, MG
