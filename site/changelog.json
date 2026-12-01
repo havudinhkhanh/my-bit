@@ -9,6 +9,15 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "imp",
+     "a": "notif",
+     "t": "Bấm \"Xem lệnh\" trên thông báo là mở luôn biểu đồ của lệnh",
+     "te": "\"View trade\" in a notification now opens the trade's chart",
+     "d": "Biểu đồ hiện giá, các mức đang chờ và nút thao tác. Với lệnh đang chờ khớp có thêm dòng nhắc và nút \"Giữ, chờ tiếp\" cạnh \"Huỷ lệnh chờ\", để xem xong là quyết ngay tại đó.",
+     "de": "The chart shows price, pending levels and the trade's buttons. Pending orders also get a prompt and a \"Keep waiting\" button next to \"Cancel order\", so you can decide right there.",
+     "hi": 1
+    },
+    {
      "c": "fix",
      "a": "live",
      "t": "Thẻ lệnh không còn hiện 2 bộ nút Biểu đồ / Clip",

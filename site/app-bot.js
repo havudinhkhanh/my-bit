@@ -3484,6 +3484,8 @@ async function ntDoRun(D) {
   if (!btn) { toast(bi("Lệnh này đã đóng hoặc không còn đang mở – xem lại trong mục Đã đóng.", "This trade is already closed.")); window.__scOl = "closed"; document.querySelector('[data-scol="closed"]')?.click(); return; }
   if (card) { card.scrollIntoView({ block: "center", behavior: "smooth" }); card.classList.remove("nt-hl"); void card.offsetWidth; card.classList.add("nt-hl"); }
   await new Promise((r) => setTimeout(r, 380));
+  // "Xem lệnh" từ thông báo → mở luôn biểu đồ của lệnh (giá, mức chờ, cắt lỗ…) kèm nút thao tác; lệnh CHỜ có thêm [Giữ, chờ tiếp] / [Huỷ chờ] (Jason 01/12)
+  if (D.do === "show" && card?.matches(".sc-oc") && typeof ocOpen === "function") { const I = ocInfo(card); I.env = ocEnv(card); I.ntPend = !I.e && (I.lv.length > 0 || card.classList.contains("mpend")); ocOpen(I); return; }
   if (D.do === "close") q("data-mclose")?.click();
   else if (D.do === "ext") { const kb = q("data-mkeep"); if (kb) kb.click(); else toast(bi("Lệnh này không có tuỳ chọn gia hạn.", "This trade can't be extended.")); }
   else if (D.do === "snz") { await scCmd("close", `kz:${k}:60`, new Date().toISOString()); toast(bi("🔕 Đã hoãn nhắc 1 giờ", "🔕 Reminders snoozed for 1 hour")); }

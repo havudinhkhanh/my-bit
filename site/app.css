@@ -8646,3 +8646,6 @@ html.pls .ntp.rgt .ntp-in{top:8px!important}
 .px2 .px-pt .px-ch{display:inline-flex;gap:4px}
 .ios-menu .px2 .px-pt .px-ch button:not(#_x):not(#_y){min-height:0!important;height:28px!important;min-width:36px!important;padding:0 8px!important;margin:0!important;border:0!important;border-radius:8px!important;background:color-mix(in srgb,var(--ink) 8%,transparent)!important;box-shadow:none!important;color:var(--ink)!important;font-weight:600!important;line-height:1!important;font-family:inherit!important;font-size:.75rem!important;cursor:pointer}
 .ios-menu .px2 .px-pt .px-ch button:not(#_x):not(#_y):hover,.ios-menu .px2 .px-pt .px-ch button:not(#_x):not(#_y):focus-visible{background:color-mix(in srgb,var(--brand) 18%,transparent)!important;outline:0}
+/* mở biểu đồ từ thông báo lệnh chờ: dòng nhắc chiếm trọn 1 hàng, nút [Giữ, chờ tiếp] phẳng màu trung tính (không đỏ như nút huỷ) */
+.occ-r2>.occ-ntp{flex:1 1 100%;margin:0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--brand) 9%,transparent);color:var(--ink);font-size:.8125rem}
+.occ-act .sc-mx.occ-keep,.occ-act .sc-mx.occ-keep:hover{background:color-mix(in srgb,var(--ink) 9%,var(--surface))!important;color:var(--ink);border:0}
