@@ -9,6 +9,16 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "imp",
+     "a": "live",
+     "aud": "admin",
+     "f": "bot",
+     "t": "🔬 Phòng thử nghiệm: công tắc 💰 Tiền thật mở cho cả phương pháp kiểm chứng đang lỗ",
+     "te": "🔬 Lab: the 💰 Real-money switch now works for methods that lose in backtests too",
+     "d": "Trước: phương pháp kiểm chứng cả giai đoạn lỗ thì công tắc tiền thật bị khoá xám (\"cần có lời\"). Giờ gạt được; bảng xác nhận cảnh báo đỏ con số lỗ, vẫn phải gõ TIEN THAT. Đã bật thì bot đánh theo danh mục hằng ngày, không tự đóng vì \"không còn lời\". Mặc định vẫn tắt.",
+     "de": "Before: methods losing over the whole backtest had a greyed-out real-money switch (\"needs profit\"). Now you can flip it; the confirmation shows the loss in red and still requires typing TIEN THAT. Once on, the bot follows the daily portfolio and won't auto-close for \"no longer profitable\". Still off by default."
+    },
+    {
      "c": "fix",
      "a": "mascot",
      "t": "Menu na › Chuyển động: bấm đổi giờ có tác dụng, thêm vào Cài đặt",

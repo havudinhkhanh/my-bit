@@ -1180,7 +1180,7 @@ export class LiveExec {
       if (!on) { for (const p of mine) { try { await this.qClose(p, "OFF"); } catch (e) { this.err(`🔬 đóng ${p.legs[0]?.sym}`, e); } } if (this.S.lxA?.[k]) { delete this.S.lxA[k]; this.save(); } continue; }
       const A = (this.S.lxA ||= {}), key = `${T?.day}|${env}`;
       // 🛑 danh mục quá 4 ngày tuổi (phòng thử nghiệm đang hỏng) hoặc phương pháp không còn lời trong kiểm chứng → KHÔNG giữ tiền thật theo số liệu cũ: đóng hết, công tắc vẫn bật, có danh mục tốt lại thì vào lại
-      const bad = T && (lxStale(T, now) ? "phòng thử nghiệm chưa công bố danh mục mới quá 4 ngày" : tg && tg.ok === false ? "kiểm chứng từ 2023 không còn lời" : "");
+      const bad = T && (lxStale(T, now) ? "phòng thử nghiệm chưa công bố danh mục mới quá 4 ngày" : tg && tg.ok === false && !c.lx?.[k]?.any ? "kiểm chứng từ 2023 không còn lời" : "");      // any: Jason đã xác nhận chạy dù kiểm chứng lỗ (01/12/2026)
       if (bad) { if (mine.length) { for (const p of mine) { try { await this.qClose(p, "X"); } catch (e) { this.err(`🔬 đóng ${p.legs[0]?.sym}`, e); } } this.say(`🔬 ${tg?.name || k}: ${bad} – đã đóng ${mine.length} vị thế thật, chờ danh mục mới`, "warn"); } if (A[k]) { delete A[k]; this.save(); } continue; }
       if (!tg?.w || !T.day || A[k] === key) continue;
       if (c.pz_on || this.S.halt || !this.enabled() || !this.st.ok) continue;      // chưa sẵn sàng → lượt sau thử lại
