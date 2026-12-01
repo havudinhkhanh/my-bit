@@ -9,6 +9,16 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "fix",
+     "a": "live",
+     "aud": "admin",
+     "f": "bot",
+     "t": "🔬 Sửa: gạt 💰 Tiền thật của phương pháp kiểm chứng lỗ không hiện bảng xác nhận",
+     "te": "🔬 Fix: real-money switch on losing lab methods showed no confirmation",
+     "d": "Bản trước lỗi ở bảng xác nhận (dòng cảnh báo con số lỗ) nên bấm công tắc không có gì xảy ra. Giờ hiện bảng xác nhận + gõ TIEN THAT như các phương pháp khác.",
+     "de": "The confirmation sheet errored (loss warning line), so tapping did nothing. It now shows the confirmation + TIEN THAT like other methods."
+    },
+    {
      "c": "imp",
      "a": "live",
      "aud": "admin",
