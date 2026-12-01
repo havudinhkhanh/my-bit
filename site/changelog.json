@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "imp",
+     "a": "perf",
+     "t": "Web nhẹ hơn trên điện thoại",
+     "te": "Lighter on phones",
+     "d": "Tuyết vẽ 30 khung/giây và đứng yên khi đang cuộn trang. Quả châu trên cây thông nháy theo cách nhẹ máy hơn. Dữ liệu Bot không còn tải trùng 3 lần lúc mở trang.",
+     "de": "Snow draws at 30 fps and pauses while scrolling. Tree lights twinkle more cheaply. Bot data is no longer fetched 3 times on open."
+    },
+    {
+     "c": "imp",
      "a": "notif",
      "t": "Bấm \"Xem lệnh\" trên thông báo là mở luôn biểu đồ của lệnh",
      "te": "\"View trade\" in a notification now opens the trade's chart",

@@ -212,6 +212,7 @@ const f8s = (x) => (isNum(x) ? `${x > 0 ? "+" : ""}${nf(x, 4)}%` : "—");
 // đệm ngắn dữ liệu tài khoản: chuyển qua lại các trang Bot (Đội bot / Bot Phản Xạ / Bot giám sát / Kết quả ngày) VẼ NGAY bằng bản vừa tải
 // (≤ 90 giây), đồng thời tải bản mới ở nền – trang tự cập nhật khi có số mới (mỗi trang bot đã tự hỏi lại vài giây/lần).
 const SCACHE = {}, SPEND = {};
+const NETP = {};
 const Store = {
   fast: false,
   async get(key) {
@@ -220,7 +221,9 @@ const Store = {
     return Store.net(key);
   },
   warm(keys) { for (const k of keys) if (!SPEND[k] && !(SCACHE[k] && Date.now() - SCACHE[k].t < 4e3)) SPEND[k] = Store.net(k).catch(() => {}).finally(() => { delete SPEND[k]; }); },
-  async net(key) {
+  // 1 khoá chỉ có 1 lần tải đang chạy: nhiều phần trang cùng hỏi (vd. trang Bot hỏi "scalpstate" 3 lần lúc mở) thì dùng chung kết quả – trước tải 3 lần cùng lúc
+  net(key) { return (NETP[key] ||= Store.net0(key).finally(() => { delete NETP[key]; })); },
+  async net0(key) {
     try {
       const r = await fetch(`api/${key}`, { cache: "no-store" });
       if (r.ok && (r.headers.get("content-type") || "").includes("json")) { const v = { data: await r.json(), remote: true }; SCACHE[key] = { t: Date.now(), v }; return v; }
@@ -231,7 +234,7 @@ const Store = {
   async put(key, data) {
     const multi = ME && !ME.legacy;
     if (!multi) lsSet(key, data);
-    delete SCACHE[key];
+    delete SCACHE[key]; delete NETP[key];      // vừa ghi → lần tải sau phải là bản mới, không ăn ké lần tải cũ đang chạy
     try {
       const r = await fetch(`api/${key}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
       if (r.ok) { SCACHE[key] = { t: Date.now(), v: { data, remote: true } }; return true; }
@@ -9588,14 +9591,13 @@ function bellDecor() { const b = document.getElementById("bell"); if (!b) return
 // từng món trang trí bật / tắt riêng (Cài đặt › Không khí Giáng sinh) – mặc định bật hết
 const XMD = [["gar", "Dây kim tuyến & đèn"], ["cap", "Tuyết đọng trên thẻ"], ["tree", "Cây thông"], ["bell", "Chuông Noel"], ["hat", "Nón Noel (ảnh đại diện, mèo na)"]];
 function xmd(k) { return (typeof UIP !== "undefined" && UIP?.xmd?.[k]) !== false; }
-const XM_TREE = '<svg viewBox="0 0 64 84" width="58" height="76" aria-hidden="true"><path d="M32 4 L33.8 9 39 9 34.8 12 36.4 17 32 14 27.6 17 29.2 12 25 9 30.2 9Z" fill="#D4B26A"/>'
-  + '<path d="M32 15 L46 34 H38 L52 52 H42 L58 72 H6 L22 52 H12 L26 34 H18Z" fill="#2A5E45"/><path d="M32 15 L46 34 H38 L52 52 H42 L58 72 H32Z" fill="#214D38"/>'
-  + '<path d="M22 33 Q32 39 43 32 M16 51 Q32 58 48 50 M11 70 Q32 77 54 69" fill="none" stroke="#C9A86A" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>'
-  + '<circle class="xm-tw" cx="27" cy="36" r="2.6" fill="#8E2A37"/><circle class="xm-tw t2" cx="39" cy="31" r="2.2" fill="#C9A86A"/><circle class="xm-tw t3" cx="20" cy="53" r="2.8" fill="#C9A86A"/>'
-  + '<circle class="xm-tw t2" cx="34" cy="55" r="2.4" fill="#8E2A37"/><circle class="xm-tw" cx="45" cy="50" r="2.4" fill="#34497A"/><circle class="xm-tw t3" cx="15" cy="72" r="2.6" fill="#C9A86A"/>'
-  + '<circle class="xm-tw" cx="28" cy="74" r="3" fill="#8E2A37"/><circle class="xm-tw t2" cx="42" cy="73" r="2.6" fill="#C9A86A"/><circle class="xm-tw t3" cx="51" cy="69" r="2.2" fill="#34497A"/>'
-  + '<rect x="28" y="72" width="8" height="8" rx="1.5" fill="#7A4B2A"/><rect x="40" y="75" width="9" height="8" rx="1.5" fill="#8E2A37"/><path d="M44.5 75v8M40 79h9" stroke="#D4B26A" stroke-width="1.3"/>'
-  + '<rect x="15" y="76" width="8" height="7" rx="1.5" fill="#34497A"/><path d="M19 76v7" stroke="#fff" stroke-width="1.2"/></svg>';
+// 🎄 cây thông: thân cây 1 hình tĩnh + 3 lớp quả châu (mỗi lớp 1 <i> bọc svg, nháy bằng opacity – trình duyệt tự làm trên GPU; nháy thẳng trên <svg> vẫn bắt vẽ lại)
+//    trước: 9 quả châu là <circle> nhảy BÊN TRONG 1 svg → máy vẽ lại cả cây 60 lần/giây (~10% CPU điện thoại lúc ngồi yên)
+const XM_TREE = '<svg viewBox="0 0 64 84" width="58" height="76" aria-hidden="true"><path d="M32 4 L33.8 9 39 9 34.8 12 36.4 17 32 14 27.6 17 29.2 12 25 9 30.2 9Z" fill="#D4B26A"/><path d="M32 15 L46 34 H38 L52 52 H42 L58 72 H6 L22 52 H12 L26 34 H18Z" fill="#2A5E45"/><path d="M32 15 L46 34 H38 L52 52 H42 L58 72 H32Z" fill="#214D38"/><path d="M22 33 Q32 39 43 32 M16 51 Q32 58 48 50 M11 70 Q32 77 54 69" fill="none" stroke="#C9A86A" stroke-width="1.1" stroke-linecap="round" opacity=".9"/></svg>'
+  + '<i class="xm-o xm-tw"><svg viewBox="0 0 64 84" aria-hidden="true"><circle cx="27" cy="36" r="2.6" fill="#8E2A37"/><circle cx="45" cy="50" r="2.4" fill="#34497A"/><circle cx="28" cy="74" r="3" fill="#8E2A37"/></svg></i>'
+  + '<i class="xm-o xm-tw t2"><svg viewBox="0 0 64 84" aria-hidden="true"><circle cx="39" cy="31" r="2.2" fill="#C9A86A"/><circle cx="34" cy="55" r="2.4" fill="#8E2A37"/><circle cx="42" cy="73" r="2.6" fill="#C9A86A"/></svg></i>'
+  + '<i class="xm-o xm-tw t3"><svg viewBox="0 0 64 84" aria-hidden="true"><circle cx="20" cy="53" r="2.8" fill="#C9A86A"/><circle cx="15" cy="72" r="2.6" fill="#C9A86A"/><circle cx="51" cy="69" r="2.2" fill="#34497A"/></svg></i>'
+  + '<i class="xm-o"><svg viewBox="0 0 64 84" aria-hidden="true"><rect x="28" y="72" width="8" height="8" rx="1.5" fill="#7A4B2A"/><rect x="40" y="75" width="9" height="8" rx="1.5" fill="#8E2A37"/><path d="M44.5 75v8M40 79h9" stroke="#D4B26A" stroke-width="1.3"/><rect x="15" y="76" width="8" height="7" rx="1.5" fill="#34497A"/><path d="M19 76v7" stroke="#fff" stroke-width="1.2"/></svg></i>';
 function xmasDecor() {
   const on = xmasOn(), R = document.documentElement; if (R.classList.contains("xm-on") !== on) R.classList.toggle("xm-on", on);
   { const h = new Date().getHours(), nt = on && (h >= 19 || h < 6); if (R.classList.contains("xm-night") !== nt) R.classList.toggle("xm-night", nt); if (on && !xmasDecor.iv) xmasDecor.iv = setInterval(() => { try { xmasDecor(); } catch (e) { /* bỏ qua */ } }, 10 * 60e3); }      // 🌙 tối: đèn nháy đuổi nhau
@@ -9622,8 +9624,12 @@ function snowApply() {
   const W = innerWidth, H = innerHeight; while (SNOW.F.length < n) SNOW.F.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2, s: 0.25 + Math.random() * 0.7, p: Math.random() * 6.28, w: 0.4 + Math.random() * 0.8 });
   SNOW.F.length = n; if (!SNOW.raf) SNOW.raf = requestAnimationFrame(snowTick);
 }
+// ⚡ tuyết rơi chậm → vẽ 30 khung/giây là đủ mượt (trước 60 – điện thoại bận gấp đôi); đang cuộn trang thì đứng yên, để dành máy cho cuộn
+addEventListener("scroll", () => { SNOW.scr = performance.now(); }, { passive: true, capture: true });
 function snowTick(t) {
-  const c = SNOW.cv, x = SNOW.cx; if (!c) return; const dt = Math.min(50, t - (SNOW.t0 || t)) / 16.7; SNOW.t0 = t;
+  const c = SNOW.cv, x = SNOW.cx; if (!c) return;
+  if (t - (SNOW.t0 || 0) < 30 || t - (SNOW.scr || 0) < 250) { SNOW.raf = requestAnimationFrame(snowTick); return; }
+  const dt = Math.min(40, t - (SNOW.t0 || t)) / 16.7; SNOW.t0 = t;
   const W = c.width, H = c.height, dark = document.documentElement.dataset.theme !== "light"; x.clearRect(0, 0, W, H); x.fillStyle = dark ? "rgba(255,255,255,.75)" : "rgba(148,163,184,.55)";
   x.beginPath(); for (const f of SNOW.F) { f.y += f.s * dt; f.p += 0.012 * dt; f.x += Math.sin(f.p) * f.w * 0.35 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } if (f.x > W + 4) f.x = -4; else if (f.x < -4) f.x = W + 4; x.moveTo(f.x + f.r, f.y); x.arc(f.x, f.y, f.r, 0, 6.2832); } x.fill();
   SNOW.raf = requestAnimationFrame(snowTick);
