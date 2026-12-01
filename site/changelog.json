@@ -9,6 +9,14 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "fix",
+     "a": "mascot",
+     "t": "Menu na › Chuyển động: bấm đổi giờ có tác dụng, thêm vào Cài đặt",
+     "te": "na menu › Motion: switching now works, also in Settings",
+     "d": "Trước: bấm \"Chuyển động: Tự động\" (giữ lâu vào na) có lưu nhưng không đọc lại → menu vẫn hiện Tự động, na không đổi gì. Giờ đổi được Tự động → Luôn mượt → Tiết kiệm pin, riêng từng máy. Luôn mượt: vẽ đủ khung giữa cả lúc đang cuộn trang và trên máy yếu. Cài đặt › Mèo na có thêm dòng Chuyển động.",
+     "de": "Before: tapping \"Motion: Auto\" (long-press na) saved but was never read back, so nothing changed. Now it cycles Auto → Always smooth → Battery saver per device. Always smooth draws every in-between frame even while scrolling and on slower devices. Settings › na has a new Motion row."
+    },
+    {
      "c": "imp",
      "a": "mascot",
      "hi": 1,

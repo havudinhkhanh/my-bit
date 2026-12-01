@@ -591,7 +591,7 @@
       //    nên điểm khớp đúng chỗ – trước khớp lệch làm tai, chân co lại giữa 2 khung (chu vi hụt 5–10%) → phập phồng; giờ hụt < 1%
       A.fi = [i, j, u];
       // có khung giữa dựng sẵn từ video (48 hình/giây): hiện khung chính / khung giữa gần nhất – không nắn viền ở trình duyệt (nắn viền làm chân dính cục, tai méo)
-      if (F.mid) { const mi = (j === i + 1 || (j < i && c.loop && i === F.length - 1 && !c.a)) && !(performance.now() - (S.scrT || 0) < 450 && !(c.brc && !A.slow)) && !(c === CLIP.vsit && A.slow) && !(A.v < 1 && Date.now() - (S.act ||= Date.now()) > 90e3) ? 1 : 0;      /* anh không chạm / gõ / cuộn 1,5 phút → động tác tại chỗ chỉ vẽ khung chính 24/giây (đúng nhịp video gốc): nửa số lần vẽ lúc treo máy xem; chạm vào là mượt lại ngay */      // đang cuộn / chạm trang → chỉ khung chính (24/giây), nhường máy cho trang
+      if (F.mid) { const mi = (j === i + 1 || (j < i && c.loop && i === F.length - 1 && !c.a)) && (S.cfg?.eco === "smooth" || (!(performance.now() - (S.scrT || 0) < 450 && !(c.brc && !A.slow)) && !(c === CLIP.vsit && A.slow))) && !(A.v < 1 && Date.now() - (S.act ||= Date.now()) > 90e3) ? 1 : 0;      /* ⚡ Luôn mượt: bỏ mọi chỗ nhường máy (đang cuộn, máy chậm) – luôn vẽ cả khung giữa */      /* anh không chạm / gõ / cuộn 1,5 phút → động tác tại chỗ chỉ vẽ khung chính 24/giây (đúng nhịp video gốc): nửa số lần vẽ lúc treo máy xem; chạm vào là mượt lại ngay */      // đang cuộn / chạm trang → chỉ khung chính (24/giây), nhường máy cho trang
         return !mi ? (u < 0.5 ? F[i] : F[j]) : midAt(F, i, j, u); }
       if (F.pe) { const k = u < 0.5 ? i : j; A.fi = [k, k, 0]; return F[k]; }      // bảng video cũ chưa có khung giữa: hiện khung gần nhất
       if (i === j || u < 0.004) return F[i];
@@ -634,7 +634,7 @@
   function loop(t) {
     if (!S.el) { A.on = false; return; }
     // tần số màn hình: đo từ MỌI khung (kể cả khung nghỉ) – trước đo lẫn khoảng nghỉ → ra 30 Hz → không nghỉ khung nào
-    if (S.cfg?.eco === "smooth") ECO = false; else if (S.cfg?.eco === "light") ECO = true;      // anh chọn tay trong menu na → không tự đo
+    if (S.cfg?.eco === "smooth") ECO = false; else if (S.cfg?.eco === "light") ECO = true; else if (A.eco0 && A.eco0 !== "auto") ECO = ECO0; A.eco0 = S.cfg?.eco;      // về Tự động (đổi ở Cài đặt hay menu) → bỏ chế độ tay, đo lại từ đầu      // anh chọn tay trong menu na → không tự đo
     { const d = A.lt ? (t - A.lt) / 1000 : 0; A.lt = t;
       // chế độ nhẹ tự bật khi > 25% khung trễ gấp đôi trong 240 khung KHÔNG cuộn, và tự TẮT lại khi < 6% (trước: bật 1 lần là giữ tới hết phiên) – máy yếu thật (ít nhân / ít RAM) thì luôn nhẹ
       if (S.cfg?.eco !== "smooth" && S.cfg?.eco !== "light" && !ECO0 && d > 0 && d < 0.5 && DTS.length >= 90 && t - JK.scr > 400 && !document.hidden) { JK.n++; if (d > 2.2 / HZ) JK.j++; if (JK.n >= 240) { const r = JK.j / JK.n; if (!ECO && r > 0.25) ECO = true; else if (ECO && r < 0.06) ECO = false; JK.n = JK.j = 0; } }

@@ -9358,7 +9358,7 @@ function uiApply() {
 // 🐈‍⬛ MUN – mèo trợ lý (mascot.js tải sau khi trang đầu đã vẽ xong). MỌI cài đặt của na (bật / ít nói / tắt, tiếng kêu, cỡ, bộ đồ) lưu RIÊNG
 //    TỪNG THIẾT BỊ (máy tính bật + cỡ lớn, điện thoại tắt tiếng…) – thiết bị chưa chỉnh lần nào thì theo mức đồng bộ cũ (UIP.mun)
 const munDev = () => { const d = lsGet("mun_dev", null); return d && typeof d === "object" ? d : null; };
-function munCfg() { const u = (typeof UIP !== "undefined" && UIP.mun) || {}, d = munDev() || {}, o = { ...u }; for (const k of ["on", "talk", "snd", "size", "skin"]) if (d[k] !== undefined) o[k] = d[k]; return o; }
+function munCfg() { const u = (typeof UIP !== "undefined" && UIP.mun) || {}, d = munDev() || {}, o = { ...u }; for (const k of ["on", "talk", "snd", "size", "skin", "eco"]) if (d[k] !== undefined) o[k] = d[k]; return o; }      // eco (Chuyển động: Tự động / Luôn mượt / Tiết kiệm pin) – trước thiếu khoá này: bấm đổi lưu rồi nhưng không đọc lại → menu vẫn "Tự động"
 function munPatch(p) { lsSet("mun_dev", { ...(munDev() || {}), ...p, at: Date.now() }); munBoot(); }
 function munSetDev(on, talk) { munPatch(talk ? { on: !!on, talk } : { on: !!on }); }
 window.munCfg = munCfg; window.munSetDev = munSetDev; window.munPatch = munPatch;
@@ -9374,12 +9374,14 @@ function munPrefHtml() {
     `<div class="bseg" id="munMd">${[["n", "Bật"], ["q", "Ít nói"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-munmd="${k}" class="${md === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row")
     + acRow("Tiếng kêu", "na thỉnh thoảng kêu “meo” khi máy đang bật loa", `<div class="bseg" id="munSnd">${[["1", "Bật"], ["0", "Tắt"]].map(([k, t]) => `<button type="button" data-munsnd="${k}" class="${(u.snd !== false) === (k === "1") ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row4")
     + acRow("Cỡ na", "Nhỏ = như bản đầu tiên · Lớn = rõ nhất", `<div class="bseg" id="munSz">${[["s", "Nhỏ"], ["m", "Vừa"], ["l", "Lớn"]].map(([k, t]) => `<button type="button" data-munsz="${k}" class="${(u.size || "l") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row3")
+    + acRow("Chuyển động", "Riêng máy này · Luôn mượt: vẽ đủ khung cả lúc cuộn · Tiết kiệm pin: vẽ thưa hơn", `<div class="bseg" id="munEco">${[["auto", "Tự động"], ["smooth", "Luôn mượt"], ["light", "Tiết kiệm pin"]].map(([k, t]) => `<button type="button" data-muneco="${k}" class="${(u.eco || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row5")
     + acRow("Bộ đồ của na", pro ? "Gói Pro: mở khoá mọi bộ đồ" : "Mũ phớt dành cho gói Pro", `<div class="mun-sk" role="radiogroup" aria-label="Bộ đồ của na">${MUN_SK.map(([k, t, p]) => `<button type="button" role="radio" data-munsk="${k}" aria-checked="${sk === k}" class="${sk === k ? "on" : ""}${p && !pro ? " lock" : ""}"><i class="mun-pv" data-munpv="${k}"></i><span>${t}${p ? ` <em>${pro ? "★ Pro" : "🔒 Pro"}</em>` : ""}</span></button>`).join("")}</div>`, "mun-row2");
 }
 function munPrefBind() {
-  const re = () => { const a = $(".mun-row"), b = $(".mun-row2"), c = $(".mun-row3"), d = $(".mun-row4"); if (!a || !b) return; const tmp = document.createElement("div"); tmp.innerHTML = munPrefHtml(); b.remove(); c?.remove(); d?.remove(); a.replaceWith(...tmp.children); munPrefBind(); };
+  const re = () => { const a = $(".mun-row"), b = $(".mun-row2"), c = $(".mun-row3"), d = $(".mun-row4"), e = $(".mun-row5"); if (!a || !b) return; const tmp = document.createElement("div"); tmp.innerHTML = munPrefHtml(); b.remove(); c?.remove(); d?.remove(); e?.remove(); a.replaceWith(...tmp.children); munPrefBind(); };
   $$("[data-munsnd]").forEach((b) => (b.onclick = async () => { const on = b.dataset.munsnd === "1"; munPatch({ snd: on }); re(); if (on) window.MUN?.meow(2); }));
   $$("[data-munsz]").forEach((b) => (b.onclick = async () => { munPatch({ size: b.dataset.munsz }); re(); }));
+  $$("[data-muneco]").forEach((b) => (b.onclick = async () => { munPatch({ eco: b.dataset.muneco }); re(); }));
   $$("[data-munmd]").forEach((b) => (b.onclick = async () => { const k = b.dataset.munmd; munSetDev(k !== "off", k !== "off" ? k : null); re(); toast(k === "off" ? "Đã cất na trên máy này" : k === "q" ? "na sẽ ít nói trên máy này – chỉ đáp khi anh chạm" : "na đã bật trên máy này"); }));
   $$("[data-munsk]").forEach((b) => (b.onclick = async () => { const k = b.dataset.munsk; if (b.classList.contains("lock")) { toast("🎩 Mũ phớt dành cho gói Pro – na chỉ đội cho khách VIP", { type: "info" }); return; } munPatch({ skin: k }); re(); }));
   lazyJs("mascot.js").then(() => $$("[data-munpv]").forEach((i) => { if (i.firstChild) return; const A = window.MUN_ART, k = i.dataset.munpv, old = () => (i.innerHTML = A.preview(k, "sit"));      // xem trước bộ đồ = mèo video (cùng mèo chính)
