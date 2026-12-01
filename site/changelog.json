@@ -11,6 +11,14 @@
     {
      "c": "fix",
      "a": "mascot",
+     "t": "Mèo na hết \"phóng to\" khi đang ngồi chuyển sang liếm chân",
+     "te": "na no longer \"zooms\" when switching from sitting to grooming",
+     "d": "Clip ngồi yên vẫy đuôi to hơn các clip khác ~9% nên mỗi lần đi → ngồi → liếm chân mèo phình ra rồi co lại. Đã chỉnh cỡ clip ngồi yên, lăn lộn, vờn len cho khớp đúng các clip còn lại.",
+     "de": "The idle-sit clip was ~9% larger than the others, so walk → sit → groom made her grow then shrink. Idle sit, roll and yarn play are now sized to match."
+    },
+    {
+     "c": "fix",
+     "a": "mascot",
      "t": "🪜 Điện thoại: na leo cầu thang bằng động tác video mới",
      "te": "🪜 Phones: na climbs the stairs with the new video moves",
      "d": "Trước: màn hình hẹp không đủ chỗ phía trước nên na quay về kiểu cầu thang nét vẽ cũ. Giờ na tự đi ra chỗ rộng (quay đầu nếu cần) rồi mới leo; rổ tre và lò sưởi cũng vậy. Bỏ hẳn cầu thang kiểu cũ.",

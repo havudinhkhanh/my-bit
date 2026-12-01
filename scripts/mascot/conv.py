@@ -201,6 +201,9 @@ for c in ("stairs_up", "stairs_down", "slip"): K[c] = ks(np.median(TA[c][:12]))
 K["fireplace"] = ks(np.median(TA["fireplace"][26:60])); K["basket_in"] = ks(np.median(TA["basket_in"][46:70]))
 K["basket_out"] = SIT_H / np.median(Hh["basket_out"][-12:])
 K["swat"] = K["pounce"] * float(np.sqrt(np.median(TA["pounce"][60:70]) / np.median(TA["swat"][:12])))
+# 🔧 chỉnh cỡ sau khi so hình (1/12/2026): 3 clip ngồi đo theo chiều cao bị to hơn mèo trong clip liếm / đứng↔ngồi (ngồi thả lỏng, đầu thấp) → mèo "phóng to" lúc chuyển clip
+#    tỉ lệ = cỡ khớp nhất (IoU) với khung đầu clip liếm chân & khung cuối clip đứng→ngồi
+for c, f in (("sit_idle", 0.91), ("roll", 0.93), ("yarn", 0.90)): K[c] *= f
 print("stand units", round(ust, 1), {k: round(v, 4) for k, v in K.items()})
 
 meta = {}
