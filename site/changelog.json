@@ -9,6 +9,14 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Ngăn kéo bên phải cùng 1 khung, chuyển tầng mượt",
+     "te": "Right-side drawers share one frame, smooth tier changes",
+     "d": "Lệnh vừa đóng · Thêm · Bảng phụ · Thông báo giờ cùng bề ngang, cùng mép trên (chừa tai thỏ), cùng bo góc & bóng (trước rộng 331 / 323 / 343 điểm ảnh, bo góc khác nhau → vuốt sang tầng sau bị nhảy). Tầng sau trượt đè lên tầng trước, nền tối giữ nguyên độ tối – không còn 2 bảng chạy ngược chiều.",
+     "de": "Closed trades · More · Side panel · Notifications now share width, top inset, corner radius and shadow (were 331 / 323 / 343 px). The next tier slides over the previous one with a steady backdrop."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "hi": 1,

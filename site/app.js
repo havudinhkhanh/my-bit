@@ -1937,7 +1937,10 @@ if (NATIVE_SWIPE) addEventListener("touchstart", (e) => { const x = e.touches[0]
     if (st.m === "close" && !st.lock && dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.3) st.m = "more2";
     // ⏩ tầng 3: "Thêm" đang mở, vuốt sang TRÁI → Bảng phụ (trang có Bảng phụ)
     if (st.m === "mclose" && !st.lock && dx < -40 && Math.abs(dx) > Math.abs(dy) * 1.5 && document.body.classList.contains("pn-has")) {
-      st = null; navigator.vibrate?.(6); msSideEnd(false); setTimeout(() => pnSheet(true), 60); return; }
+      st = null; navigator.vibrate?.(6); const { el, sh, bg } = msSide(); pnSheet(true);      // Bảng phụ (cùng khung) trượt vào phía dưới, "Thêm" mờ dần đi – không có 2 bảng chạy ngược chiều nhau
+      if (sh) { sh.style.transition = `opacity .26s, transform .26s ${PN_EASE}`; bg.style.transition = "opacity .26s"; sh.style.opacity = "0"; sh.style.transform = "translateX(-14px)"; bg.style.opacity = "0";
+        setTimeout(() => { el.hidden = true; el.classList.remove("side"); sh.style.opacity = sh.style.transform = sh.style.transition = bg.style.opacity = bg.style.transition = ""; document.body.classList.remove("msheet-on"); }, 290); }
+      return; }
     if (st.m === "more" || st.m === "more2" || st.m === "mclose") {
       if (!st.lock) {
         if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) { st = null; return; }      // cuộn dọc → bỏ (vuốt chéo vẫn tính)
@@ -8905,8 +8908,9 @@ function clOpen(o = {}) {
     I.addEventListener("touchstart", (e) => { g = e.touches.length === 1 && !e.target.closest(".nt-cs, input") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
     I.addEventListener("touchend", (e) => { if (!g) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, v = -dx / Math.max(1, Date.now() - g.t); g = null;
       if (!(dx < -60 || (dx < -30 && v > 0.4)) || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      navigator.vibrate?.(6); box.classList.add("out", "to2"); document.body.classList.remove("nt-on"); setTimeout(() => box.remove(), 260);
-      const W = msSideStart(); if (W) requestAnimationFrame(() => msSideEnd(true)); }, { passive: true }); }
+      // "Thêm" (cùng khung) trượt ĐÈ lên bảng này; nền tối của bảng này nhạt dần đúng lúc nền của "Thêm" đậm lên → trang không chớp sáng / tối
+      navigator.vibrate?.(6); const W = msSideStart(); if (!W) return; const bg = box.querySelector(".ntp-bg"); bg.style.transition = "opacity .26s"; requestAnimationFrame(() => { msSideEnd(true); bg.style.opacity = "0"; });
+      setTimeout(() => { box.remove(); document.body.classList.remove("nt-on"); }, 300); }, { passive: true }); }
   $$("[data-x]", box).forEach((x) => (x.onclick = clClose)); box.querySelector('a[href="#/bot/days"]').addEventListener("click", clClose);
   const esc_ = (e) => { if (e.key === "Escape") { clClose(); document.removeEventListener("keydown", esc_); } }; document.addEventListener("keydown", esc_);
   addEventListener("hashchange", clClose, { once: true });

@@ -8629,3 +8629,14 @@ html.xm-on.xm-cap #app .panel:not(.panel .panel){position:relative}
 .lqt-bar{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin:8px 0 6px;overflow:hidden}
 .lqt-bar b{display:block;height:100%;border-radius:3px;background:var(--down)}
 .lqt small{font-size:.75rem;color:var(--down);font-weight:600}
+
+/* ↔ MỌI ngăn kéo bên phải (Lệnh vừa đóng · Thêm · Bảng phụ · Thông báo) CÙNG 1 khung: cùng mép trên (chừa tai thỏ), cùng bề ngang, cùng bo góc, cùng bóng
+   → vuốt từ tầng này sang tầng kia không bị "nhảy" kích thước (trước: rộng 331 / 323 / 343, bo 12 / 10) */
+:root{--sd-w:calc(min(360px,88vw) - 20px);--sd-t:calc(env(safe-area-inset-top,0px) + 10px)}
+.ntp.rgt .ntp-in{top:var(--sd-t)!important;width:var(--sd-w)!important;border-radius:var(--rad,12px)!important;border:1px solid var(--bd-2)!important;box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 10%,transparent),-10px 0 30px rgba(0,0,0,.24)!important}
+.msheet.side .msheet-in{top:var(--sd-t)}
+body.pn-sheet .pnav{padding-top:var(--sd-t)!important}
+@media (max-width:979px),(orientation:landscape) and (max-height:540px) and (pointer:coarse){
+  .ntp.side .ntp-in{top:var(--sd-t)!important;width:var(--sd-w)!important;border-radius:var(--rad,12px)!important;border:1px solid var(--bd-2)!important}
+}
+html.pls .ntp.rgt .ntp-in{top:8px!important}
