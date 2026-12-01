@@ -64,3 +64,5 @@ Bỏ & vì sao:
 - arXiv 2602.10785 (EMA trong ngày + walk-forward): luật là dò tham số liên tục trên nến 1–60 phút, ngoài mẫu chỉ "ngang mua-rồi-giữ" → không có luật cố định để chép.
 - Zenodo 19671502 (TSMOM cỡ lệnh theo biến động, đổi hàng tháng, BTC / ETH + ETF): chỉ đọc được tóm tắt, không có tham số và phí; chênh trước / sau ETF không có ý nghĩa (p = 0,58); hướng bám xu hướng đã có `dcens`, `trend6h` (đều trượt).
 - Không đọc được: Springer s11408-025-00474-9, Artemis "Factor Model – April 2026" (chuyển tên miền) → thử lại lượt sau.
+Kết quả chấm (dữ liệu thật 07/2023 → 29/11/2026): `ovn10` KHÔNG đạt. +0,005%/ngày (+1,9%/năm), Sharpe 0,12, sụt tối đa 20,3%; trước phí +0,020%/ngày, phí 0,011%, funding −0,004%; ~35 lệnh/năm. Theo năm: 2023 +1,9% · 2024 +9,7% · 2025 −5,0% · 2026 −3,5%; 12 tháng gần nhất −4,9%. Trượt cả 5 cổng. Hiệu ứng bài mô tả (2015–2024) không còn thấy từ 2025.
+Các phương pháp khác: không đổi trạng thái (dữ liệu vẫn tới 29/11 như lượt 30/11); `xmom14` vẫn là phương pháp duy nhất đang theo dõi (4 ngày, +14,3%).
