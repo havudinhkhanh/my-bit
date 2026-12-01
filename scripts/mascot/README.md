@@ -25,3 +25,6 @@
     Trình duyệt vẽ đạo cụ PHÍA SAU mèo (video đã che đúng chỗ).
 14. Nhảy cao quá mép trên (`jump`): `fix_top` nới khung lên, dựng lại các khung bị cắt từ khung đủ trước / sau (dời theo độ cao chân sau).
 15. `stairs_down` chỉ dùng từ khung 54 (mèo đứng trên bậc giữa) → cắt bỏ 50 khung đầu khi chép vào site (mốc `a: 4` trong mascot.js).
+16. Nhóm 5 (1/12): `brace_sit, brace_stand` → `vbsit, vbstand` (giữ thăng bằng khi cuộn trang). Video 15 giây → cắt sẵn khung gốc (ngồi 40–236, đứng 36–236) vào `full/<clip>` trước khi chạy.
+    `brace_stand` nhỏ hơn dáng đi ~6% → `K *= 1.06`. Mắt `vbsit` khung 33–73 (cúi đầu) và 151–169 (lắc đầu) đo sai / mất → đặt lại theo đốm mắt vàng gần mũi + vị trí đỉnh đầu, làm mượt.
+    mascot.js: `bsIn / bsH / bsOut` (ngồi) · `btIn / btH / btOut` (đứng) – vào thế, giữ thế phát tới–lui suốt lúc cuộn, ngừng cuộn thì ra.

@@ -16,7 +16,8 @@ def ras(fr):
     return m
 MAP={"vwalk":"walk","vrun":"run","vsit":"sit_idle","vs2st":"sit_to_stand","vst2s":"stand_to_sit","vturn":"turn","vgpaw":"groom_paw","vgbody":"groom_body","vstr":"stretch","vs2l":"sit_to_loaf","vl2c":"loaf_to_curl","vsleep":"sleep","vwake":"wake","vroll":"roll","vstalk":"stalk","vmeow":"meow","vannoy":"annoyed","vpounce":"pounce",
      "vlook":"look_up","vlick":"lick_lips","vloaf":"loaf","vstartle":"startle","vswat":"swat","vjump":"jump","vyarn":"yarn","vscratch":"scratch","vslip":"slip",
-     "vstup":"stairs_up","vstdn":"stairs_down","vfire":"fireplace","vbskin":"basket_in","vbskout":"basket_out"}
+     "vstup":"stairs_up","vstdn":"stairs_down","vfire":"fireplace","vbskin":"basket_in","vbskout":"basket_out",
+     "vbsit":"brace_sit","vbstand":"brace_stand"}
 S="/home/claude/my-bit/site"
 for o,nw in MAP.items():
     if ONLY and o not in ONLY: continue

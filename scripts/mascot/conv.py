@@ -6,7 +6,8 @@ CLIPS = ["walk", "run", "sit_idle", "sit_to_stand", "stand_to_sit", "turn",
          "groom_paw", "groom_body", "stretch", "sit_to_loaf", "loaf_to_curl", "sleep", "wake",      # nhóm 2 (liếm, vươn vai, nằm, cuộn, ngủ, dậy)
          "roll", "stalk", "meow", "annoyed", "pounce",      # nhóm 3 (lăn ngửa, rình, kêu, cáu vẫy đuôi, vồ)
          "look_up", "lick_lips", "loaf", "startle", "swat", "jump", "yarn", "scratch", "slip",      # nhóm 4 (30/11): thay các dáng còn dựng từ hình
-         "stairs_up", "stairs_down", "fireplace", "basket_in", "basket_out"]      # cầu thang · ngủ bên lò sưởi · rổ tre
+         "stairs_up", "stairs_down", "fireplace", "basket_in", "basket_out",      # cầu thang · ngủ bên lò sưởi · rổ tre
+         "brace_sit", "brace_stand"]      # nhóm 5 (1/12): giữ thăng bằng khi anh cuộn trang (khung gốc cắt sẵn: ngồi 40–236, đứng 36–236)
 ONLY = [c for c in os.environ.get("ONLY", "").split(",") if c] or CLIPS      # chỉ ghi lại các clip này (cỡ vẫn tính theo cả bộ)
 LOOPS = ("walk", "run", "sit_idle", "sleep", "stalk")
 KEEP_TAIL = ("sit_to_loaf", "loaf_to_curl", "loaf", "fireplace", "basket_in")      # giữ đoạn cuối nằm yên thở → làm dáng nằm / cuộn tròn (phát tới lui)
@@ -203,7 +204,8 @@ K["basket_out"] = SIT_H / np.median(Hh["basket_out"][-12:])
 K["swat"] = K["pounce"] * float(np.sqrt(np.median(TA["pounce"][60:70]) / np.median(TA["swat"][:12])))
 # 🔧 chỉnh cỡ sau khi so hình (1/12/2026): 3 clip ngồi đo theo chiều cao bị to hơn mèo trong clip liếm / đứng↔ngồi (ngồi thả lỏng, đầu thấp) → mèo "phóng to" lúc chuyển clip
 #    tỉ lệ = cỡ khớp nhất (IoU) với khung đầu clip liếm chân & khung cuối clip đứng→ngồi
-for c, f in (("sit_idle", 0.91), ("roll", 0.93), ("yarn", 0.90)): K[c] *= f
+K["brace_sit"] = SIT_H / np.median(Hh["brace_sit"][:12]); K["brace_stand"] = ks(np.median(TA["brace_stand"][:12]))
+for c, f in (("sit_idle", 0.91), ("roll", 0.93), ("yarn", 0.90), ("brace_stand", 1.06)): K[c] *= f      # đứng giữ thăng bằng: nhỏ hơn dáng đi ~6% (IoU với clip đi / đứng→ngồi)
 print("stand units", round(ust, 1), {k: round(v, 4) for k, v in K.items()})
 
 meta = {}

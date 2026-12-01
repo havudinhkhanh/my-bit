@@ -9,6 +9,15 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "imp",
+     "a": "mascot",
+     "hi": 1,
+     "t": "🌊 Cuộn trang: na giữ thăng bằng thật thay vì lắc lư trước–sau",
+     "te": "🌊 Scrolling: na now really keeps her balance instead of rocking back and forth",
+     "d": "Trên điện thoại, khi anh cuộn mạnh: na đang ngồi thì khuỵu thấp, dang chân, vểnh đuôi làm đối trọng; đang đi dạo thì dừng lại, hạ thấp người, bước 1 bước bám chân. Giữ thế suốt lúc anh còn cuộn, ngừng cuộn là ngồi lại / đứng thẳng, vẫy đuôi bực mình. Dựng từ video mèo thật, mượt như các động tác khác (bỏ kiểu xoay cả con mèo theo lò xo nhìn giả).",
+     "de": "On phones, when you scroll hard: a sitting na crouches low, spreads her paws and lifts her tail as a counterweight; a walking na stops, drops low and takes a steadying step. She holds the stance while you keep scrolling, then sits back up or straightens with an annoyed tail flick. Built from real cat footage, as smooth as her other moves (the fake spring rocking is gone)."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Ngăn kéo bên phải cùng 1 khung, chuyển tầng mượt",
