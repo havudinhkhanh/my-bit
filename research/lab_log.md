@@ -50,3 +50,17 @@ Thêm 2 ứng viên (ngưỡng 10% / 20% viết trong week_scan.py TRƯỚC khi 
   Kiểm trên dữ liệu ngẫu nhiên (seed 3 / 5 / 11), trước phí: dip10 +0,034 / +0,011 / −0,035 %/ngày (t = 1,0 / 0,4 / −1,0); fade20 ≈ 0 (1–2 ngày có lệnh) – không có lợi thế giả.
 Lưu ý: `dip10` cả giai đoạn dương (+55%) nên web tự hiện 2 công tắc theo cơ chế sẵn có – mặc định TẮT, không ai bật; nó trượt cổng và từng sụt 83%.
 Để lượt sau: kiểm "Bắt râu sập bỏ hợp đồng cổ phiếu" bằng mô hình nến 1 phút (round22) trên toàn bộ 01/2025 → nay – máy chấm theo ngày không làm được; giả thuyết "chỉ bắt cú sập khi nhiều coin cùng sốc" của tuần 16/11 cũng còn chờ cùng lý do.
+
+## 01/12/2026 – lượt tìm định kỳ
+Tìm (12 lượt tìm, 8 nguồn mở được): arXiv q-fin 2026 (2608.21888 "Short-horizon mean reversion in cryptocurrency markets", 2602.10785 "double out-of-sample walk-forward"); JRFM 09/2026 (Wu & Pinsky, phiên ngày / đêm BTC & ETH); Quantpedia (giữ BTC qua đêm); Financial Review ("Bitcoin intraday time-series momentum"); blog Alpha Research của Bryan Vine (carry funding sau phí); Zenodo (động lượng chuỗi thời gian trước / sau ETF); tìm thêm theo hướng OI, tỉ lệ Long/Short, taker buy/sell, nhân tố "xổ số" / MAX, động lượng phần dư – không ra nghiên cứu độc lập nào có số liệu sau phí.
+Thêm 1 ứng viên: `ovn10` – BTC giữ qua đêm khi đang ở đỉnh 10 ngày (https://quantpedia.com/how-to-profitably-trade-bitcoins-overnight-sessions/, Gemini 10/2015 → 10/2024; bài nêu sau 10/2021 "trên 35%", sụt tối đa −12%, KHÔNG tính phí; mốc 10 ngày do tác giả chọn cho nhất quán với bài trước, tự nhận không phải mức tốt nhất).
+  Luật: 21:00 UTC (16:00 New York) thứ Sáu / thứ Hai / thứ Ba, giá BTC cao nhất 10 lần đóng cửa gần nhất → mua, bán 15:00 UTC (10:00 New York) phiên kế tiếp. Trừ 6 bps mỗi chiều + funding. Giản lược: giờ New York cố định UTC−5, không bỏ ngày lễ NYSE. Vào/ra theo giờ → không có ma trận W, chưa có công tắc.
+  Kiểm nhìn trước trên dữ liệu ngẫu nhiên (seed 3 / 5 / 11), trước phí: −0,058 / +0,019 / −0,029 %/ngày (t = −1,0 / 0,3 / −0,6) – không có lợi thế giả; ~27 lệnh/năm.
+Bỏ & vì sao:
+- Wu & Pinsky (JRFM 19(9) 692, Kraken 2016 → 2025): đảo chiều theo phiên 12 giờ. Tự bài: phí hoà vốn chỉ ~2,1 bps/chiều (BTC) và ~5,6 bps (ETH) – thấp hơn phí máy chấm (6 bps); không khác mua-rồi-giữ có ý nghĩa thống kê (SPA p 0,66–0,99); luật BTC chọn trên 2016–2020 lỗ 29% ở 2021–2025.
+- arXiv 2608.21888 (đảo chiều nến 15 phút, 183 cặp Binance spot): dự báo được hướng (AUC 0,531) nhưng lợi thế gộp tối đa ~1,3 bps/lệnh so với phí khứ hồi rẻ nhất 5 bps – chính tác giả kết luận không khai thác được.
+- "Bitcoin intraday time-series momentum" (Shen, Urquhart, Wang 2022): cần nến 30 phút; phí hoà vốn 3–10 bps/lệnh khi không đòn bẩy (dưới 12 bps khứ hồi của máy chấm); số liệu dừng 2020.
+- Bryan Vine "Crypto Carry" (06/2026): trùng `xcarry` (funding 7 ngày, đổi hàng tuần). Tự bài: Sharpe ngoài mẫu 0,39, sụt 35%, xác suất khớp quá khứ 0,81.
+- arXiv 2602.10785 (EMA trong ngày + walk-forward): luật là dò tham số liên tục trên nến 1–60 phút, ngoài mẫu chỉ "ngang mua-rồi-giữ" → không có luật cố định để chép.
+- Zenodo 19671502 (TSMOM cỡ lệnh theo biến động, đổi hàng tháng, BTC / ETH + ETF): chỉ đọc được tóm tắt, không có tham số và phí; chênh trước / sau ETF không có ý nghĩa (p = 0,58); hướng bám xu hướng đã có `dcens`, `trend6h` (đều trượt).
+- Không đọc được: Springer s11408-025-00474-9, Artemis "Factor Model – April 2026" (chuyển tên miền) → thử lại lượt sau.

@@ -127,6 +127,32 @@ def macdmt(D):
                 note_en=f"Before costs: {g[sl].mean() * 100:+.3f}%/day · costs {c[sl].mean() * 100:.3f}%/day · about {tr[sl].sum() / 2 / k * 365:.0f} trades/yr, each held a few hours. Intraday entries, so no switch yet – live trading would need its own bridge.")
 
 
+def ovn10(D):
+    """Qua đêm khi BTC ở đỉnh 10 ngày (Quantpedia 11/2024, "consolidated MAX(10)"): giá BTC lúc Phố Wall đóng cửa (16:00 giờ New York ≈ 21:00 UTC) là mức cao nhất của 10 lần đóng cửa gần nhất
+    → mua ngay lúc đó, bán lúc 10:00 giờ New York (≈ 15:00 UTC) của phiên kế tiếp. Chỉ 3 "đêm" bài chọn: thứ Sáu → thứ Hai, thứ Hai → thứ Ba, thứ Ba → thứ Tư. Chỉ Long, toàn bộ vốn, lệnh thị trường.
+    Tham số đúng theo bài (10 ngày; 16:00 / 10:00 giờ New York), không dò. Giản lược: giờ New York lấy cố định UTC−5 (mùa hè lệch 1 giờ), không bỏ ngày nghỉ lễ của NYSE.
+    Quyết định bằng giá mở nến 21:00 UTC (đã có tại lúc khớp) và 9 mức 21:00 của các ngày trước."""
+    b = D.ix["BTCUSDT"]; nd = D.nd; o = D.btc_oh; p21 = pd.Series(o[:, 21]); top = (p21 >= p21.rolling(10, min_periods=10).max()).values & np.isfinite(o[:, 21])
+    g = np.zeros(nd); c = np.zeros(nd); f = np.zeros(nd); hrs = np.zeros(nd); tr = np.zeros(nd); fee = 0.0006; Fb = np.nan_to_num(D.F[:, b].astype(float)); ntr = 0
+    def seg(d, h0, h1):      # giữ trong ngày d từ giờ h0 tới giờ h1 (h1 = 24: tới 00:00 hôm sau)
+        a = o[d, h0]; z = o[d + 1, 0] if h1 == 24 and d + 1 < nd else (o[d, h1] if h1 < 24 else np.nan)
+        if np.isfinite(a) and np.isfinite(z): g[d] += z / a - 1; hrs[d] += h1 - h0; f[d] -= Fb[d] * (h1 - h0) / 24; return True
+        return False
+    for d in range(10, nd):
+        if D.wd[d] not in (4, 0, 1) or not top[d]: continue
+        d2 = d + (3 if D.wd[d] == 4 else 1)      # phiên kế tiếp: thứ Sáu → thứ Hai, còn lại → hôm sau
+        if not seg(d, 21, 24): continue
+        c[d] += fee; tr[d] += 1; ntr += 1; last = d
+        for k in range(d + 1, min(d2, nd)):
+            if seg(k, 0, 24): last = k
+        if d2 < nd and seg(d2, 0, 15): last = d2
+        c[last] += fee; tr[last] += 1      # hết dữ liệu giữa chừng: tính phí đóng ở ngày cuối còn giá
+    sl = slice(D.ev0, getattr(D, "nreal", nd)); k = max(1, sl.stop - sl.start)
+    return dict(g=g, c=c, f=f, expo=hrs / 24, turn=tr,
+                note=f"Trước phí: {g[sl].mean() * 100:+.3f}%/ngày · phí {c[sl].mean() * 100:.3f}%/ngày · khoảng {tr[sl].sum() / 2 / k * 365:.0f} lệnh/năm, mỗi lệnh giữ 18 giờ (cuối tuần: 66 giờ). Vào/ra theo giờ trong ngày nên chưa có công tắc – muốn chạy thật cần cầu nối riêng.",
+                note_en=f"Before costs: {g[sl].mean() * 100:+.3f}%/day · costs {c[sl].mean() * 100:.3f}%/day · about {tr[sl].sum() / 2 / k * 365:.0f} trades/yr, each held 18 hours (weekend: 66). Timed intraday entries, so no switch yet – live trading would need its own bridge.")
+
+
 def _tradfi(D):
     """Mã KHÔNG phải crypto (cổ phiếu, ETF, vàng, dầu… Binance niêm yết dạng futures USDT từ 2026): cuối tuần thị trường gốc đóng cửa nên khối lượng & biên độ
     thứ Bảy–Chủ nhật rất thấp. Là đặc tính cố định của mã (loại tài sản), không phải tín hiệu giao dịch. (Bản gốc + danh sách soát bằng mắt: research/lab_diag.py)"""
@@ -362,6 +388,7 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            mtf=dict(t="Quantpedia – How to Design a Simple Multi-Timeframe Trend Strategy on Bitcoin", u="https://quantpedia.com/how-to-design-a-simple-multi-timeframe-trend-strategy-on-bitcoin/"),
            mao=dict(t="Concretum – Seasonality in Bitcoin Intraday Trend Trading (Monday Asia Open Effect)", u="https://concretumgroup.com/seasonality-in-bitcoin-intraday-trend-trading/"),
            qh=dict(t="The Quarter-Hour Effect: Periodic Algorithmic Trading and Return Predictability in Cryptocurrency Futures (arXiv 2607.09426)", u="https://arxiv.org/abs/2607.09426"),
+           ovn=dict(t="Quantpedia – How To Profitably Trade Bitcoin's Overnight Sessions?", u="https://quantpedia.com/how-to-profitably-trade-bitcoins-overnight-sessions/"),
            wk=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 23/11/2026", u="#/bot/scalp/cand"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"))
 
@@ -430,6 +457,9 @@ METHODS = [
          desc="Rút ra từ nhìn lại tuần 23/11/2026. Trong 100 coin lớn nhất, coin nào hôm qua tăng từ 20% trở lên thì sáng nay bán khống, giữ đúng 1 ngày rồi đóng; vốn chia đều, mỗi coin tối đa 20%. Không có cắt lỗ trong ngày: coin tăng gấp đôi thêm thì phần vốn ở coin đó mất trắng. Ngưỡng 20% đặt trước khi xem kết quả, không dò.",
          desc_en="Drawn from the look-back at the week of 23 Nov 2026. Among the 100 largest coins, short any coin that rose 20% or more yesterday, hold exactly one day; equal split, max 20% per coin. No intraday stop: if a coin doubles again, the capital in that coin is lost. The 20% threshold was fixed before looking at results.", src=[SRC["wk"]],
          warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả – chỉ kết quả kiểm lịch sử dài và theo dõi trên giấy mới có giá trị.", warn_en="The idea comes from looking back at one known week – only the long history check and paper-tracking count."),
+    dict(id="ovn10", fn=ovn10, name="BTC: giữ qua đêm khi đang ở đỉnh 10 ngày", name_en="BTC overnight hold at a 10-day high", hold="giữ 18 giờ (cuối tuần 66 giờ) · chỉ Long", hold_en="holds 18 hours (weekend 66) · long only",
+         desc="Chỉ BTC. Lúc chứng khoán Mỹ đóng cửa (04:00 sáng giờ VN) vào thứ Sáu, thứ Hai, thứ Ba: nếu giá BTC đang cao nhất 10 ngày thì mua, giữ tới 22:00 giờ VN của phiên Mỹ kế tiếp rồi bán (lệnh thứ Sáu giữ qua cuối tuần). Bài gốc đo 2015–2024 và không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
+         desc_en="BTC only. At the US stock close (21:00 UTC) on Friday, Monday and Tuesday: if BTC is at a 10-day high, buy and hold until 15:00 UTC of the next US session (Friday's trade is held over the weekend). The source covers 2015–2024 and ignores fees – here every entry and exit pays full costs.", src=[SRC["ovn"]]),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
