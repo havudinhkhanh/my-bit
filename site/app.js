@@ -1027,7 +1027,7 @@ function navDecor(r) {
 let CUR_TAB = "";
 (() => {   // trang vẽ lại (đổi tab con, tự làm mới) → gắn lại "vị trí trong quy trình" & "bước tiếp theo"
   let t = 0; const el = document.getElementById("app");
-  if (el) new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { if (CUR_TAB && el.querySelector(".ph") && !el.querySelector(".crumb[data-nd]")) navDecor(CUR_TAB); else crDock(); }, 60); }).observe(el, { childList: true });
+  if (el) new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { if (CUR_TAB && el.querySelector(".ph") && !el.querySelector(".crumb[data-nd]")) navDecor(CUR_TAB); else crDock(); const ns = el.querySelector(":scope > .nextstep[data-nd]"); if (ns?.nextElementSibling && !ns.nextElementSibling.matches("[data-nd]")) el.appendChild(ns); }, 60); }).observe(el, { childList: true });      // khối mới của trang (vá lại) nối vào SAU "Bước tiếp theo" → đưa nó về cuối trang (cùng lỗi với nút Biểu đồ / Clip trên thẻ lệnh)
 })();
 // 🫧 v4: thanh bên (máy tính) – 1 viên kính trượt lò xo tới trang đang mở (giống thanh chọn)
 let NTH = null;
@@ -3614,16 +3614,28 @@ document.addEventListener("contextmenu", (e) => { const b = e.target.closest?.(O
     if (!tip) { tip = document.createElement("div"); tip.className = "oc-tip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip); }
     const r = b.getBoundingClientRect(); tip.textContent = t; tip.hidden = false; tip.style.left = Math.round(r.left + r.width / 2) + "px"; tip.style.top = Math.round(r.top - 6) + "px"; });
   addEventListener("scroll", hide, { passive: true, capture: true }); }
-function ocDeco(root = document) {
-  root.querySelectorAll?.(".sc-oc:not([data-occ])").forEach((c) => {
-    c.dataset.occ = 1; if (!c.querySelector(".r1 > span")) return;
-    // nút có CHỮ ở hàng thao tác cuối thẻ (Jason 30/11: "nút thì phải là nút, không chỉ biểu tượng") – trước là 2 biểu tượng nhỏ cạnh tên coin
-    const acts = `<button type="button" class="oc-ab" data-nd data-s="${bi("Biểu đồ", "Chart")}" data-occh title="${bi("Mở biểu đồ: xu hướng, khung 1 giây … năm, giá vào / cắt lỗ / chốt lời", "Open chart: trend, 1s … 1y, entry / stop / target")}" aria-label="${bi("Biểu đồ", "Chart")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>${bi("Biểu đồ", "Chart")}</button><button type="button" class="oc-ab oc-clip" data-nd data-s="Clip" data-occlip title="${bi("Clip xem lại: giá chạy từ lúc chờ khớp tới bây giờ", "Replay clip")}" aria-label="${bi("Clip xem lại", "Replay clip")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>${bi("Clip", "Clip")}</button>`;
-    // 1 hàng duy nhất: [Biểu đồ][Clip] ···· [Vào thêm][Gia hạn][Đóng] – không còn 2–3 hàng nút lên xuống (Jason 30/11)
-    const mr = c.querySelector(":scope > .sc-mxr"); if (mr) mr.insertAdjacentHTML("afterbegin", acts + '<i class="oc-sp" data-nd aria-hidden="true"></i>'); else c.insertAdjacentHTML("beforeend", `<div class="sc-mxr oc-acts" data-nd>${acts}</div>`);
-  });
+const OC_ACTS = () => `<button type="button" class="oc-ab" data-nd data-s="${bi("Biểu đồ", "Chart")}" data-occh title="${bi("Mở biểu đồ: xu hướng, khung 1 giây … năm, giá vào / cắt lỗ / chốt lời", "Open chart: trend, 1s … 1y, entry / stop / target")}" aria-label="${bi("Biểu đồ", "Chart")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>${bi("Biểu đồ", "Chart")}</button><button type="button" class="oc-ab oc-clip" data-nd data-s="Clip" data-occlip title="${bi("Clip xem lại: giá chạy từ lúc chờ khớp tới bây giờ", "Replay clip")}" aria-label="${bi("Clip xem lại", "Replay clip")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>${bi("Clip", "Clip")}</button>`;
+// nút có CHỮ ở hàng thao tác cuối thẻ (Jason 30/11: "nút thì phải là nút, không chỉ biểu tượng") – 1 hàng duy nhất: [Biểu đồ][Clip] ···· [⏱][Đóng lệnh]
+// ⚠️ thẻ được VÁ lại mỗi nhịp (morph): nút gắn thêm (data-nd) giữ nguyên chỗ cũ còn phần mới của thẻ thì nối vào sau → lệnh vừa khớp có thêm hàng thao tác / dòng "đóng khi…"
+//    thì [Biểu đồ][Clip] bị kẹt giữa thẻ (Jason 01/12). ocFix chạy lại MỖI lần thẻ đổi: có hàng thao tác thật → dời 2 nút vào đầu hàng đó; chưa có → hàng riêng luôn nằm CUỐI thẻ
+function ocFix(c) {
+  if (!c.querySelector(":scope > .r1 > span")) return;
+  const row = c.querySelector(":scope > .oc-acts"), mr = c.querySelector(":scope > .sc-mxr:not(.oc-acts)");
+  if (mr) {
+    if (mr.firstElementChild?.matches(".oc-ab")) { if (row) row.remove(); return; }
+    const bs = row ? [...row.querySelectorAll(":scope > .oc-ab")] : [...mr.querySelectorAll(":scope > .oc-ab, :scope > .oc-sp")];
+    if (bs.length) mr.prepend(...bs.filter((b) => b.matches(".oc-ab"))); else mr.insertAdjacentHTML("afterbegin", OC_ACTS());
+    if (!mr.querySelector(":scope > .oc-sp")) [...mr.querySelectorAll(":scope > .oc-ab")].pop()?.insertAdjacentHTML("afterend", '<i class="oc-sp" data-nd aria-hidden="true"></i>');
+    if (row) row.remove(); return;
+  }
+  if (!row) { if (!c.querySelector(".oc-ab")) c.insertAdjacentHTML("beforeend", `<div class="sc-mxr oc-acts" data-nd>${OC_ACTS()}</div>`); return; }
+  if (row.nextElementSibling) c.appendChild(row);      // phần mới của thẻ nối vào sau hàng nút → đưa hàng nút về cuối
 }
-new MutationObserver((M) => { for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches?.(".sc-oc")) ocDeco(n.parentElement || document); else if (n.querySelector?.(".sc-oc")) ocDeco(n); } }).observe(document.documentElement, { childList: true, subtree: true });
+function ocDeco(root = document) { root.querySelectorAll?.(".sc-oc").forEach((c) => { c.dataset.occ = 1; ocFix(c); }); }
+new MutationObserver((M) => { const S = new Set();
+  for (const m of M) { const c = m.target.closest?.(".sc-oc"); if (c) S.add(c);
+    for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches?.(".sc-oc")) S.add(n); else n.querySelectorAll?.(".sc-oc").forEach((x) => S.add(x)); } }
+  S.forEach(ocFix); }).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-occlip]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const c = b.closest(".sc-oc"); if (!c) return;
   const I = ocInfo(c), env = ocEnv(c) === "paper" ? "paper" : window.__scCache?.d?.[1]?.data?.live?.env || "live", lt = c.querySelector("[data-lt0]")?.dataset.lt0, t = isFinite(+lt) && +lt > 0 ? (+lt < 1e11 ? +lt * 1000 : +lt) : Date.parse(lt ? (/Z$/.test(lt) ? lt : lt + "Z") : "") || Date.now();
   lazyJs("app-bot.js").then(() => window.trClipAt?.(env, I.base, t, !c.closest(".sc-hist,.lvt"))); }, true);

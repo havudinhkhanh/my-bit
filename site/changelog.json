@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "bot",
+     "t": "Thẻ lệnh đang mở: nút Biểu đồ / Clip luôn nằm ở hàng thao tác cuối thẻ",
+     "te": "Open-trade cards: Chart / Clip buttons always sit in the bottom action row",
+     "d": "Trước: lệnh vừa khớp (thêm dòng \"đóng khi giá lên tới…\" và nút Đóng lệnh) thì 2 nút Biểu đồ / Clip bị kẹt giữa thẻ, chừa khoảng trống lớn. Giờ thẻ cập nhật lúc nào 2 nút cũng dời vào đầu hàng [⏱][Đóng lệnh]. Cùng chỗ sửa: khối \"Bước tiếp theo\" cuối trang không bị khối mới chen xuống dưới.",
+     "de": "Before: once a trade filled (adding the \"close when price reaches…\" line and Close button) the Chart / Clip buttons got stuck mid-card. They now always move into the start of the [⏱][Close] row. Same fix keeps \"Next step\" at the end of the page."
+    },
+    {
+     "c": "fix",
      "a": "live",
      "aud": "admin",
      "f": "bot",
