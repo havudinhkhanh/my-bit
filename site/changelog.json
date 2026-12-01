@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "ui",
+     "t": "Ctrl K tìm được cả coin chỉ có trên Binance (vd GUA)",
+     "te": "Ctrl K now finds Binance-only coins (e.g. GUA)",
+     "d": "Trước: coin chưa vào bộ dữ liệu phân tích (vừa niêm yết, chỉ có futures Binance) thì Ctrl K báo \"Không thấy\". Giờ Ctrl K đọc thêm danh sách mã Binance (futures + spot), hiện giá & % 24 giờ, bấm vào mở trang coin nhẹ: giá, funding, biểu đồ trực tiếp.",
+     "de": "Before: coins not yet in the analysis dataset (new listings, Binance-futures-only) showed \"Not found\". Ctrl K now also reads Binance's symbol list (futures + spot) with price & 24h %, opening the lite coin page."
+    },
+    {
+     "c": "fix",
      "a": "bot",
      "t": "Thẻ lệnh đang mở: nút Biểu đồ / Clip luôn nằm ở hàng thao tác cuối thẻ",
      "te": "Open-trade cards: Chart / Clip buttons always sit in the bottom action row",

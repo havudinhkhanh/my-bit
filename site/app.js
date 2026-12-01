@@ -8245,6 +8245,17 @@ function nlq(q) {
   if (out.length && typeof can === "function" && !can("nlq")) return [{ g: G, label: bi("✨ Hiểu câu nói tự nhiên – có ở gói Pro", "✨ Natural-language search – Pro plan"), sub: bi(`ví dụ câu của anh sẽ mở: ${out[0].label}`, `your query would open: ${out[0].label}`), go: () => { location.hash = "#/account"; }, icon: out[0].icon }];
   return out.slice(0, 5);
 }
+// 🔎 mã chỉ có trên Binance mà CHƯA nằm trong bộ dữ liệu phân tích (vd GUA – futures Binance, chưa có ở các sàn khác / CoinGecko; coin vừa niêm yết)
+//    → Ctrl K vẫn tìm thấy, mở trang coin nhẹ (giá, funding, biểu đồ trực tiếp Binance). Tải danh sách giá 24 giờ của Binance 1 lần / phiên lúc mở Ctrl K (Jason 01/12)
+let BNSYM = null, BNSYM_P = null;
+function bnSymLoad() {
+  if (BNSYM || BNSYM_P) return BNSYM_P; const g = (u) => fetchJ(u, 12000).catch(() => []);
+  return (BNSYM_P = Promise.all([g("https://fapi.binance.com/fapi/v1/ticker/24hr"), g("https://api.binance.com/api/v3/ticker/24hr")]).then(([F, S]) => {
+    const M = new Map();
+    const put = (x, fut) => { const m = /^(.+?)USDT$/.exec(x.symbol || ""); if (!m || !(+x.lastPrice > 0)) return; const k = m[1]; if (!fut && M.has(k)) return; if (!fut && !(+x.quoteVolume > 0)) return; M.set(k, { k, p: +x.lastPrice, r1: +x.priceChangePercent, fut: fut || M.get(k)?.fut, v: +x.quoteVolume || 0 }); };
+    (Array.isArray(F) ? F : []).forEach((x) => put(x, true)); (Array.isArray(S) ? S : []).forEach((x) => put(x, false));
+    BNSYM = M; return M; }).finally(() => { BNSYM_P = null; }));
+}
 // ================================================================ Ctrl K – bảng lệnh nhanh: tìm coin, nhảy tới mọi trang, đổi giao diện / ngôn ngữ
 function cmdkItems(q) {
   const t = fold(q.trim()), T = q.trim().toUpperCase(), out = [];
@@ -8269,10 +8280,16 @@ function cmdkItems(q) {
   const coinsHit = (COINS?.rows || []).filter((r) => r.k.startsWith(T) || fold(r.n).includes(t))
     .sort((a, b) => (b.k === T) - (a.k === T) || (b.k.startsWith(T) - a.k.startsWith(T)) || (b.mc || 0) - (a.mc || 0)).slice(0, 6)
     .map((r) => ({ g: "Coin", html: `<b>${esc(r.k)}</b>`, label: r.k, sub: r.n || "", right: `${px(r.p)} <i class="${cls(r.r1)}">${pct(r.r1, 1)}</i>`, go: () => { location.hash = `#/c/${r.k}`; } }));
+  if (T && /^[A-Z0-9]{2,15}$/.test(T) && BNSYM && coinsHit.length < 6) {      // mã chỉ có trên Binance (chưa vào bộ dữ liệu) → trang coin nhẹ
+    const have = new Set(coinsHit.map((x) => x.label));
+    [...BNSYM.values()].filter((b) => b.k.startsWith(T) && !BYK?.[b.k] && !have.has(b.k)).sort((a, b) => (b.k === T) - (a.k === T) || b.v - a.v).slice(0, 6 - coinsHit.length)
+      .forEach((b) => coinsHit.push({ g: "Coin", html: `<b>${esc(b.k)}</b>`, label: b.k, sub: b.fut ? bi("Binance Futures · trang nhẹ: giá, funding, biểu đồ trực tiếp", "Binance Futures · lite page: live price, funding, chart") : bi("Binance spot · trang nhẹ", "Binance spot · lite page"), right: `${px(b.p)} <i class="${cls(b.r1)}">${pct(b.r1, 1)}</i>`, go: () => { location.hash = `#/c/${b.k}`; } }));
+    coinsHit.sort((a, b) => (b.label === T) - (a.label === T));
+  }
   const sc = (x) => { const a = fold(x.label), b = fold(x.sub); return a.startsWith(t) ? 0 : a.includes(t) ? 1 : b.includes(t) ? 2 : 9; };
   const pg = [...pages, ...acts].map((x) => [sc(x), x]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
   out.push(...(coinsHit.length && (coinsHit[0].label === T || !pg.length || sc(pg[0]) > 0) ? [...coinsHit, ...pg] : [...pg, ...coinsHit]));
-  if (T && /^[A-Z0-9]{2,12}$/.test(T) && coinsHit.length) out.push({ g: "Thao tác", label: `Lên kế hoạch lệnh cho ${coinsHit[0].label}`, go: () => { location.hash = `#/plan/${coinsHit[0].label}`; } });
+  if (T && /^[A-Z0-9]{2,12}$/.test(T) && coinsHit.length && BYK?.[coinsHit[0].label]) out.push({ g: "Thao tác", label: `Lên kế hoạch lệnh cho ${coinsHit[0].label}`, go: () => { location.hash = `#/plan/${coinsHit[0].label}`; } });
   return out;
 }
 // ---- 🍮 lò xo kiểu iOS (hơi nảy): khung hình tính sẵn từ dao động tắt dần – không phụ thuộc trình duyệt có hỗ trợ easing linear() hay không
@@ -8320,6 +8337,7 @@ function cmdk(open = true) {
   // 📱 điện thoại / máy tính bảng: tìm nhanh = NGĂN KÉO BÊN PHẢI kiểu Bảng phụ – ô tìm ở trên (ngay chỗ vừa bấm), kết quả xếp xuống dưới, tự co theo bàn phím
   el.classList.toggle("side", matchMedia("(pointer:coarse),(max-width:979px)").matches); el.classList.remove("out"); { const q0 = $("#cmdkQ"); if (q0) { q0.dataset.ph ||= q0.placeholder; q0.placeholder = el.classList.contains("side") ? bi("Tìm coin, trang…", "Coins, pages…") : q0.dataset.ph; } }
   if (!COINS) coins().then(() => !el.hidden && el._draw());
+  if (!BNSYM) bnSymLoad()?.then(() => !el.hidden && el._draw());
   el.hidden = false; document.body.classList.add("cmdk-on"); document.documentElement.classList.add("cmdk-on"); document.body.classList.toggle("cmdk-sd", el.classList.contains("side")); popClose();
   const q = $("#cmdkQ"); q.value = ""; el._draw(); q.focus();
   if (!el.classList.contains("side") && matchMedia("(pointer:coarse),(max-width:600px)").matches && jellyOK()) {      // (dạng cũ, không còn dùng trên điện thoại) ô tìm nảy lên từ đáy (ngay trên bàn phím), danh sách hiện mờ dần
