@@ -8805,7 +8805,7 @@ function clOpen(o = {}) {
       <button type="button" class="gib ntp-x" data-x aria-label="${bi("Đóng", "Close")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
     <div class="clz-sum"></div><div class="nt-cs"></div><div class="ntp-l">${skRows(5, 1)}</div></div>`;
   document.body.appendChild(box); document.body.classList.add("nt-on"); wheelChain(box);
-  sideDrag(box.querySelector(".ntp-in"), box.querySelector(".ntp-bg"), clClose, (t) => !!t.closest("button, a, .nt-cs"), -1);      // kéo sang TRÁI = đóng
+  sideDrag(box.querySelector(".ntp-in"), box.querySelector(".ntp-bg"), clClose, (t) => !!t.closest("button, .gib, .nt-cs"), -1);      // kéo sang TRÁI = đóng
   $$("[data-x]", box).forEach((x) => (x.onclick = clClose)); box.querySelector('a[href="#/bot/days"]').addEventListener("click", clClose);
   const esc_ = (e) => { if (e.key === "Escape") { clClose(); document.removeEventListener("keydown", esc_); } }; document.addEventListener("keydown", esc_);
   addEventListener("hashchange", clClose, { once: true });
@@ -8826,14 +8826,20 @@ function clOpen(o = {}) {
     $$(".cl-i .nt-a", box).forEach((a) => a.addEventListener("click", clClose));
   };
   ntTabSwipe(box.querySelector(".ntp-in"), () => box.querySelector(".ntp-l"), (k) => { f = k; lsSet("clf", f); draw(); });
-  (async () => {
+  // dữ liệu: dùng lại bản vừa tính (< 1 phút) → mở lần sau hiện ngay; tính lại SAU khi bảng đã mở hẳn (không tính lúc ngón tay đang kéo → hết giật)
+  const C0 = window.__clA; if (C0 && Date.now() - C0.t < 600e3 && !o.drag) { A = C0.A; draw(); }
+  const load = async () => {
+    if (window.__clA && Date.now() - window.__clA.t < 60e3) { if (A !== window.__clA.A) { A = window.__clA.A; draw(); } return; }
+    if (window.__clA && A !== window.__clA.A) { A = window.__clA.A; draw(); }      // hiện ngay bản cũ trong lúc tính bản mới
     try {
       await lazyJs("app-bot.js");
       const [rs, rl] = await Promise.all([Store.get("scalpstate"), Store.get("scalpledger").catch(() => ({ data: null }))]);
-      A = jRows(rl?.data || null, rs?.data || {}).slice(0, 120);
-    } catch (e) { A = []; }
+      await new Promise((r) => (window.requestIdleCallback || setTimeout)(r, { timeout: 300 }));
+      A = jRows(rl?.data || null, rs?.data || {}).slice(0, 120); window.__clA = { t: Date.now(), A };
+    } catch (e) { if (!A.length) A = []; }
     draw();
-  })();
+  };
+  box._load = load; if (!o.drag) setTimeout(load, 360);      // mở bằng phím / nút: chờ hiệu ứng trượt xong (0,34 giây) rồi mới tính
   return box;
 }
 // 👉 vuốt từ mép TRÁI vào (điện thoại / máy tính bảng): bảng "Lệnh vừa đóng" đi theo ngón tay, thả quá 1/4 hoặc vuốt nhanh thì mở hẳn.
@@ -8843,31 +8849,37 @@ function clOpen(o = {}) {
   const ok = () => multiUser() && !!ME && (typeof can !== "function" || can("bot"));
   const busy = () => document.body.classList.contains("pn-sheet") || document.body.classList.contains("nt-on") || document.body.classList.contains("cmdk-on") || document.documentElement.classList.contains("lb-lock") || $("#iosSheet") || $("#iosMenu") || ($("#msheet") && !$("#msheet").hidden);
   const hScr = (t) => { for (let n = t; n && n !== document.body; n = n.parentElement) { if (n.matches?.(".occ-c,.occ-rsi,.tv-lightweight-charts,canvas,input,textarea,select,[data-noswipe],#mun")) return true; if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+  // bảng bám đúng ngón tay từ điểm chạm đầu tiên (không bị "giật" 8px khi bắt đầu kéo), vẽ theo nhịp màn hình, thả tay: tốc độ đo ở ~100 ms cuối (như iOS)
   let st = null;
+  const paint = () => { const s = st; if (!s || !s.in) return; s.raf = 0; const p = s.off / s.W; s.in.style.transform = `translate3d(${(s.off - s.W).toFixed(1)}px,0,0)`; s.bg.style.opacity = String(Math.min(1, p * 1.15)); };
   addEventListener("touchstart", (e) => {
-    st = null; if (!mq.matches || e.touches.length !== 1 || !ok() || busy()) return;
+    st = null; if (!mq.matches || e.touches.length !== 1 || !ok() || busy() || $("#clBox")) return;
     const x = e.touches[0].clientX, y = e.touches[0].clientY, lo = NATIVE_SWIPE ? 16 : navI() > 1 ? 25 : 0;
     if (x < lo || x > 56 || hScr(e.target)) return;
-    st = { x, y, t: Date.now(), lock: false, off: 0, W: 0 };
+    st = { x, y, t: Date.now(), lock: false, off: 0, W: 0, hist: [] };
+    if (!window.__clA) lazyJs("app-bot.js").catch(() => {});      // tải sẵn phần tính lệnh trong lúc ngón tay còn trên màn hình
   }, { passive: true, capture: true });
   addEventListener("touchmove", (e) => {
-    if (!st) return; const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+    if (!st) return; const cx = e.touches[0].clientX, dx = cx - st.x, dy = e.touches[0].clientY - st.y, now = performance.now();
     if (!st.lock) {
-      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) { st = null; return; }
-      if (dx < 8) { if (dx < -8) st = null; return; }
-      const b = clOpen({ drag: true }); st.lock = true; st.in = b.querySelector(".ntp-in"); st.bg = b.querySelector(".ntp-bg"); st.W = st.in.offsetWidth + 12; st.x0 = e.touches[0].clientX;
-      st.in.style.transition = "none"; st.bg.style.transition = "none";
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { st = null; return; }
+      if (dx < 6) { if (dx < -6) st = null; return; }
+      const b = clOpen({ drag: true }); st.lock = true; st.box = b; st.in = b.querySelector(".ntp-in"); st.bg = b.querySelector(".ntp-bg"); st.W = st.in.offsetWidth + 12;
+      st.in.style.transition = "none"; st.bg.style.transition = "none"; st.in.style.willChange = "transform";
+      st.x0 = -4;      // mép phải của bảng nằm ngay dưới ngón tay ngay từ đầu (kéo tới đâu bảng ra tới đó)
     }
     e.stopPropagation(); if (e.cancelable) e.preventDefault();
-    st.off = Math.max(0, Math.min(st.W, e.touches[0].clientX - st.x0)); const p = st.off / st.W;
-    st.in.style.transform = `translateX(${st.off - st.W}px)`; st.bg.style.opacity = String(p);
+    st.off = Math.max(0, Math.min(st.W, cx - st.x0)); st.hist.push([now, cx]); while (st.hist.length > 2 && now - st.hist[0][0] > 100) st.hist.shift();
+    if (!st.raf) st.raf = requestAnimationFrame(paint);
   }, { passive: false, capture: true });
   const end = (e) => {
-    if (!st) return; const s = st; st = null; if (!s.lock) return; e?.stopPropagation?.();
-    const v = s.off / Math.max(1, Date.now() - s.t), open = s.off / s.W > 0.25 || v > 0.35;
-    s.in.style.transition = "transform .3s cubic-bezier(.32,.72,0,1)"; s.bg.style.transition = "opacity .3s";
-    if (open) { s.in.style.transform = ""; s.bg.style.opacity = ""; navigator.vibrate?.(6); setTimeout(() => { s.in.style.transition = ""; s.bg.style.transition = ""; $("#clBox")?.classList.remove("drag"); }, 320); }
-    else { s.in.style.transform = `translateX(${-s.W}px)`; s.bg.style.opacity = "0"; setTimeout(() => { $("#clBox")?.remove(); document.body.classList.remove("nt-on"); }, 300); }
+    if (!st) return; const s = st; st = null; if (!s.lock) return; e?.stopPropagation?.(); cancelAnimationFrame(s.raf);
+    const h = s.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) : 0;      // px / ms, dương = đang kéo ra
+    const open = v > 0.3 || (v > -0.2 && s.off / s.W > 0.4), dur = Math.round(Math.max(180, Math.min(340, (open ? s.W - s.off : s.off) / Math.max(0.8, Math.abs(v)))));
+    s.in.style.transition = `transform ${dur}ms cubic-bezier(.32,.72,0,1)`; s.bg.style.transition = `opacity ${dur}ms`;
+    if (open) { s.in.style.transform = "translate3d(0,0,0)"; s.bg.style.opacity = "1"; navigator.vibrate?.(6);
+      setTimeout(() => { s.box.classList.add("nanim"); s.box.classList.remove("drag"); s.in.style.transition = s.bg.style.transition = s.in.style.transform = s.bg.style.opacity = s.in.style.willChange = ""; s.box._load?.(); }, dur + 20); }
+    else { s.in.style.transform = `translate3d(${-s.W}px,0,0)`; s.bg.style.opacity = "0"; setTimeout(() => { s.box.remove(); document.body.classList.remove("nt-on"); }, dur + 20); }
   };
   addEventListener("touchend", end, { capture: true }); addEventListener("touchcancel", end, { capture: true });
 })();

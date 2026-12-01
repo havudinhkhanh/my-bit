@@ -8607,6 +8607,7 @@ html.xm-on.xm-cap #app .panel:not(.panel .panel){position:relative}
   border-radius:12px!important;border-width:1px!important;padding-bottom:0!important;animation:sideInL .34s cubic-bezier(.32,.72,0,1)!important}
 .ntp.lft .ntp-in::before{display:none!important}
 .ntp.lft.drag .ntp-in{animation:none!important;transform:translateX(calc(-100% - 12px))}
+.ntp.lft.nanim .ntp-in{animation:none!important}      /* mở bằng cách kéo: bỏ hiệu ứng trượt vào (không thì bỏ lớp "drag" là bảng trượt lại lần 2) */
 .ntp.lft.drag .ntp-bg{opacity:0}
 .ntp.lft.out .ntp-in{opacity:1!important;transform:translateX(calc(-100% - 12px))!important;transition:transform .24s cubic-bezier(.32,.72,0,1)!important}
 .ntp.lft.out .ntp-bg{opacity:0;transition:opacity .24s}

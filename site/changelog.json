@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "bot",
+     "t": "⏪ Bảng lệnh vừa đóng: vuốt ra mượt, bám tay như iPhone",
+     "te": "⏪ Closed-trades drawer: smooth, finger-following swipe",
+     "d": "Mép bảng nằm ngay dưới ngón tay từ lúc chạm, kéo tới đâu ra tới đó; thả tay theo đà vuốt (vuốt nhanh là mở / đóng); hết lỗi bảng trượt vào lần 2 sau khi mở; danh sách tính sau khi bảng mở xong và nhớ 1 phút nên mở lại hiện ngay; kéo trên các dòng lệnh sang trái cũng đóng được.",
+     "de": "The panel edge sits under your finger from the first touch and follows it; release uses your swipe speed; no more second slide-in after opening; the list is computed after the panel opens and cached for a minute; dragging left on the rows closes it too."
+    },
+    {
+     "c": "fix",
      "a": "mascot",
      "t": "Mèo na hết \"phóng to\" khi đang ngồi chuyển sang liếm chân",
      "te": "na no longer \"zooms\" when switching from sitting to grooming",
