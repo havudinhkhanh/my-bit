@@ -75,3 +75,62 @@ Tháng sau so sánh với mốc này: dòng "tr150 – thiết lập đang chạ
   VÀ r7_port (danh mục thật) xác nhận theo quy tắc ở đầu tệp.
 - Khối lượng: xem riêng nhóm 5×–8× (`hkv.S.vol_hi`) và < 5× (`vol_lo`). Nếu chỉ nhóm 5×–8× lời đều → bước hợp lý là hạ `hk_v` xuống ~6×, KHÔNG bỏ hẳn bộ lọc.
 - Bot chỉ được đổi khi Jason quyết định.
+
+---
+
+## 2026-12-01 (dữ liệu 2025-01-02 → 2026-10-31, 667 ngày, 930 mã)
+
+**Thiết lập đang chạy** (worker/scalp_core.js `SCALP_DEF`): như tháng trước (hk_z 4 · hk_r 300 · hk_v 8 · hk_d1 1,25 · hk_d2 1,5 · hk_w 8 · hk_h 60 ·
+hk_max 6 · hk_f6 6 · hk_knife 10 · hk_r15 100 **chỉ Short** (hk_r15L false) · hk_mk on) + **cắt lỗ đuổi hk_tra 150 / hk_trg 100** (áp từ 01/11).
+Thêm từ tháng trước nhưng r7_port CHƯA mô phỏng: hk_trm 1 (đuổi xét ở giá đóng nến phút), hk_gmax 5, hk_u40 40 / hk_uw 9 / hk_ub 300 (ra ở đỉnh nhịp nảy), hk_ag 72,5 / hk_agX 2.
+→ mốc so sánh: r7_port thoát **tr150**, dòng "Lọc 15 phút chỉ áp cho Short".
+
+Cách lấy số: nhánh `status` đã chuyển sang repo riêng, artifact không tải được từ môi trường kiểm chứng → round6 đọc từ log CI;
+round7 chạy kèm phân tích ngay trong CI (`research/r7_monthly.py`, `research/r7_extra.py`), kết quả nén in ở dòng cuối log.
+
+**Cú sốc / lệnh**: round7 46 388 cú sốc (tháng trước 43 987); qua bộ lọc 3 049 lệnh (2 928) không giới hạn danh mục.
+round6: 1 897 cú sốc qua bộ lọc · 3 077 lệnh (2025H1 411 · 2025H2 945 · 2026H1 947 · 2026H2 774) – thêm tháng 10/2026.
+
+**Danh mục thật (r7_port), thoát tr150 – thiết lập đang chạy**
+
+| | lệnh/ngày | TB bps | thắng | TỔNG | sụt tối đa | 2025H1 | 2025H2 | 2026H1 | 2026H2 |
+|---|---|---|---|---|---|---|---|---|---|
+| **Đang chạy** (tr150, 15p chỉ Short) | 3,8 | +85,5 | 88,4% | **+70,3%** (tháng trước +60,9%) | **5,0%** (5,0%) | +4% | +17% | +18% | +18% |
+| – chỉ Long | 1,8 | +110,6 | 87,9% | +39,9% (+35,0%) | 3,4% | +2% | +6% | +17% | +10% |
+| – chỉ Short | 1,9 | +62,8 | 88,9% | +22,2% (+19,6%) | 4,4% | +1% | +11% | +2% | +7% |
+| (tham khảo) cùng bộ lọc, thoát giữ 60p | 3,8 | +69,3 | 63,1% | +52,2% | 13,0% | −5% | +20% | +8% | +24% |
+| (tham khảo) không giới hạn 6 lệnh / dừng ngày, 15p 2 chiều | 4,6 | +182,2 | 90,7% | +297,6% | 13,1% | +3% | +40% | +48% | +86% |
+
+→ tr150 vẫn hơn giữ 60p trong danh mục thật: +70,3% vs +52,2%, sụt 5,0% vs 13,0%. Tháng 10 thêm vào kéo 2026H2 từ +11% lên +18%.
+
+**Cách thoát (round6, TB bps/lệnh)**
+- Giữ 60p: +178,9 · thắng 71,4% · −48 / +134 / +135 / +407 · L +272 / S +52.
+- tr150 (đang chạy): +182,0 (Δ +3,1 vs 60p; tháng trước +10,9) · thắng 90,7% · +24 / +146 / +166 / +330 · L +270 / S +63 · 5% xấu nhất −851 (60p −1940).
+  Riêng 2026H2 tr150 kém giữ 60p −77 bps/lệnh (tháng trước −57) – khoảng cách đang nới, theo dõi tiếp.
+- Tốt nhất theo từng lệnh: **giữ 90p** +184,9 (Δ +2,9 vs tr150) nhưng so với tr150 theo nửa năm −57 / −9 / −26 / +84 → kém 3/4 nửa năm, 5% xấu nhất −2342 ✗.
+- Đuổi ≥300 trả 100: +179,1 ✗. 17,4% số lệnh giống BEAT (lời ≥ 2% rồi đóng lỗ khi hết giờ), lỗ TB −883 bps; 88% lệnh từng lời ≥ 2%.
+
+**Phương án khác trong danh mục thật (r7_port, thoát tr150)** – so với đang chạy +70,3% / sụt 5,0% / +4 +17 +18 +18:
+
+| Phương án | lệnh/ngày | TB bps | TỔNG | sụt | 2025H1 | 2025H2 | 2026H1 | 2026H2 | Đạt quy tắc? |
+|---|---|---|---|---|---|---|---|---|---|
+| **Bỏ lọc 6 giờ** (hk_f6 0) | 5,0 | +84,8 | **+100,7%** | **4,3%** | +4% | +18% | +31% | +25% | ✓ (không kém nửa năm nào) |
+| Bỏ lọc 6 giờ + tối đa 10 lệnh | 5,1 | +89,4 | +111,1% | 4,3% | +4% | +22% | +32% | +25% | ✓ (2 thay đổi cùng lúc, vốn tối đa 50%) |
+| Tối đa 10 lệnh cùng lúc | 3,8 | +90,8 | +78,3% | 5,0% | +4% | +21% | +20% | +18% | ✓ (vốn tối đa 30% → 50%) |
+| Tối đa 8 / 12 lệnh | 3,8 / 3,9 | +89,5 / +88,6 | +75,8% / +76,6% | 5,0% | | | | | ✓ |
+| Khối lượng ≥ 5× (thay 8×) | 4,2 | +80,8 | +75,1% | 4,7% | +5% | +18% | +19% | +19% | ✓ sát (ghi chú 03/11: chờ đủ mẫu lệnh ảo) |
+| Khối lượng ≥ 6× | 4,0 | +81,3 | +71,5% | 4,9% | +5% | +19% | +18% | +17% | ✓ sát |
+| Bỏ lọc 15 phút (cả 2 chiều) | 4,0 | +80,5 | +69,8% | 6,2% | +3% | +19% | +18% | +17% | ✗ |
+| Bỏ dao rơi (15p chỉ Short) | 5,9 | +74,5 | +106,5% | 9,5% | +10% | +18% | +24% | +28% | ✗ sụt gần gấp đôi |
+| Dao rơi chặt 5% | 2,1 | +65,3 | +25,0% | 4,3% | | | | | ✗ |
+| + chặn ≥ 8 / 12 coin khác sốc/10p | 3,6 | +69,5 / +73,4 | +50,7% / +55,1% | 5,0% | | | | | ✗ |
+| Không dừng ngày | – | – | +70,3% | 5,0% | | | | | = (dừng ngày 3% không kích hoạt với tr150) |
+
+Lưu ý: bỏ lọc 6 giờ CHỈ tốt khi có cắt lỗ đuổi – với thoát giữ 60p nó làm sụt 13,0% → 16,4% và 2025H2 +20% → +8% ✗.
+Nhóm lệnh đang bị lọc 6 giờ chặn (thoát tr150): 685 lệnh, TB +93 bps, thắng 89%, 2025 +40 / 2026 +128 bps; đã ✓ tháng trước (+85,8% / 4,3%).
+
+**Kết luận tháng này**: đề xuất **bỏ lọc "cú sốc khác trong 6 giờ"** (`hk_f6: 6 → 0`), giữ nguyên mọi thứ khác.
+Đạt cả 3 điều kiện: TỔNG +100,7% vs +70,3%; không kém nửa năm nào (+4/+18/+31/+25 vs +4/+17/+18/+18); sụt tối đa 4,3% vs 5,0%. Hai tháng liền cùng kết quả.
+Bước sau (chỉ xét khi bước này chạy ổn ≥ 1 tháng): hk_max 6 → 10 (+111,1% khi gộp, sụt không đổi) – nhưng vốn tối đa đang dùng tăng từ 30% lên 50% tài sản.
+Rủi ro: mô phỏng chưa có hk_trm (đuổi theo nến phút), đỉnh nhịp nảy hk_u40/hk_ub, hk_ag, hk_gmax; lệnh/ngày tăng 3,8 → 5,0 (phí, trượt giá thật).
+Chưa đổi gì trên bot – chờ Jason quyết.
