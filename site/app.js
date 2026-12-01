@@ -3948,7 +3948,7 @@ function chartPxMenu(el, ch, ctx) {
   const nearOrd = (cy, base) => { const MN = window.__scCache?.d?.[1]?.data?.live?.man; if (!MN || !base) return []; const sym = base + "USDT", y = cy - el.getBoundingClientRect().top, out = [];
     const add = (o) => { let yy = null; try { yy = CS().priceToCoordinate(o.px); } catch (e) { /* bỏ qua */ } if (isNum(yy) && Math.abs(yy - y) <= 10) out.push({ ...o, dy: Math.abs(yy - y) }); };
     for (const m of MN.pend || []) if (m.sym === sym) add({ k: "pend", id: m.id, px: +m.px, sd: m.sd, avg: !!m.avg });
-    for (const o of MN.ord?.[sym] || []) add({ k: /^STOP/.test(o.type || "") ? "sl" : /^TAKE_PROFIT/.test(o.type || "") ? "tp" : "", px: +o.px, sym });
+    for (const o of MN.ord?.[sym] || []) add({ k: /^STOP/.test(o.type || "") ? "sl" : /^TAKE_PROFIT/.test(o.type || "") ? "tp" : "", px: +o.px, sym, id: o.id, algo: o.algo ? 1 : 0, cp: !!o.cp, q: +o.q || 0 });
     return out.filter((o) => o.k && o.px > 0).sort((a, b) => a.dy - b.dy); };
   const open = (cx, cy) => { const p = priceAt(cy); if (!p) return; const C = { ...(el.__pxCtx?.() || {}) }; C.cur = C.cur || cur(); C.near = nearOrd(cy, C.base);
     if (C.ux && C.uxRef) { let yy = null; try { yy = CS().priceToCoordinate(C.ux); } catch (e) { /* bỏ qua */ } if (isNum(yy) && Math.abs(yy - (cy - el.getBoundingClientRect().top)) <= 10) C.near.unshift({ k: "ux", px: C.ux }); }
@@ -4015,6 +4015,8 @@ function pxMenu(cx, cy, p0, C, ch) {
   const it = (a, ic, tone, t, sub, pill = "") => `<button type="button" role="menuitem" class="px-r" data-pxa="${a}"><i class="px-ic ${tone}">${svg(ic)}</i><span class="px-tx"><b class="${a === "l" || a === "s" ? tone : ""}">${t}</b>${sub ? `<small>${sub}</small>` : ""}</span>${pill}</button>`;
   const sec = (t) => `<div class="px-sec" role="presentation">${t}</div>`;
   const manOK = C.man && C.side && cur;
+  // 🎯 chốt / đóng MỘT PHẦN (Jason 01/12/2026): 1 hàng, các nút phần (1/3 · 1/2 · 2/3) – phần còn lại giữ nguyên cắt lỗ / chốt / luật cũ
+  const partRow = (a, ic, tone, t, P, pp) => { const r = est(pp); return `<div class="px-r px-pt" role="group" aria-label="${esc(t)}"><i class="px-ic ${tone}">${svg(ic)}</i><span class="px-tx"><b>${t}</b><small>${a === "tq" ? bi("trên sàn · phần còn lại giữ luật cũ", "on the exchange · the rest keeps its rules") : bi("giá thị trường · phần còn lại giữ nguyên", "at market · the rest stays")}${r ? ` · 1/2 ≈ <span class="${r.usd >= 0 ? "up" : "dn"}">${r.usd >= 0 ? "+" : "-"}$${nf(Math.abs(r.usd) / 2, 2)}</span>` : ""}</small></span><span class="px-ch">${P.map(([f, l]) => `<button type="button" data-pxa="${a}:${f.toFixed(4)}">${l}</button>`).join("")}</span></div>`; };
   // 💵 ước tính lời/lỗ CẢ lệnh nếu đóng ở giá này – cùng công thức với thẻ lệnh: chênh giá × khối lượng − phí vào − phí ra (taker) + funding đã nhận/trả
   // trượt giá khi đóng (lệnh điều kiện → khớp giá thị trường): chọn ở cuối menu, nhớ theo máy · ước tính & mức hoà vốn đều trừ phần này
   const SLP = Math.max(0, +lsGet("pxSlip", 0.1) || 0);
@@ -4034,11 +4036,14 @@ function pxMenu(cx, cy, p0, C, ch) {
       ? it(`cx:${o.id}`, "x", "dn", bi(`Huỷ lệnh chờ ${o.sd > 0 ? "Long" : "Short"} @ ${px(o.px)}`, `Cancel ${o.sd > 0 ? "Long" : "Short"} order @ ${px(o.px)}`), bi(`đang chờ trên Binance${o.avg ? " (bình quân)" : ""} · máy chủ huỷ trong vài giây`, "resting on Binance · cancelled within seconds"))
         + (document.querySelector(`[data-mln="${CSS.escape(o.id)}"]`) ? it(`nw:${o.id}`, "nw", "br", bi("Vào ngay, không chờ giá", "Enter now instead"), bi("huỷ lệnh chờ rồi vào giá thị trường – có bảng xác nhận", "cancel and enter at market – with confirmation")) : "")
       : o.k === "ux" ? it("uxoff", "x", "dn", bi(`Bỏ hẹn đóng @ ${px(o.px)}`, `Remove close-at @ ${px(o.px)}`), bi("lệnh vẫn chạy theo luật cũ (cắt lỗ, hết giờ…)", "the trade keeps its normal rules"))
+      : !o.cp && o.q > 0 && o.id != null && (window.__scCache?.d?.[1]?.data?.live?.man?.cap || []).includes("mco") ? it(`co:${o.id}:${o.algo}:${o.k}`, "x", "dn", o.k === "sl" ? bi(`Bỏ cắt lỗ một phần @ ${px(o.px)}`, `Remove partial stop @ ${px(o.px)}`) : bi(`Bỏ chốt một phần @ ${px(o.px)}`, `Remove partial target @ ${px(o.px)}`), bi(`${nf(o.q, 4)} coin · chỉ huỷ đúng lệnh này, các mức khác giữ nguyên`, `${nf(o.q, 4)} coins · cancels only this order`))
       : it(`c${o.k}:${o.px}`, "x", "dn", o.k === "sl" ? bi(`Bỏ cắt lỗ @ ${px(o.px)}`, `Remove stop @ ${px(o.px)}`) : bi(`Bỏ chốt lời @ ${px(o.px)}`, `Remove target @ ${px(o.px)}`), bi("lệnh điều kiện của lệnh tay trên Binance", "the manual trade's conditional order"))).join("");
   // 2) lệnh đang mở của mã này: chốt / cắt lỗ / hẹn đóng Ở GIÁ NÀY (kèm lời/lỗ ước tính) + vào thêm
   const posL = [
     manOK && (C.side > 0 ? p > cur : p < cur) ? it("tp", "tp", "up", bi("Chốt lời ở giá này", "Take profit here"), bi("đặt trên sàn · đóng cả vị thế khi chạm", "on the exchange · closes the whole position") + estW(p, "tp"), estP(p)) : "",
     manOK && (C.side > 0 ? p < cur : p > cur) ? it("sl", "sl", "dn", bi("Cắt lỗ ở giá này", "Stop loss here"), bi("đặt trên sàn · đóng cả vị thế khi chạm", "on the exchange · closes the whole position") + estW(p, "sl"), estP(p)) : "",
+    manOK && (C.side > 0 ? p > cur : p < cur) ? partRow("tq", "tp", "up", bi("Chốt một phần ở giá này", "Partial take-profit here"), [[1 / 3, "1/3"], [0.5, "1/2"], [2 / 3, "2/3"]], p) : "",
+    manOK ? partRow("mq", "x", "br", bi("Đóng bớt ngay", "Close part now"), [[1 / 3, "1/3"], [0.5, "1/2"]], cur) : "",
     C.uxRef && cur ? it("ux", "ux", "br", bi(`Đóng khi giá ${p > cur ? "lên tới" : "xuống tới"} mức này`, `Close when price ${p > cur ? "rises" : "falls"} to here`), bi("bot đóng cả lệnh bằng giá thị trường khi chạm · thay hẹn cũ", "the bot closes the whole trade at market when touched"), estP(p)) : "",
     beX && cur && (C.man || C.uxRef) ? (() => { const win = C.side > 0 ? cur > beX : cur < beX, dd = (beX / cur - 1) * 100;      // đang lời → dời cắt lỗ về hoà vốn · đang lỗ → đóng khi giá về hoà vốn
       return it(C.man ? (win ? "be-sl" : "be-tp") : "be-ux", "be", "br", win ? bi("Dời cắt lỗ về hoà vốn", "Move stop to breakeven") : bi("Đóng khi về hoà vốn", "Close at breakeven"),
@@ -4066,6 +4071,10 @@ function pxMenu(cx, cy, p0, C, ch) {
       if (!ok) return; await scCmd("close", `ux:${C.uxRef}:${beX}:${dir}`, new Date().toISOString()); toast(bi("Đã hẹn – máy chủ đóng khi giá về hoà vốn", "Set – closes at breakeven")); return; }
     if (a === "cp") { try { await navigator.clipboard.writeText(String(p)); toast(bi(`Đã chép ${p}`, `Copied ${p}`)); } catch (e) { toast(String(p)); } return; }
     if (a === "sl" || a === "tp") return pxManCond(C.man, a, p, C);
+    if (a.startsWith("tq:") || a.startsWith("mq:")) return pxManPart(C, a.startsWith("tq:") ? p : null, +a.slice(3), SLP);
+    if (a.startsWith("co:")) { const [, id, al, kd] = a.split(":"), o = (C.near || []).find((x) => String(x.id) === id); if (!o) return;
+      const ok = await iosSheet({ title: kd === "sl" ? bi("Bỏ cắt lỗ một phần?", "Remove the partial stop?") : bi("Bỏ chốt một phần?", "Remove the partial target?"), body: `<p>${esc(k || "")} @ <b>${px(o.px)}</b> · ${nf(o.q, 4)} coin</p><p class="faint">${bi("Chỉ huỷ đúng lệnh này trên Binance – các mức cắt lỗ / chốt lời khác giữ nguyên.", "Cancels only this order – other levels stay.")}</p>`, ok: bi("Bỏ lệnh này", "Remove"), danger: true, cancel: bi("Thôi", "Cancel") });
+      if (!ok) return; await lazyJs("app-bot.js"); await scCmd("close", `mco:${o.sym}:${id}:${al}`, new Date().toISOString()); toast(bi("Đã gửi – máy chủ huỷ trên Binance trong vài giây", "Sent")); return; }
     if (a === "add") return manAddSheet(C.man);
     if (a === "ux" || a === "uxoff") { const on = a === "ux", dir = p > cur ? 1 : -1, e0 = C.e, pl0 = e0 && C.side ? C.side * (p / e0 - 1) * 100 : null;
       const ok = await iosSheet({ title: on ? bi(`🏁 Đóng lệnh ${k} khi giá ${dir > 0 ? "lên tới" : "xuống tới"} ${px(p)}?`, `🏁 Close ${k} at ${px(p)}?`) : bi("Bỏ hẹn đóng theo giá?", "Remove the close-at price?"),
@@ -4088,6 +4097,25 @@ async function pxLV() {
   const cc = window.__scCache; let rv = cc && Date.now() - cc.t < 60e3 ? cc.d?.[1] : null, rq = cc && Date.now() - cc.t < 60e3 ? cc.d?.[0] : null;
   if (!rv) { try { [rq, rv] = await Promise.all([Store.get("scalp"), Store.get("scalpstate")]); } catch (e) { return null; } }
   return { LV: rv?.data?.live || null, C: rq?.data || {} };
+}
+// 🎯 chốt một phần ở giá đặt sẵn (pp) hoặc đóng bớt ngay (pp = null, giá thị trường) – bảng xác nhận: khối lượng, lời/lỗ ước tính của phần đó, phần còn lại
+async function pxManPart(C, pp, fr, slp) {
+  const sym = C.man, coin = sym.replace(/USDT$/, ""), MN = window.__scCache?.d?.[1]?.data?.live?.man, at = pp || C.cur, lab = fr > 0.6 ? "2/3" : fr > 0.4 ? "1/2" : "1/3";
+  if (pp && !(MN?.cap || []).includes("mtq")) { await iosSheet({ title: bi("Máy chủ riêng chưa có bản này", "Server needs an update"), body: `<p>${bi("Chốt một phần ở giá đặt sẵn cần máy chủ riêng bản mới. Cập nhật máy chủ (<code>sudo bash /opt/my-bit/scalper/install.sh</code>) rồi thử lại. Đóng bớt NGAY (giá thị trường) thì dùng được luôn.", "Partial targets need the latest server. Closing part now (at market) already works.")}</p>`, ok: "OK", cancel: "" }); return; }
+  const q = +C.q || 0, sd = +C.side, e = +C.e, F = await bnFx(sym, window.__scCache?.d?.[1]?.data?.live).catch(() => null), st = F?.s || 0;
+  const qq = st ? Math.floor(q * fr / st + 1e-9) * st : q * fr, small = F && (qq < (F.q || 0) || qq <= 0);
+  const fee = C.fr != null && isNum(+C.fr) ? +C.fr : 0.05, f0 = +C.f0 > 0 ? +C.f0 : q * e * fee / 100;
+  const net = e > 0 && q > 0 && sd ? (sd * qq * (at - e) - f0 * qq / q - qq * at * (fee + (slp || 0)) / 100 + (+C.fund || 0) * qq / q) : null;
+  const ok = await iosSheet({ title: pp ? bi(`🎯 Chốt ${lab} ${coin} ở ${px(pp)}?`, `🎯 Take ${lab} of ${coin} at ${px(pp)}?`) : bi(`Đóng ${lab} ${coin} ngay?`, `Close ${lab} of ${coin} now?`),
+    body: `<table class="mxe"><tbody><tr><td>${bi("Khối lượng", "Size")}</td><td><b>${nf(qq, 6).replace(/,?0+$/, "")}</b> / ${nf(q, 6).replace(/,?0+$/, "")} coin</td></tr>
+      <tr><td>${pp ? bi("Kích hoạt (giá mark)", "Trigger (mark)") : bi("Giá", "Price")}</td><td><b>${px(at)}</b>${pp ? "" : ` <small class="faint">${bi("thị trường", "market")}</small>`}</td></tr>
+      ${isNum(net) ? `<tr><td>${bi("Lời/lỗ phần này", "P/L of this part")}</td><td><b class="${cls(net)}">${net >= 0 ? "+" : "-"}$${nf(Math.abs(net), 2)}</b> <small class="faint">${bi("sau phí & funding", "after fees & funding")}</small></td></tr>` : ""}
+      <tr><td>${bi("Phần còn lại", "The rest")}</td><td>${nf(Math.max(0, q - qq), 6).replace(/,?0+$/, "")} coin</td></tr></tbody></table><p class="faint">${bi("Phần còn lại giữ nguyên cắt lỗ / chốt lời / hẹn đóng đang có.", "The rest keeps its stop / target / close-at.")}</p>
+      ${small ? `<p class="down">${bi(`Phần này nhỏ hơn khối lượng nhỏ nhất của sàn (${F.q}) – sàn sẽ không nhận.`, `Below the exchange minimum size (${F.q}).`)}</p>` : ""}${pp ? `<p class="faint">${bi("Đặt sẵn trên Binance (TAKE_PROFIT_MARKET, chỉ giảm vị thế). Đặt nhiều mức được – vd 1/3 ở mức 1, 1/3 ở mức 2, phần còn lại theo chốt lời cả lệnh.", "Placed on Binance (reduce-only). Stack several levels.")}</p>` : ""}`,
+    ok: pp ? bi(`Đặt chốt ${lab}`, `Set ${lab} target`) : bi(`Đóng ${lab}`, `Close ${lab}`), danger: !pp, wait: 600, cancel: bi("Thôi", "Cancel") });
+  if (!ok || small) return;
+  await lazyJs("app-bot.js"); await scCmd("close", pp ? `mtq:${sym}:${pp}:${fr.toFixed(4)}` : `mx:${sym}:${fr.toFixed(4)}`, new Date().toISOString());
+  toast(pp ? bi("Đã gửi – máy chủ đặt trên Binance trong vài giây", "Sent – placed within seconds") : bi("Đã gửi – máy chủ đóng trong vài giây", "Sent – closing within seconds"));
 }
 async function pxManCond(sym, kind, p, C) {
   const nm = kind === "sl" ? bi("cắt lỗ", "stop") : bi("chốt lời", "target"), coin = sym.replace(/USDT$/, "");

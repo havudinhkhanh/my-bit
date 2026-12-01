@@ -9,6 +9,26 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "new",
+     "a": "chart",
+     "aud": "admin",
+     "f": "bot",
+     "hi": 1,
+     "t": "🎯 Chuột phải trên biểu đồ: chốt một phần 1/3 · 1/2 · 2/3 ở giá này, hoặc đóng bớt ngay",
+     "te": "🎯 Right-click the chart: take 1/3 · 1/2 · 2/3 at this price, or close part now",
+     "d": "Lệnh tay đang mở: menu chuột phải (giữ lâu trên điện thoại) có thêm hàng \"Chốt một phần ở giá này\" – đặt sẵn trên Binance, chỉ giảm vị thế, đặt nhiều mức chồng được; và \"Đóng bớt ngay\" 1/3 · 1/2 theo giá thị trường. Phần còn lại giữ nguyên cắt lỗ / chốt lời / hẹn đóng. Bảng xác nhận hiện khối lượng & lời/lỗ ước tính của phần đó. Chuột phải vào đúng đường chốt một phần → bỏ riêng mức đó. Cần cập nhật máy chủ riêng.",
+     "de": "Open manual trades: the chart's right-click (long-press on phones) menu adds \"Partial take-profit here\" – placed on Binance, reduce-only, stackable – and \"Close part now\" 1/3 · 1/2 at market. The rest keeps its stop / target / close-at. Right-click a partial level to remove just that one. Needs a server update."
+    },
+    {
+     "c": "res",
+     "a": "res",
+     "aud": "admin",
+     "t": "🔬 Bắt râu sập: thêm chốt cứng +3% làm kết quả kém hẳn (+43% so với +146%)",
+     "te": "🔬 Wick catcher: a hard +3% take-profit cuts results (+43% vs +146%)",
+     "d": "Kiểm chứng 01/2025–10/2026, giữ luật cũ (cắt lỗ đuổi 150/100 + 60 phút), chỉ thêm chốt ngay khi lời chạm +X: tỉ lệ thắng không đổi (88%) nhưng mất phần lời của các lệnh hồi mạnh. +2%: +4% · +3%: +43% · +5%: +91% · giữ nguyên: +146%. Giữ cách thoát hiện tại.",
+     "de": "Backtest 01/2025–10/2026 keeping the trailing rules and adding a hard take-profit at +X: win rate unchanged (88%) but big rebounds get cut. +2%: +4% · +3%: +43% · +5%: +91% · current: +146%. Keeping the current exit."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Ctrl K tìm được cả coin chỉ có trên Binance (vd GUA)",

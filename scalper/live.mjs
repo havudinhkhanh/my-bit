@@ -686,6 +686,8 @@ export class LiveExec {
     else if (k.startsWith("madd:")) { const [, sym, usd] = k.split(":"); await this.mAdd(sym, +usd || 0); }
     else if (k.startsWith("mx:")) { const [, sym, fr] = k.split(":"); await this.mClose(sym, Math.min(1, Math.max(0.01, +fr || 1))); }
     else if (k.startsWith("mst:") || k.startsWith("mtp:")) { const [kd, sym, pxs] = k.split(":"); await this.mCond(sym, kd === "mst" ? "sl" : "tp", +pxs || 0); }
+    else if (k.startsWith("mtq:")) { const [, sym, pxs, fr] = k.split(":"); await this.mPart(sym, +pxs || 0, Math.min(0.99, Math.max(0.05, +fr || 0.5))); }      // chốt MỘT PHẦN ở giá đặt sẵn (chuột phải trên biểu đồ)
+    else if (k.startsWith("mco:")) { const [, sym, id, al] = k.split(":"); await this.mCancelOne(sym, id, al === "1"); }
     else if (k.startsWith("mw:")) { this.mAt = 0; await this.mSync(true); }
     else if (k.startsWith("mcp:")) { const [, sym, sd, usd, lev, sl, tp, ex, ...rest] = k.split(":"); const pk = rest.join(":"), add = !pk && !+sl && !+tp && !+ex;      // ➕ "Vào thêm ngay" từ thẻ lệnh tay / biểu đồ: không cắt lỗ / chốt / hẹn mới
       await this.mCopy(sym, +sd > 0 ? 1 : -1, +usd || 0, Math.max(1, Math.min(20, Math.round(+lev || 1))), +sl || 0, +tp || 0, +ex || 0, pk, add ? `➕ Vào thêm ${coin(sym)} ${+sd > 0 ? "Long" : "Short"}` : ""); }
@@ -732,7 +734,7 @@ export class LiveExec {
       for (const o of (Array.isArray(A) ? A : A?.orders || A?.rows || [])) put({ sym: o.symbol, id: o.algoId, algo: 1, type: o.orderType || o.type || "", side: o.side, px: +(+o.triggerPrice || +o.stopPrice || +o.price || 0), q: +o.quantity || +o.origQty || 0, cp: o.closePosition === true || o.closePosition === "true", ro: o.reduceOnly === true || o.reduceOnly === "true" });
     }
     this.lqWatch(env, pos);
-    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd"],
+    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd", "mtq", "mco"],
       pend: Object.values(this.S.mo || {}).filter((m) => !m.done && m.env === env).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, q: m.q, usd: m.usd, lev: m.lev, sl: m.sl, tp: m.tp, kind: m.kind, avg: !!m.avg, t0: m.t0, vd: m.vd, eh: m.eh })),
       pdone: Object.values(this.S.mo || {}).filter((m) => m.done && m.env === env && Date.now() - (m.t2 || 0) < 86400e3).slice(-10).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, st: m.st, t2: m.t2 })) };
   }
@@ -1093,6 +1095,31 @@ export class LiveExec {
       catch (e) { const a = { algoType: "CONDITIONAL", symbol: sym, side: p.side, type: T, triggerPrice: pxs, closePosition: "true", workingType: "MARK_PRICE" }; if (p.positionSide) a.positionSide = p.positionSide; await this.req("POST", "/fapi/v1/algoOrder", a); }
       this.say(`✋ ${nm[0].toUpperCase() + nm.slice(1)} lệnh tay ${coin(sym)} ${sd > 0 ? "Long" : "Short"} tại ${pxs} (đặt trên sàn, đóng cả vị thế)`, "info");
     } else this.say(`✋ Huỷ ${nm} lệnh tay ${coin(sym)}`, "info");
+    this.mAt = 0; await this.mSync(true);
+  }
+  // 🎯 CHỐT MỘT PHẦN (Jason 01/12/2026: chuột phải trên biểu đồ → chốt 1/3, 1/2, 2/3 ở giá này, phần còn lại giữ luật cũ):
+  //    lệnh TAKE_PROFIT_MARKET reduceOnly với khối lượng = phần × vị thế hiện tại (làm tròn xuống theo bước), kích hoạt theo giá mark.
+  //    KHÔNG huỷ cắt lỗ / chốt lời đang có – nhiều mức chốt một phần chồng được; chốt cả vị thế (mtp) vẫn đóng phần còn lại.
+  async mPart(sym, px, fr) {
+    if (this.botSyms().has(sym)) { this.say(`✋ ${coin(sym)}: bot đang có lệnh trên mã này – không đặt chốt một phần riêng`, "no"); return; }
+    const L = await this.req("GET", "/fapi/v2/positionRisk", { symbol: sym }).catch(() => this.req("GET", "/fapi/v3/positionRisk", { symbol: sym }));
+    const P = (L || []).find((x) => x.symbol === sym && +x.positionAmt !== 0), F = await this.filters(sym);
+    if (!P || !F || !(px > 0)) { this.say(`✋ ${coin(sym)}: không còn vị thế`, "no"); return; }
+    const amt = +P.positionAmt, sd = amt > 0 ? 1 : -1, mk = +P.markPrice, q0 = Math.abs(amt);
+    if (sd > 0 ? px <= mk : px >= mk) { this.say(`✋ ${coin(sym)}: giá chốt ${px} nằm sai phía giá hiện tại ${mk} – không đặt`, "no"); return; }
+    const q = fl(q0 * fr, F.step), pxs = (sd > 0 ? fl(px, F.tick) : ce(px, F.tick)).toFixed(F.td);
+    if (!(q >= F.minQ) || q >= q0) { this.say(`✋ ${coin(sym)}: ${Math.round(fr * 100)}% vị thế (${q.toFixed(F.sd)} coin) ${q >= q0 ? "làm tròn ra bằng cả vị thế – dùng Chốt lời cả lệnh" : `nhỏ hơn khối lượng nhỏ nhất của sàn (${F.minQ})`} – không đặt`, "no"); return; }      // lệnh reduceOnly không bị giới hạn giá trị tối thiểu (5 USDT) – chỉ cần ≥ khối lượng nhỏ nhất
+    const p = { symbol: sym, side: sd > 0 ? "SELL" : "BUY", type: "TAKE_PROFIT_MARKET", stopPrice: pxs, quantity: q.toFixed(F.sd), workingType: "MARK_PRICE" };
+    if ((P.positionSide || "BOTH") !== "BOTH") p.positionSide = P.positionSide; else p.reduceOnly = "true";
+    try { await this.req("POST", "/fapi/v1/order", p); }
+    catch (e) { const a = { algoType: "CONDITIONAL", symbol: sym, side: p.side, type: p.type, triggerPrice: pxs, quantity: p.quantity, workingType: "MARK_PRICE" }; if (p.positionSide) a.positionSide = p.positionSide; else a.reduceOnly = "true"; await this.req("POST", "/fapi/v1/algoOrder", a); }
+    this.say(`✋ Chốt ${Math.round(fr * 100)}% lệnh tay ${coin(sym)} ${sd > 0 ? "Long" : "Short"} tại ${pxs} (${q.toFixed(F.sd)}/${q0} coin, đặt trên sàn) – phần còn lại giữ nguyên`, "info");
+    this.mAt = 0; await this.mSync(true);
+  }
+  // huỷ ĐÚNG 1 lệnh điều kiện (cắt lỗ / chốt một phần) – chuột phải vào đường lệnh trên biểu đồ → "Bỏ …"
+  async mCancelOne(sym, id, algo) {
+    try { if (algo) await this.req("DELETE", "/fapi/v1/algoOrder", { algoId: id }); else await this.req("DELETE", "/fapi/v1/order", { symbol: sym, orderId: id }); this.say(`✋ Đã huỷ 1 lệnh điều kiện của ${coin(sym)}`, "info"); }
+    catch (e) { this.err(`✋ huỷ lệnh ${coin(sym)}`, e); }
     this.mAt = 0; await this.mSync(true);
   }
   // rủi ro đang mở của tài khoản đang dùng: giá trị lệnh, ký quỹ, mức mất tối đa (cắt lỗ đặt trên sàn / thanh lý ký quỹ cô lập)

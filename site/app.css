@@ -8640,3 +8640,9 @@ body.pn-sheet .pnav{padding-top:var(--sd-t)!important}
   .ntp.side .ntp-in{top:var(--sd-t)!important;width:var(--sd-w)!important;border-radius:var(--rad,12px)!important;border:1px solid var(--bd-2)!important}
 }
 html.pls .ntp.rgt .ntp-in{top:8px!important}
+
+/* 🎯 menu biểu đồ: chốt / đóng MỘT PHẦN – 1 hàng, nút phần có chữ (1/3 · 1/2 · 2/3), phẳng (01/12/2026) */
+.px2 .px-pt{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;padding:7px 8px;border-radius:10px}
+.px2 .px-pt .px-ch{display:inline-flex;gap:4px}
+.ios-menu .px2 .px-pt .px-ch button:not(#_x):not(#_y){min-height:0!important;height:28px!important;min-width:36px!important;padding:0 8px!important;margin:0!important;border:0!important;border-radius:8px!important;background:color-mix(in srgb,var(--ink) 8%,transparent)!important;box-shadow:none!important;color:var(--ink)!important;font-weight:600!important;line-height:1!important;font-family:inherit!important;font-size:.75rem!important;cursor:pointer}
+.ios-menu .px2 .px-pt .px-ch button:not(#_x):not(#_y):hover,.ios-menu .px2 .px-pt .px-ch button:not(#_x):not(#_y):focus-visible{background:color-mix(in srgb,var(--brand) 18%,transparent)!important;outline:0}
