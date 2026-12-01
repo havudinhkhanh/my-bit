@@ -95,12 +95,12 @@ function ocRefresh(sym) {      // biểu đồ lệnh đang mở đúng mã này
 // 🧾 PHẢN HỒI LỆNH: sau khi gửi 1 lệnh tiền thật / Demo (vào thêm, chép, lệnh chờ, đóng, cắt lỗ / chốt, hẹn đóng…), trang đọc lại trạng thái máy chủ riêng
 // tới khi thấy phản hồi đúng lần bấm này (cres[].at) → báo NGAY: ✅ đã làm · ⚠️ máy chủ không làm + lý do (vd chưa đủ 1 lệnh của sàn) · ⛔ sàn báo lỗi.
 // Trước đây máy chủ chỉ ghi lý do vào Sự kiện → anh tưởng đã vào lệnh. Máy chủ cũ (chưa có cres) → không chờ. Quá 2 phút chưa có phản hồi → báo để anh kiểm tra.
-const SC_RCPT = /^((lv|swp|swa|lq|mx|mst|mtp|mlk|mcp|mlo|mlc|mln):|(kp|kz|ux):(lv|swp|lq):)/;
+const SC_RCPT = /^((lv|swp|swa|lq|mx|mst|mtp|mlk|mcp|mlo|mlc|mln|madd):|(kp|kz|ux):(lv|swp|lq):)/;
 const BN_ERR = [[/-2019|insufficient/i, "số dư ký quỹ khả dụng không đủ"], [/-4164|notional/i, "giá trị lệnh dưới mức tối thiểu của sàn"], [/-1111|precision/i, "số lẻ khối lượng / giá không hợp lệ"], [/-2021|immediately trigger/i, "giá kích hoạt đã bị giá hiện tại vượt qua"],
   [/-4131|PERCENT_PRICE|counterparty/i, "giá lệch quá xa giá thị trường"], [/-2022|ReduceOnly/i, "lệnh giảm vị thế bị từ chối (vị thế đã đổi)"], [/-4061|position side/i, "sai chế độ vị thế (1 chiều / 2 chiều)"], [/-1021|timestamp/i, "đồng hồ máy chủ lệch giờ sàn"]];
 function scCmdName(k) {
   const [t, a] = k.split(":"), c = (x) => String(x || "").replace(/USDT$/, "");
-  return { mcp: /:0:0:0:$/.test(k) ? bi(`Vào thêm ${c(a)}`, `Add to ${c(a)}`) : bi(`Vào lệnh ${c(a)}`, `Order ${c(a)}`), swa: bi("Vào thêm Short bơm", "Add to pump Short"), mx: bi(`Đóng ${c(a)}`, `Close ${c(a)}`), mst: bi(`Cắt lỗ ${c(a)}`, `Stop ${c(a)}`), mtp: bi(`Chốt lời ${c(a)}`, `Target ${c(a)}`),
+  return { mcp: /:0:0:0:$/.test(k) ? bi(`Vào thêm ${c(a)}`, `Add to ${c(a)}`) : bi(`Vào lệnh ${c(a)}`, `Order ${c(a)}`), swa: bi("Vào thêm Short bơm", "Add to pump Short"), madd: bi(`Nạp ký quỹ ${c(a)}`, `Add margin ${c(a)}`), mx: bi(`Đóng ${c(a)}`, `Close ${c(a)}`), mst: bi(`Cắt lỗ ${c(a)}`, `Stop ${c(a)}`), mtp: bi(`Chốt lời ${c(a)}`, `Target ${c(a)}`),
     mlo: bi(`Lệnh chờ ${c(a)}`, `Price order ${c(a)}`), mlc: bi("Huỷ lệnh chờ", "Cancel order"), mln: bi("Vào ngay lệnh chờ", "Enter now"), mlk: bi(`Hẹn đóng ${c(a)}`, `Auto-close ${c(a)}`), ux: bi("Hẹn đóng theo giá", "Close at price"),
     kp: bi("Gia hạn lệnh", "Extend trade"), kz: bi("Hoãn nhắc", "Snooze"), lv: bi("Đóng lệnh bot", "Close bot trade"), swp: bi("Đóng Short bơm", "Close pump Short"), lq: bi("Đóng lệnh định lượng", "Close quant trade") }[t] || bi("Lệnh", "Order");
 }

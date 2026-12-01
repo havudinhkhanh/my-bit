@@ -8620,3 +8620,11 @@ html.xm-on.xm-cap #app .panel:not(.panel .panel){position:relative}
 .cl-i .nt-h1 .up,.cl-i .nt-h1 .down{font-weight:600}
 .cl-i .nt-t{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.ntp.lft .ntp-in{animation:none!important}}
+
+/* 🚨 bảng nạp thêm ký quỹ khi sắp bị thanh lý */
+.lqt{margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--down) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--down) 28%,transparent)}
+.lqt-r{display:flex;justify-content:space-between;gap:8px;font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.lqt-r b{color:var(--ink);font-weight:700}.lqt-r .down b{color:var(--down)}
+.lqt-bar{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin:8px 0 6px;overflow:hidden}
+.lqt-bar b{display:block;height:100%;border-radius:3px;background:var(--down)}
+.lqt small{font-size:.75rem;color:var(--down);font-weight:600}

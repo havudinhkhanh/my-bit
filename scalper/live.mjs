@@ -76,7 +76,7 @@ export class LiveExec {
   }
   // mỗi thông báo (khớp, đóng, cắt lỗ…) → gửi trạng thái lên trang ngay sau đó (onCmd gom các lần gọi sát nhau thành 1 lần gửi) – trước đây thông báo tới điện thoại
   //   ngay mà thẻ lệnh trên trang chờ tới nhịp gửi 10 giây kế tiếp mới đổi (vd báo "Đã khớp AKE Short" mà thẻ vẫn ghi "chờ khớp")
-  note(key, sev, title, body, grp = null) { try { this.core.note(`lv:${key}`, sev, title, body, undefined, grp); } catch (e) { /* bỏ qua */ } this.onCmd?.(); }
+  note(key, sev, title, body, grp = null, url = undefined) { try { this.core.note(`lv:${key}`, sev, title, body, url, grp); } catch (e) { /* bỏ qua */ } this.onCmd?.(); }
   save() { try { const tmp = this.file + ".tmp"; fs.writeFileSync(tmp, JSON.stringify(this.S)); fs.renameSync(tmp, this.file); } catch (e) { this.log("lưu live.json lỗi", e.message); } }
   // ---------------------------------------------------------------- gọi API Binance (ký HMAC-SHA256)
   async req(method, p, params = {}, signed = true, base = BASE[this.env()], env = this.env()) {
@@ -683,6 +683,7 @@ export class LiveExec {
         this.save();
       }
     }
+    else if (k.startsWith("madd:")) { const [, sym, usd] = k.split(":"); await this.mAdd(sym, +usd || 0); }
     else if (k.startsWith("mx:")) { const [, sym, fr] = k.split(":"); await this.mClose(sym, Math.min(1, Math.max(0.01, +fr || 1))); }
     else if (k.startsWith("mst:") || k.startsWith("mtp:")) { const [kd, sym, pxs] = k.split(":"); await this.mCond(sym, kd === "mst" ? "sl" : "tp", +pxs || 0); }
     else if (k.startsWith("mw:")) { this.mAt = 0; await this.mSync(true); }
@@ -730,9 +731,44 @@ export class LiveExec {
       const A = await this.req("GET", "/fapi/v1/openAlgoOrders", {}).catch(() => []);
       for (const o of (Array.isArray(A) ? A : A?.orders || A?.rows || [])) put({ sym: o.symbol, id: o.algoId, algo: 1, type: o.orderType || o.type || "", side: o.side, px: +(+o.triggerPrice || +o.stopPrice || +o.price || 0), q: +o.quantity || +o.origQty || 0, cp: o.closePosition === true || o.closePosition === "true", ro: o.reduceOnly === true || o.reduceOnly === "true" });
     }
-    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres"],
+    this.lqWatch(env, pos);
+    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd"],
       pend: Object.values(this.S.mo || {}).filter((m) => !m.done && m.env === env).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, q: m.q, usd: m.usd, lev: m.lev, sl: m.sl, tp: m.tp, kind: m.kind, avg: !!m.avg, t0: m.t0, vd: m.vd, eh: m.eh })),
       pdone: Object.values(this.S.mo || {}).filter((m) => m.done && m.env === env && Date.now() - (m.t2 || 0) < 86400e3).slice(-10).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, st: m.st, t2: m.t2 })) };
+  }
+  // 🚨 SẮP BỊ THANH LÝ: vị thế (bot hay tay) đã đi ≥ 70% / 85% / 93% quãng từ giá vào tới giá thanh lý → báo NGAY lên điện thoại (mỗi mức 1 lần),
+  //    bấm thông báo là mở bảng nạp thêm ký quỹ trên trang (anh chọn số tiền & xác nhận – máy chủ KHÔNG tự nạp). Giá lùi về < 50% quãng → mức báo về 0.
+  lqWatch(env, pos) {
+    const W = (this.S.lqw ||= {}), now = Date.now(), seen = new Set();
+    for (const p of pos) {
+      if (!(p.liq > 0 && p.ep > 0 && p.mk > 0) || p.liq === p.ep) continue;
+      const k = `${env}:${p.sym}`, pr = (p.mk - p.ep) / (p.liq - p.ep), d = Math.abs(p.liq / p.mk - 1) * 100, lv = pr >= 0.93 ? 3 : pr >= 0.85 ? 2 : pr >= 0.7 ? 1 : 0, w = W[k]; seen.add(k);
+      if (!lv) { if (w && pr < 0.5) delete W[k]; continue; }
+      if (w && w.lv >= lv) continue;
+      W[k] = { lv, at: now }; this.save();
+      const t = `${LTAG(env)} · 🚨 ${coin(p.sym)} ${p.amt > 0 ? "Long" : "Short"} sắp bị thanh lý`;
+      const b = `giá ${+p.mk.toPrecision(6)} · thanh lý ${+p.liq.toPrecision(6)} (còn ${d.toFixed(1)}%) · đã đi ${Math.round(pr * 100)}% quãng tới thanh lý${p.mt === "iso" ? " · bấm để nạp thêm ký quỹ" : " · ký quỹ chéo"}`;
+      this.say(`🚨 ${coin(p.sym)}: ${b}`, "warn"); this.note(`lqw:${p.sym}:${lv}:${Math.floor(now / 36e5)}`, 3, t, b, `lqw:${p.sym}`, `#/bot/scalp?do=topup&k=${p.sym}`);
+    }
+    for (const k of Object.keys(W)) if (k.startsWith(env + ":") && !seen.has(k)) delete W[k];
+  }
+  // 💉 NẠP THÊM KÝ QUỸ cho vị thế CÔ LẬP (anh bấm trên trang, đã xác nhận): chuyển từ số dư khả dụng futures vào ký quỹ của đúng vị thế đó
+  //    → giá thanh lý lùi ra xa; không đổi khối lượng, không mở lệnh mới. Ký quỹ chéo (cross) dùng chung số dư ví → không nạp riêng được.
+  async mAdd(sym, usd) {
+    const env = this.env(), nm = `💉 ${coin(sym)} (${LTAG(env)})`; this.mAt = 0; await this.mSync(true).catch(() => {});
+    const p = (this.S.man?.pos || []).find((x) => x.sym === sym);
+    if (!p) { this.say(`⚠️ ${nm}: không còn vị thế này trên sàn – không nạp`, "no"); return; }
+    if (p.mt !== "iso") { this.say(`⚠️ ${nm}: vị thế dùng ký quỹ chéo (cross) – dùng chung số dư ví, không nạp riêng được`, "no"); return; }
+    usd = Math.floor(usd * 100) / 100;
+    if (!(usd >= 1)) { this.say(`⚠️ ${nm}: số tiền nạp phải từ 1 USDT`, "no"); return; }
+    if (usd > 2000) { this.say(`⚠️ ${nm}: mỗi lần nạp trên trang tối đa 2000 USDT`, "no"); return; }
+    const av = this.st.avail; if (Number.isFinite(av) && usd > av) { this.say(`⚠️ ${nm}: số dư khả dụng chỉ còn ${av} USDT – không đủ ${usd} USDT`, "no"); return; }
+    const l0 = p.liq;
+    await this.req("POST", "/fapi/v1/positionMargin", { symbol: sym, amount: usd.toFixed(2), type: 1, ...(p.ps && p.ps !== "BOTH" ? { positionSide: p.ps } : {}) });
+    if (this.S.lqw) delete this.S.lqw[`${env}:${sym}`];      // tính lại mức báo theo giá thanh lý mới
+    this.mAt = 0; await this.mSync(true).catch(() => {});
+    const l1 = (this.S.man?.pos || []).find((x) => x.sym === sym)?.liq;
+    this.say(`${nm}: đã nạp thêm ${usd} USDT ký quỹ${l0 && l1 ? ` – giá thanh lý ${+l0.toPrecision(6)} → ${+l1.toPrecision(6)}` : ""}`, "win"); this.save();
   }
   // ⏱ hẹn đóng lệnh tay: theo giờ (exp) và/hoặc theo 1 lệnh sàn thử (pk) – sàn thử đóng lệnh đó (chốt / cắt / hết giờ / anh đóng) → máy chủ đóng lệnh thật luôn
   paperOpen(pk) {

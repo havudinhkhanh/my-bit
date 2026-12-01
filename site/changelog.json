@@ -9,6 +9,17 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "new",
+     "a": "live",
+     "hi": 1,
+     "aud": "admin",
+     "t": "🚨 Sắp bị thanh lý → hỏi nạp thêm ký quỹ ngay",
+     "te": "🚨 Near liquidation → asks to add margin right away",
+     "d": "Vị thế Binance (lệnh bot hay lệnh tay) đi tới 70% / 85% / 93% quãng từ giá vào tới giá thanh lý: điện thoại nhận thông báo khẩn, trang đang mở thì bật ngay bảng nạp thêm ký quỹ – thanh tiến tới thanh lý, gợi ý số tiền để giá thanh lý cách 10% / 20% / 35%, giá thanh lý mới ước tính, số dư khả dụng còn lại. Anh chọn số tiền & xác nhận mới nạp (không bao giờ tự nạp); có nút nhắc lại sau 30 phút. Ký quỹ chéo thì hướng dẫn cách khác. Cần cập nhật máy chủ riêng một lần.",
+     "de": "When a Binance position (bot or manual) reaches 70% / 85% / 93% of the way from entry to liquidation: an urgent push, and if the site is open a top-up sheet pops up – progress to liquidation, suggested amounts to move liquidation 10% / 20% / 35% away, estimated new liquidation price, remaining available balance. Nothing is added until you pick an amount and confirm; snooze 30 min. Cross margin gets guidance instead. Needs a one-time private-server update.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "⏪ Bảng lệnh vừa đóng: vuốt ra mượt, bám tay như iPhone",

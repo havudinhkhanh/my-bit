@@ -2444,7 +2444,7 @@ async function route() {
   if (SR_H && SR_P && location.hash !== SR_H) await Promise.race([SR_P, new Promise((r) => setTimeout(r, 4000))]);
   if (SR_H && location.hash !== SR_H) { SR_H = null; SR_DUMMY = null; }      // lượt cũ treo quá lâu → trang mới vẫn được vẽ
   // đường dẫn từ thông báo: #/bot/scalp?do=close|ext|snz|show&k=<ref> → nhớ việc cần làm, bỏ phần ?… khỏi địa chỉ (bấm lùi / tải lại không làm lại lần nữa)
-  if (location.hash.includes("?")) { const [h0, q] = location.hash.split("?"); const P = new URLSearchParams(q); if (P.get("do") && P.get("k")) window.__ntDo = { do: P.get("do"), k: P.get("k"), at: Date.now() }; history.replaceState(null, "", h0 || "#/"); }
+  if (location.hash.includes("?")) { const [h0, q] = location.hash.split("?"); const P = new URLSearchParams(q); if (P.get("do") === "topup" && P.get("k")) { const k = P.get("k"); setTimeout(() => topupSheet(k, { from: "nt" }), 600); } else if (P.get("do") && P.get("k")) window.__ntDo = { do: P.get("do"), k: P.get("k"), at: Date.now() }; history.replaceState(null, "", h0 || "#/"); }
   disposeCharts();
   const h = location.hash.replace(/^#\/?/, "");
   const parts = h.split("/");
@@ -8780,6 +8780,70 @@ async function bellOpen(o = {}) {
   const j = await api("notifications?limit=60").catch(() => ({ items: [] }));
   items = j?.items || []; if (box.isConnected) draw();
 }
+// ---------------------------------------------------------------- 🚨 SẮP BỊ THANH LÝ → HỎI NẠP THÊM KÝ QUỸ NGAY
+//   dữ liệu: bản gọn scalpbrief (30 giây/lần, mọi trang) – vị thế tiền thật / Demo có giá thanh lý (lệnh bot & lệnh tay).
+//   mức: đã đi ≥ 70% / 85% / 93% quãng giá vào → giá thanh lý. Lên mức mới (chưa hỏi, không hoãn) và trang đang mở → bật ngay bảng nạp thêm.
+//   Máy chủ riêng cũng gửi thông báo lên điện thoại cùng lúc (bấm là mở đúng bảng này). Không bao giờ tự nạp – anh chọn số tiền & xác nhận.
+const lqProg = (p) => (p.liq > 0 && p.ep > 0 && p.liq !== p.ep ? (lqPx(p) - p.ep) / (p.liq - p.ep) : 0);
+const lqPx = (p) => SCL.px[String(p.sym).replace(/USDT$/, "") + ":F"] || p.mk;
+const lqLv = (pr) => (pr >= 0.93 ? 3 : pr >= 0.85 ? 2 : pr >= 0.7 ? 1 : 0);
+function lqCheck(D) {
+  const L = D?.live; if (!L || !Array.isArray(L.lq) || document.visibilityState !== "visible" || (ME && typeof can === "function" && !can("bot"))) return;
+  const S0 = lsGet("lqask", {}), S = S0 && typeof S0 === "object" ? S0 : {}, env = L.env || "demo", now = Date.now(); let hit = null;
+  for (const p of L.lq) { const k = `${env}:${p.sym}`, pr = lqProg(p), lv = lqLv(pr), o = S[k] || { lv: 0 };
+    if (!lv) { if (S[k] && pr < 0.5) delete S[k]; continue; }
+    if (lv > (o.lv || 0) && !(o.snz > now && lv <= (o.slv || 0)) && (!hit || pr > hit.pr)) hit = { p, k, lv, pr }; }
+  for (const k of Object.keys(S)) if (k.startsWith(env + ":") && !L.lq.some((p) => `${env}:${p.sym}` === k)) delete S[k];
+  lsSet("lqask", S);
+  if (!hit || document.getElementById("iosSheet") || document.body.classList.contains("typing")) return;
+  S[hit.k] = { ...(S[hit.k] || {}), lv: hit.lv, at: now }; lsSet("lqask", S);
+  navigator.vibrate?.([30, 60, 30]); topupSheet(hit.p.sym, { auto: hit.lv });
+}
+async function topupSheet(sym, o = {}) {
+  sym = String(sym).toUpperCase(); if (!/USDT$/.test(sym)) sym += "USDT";
+  if (!LVS.d?.live || Date.now() - (LVS.t || 0) > 60e3) { try { const r = await fetch("api/scalpbrief", { cache: "no-store" }); if (r.ok) { LVS.d = await r.json(); LVS.t = Date.now(); } } catch (e) { /* dùng bản cũ */ } }
+  const L = LVS.d?.live, P = (L?.lq || []).find((x) => x.sym === sym), c0 = sym.replace(/USDT$/, ""), real = (L?.env || "demo") === "live", env = L?.env || "demo";
+  if (!P) { toast(bi(`${c0}: không còn vị thế đang mở (đã đóng hoặc chưa đọc được)`, `${c0}: no open position`), { type: "warn" }); return; }
+  const sd = P.amt > 0 ? 1 : -1, q = Math.abs(P.amt), m0 = () => lqPx(P), d0 = () => Math.abs(P.liq / m0() - 1) * 100, pr = () => Math.max(0, Math.min(1, lqProg(P)));
+  const tag = `${real ? bi("Tiền thật", "Live") : "Demo"} · x${P.lev || 1} ${P.mt === "iso" ? bi("cô lập", "isolated") : bi("chéo", "cross")}${P.bot ? ` · ${bi("lệnh bot", "bot trade")}` : ""}`;
+  const head = `<div class="lqt"><div class="lqt-r"><span>${bi("Vào", "Entry")} <b>${px(P.ep)}</b></span><span>${bi("Giá", "Mark")} <b>${px(m0())}</b></span><span class="down">${bi("Thanh lý", "Liq.")} <b>${px(P.liq)}</b></span></div>
+    <i class="lqt-bar"><b style="width:${(pr() * 100).toFixed(1)}%"></b></i><small>${bi(`Đã đi ${Math.round(pr() * 100)}% quãng tới giá thanh lý · còn cách ${nf(d0(), 1)}%`, `${Math.round(pr() * 100)}% of the way to liquidation · ${nf(d0(), 1)}% away`)}</small></div>`;
+  const snz = () => { const S = lsGet("lqask", {}) || {}, k = `${env}:${sym}`; S[k] = { ...(S[k] || {}), snz: Date.now() + 30 * 60e3, slv: Math.max(o.auto || 0, lqLv(pr())) }; lsSet("lqask", S); };
+  if (P.mt !== "iso") {      // ký quỹ chéo: dùng chung số dư ví – không nạp riêng cho 1 vị thế được
+    await iosSheet({ title: `🚨 ${esc(c0)} ${sd > 0 ? "Long" : "Short"} ${bi("sắp bị thanh lý", "near liquidation")}`, sub: tag, body: `${head}<p class="mxn">${bi("Vị thế dùng <b>ký quỹ chéo</b> – cả ví futures cùng gánh. Muốn đẩy giá thanh lý ra xa: chuyển thêm USDT vào ví futures trên Binance, hoặc đóng bớt vị thế.", "This position uses <b>cross margin</b> – the whole futures wallet backs it. To push liquidation away, transfer more USDT to the futures wallet on Binance or reduce the position.")}</p>`, ok: bi("Xem lệnh", "View trade"), cancel: bi("Nhắc lại sau 30 phút", "Remind me in 30 min") }).then((ok) => { if (ok) location.hash = "#/bot/scalp"; else snz(); });
+    return;
+  }
+  if (!(L.cap || []).includes("madd")) {
+    await iosSheet({ title: bi("💉 Cần cập nhật máy chủ", "💉 Server update needed"), body: `${head}<p>${bi("Máy chủ riêng chưa có tính năng nạp thêm ký quỹ. Chạy một lần trên máy chủ:", "The private server can't add margin yet. Run once on the server:")}</p><pre class="cmdl">sudo bash /opt/my-bit/scalper/install.sh</pre><p class="mxn">${bi("Trong lúc chờ: nạp ký quỹ trực tiếp trên app Binance (Vị thế → biểu tượng ✏️ cạnh Ký quỹ → Thêm).", "Meanwhile: add margin in the Binance app (Positions → ✏️ next to Margin → Add).")}</p>`, ok: bi("Đã hiểu", "Got it"), cancel: bi("Nhắc lại sau 30 phút", "Remind me in 30 min") }).then((ok) => { if (!ok) snz(); });
+    return;
+  }
+  const av = isNum(L.av) ? +L.av : null, im = +P.im || q * P.ep / (P.lev || 1);
+  // cần nạp bao nhiêu để giá thanh lý cách giá hiện tại X% (gần đúng: mỗi 1 USDT nạp thêm đẩy giá thanh lý ra xa 1/khối lượng)
+  const need = (D) => Math.max(0, Math.ceil((sd > 0 ? P.liq - m0() * (1 - D / 100) : m0() * (1 + D / 100) - P.liq) * q));
+  const liqAfter = (M) => P.liq - sd * M / q;
+  const CH = [10, 20, 35].filter((D) => D > d0() + 1).map((D) => [D, need(D)]).filter(([, M]) => M >= 1);
+  const st = { usd: CH[0]?.[1] || Math.max(1, Math.round(im * 0.5)) };
+  const tbl = () => { const l1 = liqAfter(st.usd), d1 = Math.abs(l1 / m0() - 1) * 100;
+    return `<table class="mxe"><tbody>
+      <tr><td>${bi("Ký quỹ của vị thế", "Position margin")}</td><td>${usd2(im)} → <b>${usd2(im + st.usd)}</b></td></tr>
+      <tr><td>${bi("Giá thanh lý", "Liquidation price")}<small>${bi("ước tính, sàn tính chính xác sau khi nạp", "estimate – the exchange recalculates")}</small></td><td>${px(P.liq)} → <b class="${d1 > d0() ? "up" : ""}">~${px(Math.max(0, l1))}</b></td></tr>
+      <tr><td>${bi("Còn cách giá hiện tại", "Distance from mark")}</td><td>${nf(d0(), 1)}% → <b>~${nf(d1, 1)}%</b></td></tr>
+      <tr><td>${bi("Lấy từ", "Taken from")}<small>${bi("số dư khả dụng futures", "futures available balance")}</small></td><td>${av != null ? `${usd2(av)} → <b class="${av - st.usd < 0 ? "down" : ""}">${usd2(av - st.usd)}</b>` : "—"}</td></tr></tbody></table>`; };
+  const body = `${head}<div class="cp-g"><label>${bi("Nạp thêm (USDT)", "Add margin (USDT)")}<input type="number" id="lqUsd" min="1" step="1" value="${st.usd}" inputmode="decimal"></label>
+      <div class="pxo-ch" style="align-self:end">${CH.map(([D, M]) => `<button type="button" class="mchip" data-lqm="${M}">${bi(`Cách ${D}%`, `${D}% away`)} <small>${usd2(M)}</small></button>`).join("")}</div></div>
+    <div id="lqTb">${tbl()}</div>
+    <div class="mxw">⚠️ ${real ? bi("TIỀN THẬT. Nạp thêm chỉ đẩy giá thanh lý ra xa, không cứu lỗ: giá đi tiếp ngược chiều thì khoản nạp thêm cũng mất theo vị thế. Cân nhắc cả đóng bớt / cắt lỗ.", "REAL money. Adding margin only pushes liquidation further away – if price keeps going against you, the added margin is lost too. Consider reducing / stopping out.") : bi("Tài khoản Demo – thử trước khi dùng tiền thật.", "Demo account.")}</div>
+    <p class="mxn">${bi("Không mở thêm lệnh, không đổi khối lượng. Máy chủ riêng chuyển số tiền này vào ký quỹ cô lập của đúng vị thế trên Binance.", "No new order, same size. The private server moves this amount into the position's isolated margin on Binance.")}</p>`;
+  setTimeout(() => { const sh = document.getElementById("iosSheet"); if (!sh) return; const i = sh.querySelector("#lqUsd");
+    const re = () => { st.usd = Math.max(0, +i.value || 0); sh.querySelector("#lqTb").innerHTML = tbl(); sh.querySelectorAll("[data-lqm]").forEach((b) => b.classList.toggle("on", +b.dataset.lqm === st.usd)); const bad = !(st.usd >= 1) || (av != null && st.usd > av); const ok = sh.querySelector("[data-ok]"); if (ok) { ok.disabled = bad; ok.dataset.lock = bad ? "1" : ""; const t = ok.querySelector("span"); if (t) t.textContent = `${real ? bi("Nạp TIỀN THẬT", "Add REAL") : bi("Nạp (Demo)", "Add (Demo)")} ${usd2(st.usd)}`; } };
+    i?.addEventListener("input", re); sh.querySelectorAll("[data-lqm]").forEach((b) => (b.onclick = () => { i.value = b.dataset.lqm; re(); })); re(); }, 0);
+  const ok = await iosSheet({ title: `🚨 ${esc(c0)} ${sd > 0 ? "Long" : "Short"} ${bi("sắp bị thanh lý", "near liquidation")}`, sub: tag, body, ok: real ? bi("Nạp TIỀN THẬT", "Add REAL") : bi("Nạp (Demo)", "Add (Demo)"), danger: real, cancel: o.auto ? bi("Nhắc lại sau 30 phút", "Remind me in 30 min") : bi("Thôi", "Cancel") });
+  if (!ok) { if (o.auto) snz(); return; }
+  const usd = Math.floor((+st.usd || 0) * 100) / 100; if (!(usd >= 1)) return;
+  if (av != null && usd > av) { toast(bi(`Số dư khả dụng chỉ còn ${usd2(av)}`, `Only ${usd2(av)} available`), { type: "warn" }); return; }
+  try { await lazyJs("app-bot.js"); await scCmd("close", `madd:${sym}:${usd}`, new Date().toISOString()); toast(bi(`Đã gửi – máy chủ nạp thêm ${usd2(usd)} ký quỹ cho ${c0} trong vài giây`, `Sent – the server adds ${usd2(usd)} margin to ${c0} within seconds`), { type: "ok" }); }
+  catch (e) { toast(bi("Không gửi được – thử lại", "Couldn't send – retry"), { type: "warn" }); }
+}
 // ---------------------------------------------------------------- ⏪ LỆNH VỪA ĐÓNG – ngăn kéo bên TRÁI, cùng kiểu bảng thông báo (điện thoại: vuốt vào từ mép trái; máy tính: phím L)
 //   mọi sàn (tiền thật · demo · sàn thử, bot & lệnh tay) gộp 1 danh sách, mới nhất trước, gom theo ngày; lọc theo sàn / lời / lỗ; bấm 1 lệnh → trang chi tiết lệnh
 const CL_ST = { hook: ["Bot sốc giá", "Shock bot"], sec: ["Bot sốc giá", "Shock bot"], pump: ["Short coin vừa bơm", "Short fresh pumps"], list: ["Short coin mới niêm yết", "Short new listings"], man: ["Lệnh tay", "Manual"] };
@@ -10165,7 +10229,7 @@ async function lvwPx() {
 }
 async function lvsPull() {
   if (document.hidden || LVS.busy || !ME || ME.legacy) return; LVS.busy = true;
-  try { const r = await fetch("api/scalpbrief", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) { LVS.d = await r.json(); LVS.t = Date.now(); lvsDraw(); if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
+  try { const r = await fetch("api/scalpbrief", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) { LVS.d = await r.json(); LVS.t = Date.now(); lvsDraw(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
   LVS.busy = false;
 }
 setTimeout(lvsPull, 1500); setInterval(() => { if (!LVW.open) lvsPull(); }, 30000); setInterval(() => { if (LVW.open) lvsPull(); }, 10000);      // mở rộng: 10 giây / lần
