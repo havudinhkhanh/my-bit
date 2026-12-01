@@ -68,13 +68,13 @@ def sim(kind, prm, fav, adv, o_end, o_all, L, side, c0):
             y = prm if kind == "B" else prm[0]
             if peak >= y and a <= 10:
                 return 10 - IN_M - OUT_S, "B"
-        if kind in ("R", "R120"):
-            A, G = prm
+        if kind in ("R", "R120", "RP"):
+            A, G = prm[:2]
             if peak >= A:
                 st = peak / 2 if not G else peak - G
                 if a <= st:
                     return st - IN_M - OUT_S, "R"
-        x = prm if kind == "P" else prm[1] if kind == "BP" else tgt if kind == "C" else None
+        x = prm if kind == "P" else prm[1] if kind == "BP" else prm[2] if kind == "RP" else tgt if kind == "C" else None      # RP: cắt lỗ đuổi + chốt cứng ở +X bps (vòng 27)
         if x is not None and f >= x + THR:
             return x - IN_M - OUT_P, "P"
         peak = max(peak, f)
