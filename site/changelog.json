@@ -9,6 +9,14 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "fix",
+     "a": "mascot",
+     "t": "🪜 Điện thoại: na leo cầu thang bằng động tác video mới",
+     "te": "🪜 Phones: na climbs the stairs with the new video moves",
+     "d": "Trước: màn hình hẹp không đủ chỗ phía trước nên na quay về kiểu cầu thang nét vẽ cũ. Giờ na tự đi ra chỗ rộng (quay đầu nếu cần) rồi mới leo; rổ tre và lò sưởi cũng vậy. Bỏ hẳn cầu thang kiểu cũ.",
+     "de": "Before: narrow screens lacked room ahead, so na fell back to the old line-drawn stairs. Now she walks to a roomier spot (turning if needed) before climbing; same for the basket and fireplace. The old stairs are gone."
+    },
+    {
      "c": "new",
      "a": "bot",
      "hi": 1,

@@ -920,12 +920,24 @@
   const POST = SV("0 0 100 100", `<rect class="pb" x="0" y="91" width="100" height="9" rx="2"/><rect class="pc" x="30.5" y="0" width="25.5" height="92" rx="2"/>${Array.from({ length: 22 }, (_, i) => `<path class="pr" d="M30.5 ${3 + i * 4.1}L56 ${5 + i * 4.1}"/>`).join("")}`);
   // ---------------------------------------------------------------- 🪜 lên cầu thang (video lên) → qua đỉnh → xuống phía bên kia (video xuống) → ngồi
   //  hình (đơn vị, gốc = mèo lúc bắt đầu leo): 2 bậc của video lên → đỉnh = bậc 3 video lên ≈ bậc giữa video xuống (chênh 8 đơn vị) → bậc thấp video xuống → sàn
-  function stairsV(force) {
+  // đủ chỗ phía trước mặt cho cảnh đi xa (cầu thang, lò sưởi, rổ)? chưa đủ (điện thoại hẹp, mèo đứng giữa) → đi ra chỗ rộng, quay đầu nếu cần, rồi làm lại 1 lần
+  //   1 = làm luôn · 2 = đang đi ra chỗ rộng (retry sẽ gọi lại) · 0 = màn hình quá hẹp
+  function roomFor(need, retry, again) {
+    const tr = track(), cw = 345 * S.s, cc = S.x + cw / 2;
+    if ((S.face > 0 ? VW - 8 - cc : cc - 8) >= need) return 1;
+    if (again) return 0;
+    const xR = VW - 8 - need - cw / 2, xL = need + 8 - cw / 2, okR = xR >= tr.l, okL = xL <= tr.r;      // S.x xa nhất còn đủ chỗ: quay phải / quay trái
+    if (!okR && !okL) return 0;
+    const tR = Math.max(tr.l, Math.min(S.x, xR)), tL = Math.min(tr.r, Math.max(S.x, xL)), goR = okR && (!okL || Math.abs(tR - S.x) <= Math.abs(tL - S.x)), d = goR ? 1 : -1;
+    walkTo(goR ? tR : tL, () => { if (!S.el) return; if (S.face !== d && !act([...upSeq(), "turn"], null, () => retry(), 300)) face(d); if (S.face === d && A.clip !== CLIP.turn) retry(); });
+    return 2;
+  }
+  function stairsV(force, again) {
     if (!hasV("stup", "stdn") || !S.el || S.chasing || S.away || S.napTill > now() || (RM.matches && !force)) return false;
     const FU = SHEET.vstup, FD = SHEET.vstdn, cB = CLIP.stdn, u = U2P(), OFF = 125, D = 8, Xp = 140 + OFF, Xl = 253.6 + OFF;
     const L = [[FU.sg[0][0], FU.sg[0][1], -38], [FU.sg[1][0], FU.sg[1][1], -88], [FU.sg[2][0], Xp, -142], [Xp, Xl, -76]];
-    const need = (Xl + (FD.rx[FD.length - 1] - FD.rx[cB.a]) + 140) * u, cc = S.x + (345 * S.s) / 2;
-    if ((S.face > 0 ? VW - 8 - cc : cc - 8) < need) return false;
+    const need = (Math.max(Xl, OFF + FD.rx[FD.length - 1]) + 110) * u, rm = roomFor(need, () => stairsV(force, true), again);      // điểm xa nhất: chân bậc cuối / chỗ ngồi cuối video xuống
+    if (rm !== 1) return rm === 2;
     let el = null, o0 = 0, tk = 0;
     const clean = () => { gOut(el, 700); S.noSh = false; S.yo = 0; S.chasing = false; };
     const ok = act([...upSeq(), "stup"], null, () => {      // leo xong: ngồi trên bậc ngắm 2,5 giây rồi bước qua đỉnh
@@ -943,10 +955,10 @@
     return true;
   }
   // ---------------------------------------------------------------- 🔥 ngủ bên lò sưởi: lò hiện trước mặt, na đi tới nằm duỗi sưởi rồi ngủ; dậy (chạm / cuộn) thì lò tắt dần
-  function fireNap() {
+  function fireNap(again) {
     if (!hasV("fireIn", "fireH") || !S.el || S.chasing || S.busy || RM.matches) return false;
-    const F = SHEET.vfire, last = F[F.length - 1], fx = F.rx[F.length - 1] + extX(last) + 24, u = U2P(), cc = S.x + (345 * S.s) / 2;
-    if ((S.face > 0 ? VW - 8 - cc : cc - 8) < (fx + 200) * u) return false;
+    const F = SHEET.vfire, last = F[F.length - 1], fx = F.rx[F.length - 1] + extX(last) + 24, u = U2P(), rm = roomFor((fx + 200) * u, () => fireNap(true), again);
+    if (rm !== 1) return rm === 2;
     const ok = act([...upSeq(), "fireIn"], "fireH", () => { S.busy = false; if (S.cfg.talk !== "q") say(pick("fire"), 2800, 0); }, 600); if (!ok) return false;
     const tk = S.walkTk; let el = null; S.busy = true;      // đang đi tới lò: không cho việc khác chen ngang
     tick(tk, () => S.busy, () => {}, () => { if (tk !== S.walkTk && S.busy) S.busy = false; });
@@ -955,10 +967,10 @@
     return true;
   }
   // ---------------------------------------------------------------- 🧺 chạy vào rổ tre → ló đầu nằm trong rổ → (8–14 giây / chạm) nhảy ra, ngồi
-  function basketPlay() {
+  function basketPlay(again) {
     if (!hasV("bskIn", "bskH", "bskOut") || !S.el || S.chasing || S.busy || RM.matches) return false;
-    const FI = SHEET.vbskin, FO = SHEET.vbskout, pp = FI.pp, u = U2P(), cc = S.x + (345 * S.s) / 2;
-    if (!pp || !FO.pp || (S.face > 0 ? VW - 8 - cc : cc - 8) < (pp[2] + 120) * u) return false;
+    const FI = SHEET.vbskin, FO = SHEET.vbskout, pp = FI.pp, u = U2P(); if (!pp || !FO.pp) return false;
+    const rm = roomFor((pp[2] + 120) * u, () => basketPlay(true), again); if (rm !== 1) return rm === 2;
     const ok = act([...upSeq(), "bskIn"], "bskH", () => { if (S.cfg.talk !== "q") say(pick("basket"), 2600, 0); S.bsk.t = setTimeout(out, rnd(8e3, 14e3)); }, 600); if (!ok) return false;
     const tk = S.walkTk; S.busy = true; let el = null;
     const B = (S.bsk = { tk, out: null });
@@ -1661,7 +1673,7 @@
     requestAnimationFrame(step); return true;
   }
   // ---------------------------------------------------------------- 🪜 leo cầu thang: các nét cầu thang hiện dần từng nét, na nhảy lên từng bậc, ngồi trên đỉnh ngắm, rồi xuống – cầu thang xoá dần
-  function stairs(force) { return stairsV(force) || stairs0(force); }
+  function stairs(force) { if (!hasV("stup", "stdn")) { loadSheet("vstup"); loadSheet("vstdn"); return false; } return stairsV(force); }      // không còn dùng cầu thang nét vẽ cũ (stairs0) – bộ video chưa tải thì tải ngay, lần sau leo
   function stairs0(force) {
     if (!S.el || S.chasing || S.away || S.napTill > now() || (RM.matches && !force)) return false;
     S.chasing = true; clearTimeout(S.tm); halt(); play("sit");
