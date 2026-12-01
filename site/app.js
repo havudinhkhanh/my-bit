@@ -1896,7 +1896,7 @@ if (NATIVE_SWIPE) addEventListener("touchstart", (e) => { const x = e.touches[0]
     const x = e.touches[0].clientX, y = e.touches[0].clientY, N = $("#pnav"), S = $("#pnShade"), open = b.classList.contains("pn-sheet");
     // bảng "Thêm" đang mở dạng ngăn kéo phải → kéo sang phải để đóng (đi theo tay)
     const M = $("#msheet"); if (M && !M.hidden && M.classList.contains("side")) { const I = M.querySelector(".msheet-in"); if ((I.contains(e.target) && !hx(e.target, I)) || e.target.classList.contains("msheet-bg")) st = { m: "mclose", x, y, t: Date.now(), off: 0, lock: false }; return; }
-    // ⏪ 3 tầng từ mép phải (người dùng có bot): vuốt 1 lần → Lệnh vừa đóng · vuốt tiếp trên bảng đó → Bảng phụ (trang không có Bảng phụ: "Thêm") · vuốt tiếp → "Thêm"
+    // ⏪ 3 tầng từ mép phải (người dùng có bot): vuốt 1 lần → Lệnh vừa đóng · vuốt tiếp trên bảng đó → "Thêm" · vuốt tiếp → Bảng phụ (trang có Bảng phụ)
     if ($("#clBox") || $("#bellBox")) return;
     if (!open && clOK() && inEdge(x, e.target) && !busy() && (b.classList.contains("pn-has") || NATIVE_SWIPE || navI() >= NAVH.max)) { st = { m: "cl", x, y, t: Date.now(), off: 0, lock: false, hist: [] }; }
     else if (!b.classList.contains("pn-has")) { if (inEdge(x, e.target) && !busy() && !(!NATIVE_SWIPE && navI() < NAVH.max)) st = { m: "more", x, y, t: Date.now(), off: 0, lock: false }; return; }      // còn trang phía trước (máy không có vuốt sẵn) → mép phải là "tiến trang"
@@ -1935,6 +1935,9 @@ if (NATIVE_SWIPE) addEventListener("touchstart", (e) => { const x = e.touches[0]
     }
     // 👉 Bảng phụ đang mở mà vuốt sang TRÁI thêm 1 lần nữa → bảng "Thêm" trượt ra đè lên (mọi trang) · trang không có Bảng phụ: vuốt mép phải → "Thêm"
     if (st.m === "close" && !st.lock && dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.3) st.m = "more2";
+    // ⏩ tầng 3: "Thêm" đang mở, vuốt sang TRÁI → Bảng phụ (trang có Bảng phụ)
+    if (st.m === "mclose" && !st.lock && dx < -40 && Math.abs(dx) > Math.abs(dy) * 1.5 && document.body.classList.contains("pn-has")) {
+      st = null; navigator.vibrate?.(6); msSideEnd(false); setTimeout(() => pnSheet(true), 60); return; }
     if (st.m === "more" || st.m === "more2" || st.m === "mclose") {
       if (!st.lock) {
         if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) { st = null; return; }      // cuộn dọc → bỏ (vuốt chéo vẫn tính)
@@ -8897,13 +8900,13 @@ function clOpen(o = {}) {
     <div class="clz-sum"></div><div class="nt-cs"></div><div class="ntp-l">${skRows(5, 1)}</div></div>`;
   document.body.appendChild(box); document.body.classList.add("nt-on"); wheelChain(box);
   sideDrag(box.querySelector(".ntp-in"), box.querySelector(".ntp-bg"), clClose, (t) => !!t.closest("button, .gib, .nt-cs"));      // kéo sang PHẢI = đóng
-  // ⏩ vuốt sang TRÁI trên bảng → tầng 2: Bảng phụ (trang không có Bảng phụ: "Thêm"); trên Bảng phụ vuốt trái tiếp → "Thêm"
+  // ⏩ vuốt sang TRÁI trên bảng → tầng 2: "Thêm"; trên "Thêm" vuốt trái tiếp → tầng 3: Bảng phụ (trang có Bảng phụ)
   { const I = box.querySelector(".ntp-in"); let g = null;
     I.addEventListener("touchstart", (e) => { g = e.touches.length === 1 && !e.target.closest(".nt-cs, input") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
     I.addEventListener("touchend", (e) => { if (!g) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, v = -dx / Math.max(1, Date.now() - g.t); g = null;
       if (!(dx < -60 || (dx < -30 && v > 0.4)) || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       navigator.vibrate?.(6); box.classList.add("out", "to2"); document.body.classList.remove("nt-on"); setTimeout(() => box.remove(), 260);
-      if (document.body.classList.contains("pn-has")) pnSheet(true); else { const W = msSideStart(); if (W) requestAnimationFrame(() => msSideEnd(true)); } }, { passive: true }); }
+      const W = msSideStart(); if (W) requestAnimationFrame(() => msSideEnd(true)); }, { passive: true }); }
   $$("[data-x]", box).forEach((x) => (x.onclick = clClose)); box.querySelector('a[href="#/bot/days"]').addEventListener("click", clClose);
   const esc_ = (e) => { if (e.key === "Escape") { clClose(); document.removeEventListener("keydown", esc_); } }; document.addEventListener("keydown", esc_);
   addEventListener("hashchange", clClose, { once: true });

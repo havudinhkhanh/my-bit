@@ -12,10 +12,10 @@
      "c": "imp",
      "a": "ui",
      "hi": 1,
-     "t": "⏪ Vuốt từ mép PHẢI: 1 lần ra Lệnh vừa đóng → vuốt tiếp ra Bảng phụ → vuốt tiếp ra Thêm",
-     "te": "⏪ Swipe from the RIGHT edge: closed trades → side panel → More",
-     "d": "Bảng lệnh vừa đóng chuyển sang bên phải (vuốt mép trái hay trùng với cử chỉ quay lại của iPhone). Vuốt từ mép phải: bảng bám theo ngón tay; trên bảng vuốt sang trái tiếp → Bảng phụ (trang không có Bảng phụ thì ra Thêm), vuốt tiếp → Thêm; vuốt sang phải để đóng. Giữ ngón tay ở mép vẫn mở thẳng Thêm.",
-     "de": "The closed-trades drawer moved to the right (left-edge swipes clashed with iPhone's back gesture). Swipe from the right edge: it follows your finger; swipe left again → side panel (or More), again → More; swipe right to close. Holding at the edge still opens More."
+     "t": "⏪ Vuốt từ mép PHẢI: 1 lần ra Lệnh vừa đóng → vuốt tiếp ra Thêm → vuốt tiếp ra Bảng phụ",
+     "te": "⏪ Swipe from the RIGHT edge: closed trades → More → side panel",
+     "d": "Bảng lệnh vừa đóng chuyển sang bên phải (vuốt mép trái hay trùng với cử chỉ quay lại của iPhone). Vuốt từ mép phải: bảng bám theo ngón tay; trên bảng vuốt sang trái tiếp → Thêm; trên Thêm vuốt trái tiếp → Bảng phụ (trang có Bảng phụ); vuốt sang phải để đóng. Giữ ngón tay ở mép vẫn mở thẳng Thêm.",
+     "de": "The closed-trades drawer moved to the right (left-edge swipes clashed with iPhone back). Swipe from the right edge: it follows your finger; swipe left again → More; again → side panel (pages that have one); swipe right to close. Holding at the edge still opens More."
     },
     {
      "c": "fix",
