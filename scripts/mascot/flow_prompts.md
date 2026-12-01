@@ -62,3 +62,14 @@ A round woven bamboo basket, whitewashed and very pale, almost white, about as t
 
 ### basket_out.mp4
 The same whitewashed, very pale, almost white round woven bamboo basket stands in the center of the frame, with the cat inside: only its head and ears show above the rim, facing right. The cat looks around, rises up, places its front paws on the rim, hops out lightly to the right, lands softly on all four paws, takes two steps and sits upright facing right.
+
+## Nhóm 5 (1/12): phản ứng khi anh cuộn trang – thay kiểu lắc trước sau (dán SAU khối chung)
+
+### brace_sit.mp4
+The cat starts sitting upright. Suddenly the floor beneath it gently tips and sways like a slow boat deck: the cat keeps its balance naturally – it shifts its weight, spreads its front paws a little wider, lowers its body slightly, lifts and swings its tail as a counterweight, ears turning, eyes alert. Its paws stay planted on the same spot the whole time; only the body adjusts. After about four seconds the swaying stops, the cat settles, gives a small annoyed shake of the head and ends sitting upright, calm, exactly like the start.
+
+### brace_stand.mp4
+The cat starts standing on all four paws. Suddenly the floor beneath it lurches as if it were moving: the cat drops its body lower, spreads its legs wider and grips, takes one small steadying step to keep balance, tail held out stiffly for balance, ears flattened slightly. The paws stay on roughly the same spot. After about four seconds the motion stops, the cat straightens up, flicks its tail in irritation and ends standing calmly on all four paws, like the start.
+
+### jolt.mp4
+The cat starts sitting upright. A sudden strong jolt shakes the floor: the cat startles and hops a few centimetres straight up in place with all four paws, lands softly in a low crouch with paws spread, looks around suspiciously, then slowly sits back upright with a dignified, offended expression. It stays on the same spot the whole time. Ends sitting upright exactly like the start.
