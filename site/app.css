@@ -8600,26 +8600,27 @@ html.xm-on.xm-cap #app .panel:not(.panel .panel){position:relative}
 .sc-oc .r2 .r2-nw{display:block;margin-top:3px}      /* funding luôn ở dòng riêng dưới số lời/lỗ → không lúc trên lúc dưới theo độ dài số */
 .sc-oc .r2 small{font-variant-numeric:tabular-nums}
 
-/* ⏪ Lệnh vừa đóng – ngăn kéo bên TRÁI (cùng kiểu bảng thông báo, trượt từ trái vào); mọi cỡ màn hình */
-@keyframes sideInL{from{transform:translateX(calc(-100% - 12px))}to{transform:none}}
-.ntp.lft .ntp-bg{position:absolute;inset:0;background:rgba(0,0,0,.38)}
-.ntp.lft .ntp-in{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:10px!important;left:10px!important;right:auto!important;width:calc(min(400px,90vw) - 20px)!important;max-height:none!important;
-  border-radius:12px!important;border-width:1px!important;padding-bottom:0!important;animation:sideInL .34s cubic-bezier(.32,.72,0,1)!important}
-.ntp.lft .ntp-in::before{display:none!important}
-.ntp.lft.drag .ntp-in{animation:none!important;transform:translateX(calc(-100% - 12px))}
-.ntp.lft.nanim .ntp-in{animation:none!important}      /* mở bằng cách kéo: bỏ hiệu ứng trượt vào (không thì bỏ lớp "drag" là bảng trượt lại lần 2) */
-.ntp.lft.drag .ntp-bg{opacity:0}
-.ntp.lft.out .ntp-in{opacity:1!important;transform:translateX(calc(-100% - 12px))!important;transition:transform .24s cubic-bezier(.32,.72,0,1)!important}
-.ntp.lft.out .ntp-bg{opacity:0;transition:opacity .24s}
-.ntp.lft .clz-sum{display:flex;align-items:center;padding:0 14px 10px;font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.ntp.lft .ntp-h b{white-space:nowrap}.ntp.lft .ntp-n{white-space:nowrap;margin-left:8px}
-.ntp.lft .clz-sum b{font-weight:700}
-.ntp.lft .nt-d{display:flex;align-items:center;justify-content:space-between}
-.ntp.lft .nt-d em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0}
+/* ⏪ Lệnh vừa đóng – ngăn kéo bên PHẢI (tầng 1 khi vuốt từ mép phải; cùng kiểu bảng thông báo); mọi cỡ màn hình */
+@keyframes sideInR{from{transform:translateX(calc(100% + 12px))}to{transform:none}}
+.ntp.rgt .ntp-bg{position:absolute;inset:0;background:rgba(0,0,0,.38)}
+.ntp.rgt .ntp-in{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:10px!important;left:auto!important;right:10px!important;width:calc(min(400px,90vw) - 20px)!important;max-height:none!important;
+  border-radius:12px!important;border-width:1px!important;padding-bottom:0!important;animation:sideInR .34s cubic-bezier(.32,.72,0,1)!important}
+.ntp.rgt .ntp-in::before{display:none!important}
+.ntp.rgt.drag .ntp-in{animation:none!important;transform:translateX(calc(100% + 12px))}
+.ntp.rgt.nanim .ntp-in{animation:none!important}      /* mở bằng cách kéo: bỏ hiệu ứng trượt vào (không thì bỏ lớp "drag" là bảng trượt lại lần 2) */
+.ntp.rgt.drag .ntp-bg{opacity:0}
+.ntp.rgt.out .ntp-in{opacity:1!important;transform:translateX(calc(100% + 12px))!important;transition:transform .24s cubic-bezier(.32,.72,0,1)!important}
+.ntp.rgt.out .ntp-bg{opacity:0;transition:opacity .24s}
+.ntp.rgt .clz-sum{display:flex;align-items:center;padding:0 14px 10px;font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ntp.rgt .ntp-h b{white-space:nowrap}.ntp.rgt .ntp-n{white-space:nowrap;margin-left:8px}
+.ntp.rgt .clz-sum b{font-weight:700}
+.ntp.rgt .nt-d{display:flex;align-items:center;justify-content:space-between}
+.ntp.rgt .nt-d em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0}
 .cl-i .nt-ic svg{width:18px;height:18px}
 .cl-i .nt-h1 .up,.cl-i .nt-h1 .down{font-weight:600}
 .cl-i .nt-t{font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.ntp.lft .ntp-in{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ntp.rgt .ntp-in{animation:none!important}}
+.ntp.rgt.to2 .ntp-in{transform:none!important;opacity:0!important;transition:opacity .2s!important}.ntp.rgt.to2 .ntp-bg{opacity:0;transition:opacity .25s}
 
 /* 🚨 bảng nạp thêm ký quỹ khi sắp bị thanh lý */
 .lqt{margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--down) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--down) 28%,transparent)}

@@ -1896,12 +1896,16 @@ if (NATIVE_SWIPE) addEventListener("touchstart", (e) => { const x = e.touches[0]
     const x = e.touches[0].clientX, y = e.touches[0].clientY, N = $("#pnav"), S = $("#pnShade"), open = b.classList.contains("pn-sheet");
     // bảng "Thêm" đang mở dạng ngăn kéo phải → kéo sang phải để đóng (đi theo tay)
     const M = $("#msheet"); if (M && !M.hidden && M.classList.contains("side")) { const I = M.querySelector(".msheet-in"); if ((I.contains(e.target) && !hx(e.target, I)) || e.target.classList.contains("msheet-bg")) st = { m: "mclose", x, y, t: Date.now(), off: 0, lock: false }; return; }
-    // trang KHÔNG có Bảng phụ: vuốt từ mép phải (khi không còn trang phía trước để tiến tới) → mở bảng "Thêm"
-    if (!b.classList.contains("pn-has")) { if (inEdge(x, e.target) && !busy() && !(!NATIVE_SWIPE && navI() < NAVH.max)) st = { m: "more", x, y, t: Date.now(), off: 0, lock: false }; return; }      // còn trang phía trước (máy không có vuốt sẵn) → mép phải là "tiến trang"
+    // ⏪ 3 tầng từ mép phải (người dùng có bot): vuốt 1 lần → Lệnh vừa đóng · vuốt tiếp trên bảng đó → Bảng phụ (trang không có Bảng phụ: "Thêm") · vuốt tiếp → "Thêm"
+    if ($("#clBox") || $("#bellBox")) return;
+    if (!open && clOK() && inEdge(x, e.target) && !busy() && (b.classList.contains("pn-has") || NATIVE_SWIPE || navI() >= NAVH.max)) { st = { m: "cl", x, y, t: Date.now(), off: 0, lock: false, hist: [] }; }
+    else if (!b.classList.contains("pn-has")) { if (inEdge(x, e.target) && !busy() && !(!NATIVE_SWIPE && navI() < NAVH.max)) st = { m: "more", x, y, t: Date.now(), off: 0, lock: false }; return; }      // còn trang phía trước (máy không có vuốt sẵn) → mép phải là "tiến trang"
     // iOS có vuốt tiến sẵn ở sát mép phải khi còn trang phía trước → vùng bắt lùi vào trong (xem inEdge), tránh kéo 2 thứ cùng lúc
-    if (!open && inEdge(x, e.target) && !busy()) st = { m: "open", x, y, t: Date.now(), off: 0, lock: false };
+    if (st?.m === "cl") { /* tầng 1 đã nhận */ }
+    else if (!open && inEdge(x, e.target) && !busy()) st = { m: "open", x, y, t: Date.now(), off: 0, lock: false };
     else if (open && N && (N.contains(e.target) || e.target === S) && !hx(e.target, N)) st = { m: "close", x, y, t: Date.now(), off: 0, lock: false };
-    if (st && (st.m === "open" || st.m === "more")) {
+    if (st?.m === "cl" && !window.__clA) lazyJs("app-bot.js").catch(() => {});
+    if (st && (st.m === "open" || st.m === "more" || st.m === "cl")) {
       e.stopPropagation();
       // ⏳ GIỮ ngón tay ở mép ~0,35 s (chưa kéo) → chuyển sang bảng "Thêm": ngăn kéo hé ra 28px + rung nhẹ, kéo tiếp hoặc thả tay là mở
       //    quét nhanh = Bảng phụ như cũ
@@ -1910,11 +1914,25 @@ if (NATIVE_SWIPE) addEventListener("touchstart", (e) => { const x = e.touches[0]
   }, { passive: true, capture: true });
   // cú vuốt bắt đầu ở MÉP PHẢI thuộc về Bảng phụ / "Thêm": nuốt luôn sự kiện (pha bắt) → biểu đồ / bảng phía dưới không nhận
   //   (trước đây biểu đồ lệnh phía sau vẫn bị kéo thang giá / bảng bị kéo xuống theo → giật giật)
-  const edgeOwn = () => st && (st.m === "open" || st.m === "more");
+  const edgeOwn = () => st && (st.m === "open" || st.m === "more" || st.m === "cl");
+  const clPaint = () => { const s = st; if (!s || !s.in) return; s.raf = 0; s.in.style.transform = `translate3d(${s.off.toFixed(1)}px,0,0)`; s.bg.style.opacity = String(Math.min(1, (1 - s.off / s.W) * 1.15)); };
   let swallowClick = 0; addEventListener("click", (e) => { if (Date.now() < swallowClick) { swallowClick = 0; e.stopPropagation(); e.preventDefault(); } }, true);
   addEventListener("touchmove", (e) => {
     if (!st) return; if (edgeOwn()) e.stopPropagation(); const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y, N = $("#pnav"), S = $("#pnShade");
     st.cx = e.touches[0].clientX; if (st.hT && !st.held && Math.hypot(dx, dy) > 8) { clearTimeout(st.hT); st.hT = 0; }      // đã kéo trước khi đủ lâu → không tính là giữ
+    // ⏪ tầng 1: bảng "Lệnh vừa đóng" đi theo ngón tay – mép trái của bảng nằm ngay dưới ngón tay
+    if (st.m === "cl") {
+      if (!st.lock) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) { st = null; return; }
+        if (Math.abs(dx) < 6 || dx > 0) return;
+        const bx = clOpen({ drag: true }); st.lock = true; st.box = bx; st.in = bx.querySelector(".ntp-in"); st.bg = bx.querySelector(".ntp-bg"); st.W = st.in.offsetWidth + 12;
+        st.in.style.transition = st.bg.style.transition = "none"; st.in.style.willChange = "transform"; document.documentElement.classList.add("eg-drag");
+      }
+      if (e.cancelable) e.preventDefault();
+      const cx = e.touches[0].clientX, now = performance.now(); st.off = Math.max(0, Math.min(st.W, cx - (innerWidth - st.W + 2)));
+      st.hist.push([now, cx]); while (st.hist.length > 2 && now - st.hist[0][0] > 100) st.hist.shift();
+      if (!st.raf) st.raf = requestAnimationFrame(clPaint); return;
+    }
     // 👉 Bảng phụ đang mở mà vuốt sang TRÁI thêm 1 lần nữa → bảng "Thêm" trượt ra đè lên (mọi trang) · trang không có Bảng phụ: vuốt mép phải → "Thêm"
     if (st.m === "close" && !st.lock && dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.3) st.m = "more2";
     if (st.m === "more" || st.m === "more2" || st.m === "mclose") {
@@ -1941,6 +1959,14 @@ if (NATIVE_SWIPE) addEventListener("touchstart", (e) => { const x = e.touches[0]
   }, { passive: false, capture: true });
   const end = (e) => {
     if (!st) return; if (edgeOwn()) e?.stopPropagation?.(); const s = st; st = null; clearTimeout(s.hT); document.documentElement.classList.remove("eg-drag");
+    if (s.m === "cl") {      // thả tay: theo đà ~100 ms cuối (vuốt nhanh là mở / đóng), kéo chậm thì quá nửa mới mở
+      if (!s.lock) return; cancelAnimationFrame(s.raf);
+      const h = s.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) : 0, op = v < -0.3 || (v < 0.2 && s.off / s.W < 0.6);
+      const dur = Math.round(Math.max(180, Math.min(340, (op ? s.off : s.W - s.off) / Math.max(0.8, Math.abs(v))))); s.in.style.transition = `transform ${dur}ms cubic-bezier(.32,.72,0,1)`; s.bg.style.transition = `opacity ${dur}ms`;
+      if (op) { s.in.style.transform = "translate3d(0,0,0)"; s.bg.style.opacity = "1"; navigator.vibrate?.(6); setTimeout(() => { s.box.classList.add("nanim"); s.box.classList.remove("drag"); s.in.style.transition = s.bg.style.transition = s.in.style.transform = s.bg.style.opacity = s.in.style.willChange = ""; s.box._load?.(); }, dur + 20); }
+      else { s.in.style.transform = `translate3d(${s.W}px,0,0)`; s.bg.style.opacity = "0"; setTimeout(() => { s.box.remove(); document.body.classList.remove("nt-on"); }, dur + 20); }
+      return;
+    }
     if (s.held) { if (e?.cancelable) e.preventDefault(); swallowClick = Date.now() + 500; }      // thả tay sau khi giữ: không để trình duyệt "bấm" vào nền tối vừa hiện ra dưới ngón tay
     if (s.m === "more" || s.m === "more2" || s.m === "mclose") {
       if (!s.lock) return;
@@ -8857,19 +8883,27 @@ function clRow(r) {
       <span class="nt-t">${why ? `${esc(why)} · ` : ""}${bi("vào", "in")} ${px(r.e)} → ${bi("ra", "out")} ${px(r.x)} · ${bi("giữ", "held")} ${jHold(r.hold)}</span>
       <small class="nt-m"><span class="nt-acc a-${acc[0]}">${bi(acc[1], acc[2])}</span>${st ? `<span>${bi(st[0], st[1])}</span>` : ""}<span class="nt-ago">${new Date(t).toLocaleTimeString(NLOC, { hour: "2-digit", minute: "2-digit" })}${Date.now() - t < 864e5 ? ` · ${agoShort(new Date(t).toISOString())}` : ""}</span></small></span></a></div>`;
 }
+const clOK = () => multiUser() && !!ME && (typeof can !== "function" || can("bot"));
 function clClose() { const b = $("#clBox"); if (!b || b.classList.contains("out")) return; b.classList.add("out"); document.body.classList.remove("nt-on"); setTimeout(() => b.remove(), 260); }
 // o.drag: đang kéo từ mép trái → bảng đi theo ngón tay (clDrag), chưa chạy hiệu ứng mở
 function clOpen(o = {}) {
   if ($("#clBox")) { if (!o.drag) clClose(); return $("#clBox"); }
   bellClose();
-  const box = document.createElement("div"); box.id = "clBox"; box.className = "ntp lft" + (o.drag ? " drag" : "");
+  const box = document.createElement("div"); box.id = "clBox"; box.className = "ntp rgt" + (o.drag ? " drag" : "");
   box.innerHTML = `<div class="ntp-bg" data-x></div><div class="ntp-in" role="dialog" aria-label="${bi("Lệnh vừa đóng", "Recently closed trades")}">
     <div class="ntp-h"><b>${bi("Lệnh vừa đóng", "Just closed")}</b><span class="ntp-n"></span><span class="ntp-ic gbar">
       <a class="gib" href="#/bot/days" title="${bi("Kết quả & sổ lệnh đầy đủ", "Full results & trade log")}" aria-label="${bi("Sổ lệnh", "Trade log")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></a>
       <button type="button" class="gib ntp-x" data-x aria-label="${bi("Đóng", "Close")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
     <div class="clz-sum"></div><div class="nt-cs"></div><div class="ntp-l">${skRows(5, 1)}</div></div>`;
   document.body.appendChild(box); document.body.classList.add("nt-on"); wheelChain(box);
-  sideDrag(box.querySelector(".ntp-in"), box.querySelector(".ntp-bg"), clClose, (t) => !!t.closest("button, .gib, .nt-cs"), -1);      // kéo sang TRÁI = đóng
+  sideDrag(box.querySelector(".ntp-in"), box.querySelector(".ntp-bg"), clClose, (t) => !!t.closest("button, .gib, .nt-cs"));      // kéo sang PHẢI = đóng
+  // ⏩ vuốt sang TRÁI trên bảng → tầng 2: Bảng phụ (trang không có Bảng phụ: "Thêm"); trên Bảng phụ vuốt trái tiếp → "Thêm"
+  { const I = box.querySelector(".ntp-in"); let g = null;
+    I.addEventListener("touchstart", (e) => { g = e.touches.length === 1 && !e.target.closest(".nt-cs, input") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+    I.addEventListener("touchend", (e) => { if (!g) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, v = -dx / Math.max(1, Date.now() - g.t); g = null;
+      if (!(dx < -60 || (dx < -30 && v > 0.4)) || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      navigator.vibrate?.(6); box.classList.add("out", "to2"); document.body.classList.remove("nt-on"); setTimeout(() => box.remove(), 260);
+      if (document.body.classList.contains("pn-has")) pnSheet(true); else { const W = msSideStart(); if (W) requestAnimationFrame(() => msSideEnd(true)); } }, { passive: true }); }
   $$("[data-x]", box).forEach((x) => (x.onclick = clClose)); box.querySelector('a[href="#/bot/days"]').addEventListener("click", clClose);
   const esc_ = (e) => { if (e.key === "Escape") { clClose(); document.removeEventListener("keydown", esc_); } }; document.addEventListener("keydown", esc_);
   addEventListener("hashchange", clClose, { once: true });
@@ -8889,7 +8923,6 @@ function clOpen(o = {}) {
     $$("[data-nf]", box).forEach((b) => (b.onclick = () => { f = b.dataset.nf; lsSet("clf", f); draw(); }));
     $$(".cl-i .nt-a", box).forEach((a) => a.addEventListener("click", clClose));
   };
-  ntTabSwipe(box.querySelector(".ntp-in"), () => box.querySelector(".ntp-l"), (k) => { f = k; lsSet("clf", f); draw(); });
   // dữ liệu: dùng lại bản vừa tính (< 1 phút) → mở lần sau hiện ngay; tính lại SAU khi bảng đã mở hẳn (không tính lúc ngón tay đang kéo → hết giật)
   const C0 = window.__clA; if (C0 && Date.now() - C0.t < 600e3 && !o.drag) { A = C0.A; draw(); }
   const load = async () => {
@@ -8906,47 +8939,6 @@ function clOpen(o = {}) {
   box._load = load; if (!o.drag) setTimeout(load, 360);      // mở bằng phím / nút: chờ hiệu ứng trượt xong (0,34 giây) rồi mới tính
   return box;
 }
-// 👉 vuốt từ mép TRÁI vào (điện thoại / máy tính bảng): bảng "Lệnh vừa đóng" đi theo ngón tay, thả quá 1/4 hoặc vuốt nhanh thì mở hẳn.
-//    Sát mép (≤ 16px trên iPhone, ≤ 24px khi còn trang trước để lùi) vẫn là cử chỉ quay lại trang trước – bắt đầu hơi vào trong một chút là kéo bảng này.
-(function clSwipe() {
-  const mq = matchMedia("(max-width:1179px)");
-  const ok = () => multiUser() && !!ME && (typeof can !== "function" || can("bot"));
-  const busy = () => document.body.classList.contains("pn-sheet") || document.body.classList.contains("nt-on") || document.body.classList.contains("cmdk-on") || document.documentElement.classList.contains("lb-lock") || $("#iosSheet") || $("#iosMenu") || ($("#msheet") && !$("#msheet").hidden);
-  const hScr = (t) => { for (let n = t; n && n !== document.body; n = n.parentElement) { if (n.matches?.(".occ-c,.occ-rsi,.tv-lightweight-charts,canvas,input,textarea,select,[data-noswipe],#mun")) return true; if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true; } return false; };
-  // bảng bám đúng ngón tay từ điểm chạm đầu tiên (không bị "giật" 8px khi bắt đầu kéo), vẽ theo nhịp màn hình, thả tay: tốc độ đo ở ~100 ms cuối (như iOS)
-  let st = null;
-  const paint = () => { const s = st; if (!s || !s.in) return; s.raf = 0; const p = s.off / s.W; s.in.style.transform = `translate3d(${(s.off - s.W).toFixed(1)}px,0,0)`; s.bg.style.opacity = String(Math.min(1, p * 1.15)); };
-  addEventListener("touchstart", (e) => {
-    st = null; if (!mq.matches || e.touches.length !== 1 || !ok() || busy() || $("#clBox")) return;
-    const x = e.touches[0].clientX, y = e.touches[0].clientY, lo = NATIVE_SWIPE ? 16 : navI() > 1 ? 25 : 0;
-    if (x < lo || x > 56 || hScr(e.target)) return;
-    st = { x, y, t: Date.now(), lock: false, off: 0, W: 0, hist: [] };
-    if (!window.__clA) lazyJs("app-bot.js").catch(() => {});      // tải sẵn phần tính lệnh trong lúc ngón tay còn trên màn hình
-  }, { passive: true, capture: true });
-  addEventListener("touchmove", (e) => {
-    if (!st) return; const cx = e.touches[0].clientX, dx = cx - st.x, dy = e.touches[0].clientY - st.y, now = performance.now();
-    if (!st.lock) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { st = null; return; }
-      if (dx < 6) { if (dx < -6) st = null; return; }
-      const b = clOpen({ drag: true }); st.lock = true; st.box = b; st.in = b.querySelector(".ntp-in"); st.bg = b.querySelector(".ntp-bg"); st.W = st.in.offsetWidth + 12;
-      st.in.style.transition = "none"; st.bg.style.transition = "none"; st.in.style.willChange = "transform";
-      st.x0 = -4;      // mép phải của bảng nằm ngay dưới ngón tay ngay từ đầu (kéo tới đâu bảng ra tới đó)
-    }
-    e.stopPropagation(); if (e.cancelable) e.preventDefault();
-    st.off = Math.max(0, Math.min(st.W, cx - st.x0)); st.hist.push([now, cx]); while (st.hist.length > 2 && now - st.hist[0][0] > 100) st.hist.shift();
-    if (!st.raf) st.raf = requestAnimationFrame(paint);
-  }, { passive: false, capture: true });
-  const end = (e) => {
-    if (!st) return; const s = st; st = null; if (!s.lock) return; e?.stopPropagation?.(); cancelAnimationFrame(s.raf);
-    const h = s.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) : 0;      // px / ms, dương = đang kéo ra
-    const open = v > 0.3 || (v > -0.2 && s.off / s.W > 0.4), dur = Math.round(Math.max(180, Math.min(340, (open ? s.W - s.off : s.off) / Math.max(0.8, Math.abs(v)))));
-    s.in.style.transition = `transform ${dur}ms cubic-bezier(.32,.72,0,1)`; s.bg.style.transition = `opacity ${dur}ms`;
-    if (open) { s.in.style.transform = "translate3d(0,0,0)"; s.bg.style.opacity = "1"; navigator.vibrate?.(6);
-      setTimeout(() => { s.box.classList.add("nanim"); s.box.classList.remove("drag"); s.in.style.transition = s.bg.style.transition = s.in.style.transform = s.bg.style.opacity = s.in.style.willChange = ""; s.box._load?.(); }, dur + 20); }
-    else { s.in.style.transform = `translate3d(${-s.W}px,0,0)`; s.bg.style.opacity = "0"; setTimeout(() => { s.box.remove(); document.body.classList.remove("nt-on"); }, dur + 20); }
-  };
-  addEventListener("touchend", end, { capture: true }); addEventListener("touchcancel", end, { capture: true });
-})();
 async function viewNotifications() {
   if (!multiUser()) { app().innerHTML = NLEGACY; return; }
   let items = [], more = true, f = lsGet("ntf_f", "all");

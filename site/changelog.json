@@ -9,6 +9,23 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "⏪ Vuốt từ mép PHẢI: 1 lần ra Lệnh vừa đóng → vuốt tiếp ra Bảng phụ → vuốt tiếp ra Thêm",
+     "te": "⏪ Swipe from the RIGHT edge: closed trades → side panel → More",
+     "d": "Bảng lệnh vừa đóng chuyển sang bên phải (vuốt mép trái hay trùng với cử chỉ quay lại của iPhone). Vuốt từ mép phải: bảng bám theo ngón tay; trên bảng vuốt sang trái tiếp → Bảng phụ (trang không có Bảng phụ thì ra Thêm), vuốt tiếp → Thêm; vuốt sang phải để đóng. Giữ ngón tay ở mép vẫn mở thẳng Thêm.",
+     "de": "The closed-trades drawer moved to the right (left-edge swipes clashed with iPhone's back gesture). Swipe from the right edge: it follows your finger; swipe left again → side panel (or More), again → More; swipe right to close. Holding at the edge still opens More."
+    },
+    {
+     "c": "fix",
+     "a": "mascot",
+     "t": "Mèo na ngồi yên không còn trượt chân",
+     "te": "na no longer slides while sitting",
+     "d": "Clip ngồi vẫy đuôi đặt chân trước cố định một chỗ (trước lệch qua lại vài điểm ảnh theo nhịp thân).",
+     "de": "The idle-sit clip now keeps the front paws planted (they used to drift a few pixels with the body)."
+    },
+    {
      "c": "new",
      "a": "live",
      "hi": 1,
