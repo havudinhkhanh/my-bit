@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "live",
+     "t": "Thẻ lệnh không còn hiện 2 bộ nút Biểu đồ / Clip",
+     "te": "Trade cards no longer show duplicate Chart / Clip buttons",
+     "d": "Khi lệnh có thêm dòng \"đóng khi giá chạm…\", nút cũ bị kẹt lại ở dòng đó và thẻ hiện thêm một bộ nút nữa. Giờ mỗi thẻ chỉ có một bộ, luôn nằm ở hàng thao tác cuối thẻ.",
+     "de": "When a 'close when price reaches…' line appeared, the old buttons got stuck there and a second set was added. Each card now has exactly one set, in the bottom action row."
+    },
+    {
+     "c": "fix",
      "a": "ui",
      "t": "Thanh chọn thứ 2 (Phương pháp, Hoạt động, Kết quả & sổ lệnh) hiện lại viên kính ở mục đang chọn",
      "te": "Second-level tab bars show the glass pill on the selected item again",

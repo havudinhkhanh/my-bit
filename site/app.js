@@ -3620,16 +3620,21 @@ const OC_ACTS = () => `<button type="button" class="oc-ab" data-nd data-s="${bi(
 //    thì [Biểu đồ][Clip] bị kẹt giữa thẻ (Jason 01/12). ocFix chạy lại MỖI lần thẻ đổi: có hàng thao tác thật → dời 2 nút vào đầu hàng đó; chưa có → hàng riêng luôn nằm CUỐI thẻ
 function ocFix(c) {
   if (!c.querySelector(":scope > .r1 > span")) return;
-  const row = c.querySelector(":scope > .oc-acts"), mr = c.querySelector(":scope > .sc-mxr:not(.oc-acts)");
-  if (mr) {
-    if (mr.firstElementChild?.matches(".oc-ab")) { if (row) row.remove(); return; }
-    const bs = row ? [...row.querySelectorAll(":scope > .oc-ab")] : [...mr.querySelectorAll(":scope > .oc-ab, :scope > .oc-sp")];
-    if (bs.length) mr.prepend(...bs.filter((b) => b.matches(".oc-ab"))); else mr.insertAdjacentHTML("afterbegin", OC_ACTS());
-    if (!mr.querySelector(":scope > .oc-sp")) [...mr.querySelectorAll(":scope > .oc-ab")].pop()?.insertAdjacentHTML("afterend", '<i class="oc-sp" data-nd aria-hidden="true"></i>');
-    if (row) row.remove(); return;
-  }
-  if (!row) { if (!c.querySelector(".oc-ab")) c.insertAdjacentHTML("beforeend", `<div class="sc-mxr oc-acts" data-nd>${OC_ACTS()}</div>`); return; }
-  if (row.nextElementSibling) c.appendChild(row);      // phần mới của thẻ nối vào sau hàng nút → đưa hàng nút về cuối
+  // ⚠️ morph vá thẻ theo VỊ TRÍ: hàng chứa nút có thể bị biến thành dòng khác (vd "🏁 đóng khi giá…") mà nút gắn thêm vẫn ở lại trong đó
+  //    → luôn gom MỌI nút [Biểu đồ][Clip] trong thẻ, mỗi loại giữ 1, rồi đặt vào hàng thao tác CUỐI thẻ (Jason 01/12: "sao có 2 nút")
+  const mrs = c.querySelectorAll(":scope > .sc-mxr:not(.oc-acts)"), mr = mrs[mrs.length - 1];
+  let row = c.querySelector(":scope > .oc-acts"); const k = {};
+  for (const b of c.querySelectorAll(".oc-ab")) { const t = b.matches("[data-occlip]") ? "cl" : "ch"; if (k[t]) b.remove(); else k[t] = b; }
+  if (!k.ch || !k.cl) { k.ch?.remove(); k.cl?.remove(); const t = document.createElement("div"); t.innerHTML = OC_ACTS(); [k.ch, k.cl] = t.children; }
+  const tg = mr || row || (row = Object.assign(document.createElement("div"), { className: "sc-mxr oc-acts" }));
+  if (!mr) tg.setAttribute("data-nd", "");
+  c.querySelectorAll(".oc-sp").forEach((x) => { if (x.parentElement !== mr) x.remove(); });
+  if (tg.children[0] !== k.ch || tg.children[1] !== k.cl) tg.prepend(k.ch, k.cl);
+  if (mr) { const sp = mr.querySelector(":scope > .oc-sp");
+    if (mr.children[2] !== sp || !sp) k.cl.after(sp || Object.assign(document.createElement("i"), { className: "oc-sp", ariaHidden: "true" }));
+    mr.querySelector(":scope > .oc-sp").setAttribute("data-nd", "");
+    if (row) row.remove(); return; }
+  if (tg.parentElement !== c || tg.nextElementSibling) c.appendChild(tg);   // hàng nút riêng luôn nằm CUỐI thẻ
 }
 function ocDeco(root = document) { root.querySelectorAll?.(".sc-oc").forEach((c) => { c.dataset.occ = 1; ocFix(c); }); }
 new MutationObserver((M) => { const S = new Set();
