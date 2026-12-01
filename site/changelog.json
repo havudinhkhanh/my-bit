@@ -9,6 +9,14 @@
    "se": "Swipe in from the left to see recently closed trades.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thanh chọn thứ 2 (Phương pháp, Hoạt động, Kết quả & sổ lệnh) hiện lại viên kính ở mục đang chọn",
+     "te": "Second-level tab bars show the glass pill on the selected item again",
+     "d": "Trước: viên kính trượt có vẽ nhưng bị 1 quy tắc làm nền trong suốt nên mục đang chọn không nổi lên. Giờ giống thanh trên: viên kính trắng (sáng) / xám (tối) trượt theo mục chọn.",
+     "de": "The sliding glass pill was drawn but made transparent by a style rule. It now matches the top bar."
+    },
+    {
      "c": "new",
      "a": "chart",
      "aud": "admin",

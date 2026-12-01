@@ -3602,7 +3602,7 @@ html.ovx-drag,html.ovx-drag *{cursor:grabbing!important;user-select:none!importa
 .tabs a svg,.tabs .nav-more svg,.tabs .nav-emo{transition:transform .14s ease}
 .tabs a:active svg,.tabs .nav-more:active svg,.tabs a:active .nav-emo{transform:scale(.84)}
 .tabs a{-webkit-tap-highlight-color:transparent}
-.btn:active,.sc-tabs button:active,.sc-sub2>*:active,.sc-env button:active,.bh-card:active{transform:scale(.97)}
+.btn:active,.sc-tabs button:active,.sc-sub2>:is(button,a):active,.sc-env button:active,.bh-card:active{transform:scale(.97)}
 .btn,.bh-card,.sc-env button{transition:transform .1s ease,background .15s,color .15s,box-shadow .15s}
 @media (prefers-reduced-motion:reduce){#app.pg-wait{transition:none}}
 /* thang chữ chung (11/2026): 11 · 12 · 13,5 (chữ thường) · 15 · 17 (tiêu đề khối) · 21 px (tiêu đề trang); chữ nhỏ không dưới 11px */
@@ -4227,8 +4227,8 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid color-
    Bảng dữ liệu giữ dòng kẻ tóc; viền màu mang ý nghĩa (mức giá, cảnh báo, viền đứt "không khớp") giữ nguyên. Khối nào cần hình dạng → tô nền --fill. */
 :root{--bd:transparent;--bd-2:transparent}
 /* v3 · nút & thẻ: trạng thái hover / đang chọn thể hiện bằng MÀU NỀN, không bằng viền */
-:where(.btn,.chip,.mchip,.views button,.bseg button,.bseg a,.dseg a,.seg button,.bpre button,.bchips button,.bcard,.sc-pre,.sc-sub2>*,.nt-c,.cbt button,.cd-tg,.lvw-seg button,.nextstep,a.sec,.cd,.mhelp,.pn-btn,.iconbtn,.supstrip,.mcell,.pick,.sty,.act,.nav-addpin,.lb-tg,.lb-slot,.lvst,.nt-ur,.sc-qt,.taxsw button,.pill,.sc-schip,.sc-sl,.cal-nb,.star){border-color:transparent!important}
-:where(.btn,.chip,.mchip,.views button,.bseg button,.dseg a,.seg button,.sc-pre,.sc-sub2>*,.cbt button,.cd-tg,.nextstep,a.sec,.cd,.mhelp,.pn-btn,.iconbtn,.supstrip,.mcell,.pick,.act,.nav-addpin,.lb-tg,.lb-slot,.lvst,.sc-qt,.cal-nb,.star):not(.on):not(.primary):not([aria-pressed="true"]):not([disabled]):hover{background:var(--fill-h,color-mix(in srgb,var(--ink) 11%,transparent))!important}
+:where(.btn,.chip,.mchip,.views button,.bseg button,.bseg a,.dseg a,.seg button,.bpre button,.bchips button,.bcard,.sc-pre,.sc-sub2>:is(button,a),.nt-c,.cbt button,.cd-tg,.lvw-seg button,.nextstep,a.sec,.cd,.mhelp,.pn-btn,.iconbtn,.supstrip,.mcell,.pick,.sty,.act,.nav-addpin,.lb-tg,.lb-slot,.lvst,.nt-ur,.sc-qt,.taxsw button,.pill,.sc-schip,.sc-sl,.cal-nb,.star){border-color:transparent!important}
+:where(.btn,.chip,.mchip,.views button,.bseg button,.dseg a,.seg button,.sc-pre,.sc-sub2>:is(button,a),.cbt button,.cd-tg,.nextstep,a.sec,.cd,.mhelp,.pn-btn,.iconbtn,.supstrip,.mcell,.pick,.act,.nav-addpin,.lb-tg,.lb-slot,.lvst,.sc-qt,.cal-nb,.star):not(.on):not(.primary):not([aria-pressed="true"]):not([disabled]):hover{background:var(--fill-h,color-mix(in srgb,var(--ink) 11%,transparent))!important}
 .views button.on,.views .btn.primary,.mchip.on,.sc-pre.on,.sc-sub2>.on,.bcard.on,.dseg a.on,.cd-tg.on,.cd-tg2.on,.pn-btn.on,.uip-e.on,.uip-c.on{background:var(--sel)!important;color:var(--sel-ink)!important;box-shadow:0 2px 6px -2px rgba(0,0,0,.25)!important;outline:0!important}
 .views button.on *,.mchip.on *,.sc-pre.on *,.sc-sub2>.on *,.bcard.on *,.dseg a.on *,.pn-btn.on *{color:inherit!important}
 /* khối từng chỉ có viền → nền tô nhẹ */
@@ -4236,7 +4236,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid color-
 .pill.brand{background:color-mix(in srgb,var(--brass,var(--brand)) 16%,transparent)!important;color:var(--brass,var(--brand))!important}
 .pill.buy{background:color-mix(in srgb,var(--up) 14%,transparent)!important}
 .pill.sell{background:color-mix(in srgb,var(--down) 13%,transparent)!important}
-kbd,.cbt button,.cd-tg,.star,.cal-nb,.mhelp,.nextstep,.sc-pre,.lvst,.sc-schip,.sc-sub2>*:not(.on),.views button:not(.on),.mchip:not(.on),.dseg a:not(.on){background:var(--fill)!important}
+kbd,.cbt button,.cd-tg,.star,.cal-nb,.mhelp,.nextstep,.sc-pre,.lvst,.sc-schip,.sc-sub2>:is(button,a):not(.on),.views button:not(.on),.mchip:not(.on),.dseg a:not(.on){background:var(--fill)!important}
 .btn:not(.primary):not(.on):not(.buyb):not(.sellb){background:var(--fill)}
 /* ô nhập trong khối cùng màu nền: tô nền để nhận ra đây là ô nhập */
 .panel input:not([type=checkbox]):not([type=radio]):not([type=range]),.panel select,.panel textarea,.field input,.field select,.filters input:not([type=checkbox]),.filters select{background:var(--fill)!important;border-color:transparent!important}
@@ -4814,8 +4814,8 @@ td.hk-td{text-align:left!important;padding-left:0!important;padding-right:0!impo
 .sc-msum-c{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:600}.sc-msum-c small{font-size:.75rem}
 .sc-msum .btn{margin-left:auto}
 /* track items: chỉ thẻ đang chọn có nền – thẻ khác trong suốt trên rãnh (thắng các lớp unify cũ) */
-.sc-sub2>*:not(.on):not(#_),.dj-seg>a:not(.on):not(#_),.bseg.dseg.d3>a:not(.on):not(#_){background:transparent!important;color:var(--ink-2)!important;box-shadow:none!important}
-.sc-sub2>*:not(.on):not(#_):hover,.dj-seg>a:not(.on):not(#_):hover,.bseg.dseg.d3>a:not(.on):not(#_):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;color:var(--ink)!important}
+.sc-sub2>:is(button,a):not(.on):not(#_),.dj-seg>a:not(.on):not(#_),.bseg.dseg.d3>a:not(.on):not(#_){background:transparent!important;color:var(--ink-2)!important;box-shadow:none!important}
+.sc-sub2>:is(button,a):not(.on):not(#_):hover,.dj-seg>a:not(.on):not(#_):hover,.bseg.dseg.d3>a:not(.on):not(#_):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;color:var(--ink)!important}
 .dj-seg{grid-template-columns:none!important;max-width:100%!important}
 .dj-seg>a{padding:0 14px!important}
 .bseg.dseg.d3{display:flex!important;flex-wrap:nowrap;gap:2px!important;padding:3px!important;border-radius:11px;background:var(--fill)!important;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;grid-template-columns:none!important;margin-bottom:12px}
