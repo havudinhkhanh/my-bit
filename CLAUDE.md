@@ -14,5 +14,6 @@
 
 ## Quy ước giao diện (Jason 30/11/2026 – "nhớ lấy")
 - Nút luôn có CHỮ (không chỉ biểu tượng); nút phẳng – không bóng nổi, không gradient.
+  · Ngoại lệ Jason duyệt (02/12/2026): nút thu gọn / mở tất cả ở tiêu đề bảng chỉ biểu tượng (chữ để trong title + trình đọc màn hình).
 - Cột chứa nút trong bảng luôn có tiêu đề ("Thao tác", "Xem lại"…), không để trống.
 - Tên trang nằm trên thanh trên (điện thoại lẫn máy tính) → không lặp tiêu đề lớn trong trang.

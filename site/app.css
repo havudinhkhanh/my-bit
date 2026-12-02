@@ -5605,7 +5605,7 @@ pre.cmdl{background:var(--sunk);padding:8px 10px;border-radius:6px;font-size:.78
 .clg-h:hover .clg-lb b,.lvt-dhm.clg-h:hover>b:first-child{color:var(--brass,var(--brand))}
 .clg-all{border:0;border-radius:var(--r-ctl,6px);padding:6px 10px;font-weight:600;font-size:.78125rem;line-height:1;font-family:inherit;font-family:inherit;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);cursor:pointer}
 /* nút Thu gọn / Mở tất cả: đứng CUỐI phần ghi chú tiêu đề → sát mép phải bảng, cách số lệnh 1 khoảng */
-.ph .meta .clg-all{margin-left:10px;vertical-align:middle}
+.ph .meta .clg-all{margin-left:10px;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;padding:0}.clg-all .clg-ai{width:16px;height:16px}
 .clg-all:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
 /* ================================================================ 🔔 ĐỌC / CHƯA ĐỌC – kiểu iOS 27 Mail / Android 17:
    CHƯA ĐỌC = chấm xanh đặc ở cột riêng bên trái + tiêu đề đậm màu chữ chính + thẻ nổi (nền thẻ, bóng nhẹ) · nằm ở mục "Mới" trên cùng

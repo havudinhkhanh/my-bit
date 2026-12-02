@@ -11,10 +11,10 @@
     {
      "c": "imp",
      "a": "ui",
-     "t": "Nút \"Thu gọn tất cả\" nằm sát mép phải bảng Lệnh đã đóng",
-     "te": "\"Collapse all\" sits at the table's right edge",
-     "d": "Trước nút nằm giữa tiêu đề và số lệnh; giờ số lệnh đứng trước, nút ở ngoài cùng bên phải.",
-     "de": "It used to sit between the title and the trade count; now the count comes first and the button is at the far right."
+     "t": "Nút thu gọn / mở tất cả: chỉ biểu tượng, nằm sát mép phải bảng Lệnh đã đóng",
+     "te": "Collapse / expand all: icon only, at the right edge of Closed trades",
+     "d": "Trước nút có chữ và nằm giữa tiêu đề với số lệnh; giờ số lệnh đứng trước, nút chỉ còn biểu tượng ⇕ ở ngoài cùng bên phải (rê chuột để xem chữ).",
+     "de": "It used to have a label and sit between the title and the count; now the count comes first and the button is an icon at the far right (hover for the label)."
     },
     {
      "c": "imp",

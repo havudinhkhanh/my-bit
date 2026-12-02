@@ -1426,7 +1426,7 @@ async function viewScalp() { const H0 = location.hash;
   const clSym = (h) => esc(String(h.k || h.sym || "").split(":")[0].replace(/USDT$/, ""));
   const clSz = (h) => { const N = isNum(h.N) ? h.N : h.q > 0 && h.e > 0 ? h.q * h.e : null; return N ? usd2(N) : "—"; };
   const clLv = (h) => (h.ivE ? bi("bot tìm · anh vào", "bot found · you entered") : h.strat === "man" ? bi("lệnh tay", "manual") : h.legs > 1 ? `${h.legs} ${bi("chân", "legs")}` : h.strat === "hook" || !h.strat ? `${h.nl || 1} ${bi("mức", "lvl")}` : h.how ? esc(h.how) : "");
-  const clBar = {}, clAllL = (all) => `<svg class="clg-ai" viewBox="0 0 24 24" aria-hidden="true"><path d="${all ? "m7 15 5 5 5-5M7 9l5-5 5 5" : "m7 20 5-5 5 5M7 4l5 5 5-5"}"/></svg><span>${all ? bi("Mở tất cả", "Expand all") : bi("Thu gọn tất cả", "Collapse all")}</span>`;
+  const clBar = {}, clAllL = (all) => `<svg class="clg-ai" viewBox="0 0 24 24" aria-hidden="true"><path d="${all ? "m7 15 5 5 5-5M7 9l5-5 5 5" : "m7 20 5-5 5 5M7 4l5 5 5-5"}"/></svg><span class="vh">${all ? bi("Mở tất cả", "Expand all") : bi("Thu gọn tất cả", "Collapse all")}</span>`;      // chỉ biểu tượng (Jason 02/12 – ngoại lệ của quy ước "nút có chữ"); chữ vẫn có cho trình đọc màn hình + gợi ý khi rê chuột
   const clT = (R, env, pctF, pctTip, none) => {      // R = hàng chuẩn hoá, mới nhất trước
     if (!R.length) return empty(none);
     // 📂 thu gọn / mở từng ngày (nhớ trên máy, riêng Binance & Sàn thử) · nút thu gọn / mở tất cả
@@ -1465,7 +1465,7 @@ async function viewScalp() { const H0 = location.hash;
         <td class="l lvt-why"><small class="faint">${why || ""}</small></td><td class="${cls(bm)}"><small>${isNum(bm) ? `${bi("TB", "avg")} ${pctB(bm)}` : "—"}</small></td>
         <td class="lvt-pl"><b class="${cls(u)}">${sg$(u)}</b>${Q.length ? ` <small class="${cls(qs)}">${qs >= 0 ? "+" : ""}${nf(qs, 2)}%</small>` : ""}</td><td><i class="clg-ch" aria-hidden="true"></i></td>`; };
     const allC = days.length && days.every(({ d }) => isC(d));
-    clBar[env] = days.length > 1 ? `<button type="button" class="clg-all" data-cdall="${env}" data-on="${allC ? 1 : 0}" title="${bi(`${days.length} ngày · bấm tiêu đề từng ngày để thu / mở riêng`, `${days.length} days · tap a day header to toggle it`)}">${clAllL(allC)}</button>` : "";
+    clBar[env] = days.length > 1 ? `<button type="button" class="clg-all" data-cdall="${env}" data-on="${allC ? 1 : 0}" title="${allC ? bi("Mở tất cả", "Expand all") : bi("Thu gọn tất cả", "Collapse all")} · ${bi(`${days.length} ngày – bấm tiêu đề từng ngày để thu / mở riêng`, `${days.length} days – tap a day header to toggle it`)}">${clAllL(allC)}</button>` : "";
     // chữ ký nội dung: không đổi (không lệnh mới đóng, không đổi thu gọn / ngôn ngữ / khổ) → trang tự làm mới GIỮ NGUYÊN bảng cũ (không vẽ lại = không nháy, giữ cuộn & độ rộng cột)
     const sig = (() => { let h = 0; const str = `${env}|${dLim}|${PS}|${PG}|${lvWide ? 1 : 0}|${EN ? 1 : 0}|${Object.keys(COL).filter((k) => k.startsWith(env + ":")).sort().join(";")}|` + R.map((h0) => `${h0.id || ""}:${h0.t2}:${h0.pnl}:${h0.ch ? 1 : 0}`).join(","); for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + R.length; })();
     return (lvWide
@@ -1485,7 +1485,7 @@ async function viewScalp() { const H0 = location.hash;
     const tog = (h) => { lockW(h); const k = h.dataset.cd, C2 = lsGet("clCol", {}) || {}, on = !C2[k]; if (on) C2[k] = 1; else delete C2[k]; lsSet("clCol", C2);
       h.classList.toggle("clg-x", on); h.setAttribute("aria-expanded", String(!on)); document.querySelectorAll(`[data-cdd="${CSS.escape(k)}"]`).forEach((x) => x.classList.toggle("clg-c", on)); cdBar(); };
     const cdBar = () => document.querySelectorAll("[data-cdall]").forEach((b) => { const box = b.closest(".panel") || document, H = [...box.querySelectorAll(`.clg-h[data-cd^="${b.dataset.cdall}:"]`)], all = H.length && H.every((h) => h.classList.contains("clg-x"));
-      b.dataset.on = all ? 1 : 0; b.innerHTML = clAllL(all); });
+      b.dataset.on = all ? 1 : 0; b.innerHTML = clAllL(all); b.title = (all ? bi("Mở tất cả", "Expand all") : bi("Thu gọn tất cả", "Collapse all")) + " · " + bi(`${H.length} ngày – bấm tiêu đề từng ngày để thu / mở riêng`, `${H.length} days – tap a day header to toggle it`); });
     document.addEventListener("click", (e) => {
       const a = e.target.closest?.("[data-cdall]");
       if (a) { lockW(a); const env = a.dataset.cdall, box = a.closest(".panel") || document, H = [...box.querySelectorAll(`.clg-h[data-cd^="${env}:"]`)], col = a.dataset.on !== "1", C2 = lsGet("clCol", {}) || {};
