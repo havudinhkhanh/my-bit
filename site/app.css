@@ -8366,7 +8366,7 @@ html[data-pat="dot"]{--pat:var(--pat-dot);--pat-ink:color-mix(in srgb,var(--ink)
 :root[data-theme=light][data-pat]{--pat-ink:color-mix(in srgb,var(--ink) 21%,transparent)}
 :root[data-theme=light][data-pat="dot"]{--pat-ink:color-mix(in srgb,var(--ink) 30%,transparent)}
 /* 🎄 chuông Noel + ❄️ lớp tuyết */
-#snowFx{position:fixed;inset:0;z-index:45;pointer-events:none;width:100vw;height:100vh}
+#snowFx{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;contain:strict}#snowFx>b{position:absolute;inset:0 -20px;animation:snowSw 9s ease-in-out infinite alternate;will-change:transform}#snowFx i{position:absolute;left:0;right:0;top:calc(-1 * var(--t));height:calc(100% + var(--t));background:var(--sd) 0 0/var(--w) var(--t) repeat;animation:snowFall 10s linear infinite;will-change:transform}html[data-theme=light] #snowFx i{background-image:var(--sl)}@keyframes snowFall{to{transform:translate3d(0,var(--t),0)}}@keyframes snowSw{from{transform:translate3d(calc(-1 * var(--sw)),0,0)}to{transform:translate3d(var(--sw),0,0)}}
 .bell.bell-x svg.bell-xs{width:22px;height:22px;margin:-2px}
 @media print{#snowFx{display:none}}
 

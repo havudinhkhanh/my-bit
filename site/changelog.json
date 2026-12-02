@@ -2,6 +2,32 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.02",
+   "t": "Nhẹ máy hơn trên điện thoại",
+   "te": "Lighter on phones",
+   "s": "Tuyết, cây thông và mèo na tốn ít máy hơn hẳn khi để yên trang.",
+   "se": "Snow, tree lights and the cat use far less power while the page sits idle.",
+   "it": [
+    {
+     "c": "imp",
+     "a": "perf",
+     "t": "Tuyết rơi gần như không tốn máy",
+     "te": "Snow costs almost nothing now",
+     "d": "Tuyết chuyển sang 3 lớp trôi do card đồ hoạ tự chạy, máy không phải vẽ lại từng khung. Nhìn vẫn như cũ: lớp xa nhỏ và chậm, lớp gần to và nhanh, có đung đưa theo gió.",
+     "de": "Snow is now 3 layers moved by the graphics chip, with no per-frame redraw. Looks the same: far flakes small and slow, near ones bigger and faster, swaying in the wind.",
+     "hi": 1
+    },
+    {
+     "c": "imp",
+     "a": "mascot",
+     "t": "Mèo na bớt vẽ khi anh để yên điện thoại",
+     "te": "The cat draws less when your phone sits idle",
+     "d": "Không chạm 20 giây thì mèo chỉ vẽ các khung chính của video (24 hình/giây thay vì 60). Chạm hay cuộn là mượt lại ngay. Muốn luôn mượt: Cài đặt → Mèo na → Chuyển động → Luôn mượt.",
+     "de": "After 20 s without touching, the cat shows only the video's key frames (24 fps instead of 60). Touch or scroll and it is smooth again. For always-smooth: Settings → Cat → Motion → Always smooth."
+    }
+   ]
+  },
+  {
    "v": "2026.12.01",
    "t": "Lệnh vừa đóng trong tầm tay",
    "te": "Closed trades at hand",

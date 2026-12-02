@@ -9612,28 +9612,30 @@ function xmasDecor() {
   try { window.MUN?.apply?.(); } catch (e) { /* bỏ qua */ }
 }
 // ❄️ tuyết: 1 lớp vẽ (canvas) phủ cả màn hình, không nhận chuột; dừng khi ẩn tab / người dùng chọn "giảm chuyển động"
-const SNOW = { cv: null, cx: null, raf: 0, F: [], n: 0, t0: 0 };
+// ❄️ tuyết: 3 lớp ô hoạ tiết (xa · giữa · gần) trôi bằng transform – trình duyệt tự chạy trên card đồ hoạ, máy KHÔNG phải vẽ lại từng khung
+//    (trước: canvas toàn màn hình vẽ lại 60 lần/giây ≈ 15% máy điện thoại lúc ngồi yên – Jason 02/12 "cải thiện đi")
+//    mỗi lớp: ô hoạ tiết lặp lại, cao = màn hình + 1 ô, trượt xuống đúng 1 ô rồi lặp → liền mạch; lớp bọc ngoài đung đưa trái/phải như gió
+const SNOW = { cv: null, n: 0, k: "" };
 const snowN = () => { const v = UIP.snow || "auto"; if ((v === "off" && !wxActive()) || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
   const k = wxActive() ? "more" : v === "auto" ? (xmasOn() ? "light" : "") : v; return { light: 26, mid: 55, more: 100 }[k] || 0; };      // giao diện tuyết (theo thời tiết) → tuyết dày
+// ô hoạ tiết rộng bằng cả màn hình (+40 cho đung đưa) → không thấy tuyết xếp hàng lưới; 3 lớp cao khác nhau (lặp dọc 560/740/920 điểm, lệch nhịp nhau)
+const SNOW_L = [{ t: 560, r: [0.8, 1.3], v: 20, sw: 6, sd: 7 }, { t: 740, r: [1.2, 2], v: 34, sw: 10, sd: 9 }, { t: 920, r: [1.9, 2.8], v: 52, sw: 14, sd: 11 }];
+function snowTile(L, w, cnt, fill, seed) {
+  let z = seed; const rnd = () => ((z = (z * 16807) % 2147483647) / 2147483647);
+  let c = ""; for (let i = 0; i < cnt; i++) { const r = L.r[0] + rnd() * (L.r[1] - L.r[0]), x = rnd() * w, y = rnd() * L.t;
+    for (const dx of [0, -w, w]) for (const dy of [0, -L.t, L.t]) { const X = x + dx, Y = y + dy; if (X > -r && X < w + r && Y > -r && Y < L.t + r) c += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r.toFixed(2)}"/>`; } }      // bông sát mép → vẽ thêm phần tràn ở mép đối diện, ô ghép liền không đứt
+  return `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${L.t}"><g fill="${fill}">${c}</g></svg>`)}')`;      // nháy đơn: chuỗi nằm trong style="…"
+}
 function snowApply() {
-  const n = snowN(); SNOW.n = n;
-  if (!n) { cancelAnimationFrame(SNOW.raf); SNOW.raf = 0; SNOW.cv?.remove(); SNOW.cv = null; return; }
-  if (!SNOW.cv) { const c = document.createElement("canvas"); c.id = "snowFx"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); SNOW.cv = c; SNOW.cx = c.getContext("2d");
-    const fit = () => { if (!SNOW.cv) return; SNOW.cv.width = innerWidth; SNOW.cv.height = innerHeight; }; fit(); addEventListener("resize", fit, { passive: true });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(SNOW.raf); SNOW.raf = 0; } else if (SNOW.cv && !SNOW.raf) SNOW.raf = requestAnimationFrame(snowTick); }); }
-  const W = innerWidth, H = innerHeight; while (SNOW.F.length < n) SNOW.F.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2, s: 0.25 + Math.random() * 0.7, p: Math.random() * 6.28, w: 0.4 + Math.random() * 0.8 });
-  SNOW.F.length = n; if (!SNOW.raf) SNOW.raf = requestAnimationFrame(snowTick);
+  const n = snowN(), k = n + ":" + Math.round(innerWidth / 100) + ":" + Math.round(innerHeight / 200); if (SNOW.cv && SNOW.k === k) return;
+  SNOW.cv?.remove(); SNOW.cv = null; SNOW.n = n; SNOW.k = k; if (!n) return;
+  const d = document.createElement("div"); d.id = "snowFx"; d.setAttribute("aria-hidden", "true");
+  const w = Math.round(innerWidth) + 40, H = Math.max(400, innerHeight);
+  d.innerHTML = SNOW_L.map((L, i) => { const cnt = Math.max(2, Math.round((n / 3) * L.t / H)), seed = 7919 * (i + 1) + n;
+    return `<b style="--sw:${L.sw}px;animation-duration:${L.sd}s"><i style="--t:${L.t}px;--w:${w}px;--sd:${snowTile(L, w, cnt, "rgba(255,255,255,.75)", seed)};--sl:${snowTile(L, w, cnt, "rgba(148,163,184,.55)", seed)};animation-duration:${(L.t / L.v).toFixed(2)}s"></i></b>`; }).join("");
+  document.body.appendChild(d); SNOW.cv = d;
 }
-// ⚡ tuyết rơi chậm → vẽ 30 khung/giây là đủ mượt (trước 60 – điện thoại bận gấp đôi); đang cuộn trang thì đứng yên, để dành máy cho cuộn
-addEventListener("scroll", () => { SNOW.scr = performance.now(); }, { passive: true, capture: true });
-function snowTick(t) {
-  const c = SNOW.cv, x = SNOW.cx; if (!c) return;
-  if (t - (SNOW.t0 || 0) < 30 || t - (SNOW.scr || 0) < 250) { SNOW.raf = requestAnimationFrame(snowTick); return; }
-  const dt = Math.min(40, t - (SNOW.t0 || t)) / 16.7; SNOW.t0 = t;
-  const W = c.width, H = c.height, dark = document.documentElement.dataset.theme !== "light"; x.clearRect(0, 0, W, H); x.fillStyle = dark ? "rgba(255,255,255,.75)" : "rgba(148,163,184,.55)";
-  x.beginPath(); for (const f of SNOW.F) { f.y += f.s * dt; f.p += 0.012 * dt; f.x += Math.sin(f.p) * f.w * 0.35 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } if (f.x > W + 4) f.x = -4; else if (f.x < -4) f.x = W + 4; x.moveTo(f.x + f.r, f.y); x.arc(f.x, f.y, f.r, 0, 6.2832); } x.fill();
-  SNOW.raf = requestAnimationFrame(snowTick);
-}
+addEventListener("resize", () => { if (SNOW.cv) snowApply(); }, { passive: true });
 function initAccountUI() {
   if (!multiUser()) return;
   const th = $("#theme");
