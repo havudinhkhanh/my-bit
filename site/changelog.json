@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "imp",
+     "a": "ui",
+     "t": "Nút \"Thu gọn tất cả\" nằm sát mép phải bảng Lệnh đã đóng",
+     "te": "\"Collapse all\" sits at the table's right edge",
+     "d": "Trước nút nằm giữa tiêu đề và số lệnh; giờ số lệnh đứng trước, nút ở ngoài cùng bên phải.",
+     "de": "It used to sit between the title and the trade count; now the count comes first and the button is at the far right."
+    },
+    {
+     "c": "imp",
      "a": "bot",
      "t": "Sự kiện: lọc theo tài khoản riêng, lệnh tay có nguồn riêng, tên coin thống nhất",
      "te": "Events: separate account filter, own source for manual trades, consistent coin names",
