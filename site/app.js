@@ -528,6 +528,9 @@ document.addEventListener("click", (e) => { const b = e.target.closest?.("button
   if (!b.closest(".sc-env, .bseg, .seg, .dseg, .czseg") && (b.matches("[role=tab], [data-sctab]") || b.closest(".sc-tabs, .sc-sub2, .subtabs, .crumb, [role=tablist]"))) { PIN_T = Date.now() + 900; PIN_K = pinSnap(); }      // đổi TAB → khung của tab mới hiện dần nhẹ
   else PIN_T = 0; }, true);      // nút khác (đổi sàn, khoảng ngày, bộ lọc…) → thay số tại chỗ, KHÔNG chớp
 addEventListener("hashchange", () => { PIN_T = Date.now() + 900; PIN_K = null; });
+// hiện dần xong → gỡ lớp "pin": khung hết dính hiệu ứng, Safari trả lại bộ nhớ đồ hoạ của khung (trước: giữ hiệu ứng "both" mãi
+//   → mỗi khung lớn giữ 1 lớp đồ hoạ 5–13 MB trên iPhone, trang dài vài chục khung là Safari đóng trang – Jason 02/12 "crash nhiều hơn")
+document.addEventListener("animationend", (e) => { if (e.animationName === "pinIn") e.target.classList.remove("pin"); }, true);
 new MutationObserver((M) => {
   if (Date.now() > PIN_T || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let i = 0; for (const m of M) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; const L = n.matches?.(".panel, .lane, .sc-oc, .bh-card") ? [n] : [...(n.querySelectorAll?.(":scope .panel, :scope .lane") || [])].filter((x) => !x.parentElement.closest(".panel")).slice(0, 8);
@@ -9612,28 +9615,20 @@ function xmasDecor() {
   try { window.MUN?.apply?.(); } catch (e) { /* bỏ qua */ }
 }
 // ❄️ tuyết: 1 lớp vẽ (canvas) phủ cả màn hình, không nhận chuột; dừng khi ẩn tab / người dùng chọn "giảm chuyển động"
-// ❄️ tuyết: 3 lớp ô hoạ tiết (xa · giữa · gần) trôi bằng transform – trình duyệt tự chạy trên card đồ hoạ, máy KHÔNG phải vẽ lại từng khung
-//    (trước: canvas toàn màn hình vẽ lại 60 lần/giây ≈ 15% máy điện thoại lúc ngồi yên – Jason 02/12 "cải thiện đi")
-//    mỗi lớp: ô hoạ tiết lặp lại, cao = màn hình + 1 ô, trượt xuống đúng 1 ô rồi lặp → liền mạch; lớp bọc ngoài đung đưa trái/phải như gió
+// ❄️ tuyết: mỗi bông 1 chấm nhỏ trôi bằng transform – card đồ hoạ tự chạy, máy KHÔNG vẽ lại từng khung, mỗi bông chỉ tốn vài KB bộ nhớ đồ hoạ
+//    (trước 01/12: canvas toàn màn hình vẽ lại 60 lần/giây ≈ 15% máy điện thoại · bản 02/12 sáng: 3 lớp hoạ tiết to bằng màn hình ≈ 60 MB bộ nhớ đồ hoạ
+//     trên iPhone màn 3x → Safari dễ đóng trang – Jason 02/12 "crash nhiều hơn") → giờ tổng chỉ vài trăm KB
 const SNOW = { cv: null, n: 0, k: "" };
 const snowN = () => { const v = UIP.snow || "auto"; if ((v === "off" && !wxActive()) || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
   const k = wxActive() ? "more" : v === "auto" ? (xmasOn() ? "light" : "") : v; return { light: 26, mid: 55, more: 100 }[k] || 0; };      // giao diện tuyết (theo thời tiết) → tuyết dày
-// ô hoạ tiết rộng bằng cả màn hình (+40 cho đung đưa) → không thấy tuyết xếp hàng lưới; 3 lớp cao khác nhau (lặp dọc 560/740/920 điểm, lệch nhịp nhau)
-const SNOW_L = [{ t: 560, r: [0.8, 1.3], v: 20, sw: 6, sd: 7 }, { t: 740, r: [1.2, 2], v: 34, sw: 10, sd: 9 }, { t: 920, r: [1.9, 2.8], v: 52, sw: 14, sd: 11 }];
-function snowTile(L, w, cnt, fill, seed) {
-  let z = seed; const rnd = () => ((z = (z * 16807) % 2147483647) / 2147483647);
-  let c = ""; for (let i = 0; i < cnt; i++) { const r = L.r[0] + rnd() * (L.r[1] - L.r[0]), x = rnd() * w, y = rnd() * L.t;
-    for (const dx of [0, -w, w]) for (const dy of [0, -L.t, L.t]) { const X = x + dx, Y = y + dy; if (X > -r && X < w + r && Y > -r && Y < L.t + r) c += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r.toFixed(2)}"/>`; } }      // bông sát mép → vẽ thêm phần tràn ở mép đối diện, ô ghép liền không đứt
-  return `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${L.t}"><g fill="${fill}">${c}</g></svg>`)}')`;      // nháy đơn: chuỗi nằm trong style="…"
-}
 function snowApply() {
-  const n = snowN(), k = n + ":" + Math.round(innerWidth / 100) + ":" + Math.round(innerHeight / 200); if (SNOW.cv && SNOW.k === k) return;
+  const n = snowN(), k = n + ":" + Math.round(innerHeight / 200); if (SNOW.cv && SNOW.k === k) return;
   SNOW.cv?.remove(); SNOW.cv = null; SNOW.n = n; SNOW.k = k; if (!n) return;
   const d = document.createElement("div"); d.id = "snowFx"; d.setAttribute("aria-hidden", "true");
-  const w = Math.round(innerWidth) + 40, H = Math.max(400, innerHeight);
-  d.innerHTML = SNOW_L.map((L, i) => { const cnt = Math.max(2, Math.round((n / 3) * L.t / H)), seed = 7919 * (i + 1) + n;
-    return `<b style="--sw:${L.sw}px;animation-duration:${L.sd}s"><i style="--t:${L.t}px;--w:${w}px;--sd:${snowTile(L, w, cnt, "rgba(255,255,255,.75)", seed)};--sl:${snowTile(L, w, cnt, "rgba(148,163,184,.55)", seed)};animation-duration:${(L.t / L.v).toFixed(2)}s"></i></b>`; }).join("");
-  document.body.appendChild(d); SNOW.cv = d;
+  const H = Math.max(400, innerHeight); let h = "";
+  for (let i = 0; i < n; i++) { const r = 0.8 + Math.random() * 2, v = 15 + Math.random() * 42 + r * 4, dur = (H + 16) / v, sw = 3 + Math.random() * 4;      // bông to rơi nhanh hơn (gần mắt hơn) · rơi thẳng (translate) + đung đưa trái/phải (transform) là 2 chuyển động riêng
+    h += `<i style="left:${(Math.random() * 100).toFixed(2)}%;width:${(2 * r).toFixed(1)}px;height:${(2 * r).toFixed(1)}px;--dx:${(8 + Math.random() * 22).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s,${sw.toFixed(1)}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s,-${(Math.random() * sw).toFixed(1)}s"></i>`; }
+  d.innerHTML = h; document.body.appendChild(d); SNOW.cv = d;
 }
 addEventListener("resize", () => { if (SNOW.cv) snowApply(); }, { passive: true });
 function initAccountUI() {
@@ -10614,7 +10609,8 @@ const CHG_C = { new: ["✨", "Tính năng mới", "New"], imp: ["⚡", "Cải ti
 const CHG_A = { bot: ["Bot", "Bots"], live: ["Binance thật", "Live Binance"], chart: ["Biểu đồ", "Charts"], ui: ["Giao diện", "Interface"], notif: ["Thông báo", "Notifications"], port: ["Danh mục & thuế", "Portfolio & tax"], acct: ["Tài khoản", "Account"], perf: ["Tốc độ", "Speed"], mascot: ["Mèo na", "Na"], res: ["Nghiên cứu", "Research"] };
 const CHG_PRO = new Set(["bot", "futures", "backtest", "plan_pro", "coin_full", "notify_push", "notify_email", "acct_history", "nlq", "brief", "themes", "wrapped", "sharecard", "pf_pro"]);      // tính năng chỉ có ở gói Pro (functions/_lib/plans.json)
 let CHG_P = null;
-const chgLoad = () => (CHG_P ||= fetch("changelog.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.rel || []).catch(() => { CHG_P = null; return []; }));
+// no-cache (không phải no-store): hỏi lại máy chủ, chưa đổi thì máy chủ trả "y như cũ" vài byte thay vì tải lại ~100 KB mỗi lần mở web
+const chgLoad = () => (CHG_P ||= fetch("changelog.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.rel || []).catch(() => { CHG_P = null; return []; }));
 const chgVis = (x) => x.aud !== "admin" || isAdmin();
 const chgCmp = (a, b) => (a === b ? 0 : String(a).localeCompare(String(b), "en", { numeric: true }));
 function chgSeen(R) { let v = lsGet("chg_seen", ""); if (!v && R.length) { v = R[1]?.v || "0"; lsSet("chg_seen", v); } return v; }      // lần đầu: coi như đã xem tới bản trước → chỉ bản mới nhất hiện "Mới"
@@ -10795,7 +10791,7 @@ function ksHud(on) {
 // 🔄 BẢN APP MỚI: app mở sẵn trên điện thoại / máy tính (PWA) không tự tải lại khi có bản mới → vẫn chạy mã cũ.
 //    Mỗi lần quay lại app (và 10 phút/lần) đọc trang gốc, so mã phiên bản của app.js: khác → app vừa rời > 2 phút thì tự tải lại ngay,
 //    còn đang dùng thì hiện thông báo "Có bản mới – chạm để tải lại" (không tự tải lại giữa chừng khi anh đang thao tác).
-setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => chgBadge().catch(() => {})); }, 3500);      // ✨ chấm "Có gì mới" – đọc nhật ký sau khi trang đã mở xong
+setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => chgBadge().catch(() => {})); }, matchMedia("(max-width:979px)").matches ? 12000 : 3500);      // ✨ chấm "Có gì mới" – đọc nhật ký sau khi trang đã mở xong
 (function appUpdate() {
   const cur = () => (document.querySelector('script[src*="app.js"]')?.getAttribute("src") || "").match(/[?&]v=([\w]+)/)?.[1] || "";
   let last = 0, hidAt = 0, told = false;

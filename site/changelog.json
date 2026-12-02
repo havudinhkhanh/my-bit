@@ -5,16 +5,25 @@
    "v": "2026.12.02",
    "t": "Nhẹ máy hơn trên điện thoại",
    "te": "Lighter on phones",
-   "s": "Tuyết, cây thông và mèo na tốn ít máy hơn hẳn khi để yên trang.",
-   "se": "Snow, tree lights and the cat use far less power while the page sits idle.",
+   "s": "Trang bớt bị Safari đóng trên iPhone, tải nhẹ hơn lúc mở; tuyết, cây thông và mèo na tốn ít máy hơn.",
+   "se": "Fewer Safari crashes on iPhone, a lighter start-up; snow, tree lights and the cat use far less power.",
    "it": [
+    {
+     "c": "fix",
+     "a": "perf",
+     "t": "Bớt bị Safari đóng trang trên iPhone",
+     "te": "Fewer Safari page crashes on iPhone",
+     "d": "Các khung vừa hiện dần xong giờ trả lại bộ nhớ đồ hoạ (trước mỗi khung giữ 5–13 MB, trang dài là Safari đóng trang). Mèo na tải hình rải dần thay vì dồn 14 MB trong 25 giây đầu. Nhật ký \"Có gì mới\" chỉ tải lại khi có bản mới.",
+     "de": "Panels release graphics memory once their fade-in ends (each used to hold 5–13 MB; long pages made Safari close the tab). The cat now loads its frames gradually instead of 14 MB in the first 25 s. The changelog is only re-downloaded when it changes.",
+     "hi": 1
+    },
     {
      "c": "imp",
      "a": "perf",
      "t": "Tuyết rơi gần như không tốn máy",
      "te": "Snow costs almost nothing now",
-     "d": "Tuyết chuyển sang 3 lớp trôi do card đồ hoạ tự chạy, máy không phải vẽ lại từng khung. Nhìn vẫn như cũ: lớp xa nhỏ và chậm, lớp gần to và nhanh, có đung đưa theo gió.",
-     "de": "Snow is now 3 layers moved by the graphics chip, with no per-frame redraw. Looks the same: far flakes small and slow, near ones bigger and faster, swaying in the wind.",
+     "d": "Mỗi bông tuyết tự trôi nhờ card đồ hoạ, máy không phải vẽ lại từng khung và chỉ tốn vài trăm KB bộ nhớ. Nhìn vẫn như cũ: bông nhỏ rơi chậm, bông to rơi nhanh, đung đưa theo gió.",
+     "de": "Each flake is moved by the graphics chip: no per-frame redraw, only a few hundred KB of memory. Looks the same: small flakes fall slowly, big ones faster, swaying in the wind.",
      "hi": 1
     },
     {

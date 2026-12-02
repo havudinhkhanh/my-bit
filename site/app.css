@@ -2585,7 +2585,7 @@ body.cmdk-on{overflow:hidden}
   background:rgba(242,242,247,.78);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
   box-shadow:0 10px 40px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.12);color:#000;
   font:400 1.0625rem/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;letter-spacing:-.2px;
-  animation:iosIn .28s cubic-bezier(.2,.9,.25,1.15) both}
+  animation:iosIn .28s cubic-bezier(.2,.9,.25,1.15) backwards}
 @keyframes iosIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
 @keyframes iosOut{to{opacity:0;transform:scale(.8)}}
 .ios-menu-h{padding:10px 16px 8px;font-size:.84375rem;color:rgba(60,60,67,.6)}
@@ -2846,7 +2846,7 @@ html.lp-on,html.lp-on *{-webkit-user-select:none!important;user-select:none!impo
 .nt-i.pk-press{transform:scale(.97);transition:transform .2s}
 .ntpk{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px))}
 .ntpk-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);animation:ntFade .2s ease}
-.ntpk-in{position:relative;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;animation:pkIn .32s cubic-bezier(.2,.9,.25,1.1) both}
+.ntpk-in{position:relative;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;animation:pkIn .32s cubic-bezier(.2,.9,.25,1.1) backwards}
 .ntpk.out .ntpk-in{animation:pkOut .18s ease-in both}.ntpk.out .ntpk-bg{opacity:0;transition:opacity .18s}
 @keyframes pkIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}@keyframes pkOut{to{opacity:0;transform:scale(.94)}}
 .ntpk-card{min-height:0;flex:0 1 auto;overflow:auto;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.4);-webkit-user-select:text;user-select:text}
@@ -2923,7 +2923,7 @@ td .sc-mxr{margin:0}
 .ios-sheet-wt{position:absolute;left:0;bottom:0;height:2px;width:100%;background:currentColor;transform-origin:left;animation:iosWt linear both}
 .ios-sheet.out .ios-sheet-w{animation:iosDn .2s ease-in both}.ios-sheet.out .ios-sheet-bg{animation:iosFd .2s ease-in reverse both}
 @keyframes iosFd{from{opacity:0}}@keyframes iosUp{from{transform:translateY(110%)}}@keyframes iosDn{to{transform:translateY(110%)}}@keyframes iosWt{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (min-width:761px){.ios-sheet{align-items:center}.ios-sheet-w{padding-bottom:0;animation:iosIn .25s cubic-bezier(.2,.9,.25,1.1) both}.ios-sheet.out .ios-sheet-w{animation:iosOut .18s ease-in both}}
+@media (min-width:761px){.ios-sheet{align-items:center}.ios-sheet-w{padding-bottom:0;animation:iosIn .25s cubic-bezier(.2,.9,.25,1.1) backwards}.ios-sheet.out .ios-sheet-w{animation:iosOut .18s ease-in both}}
 :root[data-theme="dark"] .ios-sheet-x{background:rgba(44,44,46,.96)}:root[data-theme="dark"] .ios-sheet-b{color:rgba(235,235,245,.85)}
 :root[data-theme="dark"] .ios-sheet-ok{border-color:rgba(84,84,88,.6)}:root[data-theme="dark"] .ios-sheet-ok,:root[data-theme="dark"] .ios-sheet-x{color:#0a84ff}:root[data-theme="dark"] .ios-sheet-ok.red{color:#ff453a}
 :root[data-theme="dark"] .ios-sheet-ok:not(:disabled):active,:root[data-theme="dark"] .ios-sheet-x:active{background:rgba(255,255,255,.1)}
@@ -2946,7 +2946,7 @@ td .sc-mxr{margin:0}
 .nt-ur i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
 .nt-i:hover .nt-ur,.nt-ur:focus-visible{opacity:1}.nt-ur:hover{color:var(--brand);border-color:var(--brand)}.nt-ur:hover i{background:currentColor}
 @media (hover:none){.nt-ur{display:none}}
-.nt-ctx{z-index:1400}.nt-ctx .ios-menu-in{position:fixed;font-size:.84375rem;border-radius:10px;animation:ntCtxIn .14s ease-out both}
+.nt-ctx{z-index:1400}.nt-ctx .ios-menu-in{position:fixed;font-size:.84375rem;border-radius:10px;animation:ntCtxIn .14s ease-out backwards}
 .nt-ctx .ios-menu-in>button{min-height:34px;padding:6px 12px 6px 6px;grid-template-columns:8px minmax(0,1fr) auto;font-size:.84375rem}
 .nt-ctx.out .ios-menu-in{animation:ntCtxOut .12s ease-in both}
 @keyframes ntCtxIn{from{opacity:0;transform:scale(.96)}}@keyframes ntCtxOut{to{opacity:0}}
@@ -4010,7 +4010,7 @@ body.pn-sheet .pn-in{position:relative}
   .ios-menu-in{border-radius:12px;padding:5px;font:500 .84375rem/1.3 var(--font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);letter-spacing:0;
     background:color-mix(in srgb,var(--surface) 94%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 10%,var(--bd));
     box-shadow:0 18px 44px -12px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
-    animation:mnIn .14s cubic-bezier(.2,.9,.3,1) both}
+    animation:mnIn .14s cubic-bezier(.2,.9,.3,1) backwards}
   .ios-menu.out .ios-menu-in{animation:mnOut .1s ease-in both}
   :root[data-theme="dark"] .ios-menu-in{background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink);box-shadow:0 18px 44px -12px rgba(0,0,0,.7),0 4px 12px rgba(0,0,0,.35)}
   .ios-menu-in>button,.ios-menu-in>a{min-height:32px;padding:6px 10px 6px 6px;border-radius:8px;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;font-size:.84375rem}
@@ -4024,7 +4024,7 @@ body.pn-sheet .pn-in{position:relative}
   .cus-menu .ios-ic svg{width:15px;height:15px}
   .nt-ctx .ios-menu-in>button{min-height:30px;padding:5px 10px 5px 6px}
   /* menu ⋯ của Bot Phản Xạ: mục dạng danh sách, không phải nút viền */
-  .sc-menu{gap:1px;padding:5px;min-width:230px;border-radius:12px;border-color:color-mix(in srgb,var(--ink) 10%,var(--bd));box-shadow:0 18px 44px -12px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.18);animation:mnIn .14s cubic-bezier(.2,.9,.3,1) both}
+  .sc-menu{gap:1px;padding:5px;min-width:230px;border-radius:12px;border-color:color-mix(in srgb,var(--ink) 10%,var(--bd));box-shadow:0 18px 44px -12px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.18);animation:mnIn .14s cubic-bezier(.2,.9,.3,1) backwards}
   .sc-menu .btn{border:0;background:transparent;border-radius:8px;min-height:32px;padding:6px 10px;font-size:.84375rem;font-weight:500;box-shadow:none}
   .sc-menu .btn:hover{background:var(--sunk)}
   .pop{border-radius:12px;padding:5px;border-color:color-mix(in srgb,var(--ink) 10%,var(--bd));box-shadow:0 18px 44px -12px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.18)}
@@ -4444,7 +4444,7 @@ td.hk-td{text-align:left!important;padding-left:0!important;padding-right:0!impo
 .ios-sheet.mbd{font:400 13.5px/1.45 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:0;align-items:center;padding:16px}
 .mbd .ios-sheet-bg{background:rgba(8,12,18,.52)}
 .mbd .mbd-w{width:min(460px,100%);max-height:min(88vh,760px);padding:0;gap:0;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);
-  box-shadow:0 30px 80px -20px rgba(0,0,0,.55),0 10px 24px -10px rgba(0,0,0,.3);overflow:hidden;animation:mbdIn .22s var(--ease-out,cubic-bezier(.22,.8,.24,1)) both}
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.55),0 10px 24px -10px rgba(0,0,0,.3);overflow:hidden;animation:mbdIn .22s var(--ease-out,cubic-bezier(.22,.8,.24,1)) backwards}
 :root[data-theme="dark"] .mbd .mbd-w{background:color-mix(in srgb,var(--ink) 5%,var(--surface))}
 .mbd.out .mbd-w{animation:mbdOut .16s ease-in both}
 @keyframes mbdIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
@@ -4473,7 +4473,7 @@ td.hk-td{text-align:left!important;padding-left:0!important;padding-right:0!impo
 .mbd .ios-sheet-wt{position:absolute;inset:0;width:auto;height:auto;background:rgba(255,255,255,.22);transform-origin:left;animation:iosWt linear both}
 @media (max-width:760px){
   .ios-sheet.mbd{align-items:flex-end;padding:0}
-  .mbd .mbd-w{width:100%;max-height:90vh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:mbdUp .32s var(--ease-spring,cubic-bezier(.32,.72,0,1)) both;transition:transform .25s var(--ease-spring,cubic-bezier(.32,.72,0,1))}
+  .mbd .mbd-w{width:100%;max-height:90vh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:mbdUp .32s var(--ease-spring,cubic-bezier(.32,.72,0,1)) backwards;transition:transform .25s var(--ease-spring,cubic-bezier(.32,.72,0,1))}
   .mbd.out .mbd-w{animation:mbdDown .2s ease-in both}
   @keyframes mbdUp{from{transform:translateY(100%)}to{transform:none}}
   @keyframes mbdDown{to{transform:translateY(100%)}}
@@ -4656,7 +4656,7 @@ td.hk-td{text-align:left!important;padding-left:0!important;padding-right:0!impo
 .sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(100deg,transparent 20%,var(--sk-hi) 50%,transparent 80%);animation:skSh 1.5s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes skSh{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
 .sk-t{border-radius:9px}.sk-m{margin:8px 0 6px}.sk-gap{margin-top:12px;border-radius:12px}
-.skw{display:flex;flex-direction:column;gap:var(--gap,14px);animation:skIn .25s ease-out both}
+.skw{display:flex;flex-direction:column;gap:var(--gap,14px);animation:skIn .25s ease-out backwards}
 @keyframes skIn{from{opacity:0}to{opacity:1}}
 .skh{display:flex;flex-direction:column;gap:9px;margin:2px 0 2px}
 .skp{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px;background:var(--surface)}
@@ -4753,7 +4753,7 @@ td.hk-td{text-align:left!important;padding-left:0!important;padding-right:0!impo
    mục đang chọn = khối đặc --sel (không dấu ✓), biểu tượng trái trong ô nhỏ, mô tả 1 dòng mờ, nhóm = chữ nhỏ; giống nhau trên máy tính & điện thoại */
 .ios-menu .ios-menu-in{padding:6px!important;border-radius:14px!important;background:var(--surface)!important;color:var(--ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:0 22px 48px -16px rgba(0,0,0,.35),0 6px 16px -6px rgba(0,0,0,.18),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important;font-weight:500;font-size:.84375rem;line-height:1.3;font-family:inherit;
-  animation:mbMenuIn .18s var(--ease-out,cubic-bezier(.2,.8,.2,1)) both!important}
+  animation:mbMenuIn .18s var(--ease-out,cubic-bezier(.2,.8,.2,1)) backwards!important}
 :root[data-theme="dark"] .ios-menu .ios-menu-in{background:color-mix(in srgb,var(--ink) 4%,var(--surface))!important;box-shadow:0 24px 52px -14px rgba(0,0,0,.75),0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)!important}
 @keyframes mbMenuIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 .ios-menu.out .ios-menu-in{animation:mbMenuOut .12s ease-in both!important}@keyframes mbMenuOut{to{opacity:0;transform:translateY(-3px) scale(.985)}}
@@ -5356,7 +5356,7 @@ background:linear-gradient(180deg,color-mix(in srgb,#E8B931 30%,var(--surface)),
 .btn,.gib:not(.gbar .gib),.iconbtn,.cv-fsb,.oc-ch,.occ-tg button,.cbar .chk,.cv-chart .cops .chk{border-radius:6px!important}
 .tfseg.gseg,.occ-tf{border-radius:8px!important}
 /* khung hiện ra mượt khi đổi trang / đổi thẻ */
-.pin{animation:pinIn .22s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--pin-d,0ms)}
+.pin{animation:pinIn .22s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--pin-d,0ms)}
 @keyframes pinIn{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* 🫧 kính cho các ô số / thẻ nhỏ trong khung (KPI, thống kê, thẻ tổng quan…) */
 :root{--g-tile:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.18) 55%,rgba(255,255,255,.05));--g-tile-sh:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 .5px color-mix(in srgb,var(--ink) 8%,transparent),0 6px 18px -14px rgba(0,0,0,.35)}
@@ -7308,7 +7308,7 @@ body.wr-on{overflow:hidden}
 @keyframes wrIn{from{opacity:0}}@keyframes wrOut{to{opacity:0}}
 .wr-in{position:relative;width:min(420px,100vw);height:min(760px,100dvh);border-radius:26px;overflow:hidden;color:#EEE8DB;
   background:radial-gradient(90% 55% at 90% 0%,var(--wk,rgba(61,213,152,.30)),transparent 60%),radial-gradient(80% 50% at 0% 100%,color-mix(in srgb,var(--brass) 30%,transparent),transparent 60%),linear-gradient(160deg,#121B29,#080C13);
-  box-shadow:0 30px 80px rgba(0,0,0,.5);animation:wrPop .42s cubic-bezier(.2,.9,.25,1.1) both}
+  box-shadow:0 30px 80px rgba(0,0,0,.5);animation:wrPop .42s cubic-bezier(.2,.9,.25,1.1) backwards}
 .wr.dn .wr-in{--wk:rgba(242,100,106,.28)}
 @keyframes wrPop{from{transform:scale(.92) translateY(14px);opacity:0}}
 @media (max-width:520px){.wr-in{width:100vw;height:100dvh;border-radius:0}}
@@ -8366,7 +8366,7 @@ html[data-pat="dot"]{--pat:var(--pat-dot);--pat-ink:color-mix(in srgb,var(--ink)
 :root[data-theme=light][data-pat]{--pat-ink:color-mix(in srgb,var(--ink) 21%,transparent)}
 :root[data-theme=light][data-pat="dot"]{--pat-ink:color-mix(in srgb,var(--ink) 30%,transparent)}
 /* 🎄 chuông Noel + ❄️ lớp tuyết */
-#snowFx{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;contain:strict}#snowFx>b{position:absolute;inset:0 -20px;animation:snowSw 9s ease-in-out infinite alternate;will-change:transform}#snowFx i{position:absolute;left:0;right:0;top:calc(-1 * var(--t));height:calc(100% + var(--t));background:var(--sd) 0 0/var(--w) var(--t) repeat;animation:snowFall 10s linear infinite;will-change:transform}html[data-theme=light] #snowFx i{background-image:var(--sl)}@keyframes snowFall{to{transform:translate3d(0,var(--t),0)}}@keyframes snowSw{from{transform:translate3d(calc(-1 * var(--sw)),0,0)}to{transform:translate3d(var(--sw),0,0)}}
+#snowFx{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;contain:strict}#snowFx i{position:absolute;top:0;border-radius:50%;background:rgba(255,255,255,.75);animation:snowY 10s linear infinite,snowX 5s ease-in-out infinite alternate;will-change:transform,translate}html[data-theme=light] #snowFx i{background:rgba(148,163,184,.55)}@keyframes snowY{from{translate:0 -8px}to{translate:0 calc(100vh + 8px)}}@keyframes snowX{from{transform:translateX(calc(-1 * var(--dx)))}to{transform:translateX(var(--dx))}}
 .bell.bell-x svg.bell-xs{width:22px;height:22px;margin:-2px}
 @media print{#snowFx{display:none}}
 
