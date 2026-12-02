@@ -106,6 +106,15 @@ function lazyJs(name) {
     document.head.appendChild(el);
   }));
 }
+// 🧹 dọn bộ theo dõi (ResizeObserver / IntersectionObserver) của phần trang đã bị gỡ: bộ theo dõi còn chạy là giữ cả khung cũ + dữ liệu trong bộ nhớ
+//    (đo 02/12: mỗi vòng qua 16 trang giữ lại ~360 thành phần cũ + 6 bộ theo dõi → mở web lâu là nặng dần). Đăng ký: obsGC(bộ theo dõi, phần tử…)
+//    Quét khi đổi trang + 20 giây/lần (cùng lượt dọn sổ biểu đồ nhỏ CB); phần tử phải rời trang ở 2 lượt quét liền nhau mới gỡ (phần tử dựng sẵn ngoài trang rồi mới gắn vào không bị gỡ nhầm)
+const OBS_GC = new Map();
+function obsGC(o, ...els) { if (o && els.length) OBS_GC.set(o, { els, miss: 0 }); return o; }
+function obsSweep() { for (const [o, r] of OBS_GC) { if (r.els.some((e) => e?.isConnected)) { r.miss = 0; continue; } if (++r.miss >= 2) { try { o.disconnect(); } catch (e) { /* bỏ qua */ } OBS_GC.delete(o); } }
+  // sổ biểu đồ nhỏ (CB): trước chỉ dọn khi > 500 mục → giữ cả bảng / biểu đồ của các trang đã rời (đo 02/12: ~1.100 thành phần cũ sau 2 vòng). Giờ dọn mục có khung đã rời trang 2 lượt quét liền
+  if (typeof CB !== "undefined") for (const [k, r] of CB) { if (r.el) { if (r.el.isConnected) r.gone = 0; else if (++r.gone >= 2) CB.delete(k); } else if (k < CBN - 100) CB.delete(k); } }
+addEventListener("hashchange", () => setTimeout(obsSweep, 4000)); setInterval(() => { if (!document.hidden) obsSweep(); }, 20000);
 const JSV = { "app-bot.js": "__JSV_APPBOT__", "chartdraw.js": "__JSV_DRAW__", "app-tax.js": "__JSV_APPTAX__", "mascot.js": "__JSV_MASCOT__", "app-wrap.js": "__JSV_WRAP__", "app-plan.js": "__JSV_APPPLAN__" };
 // 🔮 kiểm chứng gộp kịch bản giá tương lai trên mọi coin (cùng hàm vẽ trên biểu đồ, chạy 27/11/2026): trúng = chạm mục tiêu trước mức sai, pl = giả dược cắt ngang (coin khác ngẫu nhiên, CÙNG thời điểm, khoảng cách quy theo ATR%), cone = % giá thật nằm trong dải 80% / 50%
 const SCN_ALL = {"d":{"ell":{"coins":455,"n":60030,"hit":20.8,"pl":19.6,"edge":1.2},"fib":{"coins":457,"n":61291,"hit":39.3,"pl":38.7,"edge":0.6},"smc":{"coins":457,"n":68044,"hit":53,"pl":52.4,"edge":0.7},"trend":{"coins":444,"n":27080,"hit":42.4,"pl":43.2,"edge":-0.8},"cone":{"coins":451,"n":15104,"in80":82,"in50":52.6}},"h4":{"ell":{"coins":212,"n":27010,"hit":23.3,"pl":23,"edge":0.3},"fib":{"coins":212,"n":26315,"hit":37.5,"pl":37.7,"edge":-0.1},"smc":{"coins":212,"n":30225,"hit":54,"pl":52.7,"edge":1.2},"trend":{"coins":212,"n":10228,"hit":67.1,"pl":61.7,"edge":5.4},"cone":{"coins":212,"n":2941,"in80":81.6,"in50":49.1}},"h1":{"ell":{"coins":213,"n":31481,"hit":29.1,"pl":28.7,"edge":0.4},"fib":{"coins":213,"n":31406,"hit":35.9,"pl":35.7,"edge":0.3},"smc":{"coins":213,"n":35962,"hit":55.9,"pl":53.6,"edge":2.3},"trend":{"coins":213,"n":8520,"hit":48.5,"pl":47.8,"edge":0.7},"cone":{"coins":213,"n":1917,"in80":73.6,"in50":48.8}}};
@@ -455,7 +464,7 @@ function cbMount(root) {
     r.redraw = () => { r.W = 0; draw(); };
     todo.push([measure, paint]);
     let rq = 0;
-    try { new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; draw(); }); }).observe(c); } catch (e) { /* trình duyệt cũ */ }
+    try { c.__ro?.disconnect(); c.__ro = obsGC(new ResizeObserver(() => { if (!c.isConnected) { c.__ro?.disconnect(); return; } if (!rq) rq = requestAnimationFrame(() => { rq = 0; draw(); }); }), c); c.__ro.observe(c); } catch (e) { /* trình duyệt cũ */ }      // vẽ lại cùng khung → bỏ bộ theo dõi cũ; khung bị gỡ → tự dọn
     c.onmousemove = (e) => {
       if (!r.cx.hover) return;
       const b = c.getBoundingClientRect(), h = r.cx.hover(e.clientX - b.left, e.clientY - b.top), v = c.querySelector(".cbv"), t = c.querySelector(".cbtip");
@@ -5426,11 +5435,12 @@ async function viewIdeas() {
     $("#oMap").onclick = (e) => { const g = e.target.closest?.(".ob"); if (g) goTo(+g.dataset.oi); };
     $$("#oTop [data-go]").forEach((a) => a.onclick = (e) => { e.preventDefault(); goTo(+a.dataset.go); });
     // biểu đồ nhỏ: tải khi hiện ra
-    const io = new IntersectionObserver((es) => es.forEach((en) => {
+    viewIdeas.io?.disconnect();      // vẽ lại (đổi bộ lọc / tự làm mới) → tắt bộ theo dõi của lần vẽ trước (trước: mỗi lần vẽ thêm 1 bộ, giữ cả danh sách cũ)
+    const io = viewIdeas.io = obsGC(new IntersectionObserver((es) => es.forEach((en) => {
       if (!en.isIntersecting) return; io.unobserve(en.target);
       const host = en.target.closest("[data-oi]"), x = xs[+host.dataset.oi], r = BYK[x.k]; if (!r) return;
       oppKl(r, x.tf).then((o) => { if (!en.target.isConnected) return; const mini = host.tagName === "TR"; en.target.innerHTML = oppChart(o, x, r.p, mini ? 110 : 320, mini ? 34 : 104, mini) ; oppPm(host, BYK[x.k]?.p); });
-    }), { rootMargin: "300px" });
+    }), { rootMargin: "300px" }), document.getElementById("lanes"));
     $$("#lanes [data-ch]").forEach((e) => io.observe(e));
     $$("[data-pl]").forEach((a) => a.onclick = () => { const [tf, sd] = a.dataset.pl.split("|"); lsSet("pltf", tf); lsSet("plside", sd); });
     // giá trực tiếp
@@ -5902,7 +5912,7 @@ function smcOverlay(el, ch, cs) {
   const later = () => { if (!q) { q = true; requestAnimationFrame(draw); } };
   ch.timeScale().subscribeVisibleLogicalRangeChange(later);
   ch.subscribeCrosshairMove(later);
-  try { new ResizeObserver(later).observe(el); } catch (e) { /* trình duyệt cũ */ }
+  try { el.__smcRo?.disconnect(); el.__smcRo = obsGC(new ResizeObserver(later), el); el.__smcRo.observe(el); } catch (e) { /* trình duyệt cũ */ }      // vẽ lại lớp phủ trên cùng biểu đồ → bỏ bộ cũ
   return { set(o2, S2, M2) { o = o2; S = S2; MZ = M2 || null; later(); } };
 }
 // ---- khung phụ đồng bộ với biểu đồ chính: RSI, MACD, dòng tiền chủ động (CVD)

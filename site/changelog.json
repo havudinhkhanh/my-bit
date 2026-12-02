@@ -11,6 +11,14 @@
     {
      "c": "fix",
      "a": "perf",
+     "t": "Mở web lâu không còn nặng dần",
+     "te": "No more slow-down after long sessions",
+     "d": "Biểu đồ nhỏ, bảng và bộ theo dõi kích thước của các trang đã rời giờ được dọn sau khoảng 20–40 giây. Trước đây chúng nằm lại trong bộ nhớ: đo 2 vòng qua 8 trang còn giữ khoảng 1.150 thành phần cũ, giờ gần như không còn.",
+     "de": "Small charts, tables and size watchers from pages you've left are now cleaned up after about 20–40 seconds. They used to stay in memory: 2 rounds over 8 pages kept ~1,150 old elements, now almost none."
+    },
+    {
+     "c": "fix",
+     "a": "perf",
      "t": "Bớt bị Safari đóng trang trên iPhone",
      "te": "Fewer Safari page crashes on iPhone",
      "d": "Các khung vừa hiện dần xong giờ trả lại bộ nhớ đồ hoạ (trước mỗi khung giữ 5–13 MB, trang dài là Safari đóng trang). Mèo na tải hình rải dần thay vì dồn 14 MB trong 25 giây đầu. Nhật ký \"Có gì mới\" chỉ tải lại khi có bản mới.",
