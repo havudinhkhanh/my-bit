@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "fix",
+     "a": "live",
+     "aud": "admin",
+     "t": "Dòng \"Anh đóng lệnh tay\" ghi đúng giá khớp và tính cả funding",
+     "te": "\"You closed a manual trade\" now shows the real fill and includes funding",
+     "d": "Trước đây dòng này lấy giá đánh dấu thay vì giá sàn khớp thật, và bỏ qua funding: lệnh EVAA ghi ước −0,05 trong khi sổ lệnh +0,01 (nhờ funding +0,06). Giờ dòng này ghi giá khớp thật cùng phần giá và funding. Khi Binance ghi sổ xong, có thêm dòng \"🧾 Chốt sổ\" khớp đúng số ở sổ lệnh (giá · funding · phí). Lệnh vào thị trường của bot và lệnh chép cũng dùng giá khớp thật.",
+     "de": "This line used the mark price instead of the actual fill and ignored funding: EVAA showed −0.05 while the trade log said +0.01 (funding +0.06). It now shows the real fill plus price and funding parts. Once Binance books the trade, a \"🧾 Booked\" line repeats the trade-log figure (price · funding · fees). Bot and copied market orders use the real fill too."
+    },
+    {
+     "c": "fix",
      "a": "perf",
      "t": "Mở web lâu không còn nặng dần",
      "te": "No more slow-down after long sessions",

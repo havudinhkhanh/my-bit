@@ -25,6 +25,9 @@ const fl = (x, step) => Math.floor(x / step + 1e-9) * step;
 const ce = (x, step) => Math.ceil(x / step - 1e-9) * step;
 // số tiền nhỏ nhất vào được 1 lệnh ở giá px: khối lượng làm tròn XUỐNG theo bước của sàn phải ≥ minQ và giá trị ≥ minN (vd 5 USDT ở giá 0,3 với bước 1 coin → 16 coin = 4,8 USDT: hụt)
 const minUsd = (F, px) => Math.ceil(Math.max(F.minQ, ce(F.minN / px, F.step)) * px * 1.015 * 100) / 100;      // +1,5% đệm giá chạy
+// giá khớp THẬT của lệnh thị trường: avgPrice; sàn trả "0" (lệnh vừa khớp, phản hồi chưa có giá TB) → tổng tiền / khối lượng đã khớp; không có nữa mới lấy giá đánh dấu
+//   (trước: lấy thẳng giá đánh dấu → tin nhắn ghi giá đóng 13,2272 trong khi sàn khớp 13,2221 → lời/lỗ ước lệch với sổ lệnh – Jason 02/12)
+const fillPx = (o, fb) => +o?.avgPrice > 0 ? +o.avgPrice : +o?.cumQuote > 0 && +o?.executedQty > 0 ? +o.cumQuote / +o.executedQty : fb;
 const minMsg = (usd, q, px, F, sym) => `${usd} USDT chưa đủ 1 lệnh – sàn làm tròn khối lượng theo bước ${F.step} nên chỉ được ${+q.toFixed(8)} ${coin(sym)} ≈ ${(q * px).toFixed(2)} USDT, dưới mức tối thiểu ${F.minN} USDT. Cần ít nhất ~${minUsd(F, px)} USDT`;
 
 // nhãn đầu mọi thông báo của lệnh trên Binance – phân biệt ngay với 🧪 SÀN THỬ
@@ -651,7 +654,7 @@ export class LiveExec {
     if (m && q * m < F.minN) q = ce(F.minN * 1.02 / m, F.step);
     if (!(rem > 0) || !(q > 0)) { this.say(`✋ ${ev.sym}: không còn mức chờ nào để vào ngay`, "info"); this.save(); return; }
     const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "MARKET", quantity: q.toFixed(F.sd), newClientOrderId: `mb${ev.id}n${Date.now() % 1e6}`, newOrderRespType: "RESULT" });
-    const fq = +o.executedQty || q, ap = +o.avgPrice || m;
+    const fq = +o.executedQty || q, ap = fillPx(o, m);
     ev.lv.push({ d: 0, mk: 0, man: 1, px: ap, q: fq, st: "filled", fq, ap, cid: o.clientOrderId || "" });
     this.addFill(ev, fq, ap, 1); ev.man = 1;
     this.say(`✋ Anh bấm VÀO NGAY ${ev.sym} trên trang – ${ev.side > 0 ? "mua" : "bán"} ${fq} giá thị trường ~${+ap.toPrecision(8)} (đã huỷ lệnh chờ còn lại)`, "info");
@@ -907,6 +910,8 @@ export class LiveExec {
       try { this.led({ ...h, k: coin(h.sym) + ":F", nl: 1 }); } catch (e) { /* bỏ qua */ }
       try { this.dayAdd({ env, sym: h.sym, side: h.side, pos: { q: h.q, ap: h.e, t1 }, t0: t1, lv: [{ fq: h.q }], fund: h.fund || 0, strat: "man" }, h.pnl, h.fee || 0, h.x, h.why, t2); } catch (e) { /* bỏ qua */ }
       // 🔔 lệnh tay vừa đóng → thông báo như lệnh bot (chỉ lệnh đóng trong 1 giờ qua – lần đầu đọc lại 30 ngày không bắn thông báo cũ)
+      if (now - t2 < 3600e3) { const sg = (v) => (v >= 0 ? "+" : "") + (+v || 0).toFixed(2);
+        this.say(`🧾 Chốt sổ lệnh tay ${coin(h.sym)} ${h.side > 0 ? "Long" : "Short"} ${+h.e.toPrecision(6)} → ${+h.x.toPrecision(6)}: ${sg(h.pnl)} USDT (giá ${sg(h.gross)} · funding ${sg(h.fund)} · phí ${sg(-(h.fee || 0))}) – đúng số sổ lệnh`, h.pnl >= 0 ? "win" : "loss"); }
       if (now - t2 < 3600e3) { const tot0 = +this.S.wal?.[env]?.total || 0, mv = h.e > 0 ? h.side * (h.x / h.e - 1) * 100 : 0, hm = Math.max(0, (t2 - t1) / 60e3);
         this.note(`mclose:${key}`, 2, `${LTAG(env)} · ${h.pnl >= 0 ? "🟢" : "🔴"} ✋ ${coin(h.sym)} ${h.side > 0 ? "Long" : "Short"} ${h.pnl >= 0 ? "+" : ""}${h.pnl.toFixed(2)} USDT${tot0 > 0 ? ` (${h.pnl >= 0 ? "+" : ""}${(h.pnl / tot0 * 100).toFixed(2)}% tổng tài sản)` : ""}`,
           `Lệnh tay · ${{ MANUAL: "anh đóng trên MyBit", TIMER: "tới giờ hẹn đóng", FOLLOW: "theo lệnh sàn thử", EXCH: "đóng trên Binance (tay / cắt lỗ / chốt lời)", TP: "chốt lời", SL: "cắt lỗ" }[h.why] || h.why} · ${+h.e.toPrecision(6)} → ${+h.x.toPrecision(6)} (${mv >= 0 ? "+" : ""}${mv.toFixed(2)}%) · giá trị ${(h.N || 0).toFixed(2)} USDT · giữ ${hm < 120 ? Math.round(hm) + " phút" : (hm / 60).toFixed(1) + " giờ"} · phí ${(h.fee || 0).toFixed(3)}${h.fund ? ` · funding ${h.fund >= 0 ? "+" : ""}${h.fund.toFixed(3)}` : ""}`); } }
@@ -938,7 +943,7 @@ export class LiveExec {
     }
     const p = { symbol: sym, side: sd > 0 ? "BUY" : "SELL", type: "MARKET", quantity: q.toFixed(F.sd), newOrderRespType: "RESULT" };
     if (hedge) p.positionSide = sd > 0 ? "LONG" : "SHORT";
-    const o = await this.req("POST", "/fapi/v1/order", p), ap = +o.avgPrice || mk;
+    const o = await this.req("POST", "/fapi/v1/order", p), ap = fillPx(o, mk);
     if (avg) { const e1 = (q0 * e0 + q * ap) / (q0 + q); this.say(`${tag}: BÌNH QUÂN – vào thêm ${q.toFixed(F.sd)} @ ${ap} (${LTAG(this.env())}, ~${(q * ap).toFixed(2)} USDT) · vị thế ${+q0.toFixed(F.sd)} → ${+(q0 + q).toFixed(F.sd)}, giá vào ${+e0.toPrecision(6)} → ~${+e1.toPrecision(6)}`, "win"); }
     else this.say(`${tag}: đã vào ${q.toFixed(F.sd)} @ ${ap} (lệnh thị trường, ${LTAG(this.env())}, ký quỹ cô lập x${lev}, ~${(q * ap).toFixed(2)} USDT)`, "win");
     this.mAt = 0; await this.mSync(true);
@@ -958,9 +963,12 @@ export class LiveExec {
     if (q < F.minQ) q = q0;
     const p = { symbol: sym, side: amt > 0 ? "SELL" : "BUY", type: "MARKET", quantity: q.toFixed(F.sd), newOrderRespType: "RESULT" };
     if ((P.positionSide || "BOTH") !== "BOTH") p.positionSide = P.positionSide; else p.reduceOnly = "true";
-    const o = await this.req("POST", "/fapi/v1/order", p), ax = +o.avgPrice || +P.markPrice, pnl = (ax - +P.entryPrice) * (amt > 0 ? 1 : -1) * q;
+    const o = await this.req("POST", "/fapi/v1/order", p), ax = +fillPx(o, +P.markPrice).toPrecision(8), pnl = (ax - +P.entryPrice) * (amt > 0 ? 1 : -1) * q;
     (this.S.mxWhy ||= {})[sym] = { why: this.mWhyNext || "MANUAL", at: Date.now() }; this.mWhyNext = null; this.mhAt = 0;
-    this.say(`✋ Anh đóng ${q >= q0 ? "" : `${Math.round(q / q0 * 100)}% `}lệnh tay ${coin(sym)} ${amt > 0 ? "Long" : "Short"} ${q.toFixed(F.sd)} @ ${ax} · ước ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT (chưa trừ phí)`, pnl >= 0 ? "win" : "loss");
+    // ước ngay lúc đóng = phần giá + funding đã nhận/trả (đóng hết) – chưa trừ phí; số chốt (đúng sổ Binance, gồm phí) báo thêm 1 dòng "🧾 Chốt sổ" khi sàn ghi sổ xong
+    //   (trước chỉ ghi phần giá → "ước −0,05" trong khi sổ lệnh ghi +0,01 vì funding +0,06 – Jason 02/12)
+    const fd0 = q >= q0 ? this.S.mof?.[this.env()]?.[sym]?.fund : null, fd = Number.isFinite(fd0) && fd0 ? fd0 : 0, est = pnl + fd, sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(2);
+    this.say(`✋ Anh đóng ${q >= q0 ? "" : `${Math.round(q / q0 * 100)}% `}lệnh tay ${coin(sym)} ${amt > 0 ? "Long" : "Short"} ${q.toFixed(F.sd)} @ ${ax} · ${fd ? `giá ${sg(pnl)} · funding ${sg(fd)} → ` : ""}ước ${sg(est)} USDT (chưa trừ phí – số chốt báo sau khi sàn ghi sổ)`, est >= 0 ? "win" : "loss");
     if (q >= q0) await this.mCancel(sym, () => true);      // đóng hết → huỷ cắt lỗ / chốt lời còn treo của mã này
     const mf = this.S.mof?.[this.env()]?.[sym]; if (mf) mf.chk = 0;      // đóng bớt → đọc lại phần đã chốt ngay lượt sau
     this.mAt = 0; await this.mSync(true);
