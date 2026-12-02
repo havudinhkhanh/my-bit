@@ -378,7 +378,7 @@ export class LiveExec {
       lv: lv.map((l, i) => { const m0 = l.mk ? this.mark(h.id) || l.px : l.px, px = side > 0 ? fl(m0, F.tick) : ce(m0, F.tick), q = Math.max(fl((l.mk ? perMk : per) / px, F.step), ce(F.minN * 1.02 / px, F.step)); return { d: l.d, mk: l.mk ? 1 : 0, px: +px.toFixed(F.td), q: +q.toFixed(F.sd), pxs: px.toFixed(F.td), qs: q.toFixed(F.sd), cid: `mb${id}x${i}${env[0]}`, st: "wait", fq: 0, ap: 0 }; }).filter((l) => l.q >= F.minQ && l.q * l.px >= F.minN) };
     if (!ev.lv.length) return skip("khối lượng sau làm tròn nhỏ hơn mức tối thiểu của sàn");
     this.S.ev[id] = ev; this.save();
-    this.say(`🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(h.R / 100).toFixed(1)}% → chuẩn bị ${side > 0 ? "MUA" : "BÁN"} ${ev.lv.map((l) => (l.mk ? `${l.q} NGAY (giá thị trường ~${l.px})` : `${l.q} @ ${l.px}`)).join(" và ")} (${env === "live" ? "TIỀN THẬT" : "Demo"}, ký quỹ cô lập x${c.lv_lev}${small ? `, vốn nhỏ ${+B.toFixed(2)} USDT: chỉ giữ mức ${c.lv_small === "far" ? "xa (lời cao hơn)" : "gần (khớp nhiều hơn)"}, cỡ tối thiểu của sàn` : ""})`);
+    this.say(`🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(h.R / 100).toFixed(1)}% → chuẩn bị ${side > 0 ? "mua" : "bán"} ${ev.lv.map((l) => (l.mk ? `${l.q} NGAY (giá thị trường ~${l.px})` : `${l.q} @ ${l.px}`)).join(" và ")} (${env === "live" ? "TIỀN THẬT" : "Demo"}, ký quỹ cô lập x${c.lv_lev}${small ? `, vốn nhỏ ${+B.toFixed(2)} USDT: chỉ giữ mức ${c.lv_small === "far" ? "xa (lời cao hơn)" : "gần (khớp nhiều hơn)"}, cỡ tối thiểu của sàn` : ""})`);
     await this.submitDue(ev);
     // điện thoại: 1 thông báo cho lần bắt này, các lần khớp / đóng sau sẽ ĐÈ lên (cùng nhóm lv:<id>)
     const wl = ev.lv.filter((l) => !l.mk && l.st !== "cxl"), mkx = ev.lv.find((l) => l.mk);
@@ -394,7 +394,7 @@ export class LiveExec {
       if (l.mk) {      // vào ngay: lệnh thị trường, gửi 1 lần
         try {
           const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "MARKET", quantity: l.qs, newClientOrderId: l.cid, newOrderRespType: "RESULT" });
-          l.st = "open"; this.S.errs = 0; this.say(`Đã ${ev.side > 0 ? "mua" : "bán"} ngay ${ev.sym} ${l.q} (lệnh thị trường${+o.avgPrice > 0 ? `, giá TB ${+o.avgPrice}` : ""})`);
+          l.st = "open"; this.S.errs = 0; this.say(`Đã ${ev.side > 0 ? "mua" : "bán"} ngay ${coin(ev.sym)} ${l.q} (lệnh thị trường${+o.avgPrice > 0 ? `, giá TB ${+o.avgPrice}` : ""})`);
         } catch (e) { this.err(`vào ngay ${ev.sym}`, e); l.st = "cxl"; }
         continue;
       }
@@ -403,7 +403,7 @@ export class LiveExec {
       if (!okBand) continue;
       try {
         await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "LIMIT", timeInForce: "GTC", quantity: l.qs, price: l.pxs, newClientOrderId: l.cid });
-        l.st = "open"; this.S.errs = 0; this.say(`Đã đặt lệnh chờ ${ev.side > 0 ? "mua" : "bán"} ${ev.sym} ${l.q} @ ${l.px}`);
+        l.st = "open"; this.S.errs = 0; this.say(`Đã đặt lệnh chờ ${ev.side > 0 ? "mua" : "bán"} ${coin(ev.sym)} ${l.q} @ ${l.px}`);
       } catch (e) { this.err(`đặt lệnh ${ev.sym}`, e); if (/-2019|-2018|Margin is insufficient|balance/i.test(e.message)) l.st = "cxl"; }
     }
     this.save();
@@ -418,8 +418,8 @@ export class LiveExec {
   // 🏁 kiểm tra hẹn đóng theo giá mỗi nhịp (giá giữa mua/bán bot đang theo dõi)
   async uxCheck() {
     const hit = (o, m) => o.ux && isFinite(m) && m > 0 && (o.ux.dir > 0 ? m >= o.ux.px : m <= o.ux.px);
-    for (const ev of this.active()) if (ev.pos?.q > 0 && hit(ev, this.mark(coin(ev.sym) + ":F"))) { this.say(`🏁 ${ev.sym}: giá chạm mức anh hẹn ${ev.ux.px} → đóng lệnh`, "info"); delete ev.ux; await this.close(ev, "UX"); }
-    for (const p of this.swOpen()) if (hit(p, this.core.sw?.px?.[p.sym]?.m)) { this.say(`🏁 ${p.sym}: giá chạm mức anh hẹn ${p.ux.px} → đóng lệnh`, "info"); delete p.ux; await this.swClose(p, "UX"); }
+    for (const ev of this.active()) if (ev.pos?.q > 0 && hit(ev, this.mark(coin(ev.sym) + ":F"))) { this.say(`🏁 ${coin(ev.sym)}: giá chạm mức anh hẹn ${ev.ux.px} → đóng lệnh`, "info"); delete ev.ux; await this.close(ev, "UX"); }
+    for (const p of this.swOpen()) if (hit(p, this.core.sw?.px?.[p.sym]?.m)) { this.say(`🏁 ${coin(p.sym)}: giá chạm mức anh hẹn ${p.ux.px} → đóng lệnh`, "info"); delete p.ux; await this.swClose(p, "UX"); }
     for (const p of this.qOpen()) if ((p.legs || []).length === 1 && hit(p, this.qmid(p.legs[0].sym))) { this.say(`🏁 ${p.legs[0].sym}: giá chạm mức anh hẹn ${p.ux.px} → đóng lệnh`, "info"); delete p.ux; await this.qClose(p, "UX"); }
   }
   async tick() {
@@ -491,7 +491,7 @@ export class LiveExec {
           else await this.finish(ev, "SL", xo.px || sp || ev.pos.ap, "vị thế đã được đóng trên sàn (cắt lỗ chạy)");
         }
       }
-    } else if (ev.lv.every((l) => l.st === "cxl" || (l.st === "filled" && l.fq === 0))) { ev.done = true; this.say(`${ev.sym}: hết ${Math.round((ev.exp - ev.t0) / 60e3)} phút giá không tới lệnh chờ – đã huỷ, không mất phí`); this.missWhy(ev).catch(() => {}); }
+    } else if (ev.lv.every((l) => l.st === "cxl" || (l.st === "filled" && l.fq === 0))) { ev.done = true; this.say(`${coin(ev.sym)}: hết ${Math.round((ev.exp - ev.t0) / 60e3)} phút giá không tới lệnh chờ – đã huỷ, không mất phí`); this.missWhy(ev).catch(() => {}); }
     this.save();
   }
   // Lệnh chờ hết giờ không khớp: so đỉnh/đáy trên sàn đang đặt lệnh (Demo / thật) với giá sàn thật mà sàn thử dùng (nến 1 phút của luồng dữ liệu bot)
@@ -503,17 +503,17 @@ export class LiveExec {
     const reach = ev.side > 0 ? lo : hi, gap = ev.side > 0 ? (reach / lvl - 1) * 100 : (lvl / reach - 1) * 100;
     const x = this.core.M?.[ev.k], m0 = Math.floor(ev.t0 / 60000) - 1, m1 = Math.floor(ev.exp / 60000), B = (x?.m1 || []).filter((b) => b[0] >= m0 && b[0] <= m1);
     const rH = B.length ? Math.max(...B.map((b) => b[2])) : null, rL = B.length ? Math.min(...B.map((b) => b[3])) : null, rr = ev.side > 0 ? rL : rH;
-    const realHit = rr != null && (ev.side > 0 ? rr <= lvl : rr >= lvl), nm = ev.env === "live" ? "sàn thật" : "Demo";
+    const realHit = rr != null && (ev.side > 0 ? rr <= lvl : rr >= lvl), nm = ev.env === "live" ? "nến 1 phút Binance" : "nến 1 phút sàn Demo";
     ev.miss = { hi, lo, rH, rL, lvl };
     this.missAdd({ k: ev.k, side: ev.side, R: ev.R, t0: iso(ev.t0), t1: iso(ev.exp), what: "nofill", reach: +reach.toPrecision(6), lvl: +lvl.toPrecision(6), gap: +gap.toFixed(2), real: rr != null ? +rr.toPrecision(6) : null, realHit });
-    this.say(`🔍 ${ev.sym}: ${nm} ${ev.side > 0 ? "thấp nhất" : "cao nhất"} ${+reach.toPrecision(6)} – còn cách mức chờ gần nhất ${+lvl.toPrecision(6)} ${gap.toFixed(2)}%${rr != null ? ` · giá Binance thật (sàn thử dùng) ${ev.side > 0 ? "thấp nhất" : "cao nhất"} ${+rr.toPrecision(6)}${realHit ? " – ĐÃ chạm mức chờ" : " – cũng chưa chạm"}` : ""}${realHit && ev.env !== "live" ? ". Sàn Demo có sổ lệnh riêng, râu nến lúc sốc thường ngắn hơn sàn thật → lệnh chờ sâu khó khớp trên Demo." : ""}`);
+    this.say(`🔍 ${coin(ev.sym)}: giá ${ev.side > 0 ? "thấp nhất" : "cao nhất"} ${+reach.toPrecision(6)} (${nm}) – còn cách mức chờ gần nhất ${+lvl.toPrecision(6)} ${gap.toFixed(2)}%${rr != null ? ` · giá bot theo dõi ${ev.env === "live" ? "" : "(Binance thật) "}${ev.side > 0 ? "thấp nhất" : "cao nhất"} ${+rr.toPrecision(6)}${realHit ? " – ĐÃ chạm mức chờ" : " – cũng chưa chạm"}` : ""}${realHit && ev.env !== "live" ? ". Sàn Demo có sổ lệnh riêng, râu nến lúc sốc thường ngắn hơn sàn thật → lệnh chờ sâu khó khớp trên Demo." : ""}`);
   }
   missAdd(m) { const env = this.env(); this.S.miss = [...(this.S.miss || []).slice(-79), { ...m, env }]; }
   addFill(ev, q, px, mk = 0) {
     const c = this.cfg(), P = ev.pos, nq = P.q + q;
     if (!ev.ff && ev.k && !String(ev.k).startsWith("q:")) { ev.ff = 1; try { this.core.hkLiveFill?.(Date.now()); } catch (e) { /* bỏ qua */ } }
     P.ap = (P.ap * P.q + px * q) / nq; P.q = nq; P.t1 ||= Date.now(); ev.pk = 0; ev.fees += q * px * (mk ? c.fee_t : c.fee_m) / 100; ev.needStop = true; ev.ichk = 0;
-    this.say(`✅ Khớp ${ev.side > 0 ? "MUA" : "BÁN"} ${ev.sym} ${+q.toFixed(8)} @ ${+px.toPrecision(8)} · vị thế ${+P.q.toFixed(8)} giá TB ${+P.ap.toPrecision(8)} · tự đóng sau ${ev.hold} phút`, "win");
+    this.say(`✅ Khớp ${ev.side > 0 ? "mua" : "bán"} ${coin(ev.sym)} ${+q.toFixed(8)} @ ${+px.toPrecision(8)} · vị thế ${+P.q.toFixed(8)} giá TB ${+P.ap.toPrecision(8)} · tự đóng sau ${ev.hold} phút`, "win");
     this.note(`fill:${ev.id}:${P.q}`, 2, `${LTAG(ev.env)} · ✅ Khớp ${ev.side > 0 ? "Long" : "Short"} ${coin(ev.sym)}`, `${+q.toFixed(8)} @ ${+px.toPrecision(8)} – tự đóng sau ${ev.hold} phút, cắt lỗ trên sàn ${ev.stopPct}%`, `lv:${ev.id}`);
   }
   // 🪝 cắt lỗ đuổi (như sàn thử): lời theo giá giữa ≥ hk_tra bps → đóng khi trả lại hk_trg bps từ đỉnh lời. Đỉnh lời tính lại khi khớp thêm mức (giá TB đổi).
@@ -543,14 +543,14 @@ export class LiveExec {
     ev.trDone = 1;
     // chỉ có phần "mua ngay" đã khớp (lệnh chờ chưa khớp) → không có gì để cắt lỗ đuổi: GIỮ phần mua ngay tới hết giờ như sàn thử.
     // (trước 25/11/2026: q = 0 cũng rơi vào nhánh đóng → đóng CẢ vị thế – BLESS 25/11 bị đóng sau 3 phút trong khi sàn thử vẫn giữ)
-    if (!(q > 0)) { this.say(`🪝 ${ev.sym}: chạm mức cắt lỗ đuổi nhưng chỉ có phần mua ngay – giữ tới hết giờ (như sàn thử)`); this.save(); return; }
+    if (!(q > 0)) { this.say(`🪝 ${coin(ev.sym)}: chạm mức cắt lỗ đuổi nhưng chỉ có phần mua ngay – giữ tới hết giờ (như sàn thử)`); this.save(); return; }
     if (q >= have) return this.close(ev, "TRAIL");
     const m = this.mark(ev.k) || ev.pos.ap;
     const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "SELL" : "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" });
     const px = +o.avgPrice > 0 ? +o.avgPrice : m, c = this.cfg();
     ev.prp = (ev.prp || 0) + ev.side * q * (px - ev.pos.ap); ev.pqty = (ev.pqty || 0) + q; ev.ppx = px; ev.fees += q * px * c.fee_t / 100; ev.pos.q = Math.max(0, ev.pos.q - q);
     ev.dxm = m; ev.dxp = ev.side * (m / ev.pos.ap - 1) * 1e4; ev.dxt = Date.now();
-    this.say(`🪝 ${ev.sym}: cắt lỗ đuổi – đã đóng phần lệnh chờ ${+q.toFixed(8)} @ ${+px.toPrecision(8)} (${ev.side * (px / ev.pos.ap - 1) >= 0 ? "+" : ""}${(ev.side * (px / ev.pos.ap - 1) * 100).toFixed(2)}%); phần mua ngay ${+ev.pos.q.toFixed(8)} giữ tới hết giờ`, "info");
+    this.say(`🪝 ${coin(ev.sym)}: cắt lỗ đuổi – đã đóng phần lệnh chờ ${+q.toFixed(8)} @ ${+px.toPrecision(8)} (${ev.side * (px / ev.pos.ap - 1) >= 0 ? "+" : ""}${(ev.side * (px / ev.pos.ap - 1) * 100).toFixed(2)}%); phần mua ngay ${+ev.pos.q.toFixed(8)} giữ tới hết giờ`, "info");
     this.save();
   }
   async ensureStop(ev) {
@@ -564,7 +564,7 @@ export class LiveExec {
       catch (e2) { ev.stop = { id: null, px, kind: "soft" }; this.err(`đặt cắt lỗ trên sàn ${ev.sym} (dùng cắt lỗ dự phòng trên máy chủ)`, e2); }
     }
     ev.needStop = false;
-    this.say(`🛡️ Cắt lỗ ${ev.sym} tại ${px} (${ev.stop.kind === "soft" ? "dự phòng trên máy chủ" : "đặt trên sàn"})`);
+    this.say(`🛡️ Cắt lỗ ${coin(ev.sym)} tại ${px} (${ev.stop.kind === "soft" ? "dự phòng trên máy chủ" : "đặt trên sàn"})`);
   }
   async cancelStop(ev) {
     const s = ev.stop; if (!s?.id) return;
@@ -588,7 +588,7 @@ export class LiveExec {
       }
       await new Promise((r) => setTimeout(r, 500 * (k + 1)));
     }
-    this.say(`⚠ Chưa huỷ được lệnh chờ ${ev.sym} ${l.qs || l.q || ""} @ ${l.pxs || l.px} – bot tự thử lại trong ≤ 2 phút (dọn lệnh chờ sót)`, "no");
+    this.say(`⚠ Chưa huỷ được lệnh chờ ${coin(ev.sym)} ${l.qs || l.q || ""} @ ${l.pxs || l.px} – bot tự thử lại trong ≤ 2 phút (dọn lệnh chờ sót)`, "no");
     return false;
   }
   // 🧹 DỌN LỆNH CHỜ SÓT (2 phút/lần): lệnh chờ vào lệnh của Bắt râu sập (mã mb<lần bắt>x<mức><sàn>) mà lần bắt đó đã xong / không còn → huỷ ngay, ghi nhật ký.
@@ -611,7 +611,7 @@ export class LiveExec {
       pos: { q: 0, ap: 0, t1: null }, stop: null, fees: 0, par: ev.id, lv: rest.map((l) => ({ ...l })) };
     for (const l of rest) { l.st = l.fq > 0 ? "filled" : "cxl"; l.mv = id; }      // lần bắt cũ thôi quản lý mức này (lệnh vẫn nằm trên sàn, lần bắt mới theo dõi bằng cùng mã lệnh)
     this.S.ev[id] = ch; this.save();
-    this.say(`🪝 ${ev.sym}: đã đóng phần khớp – mức chờ còn lại ${rest.map((l) => l.px).join(" / ")} vẫn giữ trên sàn tới hết giờ chờ (${Math.max(0, Math.round((ev.exp - Date.now()) / 60e3))} phút nữa), như sàn thử`, "info");
+    this.say(`🪝 ${coin(ev.sym)}: đã đóng phần khớp – mức chờ còn lại ${rest.map((l) => l.px).join(" / ")} vẫn giữ trên sàn tới hết giờ chờ (${Math.max(0, Math.round((ev.exp - Date.now()) / 60e3))} phút nữa), như sàn thử`, "info");
   }
   async close(ev, why) {
     { const m = this.mark(ev.k); ev.dxm = m || null; ev.dxt = Date.now(); ev.dxp = m && ev.pos.ap > 0 ? ev.side * (m / ev.pos.ap - 1) * 1e4 : null; }      // 🔬 giá giữa lúc quyết định đóng
@@ -652,12 +652,12 @@ export class LiveExec {
     ev.exp = Math.min(ev.exp, Date.now());
     const m = this.mark(ev.k) || ev.pos.ap || ev.c0; let q = fl(rem, F.step);
     if (m && q * m < F.minN) q = ce(F.minN * 1.02 / m, F.step);
-    if (!(rem > 0) || !(q > 0)) { this.say(`✋ ${ev.sym}: không còn mức chờ nào để vào ngay`, "info"); this.save(); return; }
+    if (!(rem > 0) || !(q > 0)) { this.say(`✋ ${coin(ev.sym)}: không còn mức chờ nào để vào ngay`, "info"); this.save(); return; }
     const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "MARKET", quantity: q.toFixed(F.sd), newClientOrderId: `mb${ev.id}n${Date.now() % 1e6}`, newOrderRespType: "RESULT" });
     const fq = +o.executedQty || q, ap = fillPx(o, m);
     ev.lv.push({ d: 0, mk: 0, man: 1, px: ap, q: fq, st: "filled", fq, ap, cid: o.clientOrderId || "" });
     this.addFill(ev, fq, ap, 1); ev.man = 1;
-    this.say(`✋ Anh bấm VÀO NGAY ${ev.sym} trên trang – ${ev.side > 0 ? "mua" : "bán"} ${fq} giá thị trường ~${+ap.toPrecision(8)} (đã huỷ lệnh chờ còn lại)`, "info");
+    this.say(`✋ Anh bấm Vào ngay ${coin(ev.sym)} trên trang – ${ev.side > 0 ? "mua" : "bán"} ${fq} giá thị trường ~${+ap.toPrecision(8)} (đã huỷ lệnh chờ còn lại)`, "info");
     this.save();
   }
   async doManual(k) {
@@ -665,15 +665,15 @@ export class LiveExec {
       const pr = await this.pos(ev.sym);
       if (!(ev.pos?.q > 0) && !Math.abs(pr.amt)) {      // chưa khớp mức nào → chỉ huỷ lệnh chờ, không tính là 1 lệnh
         for (const l of ev.lv) if (l.st === "open") { await this.cxlLv(ev, l); l.st = "cxl"; } else if (l.st === "wait") l.st = "cxl";
-        ev.done = true; ev.why = "MANUAL"; ev.t2 = Date.now(); this.say(`✋ Anh huỷ lệnh chờ ${ev.sym} trên trang`, "info"); this.save(); return;
+        ev.done = true; ev.why = "MANUAL"; ev.t2 = Date.now(); this.say(`✋ Anh huỷ lệnh chờ ${coin(ev.sym)} trên trang`, "info"); this.save(); return;
       }
-      this.say(`✋ Anh bấm đóng ${ev.sym} trên trang – huỷ lệnh chờ & đóng vị thế`, "info"); await this.close(ev, "MANUAL");
+      this.say(`✋ Anh bấm đóng ${coin(ev.sym)} trên trang – huỷ lệnh chờ & đóng vị thế`, "info"); await this.close(ev, "MANUAL");
     } }
     else if (k.startsWith("swa:")) { const [, id, usd] = k.split(":"); await this.swAdd(id, +usd || 0); }
     // 🏁 HẸN ĐÓNG THEO GIÁ (anh chọn trên biểu đồ): ux:<lv|swp|lq>:<mã>:<giá>:<chiều> – giá chạm mức đó (chiều +1: lên tới, −1: xuống tới) → bot đóng CẢ lệnh bằng lệnh thị trường; giá 0 = bỏ hẹn
     else if (k.startsWith("ux:")) { const [, t, id, pxs, ds] = k.split(":"), o = t === "lv" ? this.S.ev?.[id] : t === "swp" ? this.S.swp?.[id] : t === "lq" ? this.S.qp?.[id] : null;
       if (o && !o.done) { const nm = `${coin(o.sym || o.legs?.[0]?.sym || "")} trên ${LTAG(this.env())}`; if (+pxs > 0) { o.ux = { px: +pxs, dir: +ds >= 0 ? 1 : -1, at: Date.now() }; this.say(`🏁 ${nm}: hẹn đóng khi giá ${o.ux.dir > 0 ? "lên tới" : "xuống tới"} ${+pxs}`, "info"); } else if (o.ux) { delete o.ux; this.say(`🏁 ${nm}: bỏ hẹn đóng theo giá`, "info"); } this.save(); } }
-    else if (k.startsWith("swp:")) { const p = this.S.swp?.[k.slice(4)]; if (p && !p.done) { this.say(`✋ Anh bấm đóng Short bơm ${p.sym} trên trang`, "info"); await this.swClose(p, "MANUAL"); } }
+    else if (k.startsWith("swp:")) { const p = this.S.swp?.[k.slice(4)]; if (p && !p.done) { this.say(`✋ Anh bấm đóng Short bơm ${coin(p.sym)} trên trang`, "info"); await this.swClose(p, "MANUAL"); } }
     else if (k.startsWith("lq:")) { const p = this.S.qp?.[k.slice(3)]; if (p && !p.done) { this.say(`✋ Anh bấm đóng 📐 ${p.name} ${p.legs.map((L) => coin(L.sym)).join("/")} trên trang`, "info"); await this.qClose(p, "MANUAL"); } }
     else if (k.startsWith("kp:") || k.startsWith("kz:")) {      // ⏱ gia hạn / giữ lệnh bot trên Binance (cắt lỗ trên sàn / cắt lỗ đuổi vẫn chạy) · 🔕 hoãn nhắc
       const spec = k.slice(k.lastIndexOf(":") + 1), ref = k.slice(3, k.lastIndexOf(":")), t = ref.split(":")[0], id = ref.slice(ref.indexOf(":") + 1);
@@ -753,7 +753,7 @@ export class LiveExec {
       W[k] = { lv, at: now }; this.save();
       const t = `${LTAG(env)} · 🚨 ${coin(p.sym)} ${p.amt > 0 ? "Long" : "Short"} sắp bị thanh lý`;
       const b = `giá ${+p.mk.toPrecision(6)} · thanh lý ${+p.liq.toPrecision(6)} (còn ${d.toFixed(1)}%) · đã đi ${Math.round(pr * 100)}% quãng tới thanh lý${p.mt === "iso" ? " · bấm để nạp thêm ký quỹ" : " · ký quỹ chéo"}`;
-      this.say(`🚨 ${coin(p.sym)}: ${b}`, "warn"); this.note(`lqw:${p.sym}:${lv}:${Math.floor(now / 36e5)}`, 3, t, b, `lqw:${p.sym}`, `#/bot/scalp?do=topup&k=${p.sym}`);
+      this.say(`🚨 ${coin(p.sym)}: ${b}`, "warn"); this.note(`lqw:${coin(p.sym)}:${lv}:${Math.floor(now / 36e5)}`, 3, t, b, `lqw:${coin(p.sym)}`, `#/bot/scalp?do=topup&k=${coin(p.sym)}`);
     }
     for (const k of Object.keys(W)) if (k.startsWith(env + ":") && !seen.has(k)) delete W[k];
   }
@@ -1446,9 +1446,9 @@ export class LiveExec {
         sl: ev.dxm ? +(ev.side * (px / ev.dxm - 1) * 1e4).toFixed(1) : null, hs: P.t1 ? Math.round((ev.t2 - P.t1) / 1000) : null, lag: ev.ft && P.t1 ? +((P.t1 - ev.ft) / 1000).toFixed(1) : null, dl: ev.dxt ? +((ev.t2 - ev.dxt) / 1000).toFixed(1) : null,
         rl: c.hk_trm ? "1m" : "tick", ox: ev.sxp ?? null, os: ev.sxs ?? null, g: ev.grp ? 1 : 0 } : undefined }];
     this.led(this.S.hist[this.S.hist.length - 1]);      // 📒 sổ giao dịch đầy đủ (máy chủ giữ mãi, trang "Sổ lệnh" đọc)
-    { const lag = this.S.hist[this.S.hist.length - 1].dx?.lag; if (lag > 6) { this.say(`⚠️ ${ev.sym}: bot thấy lệnh khớp chậm ${lag} giây (ngưỡng 6 giây) – cắt lỗ đuổi & giờ giữ tính trễ theo`, "warn"); this.note(`lag:${ev.id}`, 1, `${LTAG(ev.env)} · ⚠️ Bot thấy khớp chậm ${lag}s`, `${coin(ev.sym)}: sàn khớp lúc ${iso(ev.ft).slice(11, 19)} UTC, bot thấy sau ${lag} giây. Thường do mạng máy chủ chậm hoặc Binance trả chậm – xem nhật ký nếu lặp lại.`, `lv:${ev.id}`); } }
+    { const lag = this.S.hist[this.S.hist.length - 1].dx?.lag; if (lag > 6) { this.say(`⚠️ ${coin(ev.sym)}: bot thấy lệnh khớp chậm ${lag} giây (ngưỡng 6 giây) – cắt lỗ đuổi & giờ giữ tính trễ theo`, "warn"); this.note(`lag:${ev.id}`, 1, `${LTAG(ev.env)} · ⚠️ Bot thấy khớp chậm ${lag}s`, `${coin(ev.sym)}: sàn khớp lúc ${iso(ev.ft).slice(11, 19)} UTC, bot thấy sau ${lag} giây. Thường do mạng máy chủ chậm hoặc Binance trả chậm – xem nhật ký nếu lặp lại.`, `lv:${ev.id}`); } }
     const bps = P.ap ? ev.side * (px / P.ap - 1) * 1e4 : 0;
-    this.say(`${pnl >= 0 ? "💰" : "🔻"} Đóng ${ev.sym} ${ev.side > 0 ? "Long" : "Short"} – ${{ TIME: "hết giờ giữ", SL: "cắt lỗ", TRAIL: "cắt lỗ đuổi (đã lời rồi trả lại)", PEAK: "ra ở đỉnh nhịp nảy", BE: "về hoà vốn (gia hạn)", EXT: "hết giờ gia hạn", MANUAL: "anh đóng tay", UX: "tới giá anh hẹn" }[why] || why}: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT (${bps >= 0 ? "+" : ""}${(bps / 100).toFixed(2)}% giá; phí ${fee.toFixed(3)}${fund ? `, funding ${fund >= 0 ? "+" : ""}${fund.toFixed(3)}` : ""} USDT – ${src}) ${extra}`, pnl >= 0 ? "win" : "loss");
+    this.say(`${pnl >= 0 ? "💰" : "🔻"} Đóng ${coin(ev.sym)} ${ev.side > 0 ? "Long" : "Short"} – ${{ TIME: "hết giờ giữ", SL: "cắt lỗ", TRAIL: "cắt lỗ đuổi (đã lời rồi trả lại)", PEAK: "ra ở đỉnh nhịp nảy", BE: "về hoà vốn (gia hạn)", EXT: "hết giờ gia hạn", MANUAL: "anh đóng tay", UX: "tới giá anh hẹn" }[why] || why}: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT (${bps >= 0 ? "+" : ""}${(bps / 100).toFixed(2)}% giá; phí ${fee.toFixed(3)}${fund ? `, funding ${fund >= 0 ? "+" : ""}${fund.toFixed(3)}` : ""} USDT – ${src}) ${extra}`, pnl >= 0 ? "win" : "loss");
     this.note(`close:${ev.id}`, 2, `${LTAG(ev.env)} · ${pnl >= 0 ? "🟢" : "🔴"} ${coin(ev.sym)} ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT${tot0 > 0 ? ` (${pnl >= 0 ? "+" : ""}${(pnl / tot0 * 100).toFixed(2)}% tổng tài sản)` : ""}`, `${{ TIME: "Hết giờ giữ", SL: "Cắt lỗ", TRAIL: "Cắt lỗ đuổi", PEAK: "Ra ở đỉnh nhịp nảy", BE: "Về hoà vốn", EXT: "Hết giờ gia hạn", MANUAL: "Anh đóng tay" }[why] || why} · ${bps >= 0 ? "+" : ""}${(bps / 100).toFixed(2)}%\nVào ${+P.ap.toPrecision(8)} → ra ${+px.toPrecision(8)} · ${+P.q.toFixed(8)} ${coin(ev.sym)} (${(P.q * P.ap).toFixed(2)} USDT) · giữ ${Math.max(1, Math.round((Date.now() - (P.t1 || ev.t0)) / 60000))} phút\nLời gộp ${gp >= 0 ? "+" : ""}${gp.toFixed(3)} · phí −${Math.abs(fee).toFixed(3)}${fund ? ` · funding ${fund >= 0 ? "+" : ""}${fund.toFixed(3)}` : ""} · hôm nay ${this.S.day.pnl >= 0 ? "+" : ""}${this.S.day.pnl.toFixed(2)} USDT`, `lv:${ev.id}`);
     if (this.dayLoss(c)) { this.S.halt = `lỗ ${this.S.day.pnl.toFixed(2)} USDT hôm nay – ngừng mở mới tới hết ngày`; this.say(`⛔ ${this.S.halt}`, "stop"); this.dayEvent(`⛔ ${this.S.halt}`); this.note(`halt:${this.S.day.d}`, 3, "⛔ Tài khoản Binance thật: ngừng mở lệnh mới tới hết ngày", this.S.halt); }
     this.save();

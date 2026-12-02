@@ -3035,6 +3035,8 @@ td .sc-mxr{margin:0}
 .sc-feed li.sc-fday:first-child{margin-top:0}
 .sc-feed li.sc-fday[hidden]{display:none}
 .sc-evd{margin-top:6px}
+/* hàng lọc tài khoản + ngày: 2 nhóm cạnh nhau, hẹp thì xuống dòng */
+.sc-evrow{display:flex;flex-wrap:wrap;gap:0 8px;align-items:flex-start}.sc-evrow>.bseg.sc-evd{margin-top:0!important}
 
 /* 💵 dải trạng thái Bot Phản Xạ (góc phải hàng đường dẫn, mọi trang) */
 .crumb .lvst{margin-left:auto}
@@ -4804,11 +4806,11 @@ td.hk-td{text-align:left!important;padding-left:0!important;padding-right:0!impo
 .sc-sub2>.on{background:var(--sel)!important;color:var(--sel-ink)!important}
 .sc-sub2 small{display:none!important}
 .sc-sub2 .sc-bdg{margin-left:4px}
-.bseg.sc-evf,.bseg.sc-evd{display:flex!important;flex-wrap:nowrap;gap:2px!important;padding:3px!important;margin:0 0 6px!important;border-radius:11px;background:var(--fill)!important;overflow-x:auto;scrollbar-width:none;width:fit-content;max-width:100%}
-.bseg.sc-evf::-webkit-scrollbar,.bseg.sc-evd::-webkit-scrollbar{display:none}
-.bseg.sc-evf>button,.bseg.sc-evd>button{flex:0 0 auto;min-height:28px!important;padding:0 11px!important;border-radius:8px!important;background:transparent!important;color:var(--ink-2)!important;font-size:.78rem;font-weight:600;box-shadow:none!important}
-.bseg.sc-evf>button.on,.bseg.sc-evd>button.on{background:var(--sel)!important;color:var(--sel-ink)!important}
-.bseg.sc-evf>button small,.bseg.sc-evd>button small{opacity:.65;margin-left:3px}
+.bseg.sc-evf,.bseg.sc-evd,.bseg.sc-eva{display:flex!important;flex-wrap:nowrap;gap:2px!important;padding:3px!important;margin:0 0 6px!important;border-radius:11px;background:var(--fill)!important;overflow-x:auto;scrollbar-width:none;width:fit-content;max-width:100%}
+.bseg.sc-evf::-webkit-scrollbar,.bseg.sc-evd::-webkit-scrollbar,.bseg.sc-eva::-webkit-scrollbar{display:none}
+.bseg.sc-evf>button,.bseg.sc-evd>button,.bseg.sc-eva>button{flex:0 0 auto;min-height:28px!important;padding:0 11px!important;border-radius:8px!important;background:transparent!important;color:var(--ink-2)!important;font-size:.78rem;font-weight:600;box-shadow:none!important}
+.bseg.sc-evf>button.on,.bseg.sc-evd>button.on,.bseg.sc-eva>button.on{background:var(--sel)!important;color:var(--sel-ink)!important}
+.bseg.sc-evf>button small,.bseg.sc-evd>button small,.bseg.sc-eva>button small{opacity:.65;margin-left:3px}
 .sc-msum{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:10px 14px;border-radius:var(--rad,14px);background:var(--surface);margin:0 0 var(--gap,14px)}
 .sc-msum-t{font-size:.75rem;font-weight:650;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
 .sc-msum-c{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:600}.sc-msum-c small{font-size:.75rem}

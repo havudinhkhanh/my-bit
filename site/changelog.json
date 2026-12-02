@@ -9,6 +9,14 @@
    "se": "Fewer Safari crashes on iPhone, a lighter start-up; snow, tree lights and the cat use far less power.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "t": "Sự kiện: lọc theo tài khoản riêng, lệnh tay có nguồn riêng, tên coin thống nhất",
+     "te": "Events: separate account filter, own source for manual trades, consistent coin names",
+     "d": "\"Binance\" tách khỏi hàng Loại thành bộ lọc tài khoản riêng (Sàn thử · Binance thật), nên lệnh đặt / khớp trên Binance giờ vào đúng loại \"Lệnh\". Lệnh tay (đặt, khớp, chốt, hẹn đóng, chép, chốt sổ) có nguồn \"✋ Lệnh tay\" thay vì \"Hệ thống\". Nguồn không thuộc phương pháp nào đổi tên thành \"Chung\" cho khỏi trùng với loại \"Hệ thống\". Tên coin bỏ đuôi USDT (ICNTUSDT → ICNT), mua/bán viết thường. Mọi dòng của Binance đều có nhãn tài khoản.",
+     "de": "\"Binance\" moved out of the Type row into its own account filter (Paper · Binance live), so Binance orders and fills now count as \"Orders\". Manual trades (place, fill, take-profit, timed close, copy, booked) get their own \"✋ Manual\" source instead of \"System\"; the no-method source is renamed \"General\" so it no longer clashes with the \"System\" type. Coin names drop the USDT suffix (ICNTUSDT → ICNT) and buy/sell are lower-case. Every Binance line carries its account tag."
+    },
+    {
      "c": "fix",
      "a": "live",
      "aud": "admin",

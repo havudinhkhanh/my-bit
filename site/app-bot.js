@@ -905,36 +905,46 @@ async function viewScalp() { const H0 = location.hash;
   };
   const stTable = `<div class="tw"><table class="rs"><thead><tr><th class="l">Phương pháp</th><th>Lệnh</th><th>Thắng</th><th>Ròng (USDT)</th><th>TB / lệnh (%)</th></tr></thead><tbody>${sRow("🪝 Bắt râu sập", bh)}${sRow("⚡ Lướt giây", bsec)}${swRows()}</tbody></table></div>`;
   // ---------------------------------------------------------------- (C) dòng sự kiện trực tiếp, phân loại & lọc
-  const EVC = [["all", "Mọi loại"], ["trade", "Lệnh"], ["skip", "Bộ lọc chặn"], ["fix", "Tự sửa & dừng"], ["lv", "Binance"], ["fund", "Funding"], ["err", "Lỗi"], ["sys", "Hệ thống"]];
-  const evCat = (e) => (e.s === "lv" ? (/⚠️|lỗi/i.test(e.m) ? "err" : "lv") : /BỎ QUA/.test(e.m) ? "skip" : /💸|funding/i.test(e.m) ? "fund" : /⛔|🔁|nghỉ|Dừng|chạy lại|chạy tiếp|Sang ngày|mục tiêu/i.test(e.m) ? "fix" : /⚠️|lỗi/i.test(e.m) || e.k === "err" ? "err" : /Khớp|Đóng|chờ (mua|bán)|đặt lệnh|đã huỷ|💰|🔻|🪝|⚡|Long|Short/.test(e.m) ? "trade" : "sys");
+  // 3 chiều lọc độc lập: NGUỒN (phương pháp) · LOẠI (lệnh / bộ lọc / funding / lỗi…) · TÀI KHOẢN (sàn thử / Binance) – trước "Binance" nằm lẫn trong LOẠI
+  //   → lệnh đặt / khớp trên Binance không vào "Lệnh", còn "Hệ thống" trùng tên ở 2 hàng (Jason 02/12 "còn gì không consistent")
+  const EVC = [["all", "Mọi loại"], ["trade", "Lệnh"], ["skip", "Bộ lọc chặn"], ["fix", "Tự sửa & dừng"], ["fund", "Funding"], ["err", "Lỗi"], ["sys", "Hệ thống"]];
+  const evCat = (e) => (/BỎ QUA/.test(e.m) ? "skip" : /⚠️|lỗi|thất bại|từ chối/i.test(e.m) || e.k === "err" ? "err" : /💸|funding/i.test(e.m) && !/🧾/.test(e.m) ? "fund" : /⛔|🔁|nghỉ|Dừng|chạy lại|chạy tiếp|Sang ngày|mục tiêu/i.test(e.m) ? "fix"
+    : /Khớp|Đóng|đóng|chờ (mua|bán)|đặt lệnh|đã huỷ|huỷ lệnh|💰|🔻|🪝|⚡|⚓|🔍|🛡️|🏁|🧾|✋|📋|⏱|cắt lỗ|chốt lời|vào ngay|Long|Short/i.test(e.m) ? "trade" : "sys");
+  const EVA = [["all", "Mọi tài khoản"], ["bot", "Sàn thử"], ["lv", "Binance"]];
+  const evAcc = (e) => (e.s === "lv" || /TIỀN THẬT|Binance (thật|Demo)/.test(e.m || "") ? "lv" : "bot");
   // nguồn của mỗi dòng nhật ký (thuộc phương pháp nào) – nhãn màu trên từng dòng + lọc theo nguồn
-  const EVSRC = [["all", "Mọi nguồn"], ["hook", "Bắt râu sập"], ["sec", "Lướt giây"], ["sw", "Giữ nhiều ngày"], ["q", "Định lượng"], ["sys", "Hệ thống"]];
+  // tên + biểu tượng nguồn khớp bộ lọc "Mọi phương pháp" ở Kết quả & sổ lệnh (🪝 ⚡ ✋); lệnh tay có nguồn riêng (trước rơi vào "Hệ thống")
+  const EVSRC = [["all", "Mọi nguồn"], ["hook", "🪝 Bắt râu sập"], ["sec", "⚡ Lướt giây"], ["sw", "🧪 Giữ nhiều ngày"], ["q", "📐 Định lượng"], ["man", "✋ Lệnh tay"], ["sys", "Chung"]];
   const evSrc = (e) => { const m = String(e.m || "");
+    if (/lệnh tay|^🧾|^📋|^📍|chép lệnh/i.test(m)) return "man";      // trước nhóm thử nghiệm: "📋 Chép 🧪 Short bơm → Binance" là lệnh tay của anh
     if (/^🧪|Short (coin )?(vừa )?bơm|niêm yết|thử nghiệm/i.test(m)) return "sw";
     if (/^📐|^🔗|^📉|^💸 Funding cực|^📦|^〰️|^🌊|định lượng/i.test(m)) return "q";
-    if (/🪝|râu|lệnh chờ|chờ (mua|bán)|giá không tới|^🔍|cú sốc|bắt/i.test(m)) return "hook";
+    if (/🪝|⚓|râu|lệnh chờ|chờ (mua|bán)|giá không tới|^🔍|cú sốc|bắt/i.test(m)) return "hook";
     if (/⚡|lướt|Mở (Long|Short)|taker|maker|sổ lệnh|chốt ngày|mục tiêu/i.test(m)) return "sec";
     return "sys"; };
-  const EVS = [...(X.log || []).map((l) => ({ t: l.t, m: l.m, k: l.k, n: l.n || 0, t0: l.t0, s: "bot" })), ...(LV?.log || []).map((l) => ({ t: l.t, m: l.m, k: l.k, n: l.n || 0, t0: l.t0, s: "lv" }))].map((e) => ({ ...e, c: evCat(e), src: evSrc(e) })).sort((a, b) => (a.t < b.t ? 1 : -1))
+  const EVS = [...(X.log || []).map((l) => ({ t: l.t, m: l.m, k: l.k, n: l.n || 0, t0: l.t0, s: "bot" })), ...(LV?.log || []).map((l) => ({ t: l.t, m: l.m, k: l.k, n: l.n || 0, t0: l.t0, s: "lv" }))].map((e) => ({ ...e, c: evCat(e), src: evSrc(e), a: evAcc(e) })).sort((a, b) => (a.t < b.t ? 1 : -1))
     .reduce((A, e) => {      // thông báo hệ thống lặp lại (chỉ khác con số) → gộp 1 dòng "×n" (bản máy chủ mới tự gộp; đây là cho số liệu cũ)
       const sig = String(e.m).replace(/[\d.,]+/g, "#"), g = e.src === "sys" ? A.slice(-4).find((x) => x.src === "sys" && x.s === e.s && x.sig === sig) : null;
       if (g) { g.n = (g.n || 1) + (e.n || 1); g.t0 = e.t0 || e.t; return A; }
       A.push({ ...e, sig }); return A; }, []);
-  if (window.__scEvF === undefined && C.lv_on && (LV?.log || []).length) window.__scEvF = "lv";      // Nhật ký: mặc định lọc sự kiện Binance (tiền thật) trước
-  const EVF = EVC.some(([k]) => k === window.__scEvF) ? window.__scEvF : "all", EVS_F = EVSRC.some(([k]) => k === window.__scEvS) ? window.__scEvS : "all";
+  if (window.__scEvA === undefined && C.lv_on && (LV?.log || []).length) window.__scEvA = "lv";      // Nhật ký: mặc định lọc tài khoản Binance (tiền thật) trước
+  const EVF = EVC.some(([k]) => k === window.__scEvF) ? window.__scEvF : "all", EVS_F = EVSRC.some(([k]) => k === window.__scEvS) ? window.__scEvS : "all", EVA_F = EVA.some(([k]) => k === window.__scEvA) ? window.__scEvA : "all";
   const SRCT = Object.fromEntries(EVSRC), ACC = LV?.env === "live" || C.lv_env === "live" ? "Binance thật" : "Binance Demo";
   const evIco = { trade: "🔔", skip: "🚫", fix: "🔁", lv: "💵", fund: "💸", err: "⚠️", sys: "⚙️" };
+  // chữ hiện: số kiểu VN + tên coin không đuôi USDT (ICNTUSDT → ICNT, giống thẻ lệnh / sổ lệnh) + MUA/BÁN viết thường như các dòng khác
+  const evTxt = (m) => viDec(m).replace(/\b([A-Z0-9]{2,15})USDT\b/g, "$1").replace(/\b(MUA|BÁN)\b/g, (w) => w.toLowerCase());
   // mỗi sự kiện thuộc ngày nào (giờ VN): dải ngày chen giữa danh sách + lọc theo ngày
   const evD = (t) => { try { return vnDayOf(String(t).slice(0, 19)); } catch (e) { return ""; } }, EVTD = vnToday(), EVYD = new Date(Date.parse(EVTD + "T00:00:00Z") - 864e5).toISOString().slice(0, 10);
   const dLab = (d) => (d === EVTD ? bi("Hôm nay", "Today") : d === EVYD ? bi("Hôm qua", "Yesterday") : new Date(d + "T00:00:00Z").toLocaleDateString(LOC, { weekday: "long", timeZone: "UTC" })) + ` · ${ddmm(d)}`;
   const EVDAYS = [...new Set(EVS.map((e) => evD(e.t)).filter(Boolean))].sort().reverse(), EVDF = EVDAYS.includes(window.__scEvD) ? window.__scEvD : "all";
-  const feedLis = (L, chips) => { let last = ""; return L.map((e) => { const d = evD(e.t), hide = chips && ((EVF !== "all" && e.c !== EVF) || (EVS_F !== "all" && (e.src || evSrc(e)) !== EVS_F) || (EVDF !== "all" && d !== EVDF)), h = d && d !== last ? `<li class="sc-fday" data-d="${d}">${esc(dLab(d))}</li>` : ""; last = d || last;
-    const src = e.src || evSrc(e), lv = e.s === "lv" || /TIỀN THẬT|Binance (thật|Demo)/.test(e.m || "");
-    const tags = `<span class="sc-ftg s-${src}">${SRCT[src] || "Hệ thống"}</span>${src !== "sys" ? `<span class="sc-ftg a-${lv ? "lv" : "bot"}">${lv ? ACC : "Sàn thử"}</span>` : ""}${e.n > 1 ? `<span class="sc-ftg rep" title="Lặp lại ${e.n} lần${e.t0 ? ` từ ${hms(e.t0)}` : ""}">×${e.n}</span>` : ""}`;
-    return `${h}<li data-c="${e.c}" data-src="${src}" data-d="${d}" class="${e.k || ""}" ${hide ? "hidden" : ""} title="${esc(viDec(e.m))}"><span class="sc-fi">${evIco[e.c]}</span><span class="sc-ft">${hms(e.t)}</span><span class="sc-fm"><span class="sc-ftgs">${tags}</span>${esc(viDec(e.m))}</span></li>`; }).join(""); };
+  const feedLis = (L, chips) => { let last = ""; return L.map((e) => { const d = evD(e.t), hide = chips && ((EVF !== "all" && e.c !== EVF) || (EVS_F !== "all" && (e.src || evSrc(e)) !== EVS_F) || (EVA_F !== "all" && (e.a || evAcc(e)) !== EVA_F) || (EVDF !== "all" && d !== EVDF)), h = d && d !== last ? `<li class="sc-fday" data-d="${d}">${esc(dLab(d))}</li>` : ""; last = d || last;
+    const src = e.src || evSrc(e), lv = (e.a || evAcc(e)) === "lv";
+    // nhãn tài khoản: mọi dòng của Binance đều có (trước dòng "Chung"/lệnh tay thiếu); dòng chung của sàn thử thì thôi cho gọn
+    const tags = `<span class="sc-ftg s-${src}">${SRCT[src] || "Chung"}</span>${src !== "sys" || lv ? `<span class="sc-ftg a-${lv ? "lv" : "bot"}">${lv ? ACC : "Sàn thử"}</span>` : ""}${e.n > 1 ? `<span class="sc-ftg rep" title="Lặp lại ${e.n} lần${e.t0 ? ` từ ${hms(e.t0)}` : ""}">×${e.n}</span>` : ""}`;
+    return `${h}<li data-c="${e.c}" data-src="${src}" data-a="${lv ? "lv" : "bot"}" data-d="${d}" class="${e.k || ""}" ${hide ? "hidden" : ""} title="${esc(evTxt(e.m))}"><span class="sc-fi">${evIco[e.c]}</span><span class="sc-ft">${hms(e.t)}</span><span class="sc-fm"><span class="sc-ftgs">${tags}</span>${esc(evTxt(e.m))}</span></li>`; }).join(""); };
   const feed = (L, chips) => `${chips ? `<div class="bseg sc-evf sc-evs" aria-label="Lọc theo nguồn">${EVSRC.map(([k, t]) => { const n = k === "all" ? L.length : L.filter((e) => e.src === k).length; return n || k === "all" ? `<button type="button" data-scevs="${k}" class="${k === EVS_F ? "on" : ""}">${t} <small class="faint" data-noi18n>${n}</small></button>` : ""; }).join("")}</div>` : ""}${chips ? `<div class="bseg sc-evf">${EVC.map(([k, t]) => { const n = k === "all" ? L.length : L.filter((e) => e.c === k).length; return n || k === "all" ? `<button type="button" data-scev="${k}" class="${k === EVF ? "on" : ""}">${t} <small class="faint" data-noi18n>${n}</small></button>` : ""; }).join("")}</div>` : ""}
     <div class="fd-sz bseg" role="radiogroup" aria-label="${bi("Độ dài khung sự kiện", "Event list size")}">${[["s", "S", bi("Gọn – mỗi sự kiện 1 dòng", "Short – one line per event")], ["m", "M", bi("Vừa", "Medium")], ["l", "L", bi("Lớn – hiện đủ chữ", "Large – full text")]].map(([k, t, tt]) => `<button type="button" role="radio" data-fdsz="${k}" title="${tt}" aria-label="${tt}" class="${k === fdSz() ? "on" : ""}" aria-checked="${k === fdSz()}">${t}</button>`).join("")}</div>
-    ${chips && EVDAYS.length > 1 ? `<div class="bseg sc-evd" aria-label="Lọc theo ngày"><button type="button" data-scevd="all" class="${EVDF === "all" ? "on" : ""}">${bi("Mọi ngày", "All days")}</button>${EVDAYS.map((d) => `<button type="button" data-scevd="${d}" class="${EVDF === d ? "on" : ""}">${esc(d === EVTD ? bi("Hôm nay", "Today") : d === EVYD ? bi("Hôm qua", "Yesterday") : ddmm(d))} <small class="faint" data-noi18n>${L.filter((e) => evD(e.t) === d).length}</small></button>`).join("")}</div>` : ""}
+    ${chips ? `<div class="sc-evrow"><div class="bseg sc-eva" aria-label="${bi("Lọc theo tài khoản", "Filter by account")}">${EVA.map(([k, t]) => { const n = k === "all" ? L.length : L.filter((e) => e.a === k).length; return n || k === "all" ? `<button type="button" data-sceva="${k}" class="${k === EVA_F ? "on" : ""}">${k === "lv" ? ACC : t} <small class="faint" data-noi18n>${n}</small></button>` : ""; }).join("")}</div>` : ""}${chips && EVDAYS.length > 1 ? `<div class="bseg sc-evd" aria-label="Lọc theo ngày"><button type="button" data-scevd="all" class="${EVDF === "all" ? "on" : ""}">${bi("Mọi ngày", "All days")}</button>${EVDAYS.map((d) => `<button type="button" data-scevd="${d}" class="${EVDF === d ? "on" : ""}">${esc(d === EVTD ? bi("Hôm nay", "Today") : d === EVYD ? bi("Hôm qua", "Yesterday") : ddmm(d))} <small class="faint" data-noi18n>${L.filter((e) => evD(e.t) === d).length}</small></button>`).join("")}</div>` : ""}${chips ? "</div>" : ""}
     <ul class="sc-feed" data-f="${chips ? EVF : "all"}">${feedLis(L, chips) || `<li class="faint">Chưa có sự kiện.</li>`}</ul>`;
   // ---------------------------------------------------------------- (D) Bắt râu sập: lệnh đã đóng + biểu đồ cú sốc, kiểm chứng bộ lọc bằng lệnh ảo
   const HT = AT.filter((t) => t.strat === "hook").slice().reverse();
@@ -1911,11 +1921,12 @@ async function viewScalp() { const H0 = location.hash;
   $$("[data-scwal]").forEach((b) => (b.onclick = () => { window.__scWal = b.dataset.scwal; viewScalp(); }));
   $$("[data-scpm]").forEach((b) => (b.onclick = () => { if (window.__scTab !== "pm") { scTabGo(b.dataset.scpm); return; } window.__scPm = b.dataset.scpm; lsSet("scpm", b.dataset.scpm); window.__scUseCache = true; viewScalp(); }));
   $$("[data-sclog]").forEach((b) => (b.onclick = () => { window.__scLog = b.dataset.sclog; lsSet("sclog", b.dataset.sclog); window.__scUseCache = true; viewScalp(); }));
-  const evApply = () => { const c = window.__scEvF || "all", d = window.__scEvD || "all", sr = window.__scEvS || "all";
+  const evApply = () => { const c = window.__scEvF || "all", d = window.__scEvD || "all", sr = window.__scEvS || "all", ac = window.__scEvA || "all";
     $$(".sc-feed").forEach((ul) => { if (ul.dataset.f === "all" && !$(".sc-evf")) return; let hd = null, any = false; const fin = () => { if (hd) hd.hidden = !any; };
-      for (const li of ul.children) { if (li.classList.contains("sc-fday")) { fin(); hd = li; any = false; continue; } if (!li.dataset.c) continue; li.hidden = (c !== "all" && li.dataset.c !== c) || (sr !== "all" && li.dataset.src !== sr) || (d !== "all" && li.dataset.d !== d); if (!li.hidden) any = true; } fin(); }); };
+      for (const li of ul.children) { if (li.classList.contains("sc-fday")) { fin(); hd = li; any = false; continue; } if (!li.dataset.c) continue; li.hidden = (c !== "all" && li.dataset.c !== c) || (sr !== "all" && li.dataset.src !== sr) || (ac !== "all" && li.dataset.a !== ac) || (d !== "all" && li.dataset.d !== d); if (!li.hidden) any = true; } fin(); }); };
   $$("[data-scev]").forEach((b) => (b.onclick = () => { window.__scEvF = b.dataset.scev; $$("[data-scev]").forEach((x) => x.classList.toggle("on", x === b)); evApply(); }));
   $$("[data-scevs]").forEach((b) => (b.onclick = () => { window.__scEvS = b.dataset.scevs; $$("[data-scevs]").forEach((x) => x.classList.toggle("on", x === b)); evApply(); }));
+  $$("[data-sceva]").forEach((b) => (b.onclick = () => { window.__scEvA = b.dataset.sceva; $$("[data-sceva]").forEach((x) => x.classList.toggle("on", x === b)); evApply(); }));
   $$("[data-scevd]").forEach((b) => (b.onclick = () => { window.__scEvD = b.dataset.scevd; $$("[data-scevd]").forEach((x) => x.classList.toggle("on", x === b)); evApply(); }));
   if ($(".sc-evf")) evApply();
   // 📈 nến quanh lệnh: gắn nút, và mở lại các biểu đồ anh đang xem trước lần tự làm mới (dùng nến đã tải, không nháy)
