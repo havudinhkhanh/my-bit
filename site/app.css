@@ -8653,3 +8653,15 @@ html.pls .ntp.rgt .ntp-in{top:8px!important}
 /* mở biểu đồ từ thông báo lệnh chờ: dòng nhắc chiếm trọn 1 hàng, nút [Giữ, chờ tiếp] phẳng màu trung tính (không đỏ như nút huỷ) */
 .occ-r2>.occ-ntp{flex:1 1 100%;margin:0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--brand) 9%,transparent);color:var(--ink);font-size:.8125rem}
 .occ-act .sc-mx.occ-keep,.occ-act .sc-mx.occ-keep:hover{background:color-mix(in srgb,var(--ink) 9%,var(--surface))!important;color:var(--ink);border:0}
+/* tiêu đề khung Thông báo / Lệnh vừa đóng: không bao giờ xuống dòng giữa chữ (iPhone: "Thông / báo", "đã đọc / hết")
+   → máy hẹp: tên khung ở trên, dòng đếm nhỏ ngay dưới, cụm nút bên phải chiếm cả 2 dòng */
+.ntp-h b,.ntp-n{white-space:nowrap}
+.ntp-h .ntp-ic{flex:none}
+@media (max-width:700px){
+  .ntp-h{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t ic" "n ic";column-gap:10px;row-gap:1px;align-items:center}
+  .ntp-h>b{grid-area:t;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ntp-h>.ntp-n{grid-area:n;margin:0!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ntp-h>.ntp-n:empty{display:none}
+  .ntp-h>.ntp-ic{grid-area:ic;margin:0}
+}
+@media (max-width:400px){.ntp-h{padding-left:12px;padding-right:12px;column-gap:8px}.ntp-h .gbar .gib{width:29px}}      /* khung hẹp (iPhone ~260px): cụm nút gọn lại để tên khung luôn hiện đủ */

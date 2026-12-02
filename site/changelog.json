@@ -9,6 +9,14 @@
    "se": "Fewer Safari crashes on iPhone, a lighter start-up; snow, tree lights and the cat use far less power.",
    "it": [
     {
+     "c": "fix",
+     "a": "notif",
+     "t": "Tiêu đề khung Thông báo không còn xuống dòng trên điện thoại",
+     "te": "Notifications panel title no longer wraps on phones",
+     "d": "Trước \"Thông báo\" và \"đã đọc hết\" bị gãy làm 2 dòng. Giờ trên điện thoại: tên khung ở trên, số chưa đọc nhỏ ngay dưới, cụm nút bên phải; máy rất hẹp thì cụm nút gọn lại. Khung \"Lệnh vừa đóng\" cũng vậy.",
+     "de": "\"Notifications\" and \"all read\" used to break over two lines. On phones the title now sits on top with the unread count below and the buttons on the right; very narrow screens get slimmer buttons. Same for the \"Just closed\" panel."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Nút thu gọn / mở tất cả: chỉ biểu tượng, nằm sát mép phải bảng Lệnh đã đóng",
