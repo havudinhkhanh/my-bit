@@ -9,6 +9,15 @@
    "se": "Method 🧪, pumped-coin short and manual trade cards now share one layout.",
    "it": [
     {
+     "c": "fix",
+     "a": "live",
+     "aud": "admin",
+     "t": "Chốt lời từng phần (1/3, 2/3…) hiện trên thẻ lệnh và biểu đồ",
+     "te": "Partial take-profits (1/3, 2/3…) show on the card and charts",
+     "d": "Mỗi lệnh chốt một phần đang đặt trên Binance là 1 dòng riêng trên thẻ lệnh tay: \"Chốt 1/3 · 254 coin · giá · ≈ số tiền của riêng phần đó\". Trên biểu đồ lệnh và biểu đồ coin là 1 đường nét chấm ghi \"chốt 1/3\". Trước đây trang chỉ lấy 1 mức gần nhất và tính như chốt cả lệnh. Vừa đặt xong, dòng hiện ngay kèm ⏳ tới khi sàn báo đã nhận.",
+     "de": "Each partial take-profit on Binance gets its own row on the manual-trade card (\"Take 1/3 · 254 coins · price · ≈ amount for that part\") and a dotted \"take 1/3\" line on the trade and coin charts. The page used to pick one level and treat it as a full close. A just-placed order shows right away with ⏳ until the exchange confirms."
+    },
+    {
      "c": "imp",
      "a": "live",
      "aud": "admin",

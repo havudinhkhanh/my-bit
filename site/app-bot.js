@@ -91,7 +91,7 @@ function mCondRedraw(k) {
 function ocRefresh(sym) {      // biểu đồ lệnh đang mở đúng mã này → lấy lại mốc từ thẻ vừa vẽ, giữ nguyên khung đang xem
   try { if (typeof OCC === "undefined" || !OCC.info || OCC.info.base + "USDT" !== sym || !document.getElementById("ocChart")) return;
     const MN = window.__scCache?.d?.[1]?.data?.live?.man, sd = OCC.info.side, O = MN?.ord?.[sym] || [], pk = (re) => O.filter((o) => re.test(o.type || "")).sort((a, b) => (sd > 0 ? b.px - a.px : a.px - b.px))[0]?.px || 0;
-    OCC.info.sl = pk(/^STOP/); OCC.info.tp = pk(/^TAKE_PROFIT/); OCC.info.slP = mCondPend(sym, "sl"); OCC.info.tpP = mCondPend(sym, "tp"); ocDraw(true); } catch (e) { /* bỏ qua */ }
+    const TS = tpSplit(O, OCC.info.q); OCC.info.sl = pk(/^STOP/); OCC.info.tp = TS.full.sort((a, b) => sd * (a - b))[0] || 0; OCC.info.tps = TS.parts; OCC.info.slP = mCondPend(sym, "sl"); OCC.info.tpP = mCondPend(sym, "tp"); ocDraw(true); } catch (e) { /* bỏ qua */ }
 }
 // 🧾 PHẢN HỒI LỆNH: sau khi gửi 1 lệnh tiền thật / Demo (vào thêm, chép, lệnh chờ, đóng, cắt lỗ / chốt, hẹn đóng…), trang đọc lại trạng thái máy chủ riêng
 // tới khi thấy phản hồi đúng lần bấm này (cres[].at) → báo NGAY: ✅ đã làm · ⚠️ máy chủ không làm + lý do (vd chưa đủ 1 lệnh của sàn) · ⛔ sàn báo lỗi.
@@ -1110,7 +1110,9 @@ async function viewScalp() { const H0 = location.hash;
   const alChip = (sym) => (MAN.ctl ? maChip(sym) : "");
   const manOpenL = MAN.L.map((p) => {
     const k = p.sym.replace(/USDT$/, "") + ":F", sd = p.amt > 0 ? 1 : -1, q = Math.abs(p.amt), real = (LV?.env || "live") === "live", nm = `${k.split(":")[0]} ${sd > 0 ? "Long" : "Short"} (${bi("lệnh tay", "manual")}${real ? bi(", TIỀN THẬT", ", REAL") : ", Demo"})`;
-    const cond = (re) => (p.ord || []).filter((o) => re.test(o.type || "")).sort((a, b) => (sd > 0 ? b.px - a.px : a.px - b.px))[0]?.px || 0, SL = cond(/^STOP/), TP = cond(/^TAKE_PROFIT/);
+    const cond = (re) => (p.ord || []).filter((o) => re.test(o.type || "")).sort((a, b) => (sd > 0 ? b.px - a.px : a.px - b.px))[0]?.px || 0, SL = cond(/^STOP/), TS = tpSplit(p.ord, q), TPq = (window.__mtqP?.[p.sym] || []).filter((x) => Date.now() - x.at < 180e3 && !TS.parts.some((t) => Math.abs(t.px / x.px - 1) < 2e-4));
+    TS.parts.push(...TPq.map((x) => ({ px: x.px, q: q * x.fr, lb: tpFrac(x.fr), pend: 1 })));      // vừa gửi, sàn chưa báo về → hiện kèm ⏳ (trước: bấm xong không thấy gì tới lượt làm mới)
+    const TP = TS.full.sort((a, b) => sd * (a - b))[0] || 0, TPn = TP || TS.parts.map((t) => t.px).sort((a, b) => sd * (a - b))[0] || 0;      // TP = chốt CẢ lệnh; chốt từng phần hiện riêng
     const fr = C.fee_t ?? 0.05, est = (f) => ({ pk: k, e: p.ep, q: q * f, sd, f0: 0, fr, m: p.mk, sl: 0, long: 1, fund: isNum(p.fund) ? p.fund * f : null });      // funding đã trả (máy chủ đọc) → ước tính đóng ngay có tính funding
     MXE["mx:" + p.sym + ":0.5"] = est(0.5);
     // lệnh sàn thử đang theo đã đóng / chưa tải → ghi tên dễ hiểu theo loại, không lộ mã nội bộ (trước: "sw:pump:pump873602521")
@@ -1141,8 +1143,8 @@ async function viewScalp() { const H0 = location.hash;
       <div class="r1s">${accT(real ? "live" : "demo")}${mgT(p.lev, p.mt === "iso")} <b class="oc-mth">✋ ${bi("Lệnh tay", "Manual")}</b><span class="oc-why"> · ${bi("anh tự mở", "opened by you")}</span></div>
       <div class="r2 ${cls(p.up)}" data-lpnl="${esc(k)}" data-e="${p.ep}" data-q="${q}" data-sd="${sd}" data-f0="0" data-fr="${fr}" data-sl="${SL}" data-tp="${TP}" data-fund="${isNum(p.fund) ? p.fund : 0}" data-liq="${p.liq > 0 ? p.liq : ""}" data-bal="${EQ0 || ""}" data-norg="1"><b>${sg$(p.up || 0)}</b></div>
       <div class="r3 sc-ent"><small>${bi("vào", "entry")} <b>${px(p.ep)}</b></small><small>${bi("khối lượng", "size")} <b>${qty(q)}</b></small><small>${bi("giá trị", "value")} <b>${usd2(q * p.ep)}</b></small></div>
-      ${ladder(k, { ...p, t0: p.t1 }, sd, SL, TP)}
-      ${lvRows({ k, sd, q, e: p.ep, m: p.mk, fr, sl: SL, tp: TP, liq: p.liq, mt: p.mt, lev: p.lev, pSl: mCondPend(p.sym, "sl"), pTp: mCondPend(p.sym, "tp"), noSl: MAN.ctl ? `<button type="button" class="sc-slq" data-slq="${esc(p.sym)}" aria-expanded="false">⚠ ${bi("chưa đặt · đặt nhanh", "none · set one")}</button>` : `<small class="warn">${bi("chưa đặt", "not set")}</small>` })}
+      ${ladder(k, { ...p, t0: p.t1 }, sd, SL, TPn)}
+      ${lvRows({ k, sd, q, e: p.ep, m: p.mk, fr, sl: SL, tp: TP, tps: TS.parts, liq: p.liq, mt: p.mt, lev: p.lev, pSl: mCondPend(p.sym, "sl"), pTp: mCondPend(p.sym, "tp"), noSl: MAN.ctl ? `<button type="button" class="sc-slq" data-slq="${esc(p.sym)}" aria-expanded="false">⚠ ${bi("chưa đặt · đặt nhanh", "none · set one")}</button>` : `<small class="warn">${bi("chưa đặt", "not set")}</small>` })}
       ${!SL && MAN.ctl ? slQuick(p, q, sd, fr) : ""}
       <div class="r3 sc-meta">${heldT(p)}<small class="faint" data-fnx="${esc(p.sym)}" data-sd="${sd}" data-q="${q}" data-fs="${isNum(p.fund) ? p.fund : ""}">${isNum(p.fund) && nz(p.fund, 3) ? `💸 funding ${bi(p.fund >= 0 ? "đã nhận" : "đã trả", p.fund >= 0 ? "received" : "paid")} <b class="${cls(p.fund)}">${sg$(p.fund)}</b>` : ""}</small>${alChip(p.sym)}</div>
       ${partRow(p)}${lkRow}${extRow}${cpRow}${MAN.ctl ? "" : `<div class="r4 r4n"><small class="faint">${bi("Chỉ xem – cần cập nhật máy chủ riêng để đóng / đặt cắt lỗ ngay trên trang", "View only – update the private server to close / set stops here")}${MAN.at ? ` · ${bi("đọc lúc", "read at")} ${hms(MAN.at)}` : ""}</small></div>`}${ctl}</div>`;
@@ -3710,6 +3712,7 @@ function lvRows(o) {
   const row = (c, lb, x, est, extra = "", attrs = "", tip = "") => `<div class="lv ${c}"${attrs}><i class="lv-d"></i><span class="lv-l"${tip ? ` title="${esc(tip)}"` : ""}><b>${lb}</b>${extra}${g(x)}</span><span class="lv-p">${px(x)}</span>${est || "<span></span>"}</div>`;
   const R = [];
   if (o.tp > 0) R.push(row("k-tp", bi("Chốt lời", "Target"), o.tp, pxEst(sd, q, e, o.tp, fr, MG), pend(o.pTp)));
+  for (const t of (o.tps || []).slice().sort((a, b) => sd * (a.px - b.px)))      /* gần giá trước */ R.push(row("k-tp k-tpp", `${bi("Chốt", "Take")} ${t.lb}`, t.px, pxEst(sd, t.q, e, t.px, fr, o.lev > 0 && e > 0 ? (t.q * e) / o.lev : 0), ` <small class="faint">${qty(t.q)} coin</small>${pend(t.pend)}`));      // chốt từng phần: số tiền ước tính chỉ cho phần đó
   if (o.sl > 0) R.push(row("k-sl", bi("Cắt lỗ", "Stop"), o.sl, pxEst(sd, q, e, o.sl, fr, MG), pend(o.pSl), ` data-lsd="${esc(k || "")}" data-sl="${o.sl}" data-sd="${sd}" data-lm="row"`));
   else if (o.noSl) R.push(`<div class="lv k-sl none"><i class="lv-d"></i><span class="lv-l"><b>${bi("Cắt lỗ", "Stop")}</b></span><span class="lv-x">${o.noSl}</span></div>`);
   if (o.liq > 0) {

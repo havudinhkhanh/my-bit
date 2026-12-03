@@ -3498,7 +3498,8 @@ function drawO(D, el, o, tf, src) {
     if (MN) {
       if (P) { const sd = Math.sign(P.amt), O = MN.ord?.[sym] || [], pk = (re) => O.filter((x) => re.test(x.type || "")).sort((a, b) => (sd > 0 ? b.px - a.px : a.px - b.px))[0]?.px;
         lines.push({ price: P.ep, color: css("--brand"), title: `✋ ${bi("vào", "entry")} ${sd > 0 ? "L" : "S"}`, style: 0, w: 2 });
-        const sl = pk(/^STOP/), tp = pk(/^TAKE_PROFIT/); if (sl) lines.push({ price: sl, color: css("--down"), title: `✋ ${bi("cắt lỗ", "stop")}`, style: 2, w: 2 }); if (tp) lines.push({ price: tp, color: css("--up"), title: `✋ ${bi("chốt", "target")}`, style: 2, w: 2 });
+        const sl = pk(/^STOP/), TS = tpSplit(O, Math.abs(P.amt)), tp = TS.full.sort((a, b) => sd * (a - b))[0]; if (sl) lines.push({ price: sl, color: css("--down"), title: `✋ ${bi("cắt lỗ", "stop")}`, style: 2, w: 2 }); if (tp) lines.push({ price: tp, color: css("--up"), title: `✋ ${bi("chốt", "target")}`, style: 2, w: 2 });
+        TS.parts.forEach((t) => lines.push({ price: t.px, color: css("--up"), title: `✋ ${bi("chốt", "take")} ${t.lb}`, style: 1, w: 2 }));      // chốt từng phần: nét chấm, ghi phần (1/3, 2/3…)
         if (P.liq > 0 && P.ep && Math.abs(P.liq / P.ep - 1) < 0.25) lines.push({ price: P.liq, color: css("--warn"), title: `✋ ${bi("thanh lý", "liq.")}`, style: 2 }); }
       manPendOf(sym).forEach((m) => lines.push({ price: m.px, color: css("--ink-2") || css("--ink-3"), title: `✋ ${bi("chờ", "limit")} ${m.sd > 0 ? "L" : "S"}`, style: 1, w: 2 }));      // gồm cả lệnh chờ anh đặt trên app Binance
     } } catch (e) { /* chưa mở trang bot → chưa có dữ liệu lệnh tay */ }
@@ -3817,6 +3818,12 @@ function ocActsHtml(I) { return (I.acts || []).length ? `${I.ntPend ? `<p class=
 function ocActsBind(m, I) { const kp = m.querySelector("[data-occkeep]"); if (kp) kp.onclick = () => { ocClose(); toast(bi("Giữ lệnh chờ – bot tiếp tục chờ khớp", "Kept – the order keeps waiting")); };
   m.querySelectorAll("[data-occa]").forEach((x) => (x.onclick = () => { const a = I.acts[+x.dataset.occa], t = a && [...document.querySelectorAll(a.sel)].find((b) => !b.closest("#ocChart,.occ") && !b.disabled);
     if (!t) { toast(bi("Lệnh này vừa thay đổi (đã đóng / khớp) – xem lại ở thẻ lệnh", "This trade just changed – check its card"), { type: "warn" }); return; } t.click(); })); }
+// ✋ lệnh chốt lời đang đặt trên sàn của 1 mã lệnh tay: chốt CẢ lệnh + chốt TỪNG PHẦN (1/3, 1/2, 2/3…) – thẻ lệnh, biểu đồ lệnh, biểu đồ coin cùng đọc
+//   (trước chỉ lấy 1 mức gần nhất, coi như chốt cả lệnh → đặt 2/3 + 1/3 thì thẻ & biểu đồ không thấy phần nào – Jason 03/12)
+function tpFrac(f) { for (const [v, t] of [[1 / 4, "1/4"], [1 / 3, "1/3"], [1 / 2, "1/2"], [2 / 3, "2/3"], [3 / 4, "3/4"]]) if (Math.abs(f - v) < 0.03) return t; return Math.round(f * 100) + "%"; }
+function tpSplit(ord, q0) { const all = (ord || []).filter((o) => /^TAKE_PROFIT/.test(o.type || "") && +o.px > 0), part = (o) => !o.cp && +o.q > 0 && q0 > 0 && +o.q < q0 * 0.98;
+  return { full: all.filter((o) => !part(o)).map((o) => +o.px), parts: all.filter(part).map((o) => ({ px: +o.px, q: +o.q, lb: tpFrac(+o.q / q0), id: o.id, algo: o.algo ? 1 : 0 })) }; }
+function manTps(sym, q0) { const MN = window.__scCache?.d?.[1]?.data?.live?.man; return tpSplit(MN?.ord?.[sym], q0); }
 function ocSwitch(env) {
   const m = document.getElementById("ocChart"), I0 = OCC.I0; if (!m || !I0 || OCC.info?.env === env) return;
   const I = env === I0.env ? I0 : (OCC.alt?.[env] || ocAlt(I0.base, env, I0));
@@ -3831,7 +3838,8 @@ function ocSwitch(env) {
   ocDraw(true); ocFund(I);      // giữ khung giờ & khung đang xem – chỉ vẽ lại đường lệnh của sàn vừa chọn
 }
 function ocOpen(I) {
-  if (I.man && typeof mCondPend === "function") { I.slP = mCondPend(I.base + "USDT", "sl"); I.tpP = mCondPend(I.base + "USDT", "tp"); }      // mốc vừa gửi, máy chủ chưa báo về → nhãn ⏳
+  if (I.man && typeof mCondPend === "function") { I.slP = mCondPend(I.base + "USDT", "sl"); I.tpP = mCondPend(I.base + "USDT", "tp"); }
+  if (I.man) I.tps = manTps(I.base + "USDT", I.q).parts;      // mốc vừa gửi, máy chủ chưa báo về → nhãn ⏳
   ocClose(); I.env ||= "paper"; OCC.info = I; OCC.I0 = I; OCC.tf = lsGet("ocTf", "5m");
   OCC.alt = { [I.env]: I, [I.env === "paper" ? "live" : "paper"]: ocAlt(I.base, I.env === "paper" ? "live" : "paper", I) };
   const sec = /s$/.test(OCC.tf); if (sec && !BYK?.[I.base]?.sp) OCC.tf = "1m";
@@ -4137,6 +4145,7 @@ async function pxManPart(C, pp, fr, slp) {
     ok: pp ? bi(`Đặt chốt ${lab}`, `Set ${lab} target`) : bi(`Đóng ${lab}`, `Close ${lab}`), danger: !pp, wait: 600, cancel: bi("Thôi", "Cancel") });
   if (!ok || small) return;
   await lazyJs("app-bot.js"); await scCmd("close", pp ? `mtq:${sym}:${pp}:${fr.toFixed(4)}` : `mx:${sym}:${fr.toFixed(4)}`, new Date().toISOString());
+  if (pp) { const W = (window.__mtqP ||= {}); W[sym] = [...(W[sym] || []).filter((x) => Date.now() - x.at < 180e3), { px: +pp, fr, at: Date.now() }]; }      // thẻ hiện ngay dòng "Chốt 1/3 ⏳" tới khi máy chủ báo đã có trên sàn (tối đa 3 phút)
   toast(pp ? bi("Đã gửi – máy chủ đặt trên Binance trong vài giây", "Sent – placed within seconds") : bi("Đã gửi – máy chủ đóng trong vài giây", "Sent – closing within seconds"));
 }
 async function pxManCond(sym, kind, p, C) {
@@ -4485,6 +4494,7 @@ async function ocDraw(keep) {
   if (I.e) lines.push({ price: I.e, color: css("--brand"), title: bi("vào", "entry"), style: 0 });
   if (I.sl) lines.push({ price: I.sl, color: css("--down"), title: bi("cắt lỗ", "stop") + (I.slP ? " ⏳" : "") });
   if (I.tp) lines.push({ price: I.tp, color: css("--up"), title: bi("chốt", "target") + (I.tpP ? " ⏳" : "") });
+  (I.tps || []).forEach((t) => lines.push({ price: t.px, color: css("--up"), title: `${bi("chốt", "take")} ${t.lb}`, style: 1, w: 2 }));      // ✋ chốt từng phần
   const lvP = I.lv.filter((v) => !I.e || Math.abs(v / I.e - 1) > 1e-4);      // mức đã khớp trùng giá vào → không vẽ 2 lần
   lvP.filter((v) => !(I.mp || []).some((m) => Math.abs(m.px / v - 1) < 1e-4)).forEach((v) => lines.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 }));      // lệnh chờ thật của anh → vẽ 1 lần bên dưới (có L / S)
   if (!I.e) (I.lf || []).forEach((v) => lines.push({ price: v, color: css("--brand"), title: bi("đã khớp", "filled"), style: 1 }));
