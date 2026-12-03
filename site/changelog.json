@@ -2,6 +2,25 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.03",
+   "t": "Thẻ lệnh cùng một kiểu",
+   "te": "One layout for every trade card",
+   "s": "Thẻ lệnh phương pháp 🧪, Short coin vừa bơm và lệnh tay giờ cùng bố cục.",
+   "se": "Method 🧪, pumped-coin short and manual trade cards now share one layout.",
+   "it": [
+    {
+     "c": "imp",
+     "a": "live",
+     "aud": "admin",
+     "hi": 1,
+     "t": "Mọi thẻ lệnh đang mở dùng chung một bố cục",
+     "te": "All open-trade cards share one layout",
+     "d": "Thẻ phương pháp 🧪 (vd Funding âm → Long) và Short coin vừa bơm giờ xếp giống thẻ lệnh tay: lời/lỗ (% lệnh · % tài khoản) → vào · khối lượng · giá trị → thang giá → cắt lỗ / thanh lý (giá thanh lý thật từ sàn) → đã giữ · funding → vạch đếm ngược tự đóng. Lý do vào lệnh gọn 1 dòng, số kiểu VN. Giá góc phải chạy trực tiếp như thẻ lệnh tay. Sửa luôn lỗi dòng funding của lệnh tay đôi khi không hiện.",
+     "de": "Method 🧪 cards (e.g. Negative funding → Long) and pumped-coin shorts now follow the manual-trade layout: P/L (% trade · % account) → entry · size · value → price ladder → stop / liquidation (real exchange price) → held · funding → auto-close countdown. The entry reason fits one line. The corner price updates live like manual cards. Also fixes the manual-trade funding line sometimes not showing."
+    }
+   ]
+  },
+  {
    "v": "2026.12.02",
    "t": "Nhẹ máy hơn trên điện thoại",
    "te": "Lighter on phones",

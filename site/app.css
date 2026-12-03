@@ -8665,3 +8665,6 @@ html.pls .ntp.rgt .ntp-in{top:8px!important}
   .ntp-h>.ntp-ic{grid-area:ic;margin:0}
 }
 @media (max-width:400px){.ntp-h{padding-left:12px;padding-right:12px;column-gap:8px}.ntp-h .gbar .gib{width:29px}}      /* khung hẹp (iPhone ~260px): cụm nút gọn lại để tên khung luôn hiện đủ */
+/* lý do vào lệnh của phương pháp: đúng 1 dòng dưới nhãn (dài thì "…", giữ / rê để xem đủ) → thẻ phương pháp cao bằng thẻ lệnh tay */
+.sc-oc .r1w{margin-top:2px;font-size:.75rem;line-height:1.35;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-oc .sc-meta:empty{display:none!important}
