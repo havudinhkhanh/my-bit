@@ -4066,7 +4066,7 @@ function pxMenu(cx, cy, p0, C, ch) {
       ? it(`cx:${o.id}`, "x", "dn", bi(`Huỷ lệnh chờ ${o.sd > 0 ? "Long" : "Short"} @ ${px(o.px)}`, `Cancel ${o.sd > 0 ? "Long" : "Short"} order @ ${px(o.px)}`), bi(`đang chờ trên Binance${o.avg ? " (bình quân)" : ""} · máy chủ huỷ trong vài giây`, "resting on Binance · cancelled within seconds"))
         + (document.querySelector(`[data-mln="${CSS.escape(o.id)}"]`) ? it(`nw:${o.id}`, "nw", "br", bi("Vào ngay, không chờ giá", "Enter now instead"), bi("huỷ lệnh chờ rồi vào giá thị trường – có bảng xác nhận", "cancel and enter at market – with confirmation")) : "")
       : o.k === "ux" ? it("uxoff", "x", "dn", bi(`Bỏ hẹn đóng @ ${px(o.px)}`, `Remove close-at @ ${px(o.px)}`), bi("lệnh vẫn chạy theo luật cũ (cắt lỗ, hết giờ…)", "the trade keeps its normal rules"))
-      : !o.cp && o.q > 0 && o.id != null && (window.__scCache?.d?.[1]?.data?.live?.man?.cap || []).includes("mco") ? it(`co:${o.id}:${o.algo}:${o.k}`, "x", "dn", o.k === "sl" ? bi(`Bỏ cắt lỗ một phần @ ${px(o.px)}`, `Remove partial stop @ ${px(o.px)}`) : bi(`Bỏ chốt một phần @ ${px(o.px)}`, `Remove partial target @ ${px(o.px)}`), bi(`${nf(o.q, 4)} coin · chỉ huỷ đúng lệnh này, các mức khác giữ nguyên`, `${nf(o.q, 4)} coins · cancels only this order`))
+      : !o.cp && o.q > 0 && o.id != null && (window.__scCache?.d?.[1]?.data?.live?.man?.cap || []).includes("mfw") ? it(`co:${o.id}:${o.algo}:${o.k}`, "x", "dn", o.k === "sl" ? bi(`Bỏ cắt lỗ một phần @ ${px(o.px)}`, `Remove partial stop @ ${px(o.px)}`) : bi(`Bỏ chốt một phần @ ${px(o.px)}`, `Remove partial target @ ${px(o.px)}`), bi(`${nf(o.q, 4)} coin · chỉ huỷ đúng lệnh này, các mức khác giữ nguyên`, `${nf(o.q, 4)} coins · cancels only this order`))
       : it(`c${o.k}:${o.px}`, "x", "dn", o.k === "sl" ? bi(`Bỏ cắt lỗ @ ${px(o.px)}`, `Remove stop @ ${px(o.px)}`) : bi(`Bỏ chốt lời @ ${px(o.px)}`, `Remove target @ ${px(o.px)}`), bi("lệnh điều kiện của lệnh tay trên Binance", "the manual trade's conditional order"))).join("");
   // 2) lệnh đang mở của mã này: chốt / cắt lỗ / hẹn đóng Ở GIÁ NÀY (kèm lời/lỗ ước tính) + vào thêm
   const posL = [
@@ -4131,7 +4131,8 @@ async function pxLV() {
 // 🎯 chốt một phần ở giá đặt sẵn (pp) hoặc đóng bớt ngay (pp = null, giá thị trường) – bảng xác nhận: khối lượng, lời/lỗ ước tính của phần đó, phần còn lại
 async function pxManPart(C, pp, fr, slp) {
   const sym = C.man, coin = sym.replace(/USDT$/, ""), MN = window.__scCache?.d?.[1]?.data?.live?.man, at = pp || C.cur, lab = fr > 0.6 ? "2/3" : fr > 0.4 ? "1/2" : "1/3";
-  if (pp && !(MN?.cap || []).includes("mtq")) { await iosSheet({ title: bi("Máy chủ riêng chưa có bản này", "Server needs an update"), body: `<p>${bi("Chốt một phần ở giá đặt sẵn cần máy chủ riêng bản mới. Cập nhật máy chủ (<code>sudo bash /opt/my-bit/scalper/install.sh</code>) rồi thử lại. Đóng bớt NGAY (giá thị trường) thì dùng được luôn.", "Partial targets need the latest server. Closing part now (at market) already works.")}</p>`, ok: "OK", cancel: "" }); return; }
+  if (pp && !(MN?.cap || []).includes("mfw")) {      // "mfw" = máy chủ đã chuyển được lệnh mtq (bản trước có "mtq" nhưng bộ chuyển lệnh bỏ qua)
+ await iosSheet({ title: bi("Máy chủ riêng chưa có bản này", "Server needs an update"), body: `<p>${bi("Chốt một phần ở giá đặt sẵn cần máy chủ riêng bản mới. Cập nhật máy chủ (<code>sudo bash /opt/my-bit/scalper/install.sh</code>) rồi thử lại. Đóng bớt NGAY (giá thị trường) thì dùng được luôn.", "Partial targets need the latest server. Closing part now (at market) already works.")}</p>`, ok: "OK", cancel: "" }); return; }
   const q = +C.q || 0, sd = +C.side, e = +C.e, F = await bnFx(sym, window.__scCache?.d?.[1]?.data?.live).catch(() => null), st = F?.s || 0;
   const qq = st ? Math.floor(q * fr / st + 1e-9) * st : q * fr, small = F && (qq < (F.q || 0) || qq <= 0);
   const fee = C.fr != null && isNum(+C.fr) ? +C.fr : 0.05, f0 = +C.f0 > 0 ? +C.f0 : q * e * fee / 100;
@@ -8936,7 +8937,8 @@ async function topupSheet(sym, o = {}) {
     await iosSheet({ title: `🚨 ${esc(c0)} ${sd > 0 ? "Long" : "Short"} ${bi("sắp bị thanh lý", "near liquidation")}`, sub: tag, body: `${head}<p class="mxn">${bi("Vị thế dùng <b>ký quỹ chéo</b> – cả ví futures cùng gánh. Muốn đẩy giá thanh lý ra xa: chuyển thêm USDT vào ví futures trên Binance, hoặc đóng bớt vị thế.", "This position uses <b>cross margin</b> – the whole futures wallet backs it. To push liquidation away, transfer more USDT to the futures wallet on Binance or reduce the position.")}</p>`, ok: bi("Xem lệnh", "View trade"), cancel: bi("Nhắc lại sau 30 phút", "Remind me in 30 min") }).then((ok) => { if (ok) location.hash = "#/bot/scalp"; else snz(); });
     return;
   }
-  if (!(L.cap || []).includes("madd")) {
+  if (!(L.cap || []).includes("mfw")) {      // cần cả bộ chuyển lệnh mới (bản có "madd" trước 03/12 vẫn bỏ qua lệnh Vào thêm)
+
     await iosSheet({ title: bi("💉 Cần cập nhật máy chủ", "💉 Server update needed"), body: `${head}<p>${bi("Máy chủ riêng chưa có tính năng nạp thêm ký quỹ. Chạy một lần trên máy chủ:", "The private server can't add margin yet. Run once on the server:")}</p><pre class="cmdl">sudo bash /opt/my-bit/scalper/install.sh</pre><p class="mxn">${bi("Trong lúc chờ: nạp ký quỹ trực tiếp trên app Binance (Vị thế → biểu tượng ✏️ cạnh Ký quỹ → Thêm).", "Meanwhile: add margin in the Binance app (Positions → ✏️ next to Margin → Add).")}</p>`, ok: bi("Đã hiểu", "Got it"), cancel: bi("Nhắc lại sau 30 phút", "Remind me in 30 min") }).then((ok) => { if (!ok) snz(); });
     return;
   }

@@ -737,7 +737,8 @@ export class LiveExec {
       for (const o of (Array.isArray(A) ? A : A?.orders || A?.rows || [])) put({ sym: o.symbol, id: o.algoId, algo: 1, type: o.orderType || o.type || "", side: o.side, px: +(+o.triggerPrice || +o.stopPrice || +o.price || 0), q: +o.quantity || +o.origQty || 0, cp: o.closePosition === true || o.closePosition === "true", ro: o.reduceOnly === true || o.reduceOnly === "true" });
     }
     this.lqWatch(env, pos);
-    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd", "mtq", "mco"],
+    // "mfw": bộ chuyển lệnh (worker/scalp_core.js) đã chuyển MỌI lệnh m…: – trang chỉ cho Vào thêm / chốt 1 phần / bỏ 1 lệnh khi có cờ này
+    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd", "mtq", "mco", "mfw"],
       pend: Object.values(this.S.mo || {}).filter((m) => !m.done && m.env === env).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, q: m.q, usd: m.usd, lev: m.lev, sl: m.sl, tp: m.tp, kind: m.kind, avg: !!m.avg, t0: m.t0, vd: m.vd, eh: m.eh })),
       pdone: Object.values(this.S.mo || {}).filter((m) => m.done && m.env === env && Date.now() - (m.t2 || 0) < 86400e3).slice(-10).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, st: m.st, t2: m.t2 })) };
   }

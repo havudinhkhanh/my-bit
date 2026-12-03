@@ -12,6 +12,16 @@
      "c": "fix",
      "a": "live",
      "aud": "admin",
+     "hi": 1,
+     "t": "Chốt lời từng phần, Vào thêm, Bỏ 1 lệnh giờ tới được Binance",
+     "te": "Partial take-profit, Add and Remove-one now reach Binance",
+     "d": "Máy chủ riêng có 2 tầng: tầng nhận lệnh từ trang, và tầng tiền thật đặt lệnh lên Binance. Tầng nhận lệnh chỉ chuyển một danh sách loại lệnh cố định, mà danh sách này thiếu 3 loại mới: chốt một phần ở giá đặt trước, vào thêm tiền và bỏ đúng 1 lệnh cắt lỗ / chốt. Vì vậy 3 loại này bấm trên trang thì bị bỏ qua, không lên sàn và không báo lỗi. Giờ mọi lệnh tay đều được chuyển. Trang chỉ mở 3 nút này khi máy chủ đã cập nhật bản sửa; chưa cập nhật thì trang nhắc cập nhật.",
+     "de": "The private server has two layers: one receives commands from the page, the other places real-money orders on Binance. The receiving layer only passed a fixed list of command types, and that list missed three new ones: partial take-profit at a set price, add money and remove one stop / target. Those were dropped silently, never reaching the exchange and showing no error. Every manual command is passed on now. The page only offers these three once the server has the fix; until then it asks you to update."
+    },
+    {
+     "c": "fix",
+     "a": "live",
+     "aud": "admin",
      "t": "Chốt lời từng phần (1/3, 2/3…) hiện trên thẻ lệnh và biểu đồ",
      "te": "Partial take-profits (1/3, 2/3…) show on the card and charts",
      "d": "Mỗi lệnh chốt một phần đang đặt trên Binance là 1 dòng riêng trên thẻ lệnh tay: \"Chốt 1/3 · 254 coin · giá · ≈ số tiền của riêng phần đó\". Trên biểu đồ lệnh và biểu đồ coin là 1 đường nét chấm ghi \"chốt 1/3\". Trước đây trang chỉ lấy 1 mức gần nhất và tính như chốt cả lệnh. Vừa đặt xong, dòng hiện ngay kèm ⏳ tới khi sàn báo đã nhận.",

@@ -441,7 +441,9 @@ export class ScalpCore {
       else if (k.startsWith("ux:pp:")) {      // 🏁 hẹn đóng sàn thử theo giá (ux:pp:<mã>:<giá>:<chiều>)
         const r = k.slice(6).split(":"), ds = r.pop(), pxs = r.pop(), id = r.join(":"), P = this.S.pos?.[id];
         if (P) { if (+pxs > 0) { P.ux = { px: +pxs, dir: +ds >= 0 ? 1 : -1, at: now }; this.say(now, `🏁 Sàn thử ${id.split(":")[0]}: hẹn đóng khi giá ${P.ux.dir > 0 ? "lên tới" : "xuống tới"} ${+pxs}`, "info"); } else if (P.ux) { delete P.ux; this.say(now, `🏁 Sàn thử ${id.split(":")[0]}: bỏ hẹn đóng theo giá`, "info"); } } }
-      else if (/^(lv|swp|swa|lq|mx|mst|mtp|mw|mlk|mcp|mlo|mlc|mln|ux):/.test(k)) this.io.onManual?.(k, at);      // mlo/mlc: 📍 lệnh chờ giá đặt / huỷ từ biểu đồ      // mx/mst/mtp/mw: ✋ lệnh tay anh tự mở trên Binance (đóng · cắt lỗ · chốt lời · đọc lại)
+      // ✋ mọi lệnh "m…:" (lệnh tay trên Binance) chuyển hết sang phần tiền thật – trước liệt kê từng loại, thiếu madd / mtq / mco → "Vào thêm", chốt 1 phần, bỏ 1 lệnh
+      //   gửi từ trang mà máy chủ lặng lẽ bỏ qua (Jason 03/12 "đặt 2/3 với 1/3 vẫn không lên sàn"). Phần tiền thật tự bỏ qua loại nó không biết.
+      else if (/^(lv|swp|swa|lq|ux|m[a-z]{1,4}):/.test(k)) this.io.onManual?.(k, at);      // mlo/mlc: 📍 lệnh chờ giá đặt / huỷ từ biểu đồ      // mx/mst/mtp/mw: ✋ lệnh tay anh tự mở trên Binance (đóng · cắt lỗ · chốt lời · đọc lại)
     } catch (e) { this.err((act === "enter" ? "vào ngay " : "đóng tay ") + k + ": " + e.message); }
     return true;
   }
