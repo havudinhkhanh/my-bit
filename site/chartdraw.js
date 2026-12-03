@@ -648,7 +648,18 @@
     const tight = () => !!el.closest(".occ-p,.cv-fs") || parseFloat(getComputedStyle(el).flexGrow) > 0;
     // bảng nổi trên biểu đồ: gom vào 1 "khay" ở đáy vùng vẽ – chừa trục giá bên phải & trục giờ bên dưới (trước trải hết bề ngang → tràn ra ngoài trục)
     const dockPax = () => { const d = el.querySelector(":scope > .cd-dock"); if (!d) return; let w = 0; try { w = Math.round(c.priceScale("right").width()) || 0; } catch (e) { /* bỏ qua */ } let h = 0; try { h = Math.round(ts.height()) || 0; } catch (e) { /* bỏ qua */ } d.style.setProperty("--cd-pax", w + "px"); d.style.setProperty("--cd-tax", h + "px"); };
-    const hostBox = (box) => { if (tight()) { box.classList.add("cd-ov", "mini"); let d = el.querySelector(":scope > .cd-dock"); if (!d) { d = document.createElement("div"); d.className = "cd-dock"; el.appendChild(d); } d.appendChild(box); dockPax(); } else (el.closest(".lwbox") || el).after(box); };
+    // 📦 thanh nổi (Mẫu hình / Kịch bản) gọn ở đáy biểu đồ → đẩy nến + khối lượng lên đúng bằng chiều cao thanh, không che khối lượng (Jason 03/12 "đang che volume")
+    //   bấm "Chi tiết" (thanh mở to) thì giữ nguyên – đó là lúc anh đọc bảng, không co biểu đồ lại; tắt hết thanh → trả lề cũ
+    const SM0 = { b: 0 }; let dockRo = null;
+    const dockFit = () => { const d = el.querySelector(":scope > .cd-dock"); let b = 0;
+      if (d && d.children.length && ![...d.children].some((x) => !x.classList.contains("mini"))) { let th = 0; try { th = ts.height() || 0; } catch (e) { /* bỏ qua */ } const ph = el.clientHeight - th; if (ph > 80) b = Math.min(0.45, (d.offsetHeight + 10) / ph); }
+      if (d && d.children.length && b === 0 && SM0.b) return;      // đang mở to → giữ lề như lúc gọn
+      if (Math.abs(b - SM0.b) < 0.01) return; SM0.b = b;
+      for (const id of ["right", "vol"]) { try { const sc = c.priceScale(id), o = (SM0[id] ||= { ...sc.options().scaleMargins });
+        sc.applyOptions({ scaleMargins: id === "vol" ? { top: Math.max(0.05, o.top - b), bottom: o.bottom + b } : { top: o.top, bottom: Math.min(0.9 - o.top, o.bottom + b) } }); } catch (e) { /* biểu đồ không có thang này */ } } };
+    const hostBox = (box) => { if (tight()) { box.classList.add("cd-ov", "mini"); let d = el.querySelector(":scope > .cd-dock"); if (!d) { d = document.createElement("div"); d.className = "cd-dock"; el.appendChild(d); }
+        if (!dockRo && typeof ResizeObserver === "function") { dockRo = new ResizeObserver(() => requestAnimationFrame(dockFit)); dockRo.observe(d); if (typeof obsGC === "function") obsGC(dockRo, d); }
+        d.appendChild(box); dockPax(); requestAnimationFrame(dockFit); } else (el.closest(".lwbox") || el).after(box); };
     const ovBtn = (box) => (box?.classList.contains("cd-ov") ? `<button type="button" class="cd-ovt" data-ovt aria-expanded="${!box.classList.contains("mini")}">${box.classList.contains("mini") ? "Chi tiết ▴" : "Thu gọn ▾"}</button>` : "");
     const rc = (it) => (it.res === true ? CO.ok : it.res === false ? CO.bad : CO.pend), rs = (it) => (it.res === true ? "✓" : it.res === false ? "✗" : "…");
     const f2 = (v) => String(+v.toFixed(3)).replace(".", ",");
@@ -888,7 +899,7 @@
       fsPanel(); pump(300);
     }
     let dead = false;
-    function cleanup() { if (dead) return; dead = true; AP.box?.remove(); FS.box?.remove(); el.querySelector(":scope > .cd-dock")?.remove(); clearTimeout(FS.bq); el.removeEventListener("pointerdown", down, true); el.removeEventListener("mousedown", block, true); el.removeEventListener("touchstart", block, true); try { ro.disconnect(); ts.unsubscribeVisibleLogicalRangeChange(onRange); c.unsubscribeCrosshairMove(onCross); } catch (e) { /* biểu đồ đã huỷ */ } document.removeEventListener("keydown", key, true); if (OPEN_TB === inst) OPEN_TB = null; }
+    function cleanup() { if (dead) return; dead = true; AP.box?.remove(); FS.box?.remove(); el.querySelector(":scope > .cd-dock")?.remove(); try { dockRo?.disconnect(); } catch (e) { /* bỏ qua */ } clearTimeout(FS.bq); el.removeEventListener("pointerdown", down, true); el.removeEventListener("mousedown", block, true); el.removeEventListener("touchstart", block, true); try { ro.disconnect(); ts.unsubscribeVisibleLogicalRangeChange(onRange); c.unsubscribeCrosshairMove(onCross); } catch (e) { /* biểu đồ đã huỷ */ } document.removeEventListener("keydown", key, true); if (OPEN_TB === inst) OPEN_TB = null; }
     const inst = { c, toggle, render: req, alive: () => svg.isConnected, destroy: () => { cleanup(); svg.remove(); tb.remove(); qc.remove(); AP.box?.remove(); FS.box?.remove(); }, measure, ap: (v) => apOn(v ?? !AP.on), fs: (v) => fsOn(v ?? !FS.on), get count() { return D.length; } };
     el._cd = inst;
     setTool("cur"); draw(); setTimeout(req, 60); setTimeout(req, 400);

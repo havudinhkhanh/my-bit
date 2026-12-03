@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "chart",
+     "t": "Thanh Mẫu hình / Kịch bản không còn che khối lượng",
+     "te": "Pattern / scenario bars no longer cover volume",
+     "d": "Khi biểu đồ toàn màn hình hoặc biểu đồ lệnh có thanh nổi ở đáy, nến và cột khối lượng tự đẩy lên đúng bằng chiều cao thanh. Bấm \"Chi tiết\" mở to thì biểu đồ giữ nguyên; tắt thanh thì trả lại như cũ.",
+     "de": "When the full-screen or trade chart shows a floating bar at the bottom, candles and volume move up by the bar's height. Opening \"Details\" leaves the chart as is; closing the bars restores it."
+    },
+    {
+     "c": "fix",
      "a": "live",
      "aud": "admin",
      "hi": 1,
