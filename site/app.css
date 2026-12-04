@@ -6007,8 +6007,6 @@ html[data-fdsz="l"] .sc-feed:not(#_f){max-height:min(640px,var(--scr-cap))!impor
 .pxtags{position:absolute;top:0;right:0;bottom:0;pointer-events:none;z-index:3}
 .pxtag{position:absolute;top:0;left:1px;max-width:calc(100% - 3px);height:16px;box-sizing:border-box;padding:0 5px 0 4px;border-left:2px solid var(--c);border-radius:0 4px 4px 0;font-size:10.5px;font-weight:600;line-height:16px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));pointer-events:auto;cursor:default;transition:transform .12s ease-out}
-.pxtag.off{left:10px;max-width:calc(100% - 12px)}
-.pxld{position:absolute;top:0;left:0;width:12px;height:100%;overflow:visible}.pxld path{fill:none;stroke-width:1.2;stroke-dasharray:1.5 1.8;stroke-linecap:round}
 .pxtag.on{background:var(--c);color:#fff}
 .pxtag.eu::before,.pxtag.ed::before{content:"↑";margin-right:2px;font-weight:700}.pxtag.ed::before{content:"↓"}.pxtag.eu,.pxtag.ed{opacity:.85;border-left-style:dashed}
 .pxtip{position:absolute;top:0;left:0;z-index:4;pointer-events:none;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:var(--surface);color:var(--ink);font-size:.75rem;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.14),0 0 0 1px var(--line)}

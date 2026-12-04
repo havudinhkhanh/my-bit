@@ -352,8 +352,11 @@ function pxTags(el, c, cs, lines, cur, ext) {
   const tip = document.createElement("div"); tip.className = "pxtip"; tip.hidden = true; el.appendChild(tip);
   const tg = L.map((l) => { const d = document.createElement("span"); d.className = "pxtag"; d.style.setProperty("--c", l.color || css("--ink-3")); d.textContent = el.clientWidth < 520 ? String(T(l.title)).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "") : T(l.title); d.title = `${T(l.title)} · ${px(+l.price)}`; box.appendChild(d); return { l, d, p: +l.price }; });
   // điện thoại (biểu đồ hẹp): cột tên đường giá tối đa 64px, bỏ biểu tượng đầu tên cho đủ chữ ("hẹn đóng" không còn bị cắt "hẹ…"); chữ dài hơn mới tự "…"
-  const TW = Math.min(el.clientWidth < 520 ? 72 : 104, Math.ceil(Math.max(...tg.map((t) => t.d.offsetWidth))) + 24); box.style.width = TW + "px"; c._ptW = TW;      // +10: chỗ cho mũi tên ↑ / ↓ khi đường nằm ngoài khung; +8: chỗ cho đường chấm nối nhãn bị đẩy lệch về đúng đường giá
-  const ld = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ld.setAttribute("class", "pxld"); ld.setAttribute("aria-hidden", "true"); box.prepend(ld);
+  const TW = Math.min(el.clientWidth < 520 ? 64 : 96, Math.ceil(Math.max(...tg.map((t) => t.d.offsetWidth))) + 16); box.style.width = TW + "px"; c._ptW = TW;      // +10: chỗ cho mũi tên ↑ / ↓ khi đường nằm ngoài khung
+  // MỌI ô giá trên trục (kể cả đường không tên + ô giá hiện tại) – để xếp tên đúng như thư viện xếp ô giá → tên luôn nằm ngay cạnh ô giá CỦA NÓ
+  const AX = [...new Set([...(lines || [])])].filter((l) => isNum(l.price) && +l.price > 0).map((l) => ({ p: +l.price, t: tg.find((t) => t.l === l) || null }));
+  let FS = 12; try { FS = c.options().layout.fontSize || 12; } catch (e) { /* mặc định */ }
+  const LH = FS * (1 + 5 / 12), LH2 = Math.floor(LH / 2);      // cao 1 ô giá trên trục = cỡ chữ + 2 × 2.5/12 cỡ chữ (như thư viện)
   c.applyOptions({ rightPriceScale: { minimumWidth: 74 + TW } });
   let raf = 0, alive = true, last = "";
   const place = () => {
@@ -362,18 +365,25 @@ function pxTags(el, c, cs, lines, cur, ext) {
     if (!EH) EH = el.clientHeight; let H = EH; try { H -= c.timeScale().height(); } catch (e) { /* bỏ qua */ }      // chiều cao khung đo lúc đổi cỡ (đọc clientHeight mỗi lần = bắt trình duyệt tính lại bố cục cả trang)
     // đường giá NGOÀI khung đang xem (vd. cắt lỗ / lệnh chờ xa): nhãn ghim ở mép trên / dưới kèm ↑ / ↓ → biết là còn đó, không tưởng mất
     const V = tg.map((t) => { const y0 = cs.priceToCoordinate(t.p); t.y = y0; if (!isNum(y0)) return null; const e = y0 < 0 ? -1 : y0 > H ? 1 : 0; return { t, e, y: e < 0 ? 8 : e > 0 ? H - 8 : y0 }; }).filter(Boolean).sort((a, b) => a.y - b.y || a.e - b.e);
-    const key = V.map((v) => v.y.toFixed(1) + v.e).join() + H; if (key === last) return; last = key;
-    // nhãn tên nằm ĐÚNG ngang đường giá của nó (trước: bắt chước cách thư viện xếp ô giá, tính cả ô giá hiện tại → ô bị đẩy lệch khỏi đường, vd. "vào" thấp hơn đường vào);
-    // chỉ khi 2 nhãn tên chồng lên nhau mới đẩy ra; nhãn bị đẩy lệch → giãn xa hơn (dễ thấy không phải của đường bên cạnh), lùi vào 8px và có đường chấm nối về đúng mức giá của nó
-    const n = V.length, Y = V.map((v) => v.y);
-    const lay = (gap) => { for (let k = 0; k < n; k++) Y[k] = k ? Math.max(V[k].y, Y[k - 1] + gap(k)) : V[k].y; for (let k = n - 1; k >= 0; k--) { const mx = k === n - 1 ? H - 8 : Y[k + 1] - gap(k + 1); if (Y[k] > mx) Y[k] = mx; } };
-    const offOf = () => V.map((v, i) => !v.e && Math.abs(Y[i] - v.y) > 3);
-    lay(() => 16); let off = offOf();
-    if (off.some(Boolean)) { const o0 = off; lay((k) => (o0[k] || o0[k - 1] ? 20 : 16)); off = offOf(); }
-    tg.forEach((t) => (t.d.hidden = true)); let svg = "";
-    V.forEach((v, i) => { const d = v.t.d; d.hidden = false; d.style.transform = `translateY(${Math.round(Y[i] - 8)}px)`; d.classList.toggle("off", off[i]); d.classList.toggle("eu", v.e < 0); d.classList.toggle("ed", v.e > 0);
-      if (off[i]) { const a = Math.round(v.y) + 0.5, b = Math.round(Y[i]) + 0.5, col = esc(v.t.l.color || css("--ink-3")); svg += `<path d="M0 ${a}H2L9 ${b}H10" stroke="${col}"/><circle cx="1.5" cy="${a}" r="1.6" fill="${col}"/>`; } });
-    ld.innerHTML = svg;
+    // xếp ô giá y như thư viện (alignLabels): nửa trên đẩy lên, nửa dưới đẩy xuống, chạm mép thì dồn ngược lại → tên đặt đúng hàng ô giá của nó
+    //   (trước: tự đẩy tên xuống dưới theo kiểu riêng → tên lệch sang hàng ô giá của đường khác, vd. "TB Short" đứng cạnh ô giá hiện tại)
+    const cp = typeof cur === "function" ? cur() : cur, VW = AX.map((a) => ({ a, y: cs.priceToCoordinate(a.p) }));
+    if (isNum(cp) && cp > 0) VW.push({ a: null, y: cs.priceToCoordinate(cp) });
+    const W = VW.filter((v) => isNum(v.y)); W.forEach((v) => { v.f = v.y; if (v.y > -LH2 && v.y < LH2) v.f = LH2; if (v.y > H - LH2 && v.y < H + LH2) v.f = H - LH2; });
+    const ps = (t, i) => { if (!t.length) return; let e = 0, l = Math.max(0, i === 1 ? H / 2 - (t[0].f - LH / 2) : t[0].f - LH / 2 - H / 2);
+      for (let k = 1; k < t.length; k++) { const u = t[k - 1].f, f = t[k].f;
+        if (i === 1 ? f > u - LH : f < u + LH) { const s2 = u - LH * i; t[k].f = s2; const r = s2 - (i * LH) / 2;
+          if ((i === 1 ? r < 0 : r > H) && l > 0) { const h = Math.min(i === 1 ? -1 - r : r - H, l); for (let m = e; m < t.length; m++) t[m].f += i * h; l -= h; } }
+        else { e = k; l = i === 1 ? u - LH - f : f - (u + LH); } } };
+    ps(W.filter((v) => v.y <= H / 2).sort((a, b) => b.y - a.y), 1); ps(W.filter((v) => v.y > H / 2).sort((a, b) => a.y - b.y), -1);
+    const FX = new Map(); W.forEach((v) => { if (v.a?.t) FX.set(v.a.t, v.f); });
+    const Y = V.map((v) => (!v.e && FX.has(v.t) ? FX.get(v.t) : v.y));
+    // nhãn ghim mép (đường ngoài khung): không đè lên tên đang đứng ở mép đó
+    const busy = (y, i) => V.some((w, j) => j !== i && !w.e && Math.abs(Y[j] - y) < 16);
+    V.forEach((v, i) => { if (v.e < 0) { while (busy(Y[i], i) && Y[i] < H) Y[i] += 16; } else if (v.e > 0) { while (busy(Y[i], i) && Y[i] > 0) Y[i] -= 16; } });
+    const key = Y.map((y, i) => y.toFixed(1) + V[i].e).join() + H; if (key === last) return; last = key;
+    tg.forEach((t) => (t.d.hidden = true));
+    V.forEach((v, i) => { const d = v.t.d; d.hidden = false; d.style.transform = `translateY(${Math.round(Y[i] - 8)}px)`; d.classList.toggle("eu", v.e < 0); d.classList.toggle("ed", v.e > 0); });
   };
   // ⏱ trước: chạy MỖI khung hình (60 lần/giây) cho từng biểu đồ, đọc kích thước khung → trang có biểu đồ luôn bận, cuộn giật.
   //    Giờ: vẽ lại ngay khi kéo / thu phóng / rê trên biểu đồ hoặc đổi cỡ; còn lại dò 3 lần/giây (giá mới, trục tự giãn); khuất màn hình thì nghỉ

@@ -9,12 +9,12 @@
    "se": "The cat loads all its video poses within ~25 seconds again.",
    "it": [
     {
-     "c": "imp",
+     "c": "fix",
      "a": "chart",
-     "t": "Tên đường giá bị đẩy lệch có đường chấm chỉ về đúng mức giá",
-     "te": "Displaced price-line labels get a dotted leader to their level",
-     "d": "Khi nhiều đường giá sát nhau (vào, chốt, TB Long / Short…), nhãn tên bị đẩy ra xa hơn một chút, lùi vào trong và có đường chấm nối về đúng mức giá của nó – không còn nhìn nhầm sang đường bên cạnh.",
-     "de": "When price lines crowd together (entry, targets, avg long / short…), pushed labels move a bit further apart, indent, and get a dotted leader back to their own level – no more reading them as the neighbouring line."
+     "t": "Tên đường giá luôn đứng ngay cạnh ô giá của nó",
+     "te": "Price-line names always sit next to their own price box",
+     "d": "Khi nhiều đường giá sát nhau (vào, chốt, TB Long / Short…), ô giá trên trục bị xếp giãn ra – tên đường giờ xếp theo đúng hàng ô giá đó (cùng màu, cùng hàng), không còn lệch sang hàng của đường khác và không cần đường chấm nối.",
+     "de": "When price lines crowd together (entry, targets, avg long / short…), the axis spreads their price boxes apart – names now follow the exact same rows (same colour, same row), never drifting next to another line's box, so no leader lines are needed."
     },
     {
      "c": "fix",
