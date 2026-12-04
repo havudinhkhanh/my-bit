@@ -67,14 +67,14 @@
   // khung giữa dựng sẵn: ms khung mỗi khoảng (ms = 2 → 72 hình/giây; bảng cũ 1 → 48) – chọn khung gần thời điểm nhất, không nắn viền
   const midAt = (F, i, j, u) => { const S = F.ms, q = Math.round(u * (S + 1)); return q <= 0 ? F[i] : q > S ? F[j] : F.mid[i * S + q - 1] || (u < 0.5 ? F[i] : F[j]); };
   // ưu tiên bộ video (đi, ngồi, chuyển dáng) → rồi bảng cũ cho liếm lông / lăn lộn; bảng đi cũ chỉ tải khi bộ video hỏng
-  // 📱 điện thoại: tải rải ra – mỗi bảng cách nhau vài giây, chỉ tải khi trang đang mở trên màn hình (trước: 35 bảng ≈ 14 MB trong 25 giây đầu
-  //    → mạng + máy dồn việc ngay lúc anh mở trang, Safari dễ đóng trang – Jason 02/12). Máy tính giữ nhịp cũ
-  const gapW = (ms) => new Promise((r) => { const go = () => (window.requestIdleCallback || setTimeout)(r, { timeout: 6000 }); const w = () => (document.hidden ? setTimeout(w, 2000) : go()); setTimeout(w, MOB.matches ? ms : 0); });
+  // tải bảng hình theo nhịp cũ (Jason 04/12: bản tải rải trên điện thoại 02/12 làm mèo dùng dáng vẽ cũ + hiệu ứng thay thế suốt 1–3 phút đầu → bỏ);
+  //   chỉ giữ: trang đang ẩn (chuyển app / khoá máy) thì chờ, mở lại mới tải tiếp
+  const gapW = (ms) => new Promise((r) => { const go = () => (window.requestIdleCallback || setTimeout)(r, { timeout: 6000 }); const w = () => (document.hidden ? setTimeout(w, 2000) : go()); w(); });
   const loadG4 = () => G4.reduce((p, n) => p.then(() => gapW(6000)).then(() => loadSheet(n)), Promise.resolve());
   const loadG2 = () => G2.reduce((p, n) => p.then(() => gapW(2500)).then(() => loadSheet(n)), Promise.resolve());
-  const loadSheets = () => loadSheet("vsit").finally(() => loadSheet("vwalk")).then((F) => F || loadSheet("walk")).finally(() => gapW(1500).then(() => loadSheet("vs2st"))).finally(() => gapW(1500).then(() => loadSheet("vst2s")))
-    .finally(() => gapW(1500).then(() => loadSheet("vturn"))).finally(() => gapW(1500).then(() => loadSheet("vrun"))).finally(() => gapW(1500).then(() => loadSheet("vpounce"))).finally(() => gapW(1500).then(() => loadSheet("roll")))      // chạy + vồ tải sớm (đuổi chuột / rình con trỏ dùng ngay) – trước nằm cuối hàng chờ, 10–40 giây đầu na chạy bằng dáng vẽ cũ
-    .finally(() => new Promise((r) => setTimeout(r, MOB.matches ? 15000 : 6000))).finally(loadG2).finally(() => SHEET.vgpaw || loadSheet("sit")).finally(() => new Promise((r) => setTimeout(r, MOB.matches ? 60000 : 8000))).finally(() => navigator.connection?.saveData || loadG4());      // nhóm 4 (~1,3 MB nén): tải sau cùng lúc rảnh; máy bật tiết kiệm dữ liệu thì thôi      // bảng liếm cũ chỉ tải khi bộ video liếm hỏng
+  const loadSheets = () => loadSheet("vsit").finally(() => loadSheet("vwalk")).then((F) => F || loadSheet("walk")).finally(() => loadSheet("vs2st")).finally(() => loadSheet("vst2s"))
+    .finally(() => loadSheet("vturn")).finally(() => loadSheet("vrun")).finally(() => loadSheet("vpounce")).finally(() => loadSheet("roll"))      // chạy + vồ tải sớm (đuổi chuột / rình con trỏ dùng ngay) – trước nằm cuối hàng chờ, 10–40 giây đầu na chạy bằng dáng vẽ cũ
+    .finally(() => new Promise((r) => setTimeout(r, 6000))).finally(loadG2).finally(() => SHEET.vgpaw || loadSheet("sit")).finally(() => new Promise((r) => setTimeout(r, 8000))).finally(() => navigator.connection?.saveData || loadG4());      // nhóm 4 (~1,3 MB nén): tải sau cùng lúc rảnh; máy bật tiết kiệm dữ liệu thì thôi      // bảng liếm cũ chỉ tải khi bộ video liếm hỏng
   let HZ = 60; const DTS = [];      // tần số màn hình đo được
   // 🐢 CHẾ ĐỘ NHẸ (máy yếu): mỗi lần mèo đổi hình, trình duyệt phải dựng lại lớp hình cả trang – máy cũ không kịp → mèo khựng, trang ì.
   //    Bật khi máy ít nhân / ít RAM, hoặc tự đo thấy khung hình hay trễ: động tác tại chỗ ~12 hình/giây, đi / chạy 30 hình/giây đều nhịp.
