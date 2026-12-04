@@ -17,3 +17,4 @@
   · Ngoại lệ Jason duyệt (02/12/2026): nút thu gọn / mở tất cả ở tiêu đề bảng chỉ biểu tượng (chữ để trong title + trình đọc màn hình).
 - Cột chứa nút trong bảng luôn có tiêu đề ("Thao tác", "Xem lại"…), không để trống.
 - Tên trang nằm trên thanh trên (điện thoại lẫn máy tính) → không lặp tiêu đề lớn trong trang.
+- Jason 04/12/2026: mọi cặp THẬT / THỬ (công tắc, nút đổi sàn, cột bảng, danh sách xếp dọc) → THẬT luôn bên trái (hoặc trên), THỬ bên phải (hoặc dưới). Tên tài khoản thống nhất: "Binance thật" / "Binance Demo" / "Sàn thử".
