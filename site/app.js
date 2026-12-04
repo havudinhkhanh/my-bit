@@ -3500,7 +3500,7 @@ function drawO(D, el, o, tf, src) {
         lines.push({ price: P.ep, color: css("--brand"), title: `✋ ${bi("vào", "entry")} ${sd > 0 ? "L" : "S"}`, style: 0, w: 2 });
         const sl = pk(/^STOP/), TS = tpSplit(O, Math.abs(P.amt)), tp = TS.full.sort((a, b) => sd * (a - b))[0]; if (sl) lines.push({ price: sl, color: css("--down"), title: `✋ ${bi("cắt lỗ", "stop")}`, style: 2, w: 2 }); if (tp) lines.push({ price: tp, color: css("--up"), title: `✋ ${bi("chốt", "target")}`, style: 2, w: 2 });
         TS.parts.forEach((t) => lines.push({ price: t.px, color: css("--up"), title: `✋ ${bi("chốt", "take")} ${t.lb}`, style: 1, w: 2 }));      // chốt từng phần: nét chấm, ghi phần (1/3, 2/3…)
-        if (P.liq > 0 && P.ep && Math.abs(P.liq / P.ep - 1) < 0.25) lines.push({ price: P.liq, color: css("--warn"), title: `✋ ${bi("thanh lý", "liq.")}`, style: 2 }); }
+        if (P.liq > 0) lines.push({ price: P.liq, color: css("--warn"), title: `✋ ${bi("thanh lý", "liq.")}`, style: 2 }); }      // luôn vẽ như biểu đồ lệnh
       manPendOf(sym).forEach((m) => lines.push({ price: m.px, color: css("--ink-2") || css("--ink-3"), title: `✋ ${bi("chờ", "limit")} ${m.sd > 0 ? "L" : "S"}`, style: 1, w: 2 }));      // gồm cả lệnh chờ anh đặt trên app Binance
     } } catch (e) { /* chưa mở trang bot → chưa có dữ liệu lệnh tay */ }
   if (lsGet("showZones", true)) (LV.sup || []).slice(0, 2).concat((LV.res || []).slice(0, 2)).forEach((z) => lines.push({ price: z.p, color: z.n >= 3 ? css("--ref") : css("--ink-3"), title: `${z.side} (${z.n})`, style: 1 }));
@@ -4502,7 +4502,7 @@ async function ocDraw(keep) {
   (I.mp || []).filter((m) => !lines.some((l) => Math.abs(l.price / m.px - 1) < 1e-4)).forEach((m) => lines.push({ price: m.px, color: css("--ink-2") || css("--ink-3"), title: `✋ ${bi("chờ", "limit")} ${m.sd > 0 ? "L" : "S"}`, style: 1, w: 2 }));      // lệnh chờ thật của anh ở mã này (trùng mức đã vẽ thì thôi)
   if (I.ux) lines.push({ price: I.ux, color: css("--brass") || css("--brand"), title: bi("🏁 hẹn đóng", "🏁 close at"), style: 2, w: 2 });      // lệnh chờ đã khớp 1 phần (chưa có giá vào TB)
   const cur0 = o.c[n - 1];
-  if (I.liq && Math.abs(I.liq / cur0 - 1) < 0.15) lines.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });      // chỉ vẽ khi gần (xa thì xem ở ô số)
+  if (I.liq > 0) lines.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });      // luôn vẽ (Jason 04/12 "đường thanh lý đâu"): đường không kéo giãn khung giá; ngoài khung thì nhãn ghim ở mép trên/dưới kèm mũi tên
   try { OCC.ob?.(); } catch (e) { /* bỏ qua */ } OCC.ob = null;
   try { el._ptStop?.(); } catch (e) { /* bỏ qua */ } chartDrop(OCC.ch?.c); chartDrop(OCC.rcC); OCC.rcC = null; OCC.ch = null;      // biểu đồ cũ (khung giờ trước / trước khi bật tắt EMA·KL·RSI) gỡ hẳn
   el.innerHTML = "";

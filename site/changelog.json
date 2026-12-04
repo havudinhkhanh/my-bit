@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "chart",
+     "t": "Biểu đồ lệnh luôn có đường giá thanh lý",
+     "te": "Trade charts always show the liquidation line",
+     "d": "Trước biểu đồ lệnh chỉ vẽ đường thanh lý khi giá thanh lý cách giá hiện tại dưới 15% (biểu đồ coin: dưới 25%), nên lệnh x1 cô lập như FIGHT, thanh lý xa 72%, không thấy. Giờ luôn vẽ, có thêm ghi chú \"Thanh lý\" ở dòng chú thích. Khung giá không bị kéo giãn; khi mức thanh lý nằm ngoài khung đang xem thì nhãn ghim ở mép trên hoặc dưới.",
+     "de": "Trade charts used to draw the liquidation line only within 15% of the price (coin charts: 25%), so an isolated x1 trade like FIGHT, 72% away, showed none. It is always drawn now and listed in the legend. The price range isn't stretched; when the level is off-screen its label pins to the top or bottom edge."
+    },
+    {
+     "c": "fix",
      "a": "live",
      "t": "% cả ngày ở Lệnh đã đóng cùng dấu với số tiền",
      "te": "Daily % in Closed trades matches the dollar sign",
