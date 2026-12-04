@@ -5928,7 +5928,7 @@ body.cz-lock::after{animation:czDim .22s ease both}@keyframes czDim{from{opacity
 
 /* thanh trên cùng khi đã đăng nhập: bỏ nút Giao diện & Ngôn ngữ (đã chuyển vào menu tài khoản, 1 chỗ duy nhất) – chỉ còn Tìm · Chuông · Tài khoản
    (máy tính ≥1180px: ảnh tài khoản nằm cuối thanh bên). Chưa đăng nhập vẫn giữ 2 nút này. Phím tắt T (giao diện) & Shift+L (ngôn ngữ) vẫn chạy. */
-body.has-acct #theme,body.has-acct #lang{display:none!important}
+body.has-acct #theme,body.has-acct #lang,html.acct-c #theme,html.acct-c #lang{display:none!important}
 .mm-nl{padding:0 4px;position:relative;z-index:1}
 .mm-nl .nl-box{margin:0;padding:0;background:none;border:0;box-shadow:none}
 .mm-nl .nl-row{min-height:38px;padding:4px 6px!important;border-radius:var(--mn-ir,7px)}
@@ -6132,7 +6132,7 @@ body.lvw-mf .pnfab{opacity:0!important;pointer-events:none!important;transition:
 .chg-n{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:var(--brand-ink);font-style:normal;font-size:.6875rem;font-weight:700;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
 .chg-n[hidden]{display:none}
 .tabs a[data-r="changes"]{position:relative}.tabs a .chg-n{position:absolute;top:3px;right:calc(50% - 22px);min-width:16px;height:16px;line-height:16px;font-size:.625rem;padding:0 4px}
-@media (min-width:980px){.tabs a .chg-n{top:50%;right:10px;transform:translateY(-50%)}}
+@media (min-width:980px){.tabs a .chg-n:not(#_c){position:static;transform:none;flex:none;margin-left:auto;padding-left:4px;padding-right:4px}}      /* nằm TRONG dòng sau chữ (trước: nổi đè lên chữ "Có gì mới" khi menu xếp ngang) – thanh bên rộng thì vẫn dạt về mép phải */
 a .chg-n{margin-left:auto}
 .chg-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:center}
 .chg-hv small{display:block;color:var(--ink-3);font-size:.75rem}

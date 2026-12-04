@@ -10,6 +10,22 @@
    "it": [
     {
      "c": "fix",
+     "a": "ui",
+     "t": "Nút ngôn ngữ / giao diện không còn chớp hiện lúc tải trang",
+     "te": "Language / theme buttons no longer flash on load",
+     "d": "Đã đăng nhập thì 2 nút này nằm trong menu tài khoản – giờ ẩn ngay từ đầu, không còn hiện \"VI\" vài giây rồi biến mất.",
+     "de": "When signed in these live in the account menu – they're now hidden from the start instead of showing \"VI\" for a moment and vanishing."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Số đếm của \"Có gì mới\" không còn đè lên chữ",
+     "te": "\"What's new\" count no longer covers its label",
+     "d": "Khi menu xếp ngang trên đầu trang, ô số nằm sau chữ \"Có gì mới\" thay vì nổi đè lên chữ.",
+     "de": "When the menu runs horizontally across the top, the count sits after the \"What's new\" label instead of on top of it."
+    },
+    {
+     "c": "fix",
      "a": "chart",
      "t": "Tên đường giá luôn đứng ngay cạnh ô giá của nó",
      "te": "Price-line names always sit next to their own price box",

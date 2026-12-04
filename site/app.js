@@ -9668,7 +9668,8 @@ function snowApply() {
 }
 addEventListener("resize", () => { if (SNOW.cv) snowApply(); }, { passive: true });
 function initAccountUI() {
-  if (!multiUser()) return;
+  if (!multiUser()) { document.documentElement.classList.remove("acct-c"); lsSet("acct", 0); return; }      // tài khoản cũ (không đa người dùng): nút giao diện / ngôn ngữ vẫn ở thanh trên
+  lsSet("acct", 1);      // lần mở sau: ẩn sẵn 2 nút này ngay từ đầu (index.html) – trước: nút "VI" hiện lúc tải rồi biến mất khi trang vẽ xong
   const th = $("#theme");
   const bell = document.createElement("button");
   bell.className = "iconbtn bell"; bell.id = "bell"; bell.title = "Thông báo"; bell.setAttribute("aria-label", "Thông báo");
