@@ -177,6 +177,7 @@ td.wrap{white-space:normal;min-width:180px}
 .chip{padding:2px 9px;cursor:pointer}
 .subtabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--bd);margin:10px 0}
 .subtabs button{border:0;cursor:pointer;white-space:nowrap}
+.bseg.subtabs{width:fit-content;max-width:100%;border-bottom:0}      /* thẻ con trong khung = cùng kiểu thanh chọn kính như mọi trang (trước: viên tối kiểu chip) */
 .gauge{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--down),var(--ref),var(--up));position:relative;margin:6px 0 10px}
 .gauge i{position:absolute;top:-4px;width:3px;height:14px;border-radius:2px;background:var(--ink);transform:translateX(-1px)}
 .svgchart{display:block;max-width:100%}
@@ -3415,7 +3416,8 @@ html.lb-dragging .lb-bg{border-style:dashed}
 .lb-hr .lb-ver{text-align:right}
 .lb-hs{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;padding:0 4px}
 .lb-hs b{margin-left:auto;font-size:.75rem;font-variant-numeric:tabular-nums}
-.lbx .lb-lockb{margin-left:auto}
+.lbx .lb-lockb{margin-left:auto;flex:none;white-space:nowrap}
+@media (min-width:701px){.lbx .lb-hs{flex-wrap:nowrap;white-space:nowrap;min-width:0;overflow:hidden}}      /* tiêu đề 2 cột công tắc cùng 1 dòng (trước: cột Binance có nút 🔒 bị rớt dòng, lệch với cột Sàn thử) */
 .lbx .lb-gh{grid-column:auto;padding:8px 12px 0;margin:0}
 .lb-r{display:grid;grid-template-columns:var(--lbc);gap:8px;align-items:center;padding:5px;padding-left:4px;border-radius:12px;background:var(--surface);border:1px solid var(--bd-2);transition:border-color .15s,box-shadow .15s}
 @media (hover:hover){.lb-r:hover{border-color:var(--bd);box-shadow:0 2px 10px rgba(0,0,0,.06)}}
@@ -3451,7 +3453,7 @@ html.lb-dragging .lb-bg{border-style:dashed}
   .lbx{gap:6px}
   .lb-hr{grid-template-columns:1fr 1fr;padding:0 2px 2px}
   .lb-hr>span:nth-child(-n+2){display:none}
-  .lb-hs{padding:6px 10px;border-radius:10px;background:var(--sunk);font-size:.75rem}
+  .lb-hr{align-items:stretch}.lb-hs{padding:6px 10px;border-radius:10px;background:var(--sunk);font-size:.75rem;align-content:center}      /* 2 ô tiêu đề cao bằng nhau */
   .lb-r{grid-template-columns:1fr 1fr;gap:6px;padding:6px}
   .lb-r .lb-nm{grid-column:1/-1;padding:2px 4px}
   .lb-r>.lb-ver{display:none}

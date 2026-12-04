@@ -9,6 +9,23 @@
    "se": "The cat loads all its video poses within ~25 seconds again.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "t": "Thật luôn bên trái, thử bên phải – mọi nơi",
+     "te": "Real always on the left, paper on the right – everywhere",
+     "hi": 1,
+     "d": "Cùng một quy ước cho mọi công tắc và cặp lựa chọn: bảng bật/tắt phương pháp (cột Binance trước, Sàn thử sau), thẻ chi tiết phương pháp, bảng so sánh Binance với sàn thử, nút đổi sàn trên biểu đồ lệnh, Sàn thử lệnh tay, Thiết lập (mục Tài khoản Binance lên trước Sàn thử, chọn Tiền thật | Demo), danh sách môi trường khoá API.",
+     "de": "One rule for every switch and pair of choices: the method on/off board (Binance column first, paper second), method detail cards, the Binance-vs-paper comparison, the venue switch on the trade chart, manual paper trading, Settings (Binance account section before paper, Real | Demo choice), and the API-key environment list."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Sửa nhiều chỗ lệch thiết kế",
+     "te": "Assorted design inconsistencies fixed",
+     "d": "Tên tài khoản thống nhất \"Binance thật / Binance Demo / Sàn thử\"; tiêu đề 2 cột công tắc cùng một dòng, cao bằng nhau trên điện thoại; thẻ con trong khung (Sàn thử lệnh tay, trang coin) dùng cùng kiểu thanh chọn như mọi trang; cột nút trong bảng có tiêu đề \"Thao tác\"; thẻ \"Đang mở\" luôn có số đếm như các thẻ bên cạnh; dòng Thử nghiệm trong bảng lời/lỗ không còn trống; ô \"chỉ khi giá đã bật từ đáy\" không còn hiện NaN.",
+     "de": "Account names unified as \"Binance live / Binance Demo / Paper\"; the two switch-column headers sit on one line and match heights on phones; in-panel sub-tabs (manual paper trading, coin page) use the same segmented style as every page; button columns are titled \"Actions\"; the \"Open\" tab always shows a count like its neighbours; the Experiments row in the P&L table is no longer blank; the \"only after bouncing off the low\" field no longer shows NaN."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Nút ngôn ngữ / giao diện không còn chớp hiện lúc tải trang",
