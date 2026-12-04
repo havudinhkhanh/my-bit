@@ -73,3 +73,35 @@ The cat starts standing on all four paws. Suddenly the floor beneath it lurches 
 
 ### jolt.mp4
 The cat starts sitting upright. A sudden strong jolt shakes the floor: the cat startles and hops a few centimetres straight up in place with all four paws, lands softly in a low crouch with paws spread, looks around suspiciously, then slowly sits back upright with a dignified, offended expression. It stays on the same spot the whole time. Ends sitting upright exactly like the start.
+
+## Nhóm 6 (4/12): các dáng còn dựng tạm – chưa có video riêng (dán SAU khối chung)
+Hiện app đang tạm thế: bị nhấc = mượn 1 khung của clip vồ · bị thảy = xoay cả hình + nhún · trốn tìm = trượt hình ngồi lên xuống sau thanh dưới đáy ·
+đáp xuống menu / dòng coin = hình ngồi + nhún · tia laser / bướm khi chưa tải xong video = dáng thủ thế vẽ tay.
+- dangle.mp4 – bị nhấc lên, lủng lẳng (kéo mèo đi chỗ khác)
+- midair.mp4 – bị thảy: lộn người giữa không trung rồi xoay lại tư thế 4 chân
+- land.mp4 – rơi xuống đáp 4 chân, nhún nhẹ, ngồi dậy (thay kiểu "nhún" bằng hiệu ứng)
+- hide_dive.mp4 – trốn tìm: hụp xuống lặn khỏi mép dưới khung
+- peek.mp4 – trốn tìm: ló tai + mắt lên khỏi mép dưới, ngó qua lại, hụp xuống
+- pop_out.mp4 – trốn tìm: bị tìm thấy / thắng → nhảy vọt lên ngồi, vênh mặt
+- perch_land.mp4 – nhảy lên đậu trên 1 thanh mảnh (menu, dòng coin), giữ thăng bằng, ngồi
+
+### dangle.mp4
+The cat is held up in the air by the scruff of its neck by an unseen force at the very top of the frame (do NOT show any hand, string or object). Its body hangs long and loose straight down: front paws curled in front of the chest, hind legs and tail dangling, body swaying very gently left and right like a pendulum. The cat looks unimpressed and slightly annoyed, blinks slowly, flicks the tip of its tail twice. It stays hanging in the same spot for the whole clip. The whole cat including the tail tip stays inside the frame; the cat fills about half of the frame height.
+
+### midair.mp4
+The cat is in mid-air in the centre of the frame, as if it has just been tossed upward: it starts upside down with its back toward the floor, legs flailing in surprise, then performs the classic cat righting reflex – twisting its front half, then its back half, so that all four paws point down, tail used as a rudder, ears back. It ends floating in the centre of the frame, body horizontal, all four paws stretched down ready to land, eyes wide. No floor contact during the clip. Important: the cat fills only about one third of the frame height so the whole body stays inside the frame while it twists.
+
+### land.mp4
+The cat drops into the frame from above, all four paws stretched down, and lands softly on the same spot in the centre: its legs absorb the impact with a deep smooth bend, body dips low, tail swings for balance. It straightens up, takes one small step to steady itself, gives a quick head shake, then sits down upright facing right, calm and dignified, as if nothing happened. Ends sitting upright facing right.
+
+### hide_dive.mp4
+Exception to the framing rule: the bottom edge of the frame is a hiding edge. The cat starts sitting upright with its paws near the bottom of the frame, facing right. It glances around mischievously, crouches low, then smoothly ducks straight DOWN and slides out of the frame through the bottom edge – first the body, then the head, ears last – until no part of the cat is visible. The empty white frame stays for the last two seconds. The cat moves only vertically, never sideways.
+
+### peek.mp4
+Exception to the framing rule: the bottom edge of the frame is a hiding edge and the cat is hidden just below it. The frame starts empty white. Slowly the tips of the cat's ears rise above the bottom edge, then the top of its head and its amber eyes, peeking over the edge as if hiding behind a wall; only the head down to the nose is visible, chin hidden. It looks left, then right, then straight ahead, ears twitching, eyes wide and playful, holding still for a moment as if not wanting to be seen. Then it quickly ducks straight down out of sight. The empty white frame stays for the last second. The cat moves only vertically, never sideways.
+
+### pop_out.mp4
+Exception to the framing rule: the bottom edge of the frame is a hiding edge and the cat starts completely hidden just below it (frame empty white). Suddenly the cat springs straight up out of hiding through the bottom edge, lands softly on the bottom edge of the frame and sits upright facing right with its chin raised, chest puffed and a smug, proud expression, tail curling around its paws. It gives one slow, satisfied blink. Ends sitting upright facing right, the whole cat now inside the frame.
+
+### perch_land.mp4
+A long, thin, very pale light-gray horizontal shelf (about as thick as one of the cat's paws, same white tone as the background, only faint edges) runs across the middle of the frame. The cat starts sitting on the floor at the bottom left, looks up at the shelf, crouches, wiggles its hips, then jumps up in one smooth, light leap and lands neatly on the shelf with all four paws close together, wobbles once and balances with its tail, then sits down carefully on the narrow shelf facing right, paws tucked together, tail hanging down over the edge. Ends sitting on the shelf facing right. The cat fills about one third of the frame height so the whole jump stays inside the frame.
