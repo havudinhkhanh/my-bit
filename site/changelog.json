@@ -9,6 +9,14 @@
    "se": "The cat loads all its video poses within ~25 seconds again.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "t": "Thẻ lệnh hiện nhóm coin (Meme, AI, Cho vay, DePIN…)",
+     "te": "Trade cards show the coin group (Meme, AI, Lending, DePIN…)",
+     "d": "Mọi thẻ lệnh đang mở, đang chờ, sàn thử lẫn tiền thật, có thêm nhãn nhóm coin ở dòng nhãn. Trước nhãn nằm ở dòng tên coin nên bị ẩn khi thẻ hẹp, và trang Bot cũng chưa tải bảng nhóm. Coin chưa được xếp nhóm thì hiện \"Nhóm khác\".",
+     "de": "Every open or pending trade card, paper or live, shows a coin-group pill in its label row. The tag used to sit in the title row, hidden on narrow cards, and the Bot page hadn't loaded the group table. Unclassified coins show \"Other\"."
+    },
+    {
      "c": "fix",
      "a": "mascot",
      "t": "Mèo na không còn dáng vẽ cũ lúc mới mở trang trên điện thoại",
