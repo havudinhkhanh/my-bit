@@ -2,6 +2,23 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.05",
+   "t": "Nút đồng bộ một kiểu",
+   "te": "One consistent button style",
+   "s": "Các nút đứng cạnh nhau cùng cao, cùng bo góc, cùng nền.",
+   "se": "Controls side by side now share height, corners and background.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Nút trên cùng một hàng giờ cùng một kiểu",
+     "te": "Controls in the same row now share one style",
+     "d": "Nút sắp xếp \"⇅ Mặc định\" và nút lọc phương pháp trông như thanh chọn bên cạnh (cùng cao, bo góc, nền); thanh chọn không còn bị lệch lên trong hàng; thanh đổi sàn cao bằng thanh thẻ trang Bot; thanh lọc ở Lệnh và Hoạt động cùng cỡ; nút thao tác trên thẻ danh mục, trang coin, quản trị dùng chung kiểu nút; mọi nút cùng bo góc với thanh chọn.",
+     "de": "The \"⇅ Default\" sort and method filter buttons match the neighbouring segmented controls (height, corners, background); segmented controls no longer sit higher in a row; the venue switch matches the Bot tab bar; the Orders and Activity filter rows share one size; card actions in portfolio, coin page and admin use the same button style; all buttons share the segmented controls' corner radius."
+    }
+   ]
+  },
+  {
    "v": "2026.12.04",
    "t": "Mèo na đủ dáng ngay từ đầu",
    "te": "The cat has every pose from the start",

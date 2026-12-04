@@ -5357,7 +5357,8 @@ background:linear-gradient(180deg,color-mix(in srgb,#E8B931 30%,var(--surface)),
 .gseg:not(.czseg)>button,.gseg:not(.czseg)>a,.gseg:not(.czseg)>.gthumb{border-radius:6px!important}
 .sc-tabs.gseg{border-radius:10px!important}
 .tabs a,.tabs.gnav>.nthumb{border-radius:6px!important}
-.btn,.gib:not(.gbar .gib),.iconbtn,.cv-fsb,.oc-ch,.occ-tg button,.cbar .chk,.cv-chart .cops .chk{border-radius:6px!important}
+.gib:not(.gbar .gib),.iconbtn,.cv-fsb,.oc-ch,.occ-tg button,.cbar .chk,.cv-chart .cops .chk{border-radius:6px!important}
+.btn{border-radius:9px!important}.btn.sm{border-radius:8px!important}      /* nút = cùng bo góc với thanh chọn & nút xổ menu (9px; nút nhỏ 8px) – trước 6px, đứng gần thanh chọn trông lệch kiểu */
 .tfseg.gseg,.occ-tf{border-radius:8px!important}
 /* khung hiện ra mượt khi đổi trang / đổi thẻ */
 .pin{animation:pinIn .22s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--pin-d,0ms)}
@@ -8382,7 +8383,7 @@ ul.alerts .ck small,.bot-rl .ck small,.kh-mini>span>.ck small{display:none}
 .pc-lq{grid-template-columns:minmax(0,1fr) auto;row-gap:5px}.pc-lq>i{grid-column:1/-1;grid-row:2}      /* nhãn + khoảng cách ở trên, thanh đủ dài ở dưới – trước thanh bị ép ngắn khi thêm nhãn nguồn */
 /* ===== Danh mục v3 (30/11): nguồn bot, giá trực tiếp, lời/lỗ sau phí, sắp xếp & bảng, đường giá 24h, rủi ro theo cắt lỗ, so với BTC ===== */
 .pf-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
-.pf-ctl .pf-pf{margin-bottom:0}.pf-ctl .pf-sp1{flex:1 1 0;min-width:0}
+.pf-ctl>*{margin:0!important}      /* thanh chọn mặc định có lề dưới 6px → trong hàng ngang bị đẩy lệch lên so với nút bên cạnh */.pf-ctl .pf-sp1{flex:1 1 0;min-width:0}
 .pf-sortb{white-space:nowrap}
 .pf-tw.pf-pl{display:block}
 .pc-h>.pc-sp{margin-left:auto;align-self:center}
@@ -8395,7 +8396,7 @@ table.pf-tbl td small{display:block;font-size:.6875rem;color:var(--ink-3);font-w
 table.pf-tbl td.pc-pnl{display:table-cell;text-align:right}
 table.pf-tbl td.pc-pnl b{display:block}
 table.pf-tbl .pf-tsrc{font-size:.75rem;color:var(--ink-2)}
-table.pf-tbl .pf-tact{text-align:right}.pf-tact .chip+.chip{margin-left:4px}
+table.pf-tbl .pf-tact{text-align:right}.pf-tact .btn+.btn{margin-left:4px}
 .pf-pl[data-f="fut"] tr[data-k="spot"],.pf-pl[data-f="spot"] tr[data-k="fut"]{display:none}
 .pf-eqh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pf-eqh .pf-rg{align-self:auto}
 .pf-lk{font-size:.75rem}
@@ -8669,3 +8670,17 @@ html.pls .ntp.rgt .ntp-in{top:8px!important}
 /* lý do vào lệnh của phương pháp: đúng 1 dòng dưới nhãn (dài thì "…", giữ / rê để xem đủ) → thẻ phương pháp cao bằng thẻ lệnh tay */
 .sc-oc .r1w{margin-top:2px;font-size:.75rem;line-height:1.35;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sc-oc .sc-meta:empty{display:none!important}
+/* 🎛 THANH ĐIỀU KHIỂN ĐỒNG BỘ (Jason 05/12/2026: "mỗi nút một kiểu") – nút chọn (thanh kính) và nút xổ menu (sắp xếp, lọc…) đứng cạnh nhau phải CÙNG cao, cùng bo góc, cùng nền, cùng cỡ & độ đậm chữ.
+   · nút trong thanh chọn: không viền (viền 1px làm thanh này cao hơn thanh kia 2px), chữ đậm 600 ở mọi trang
+   · .ddb = nút xổ menu trên thanh công cụ: trông như 1 thanh chọn 1 ô (cao bằng rãnh: 3 + 6 + dòng chữ + 6 + 3, bo 9px, nền rãnh kính) */
+.gseg:not(.sc-tabs):not(.czseg):not(.tfseg):not(.occ-tf):not(#_u)>:is(button,a){border-width:0!important;font-weight:600!important}
+.ddb:not(#_u){display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;height:auto;min-height:0;padding:9px 13px;margin:0;border:0!important;border-radius:9px!important;background:var(--g-track,var(--fill))!important;color:var(--ink)!important;font:inherit;font-size:.84375rem;font-weight:600;line-height:inherit;white-space:nowrap;cursor:pointer;box-shadow:none!important}
+@media (hover:hover){.ddb:not(#_u):hover{background:color-mix(in srgb,var(--ink) 7%,var(--g-track,var(--fill)))!important}}
+.ddb[aria-expanded=true]:not(#_u){background:color-mix(in srgb,var(--ink) 7%,var(--g-track,var(--fill)))!important}
+.ddb.on:not(#_u){background:color-mix(in srgb,var(--brand) 14%,var(--g-track,var(--fill)))!important}
+/* hàng có thanh chọn dày/mỏng riêng (lọc lệnh, thanh thẻ trang Bot): nút xổ menu & thanh đổi sàn cao đúng bằng thanh bên cạnh */
+.sc-ofl>.ddb:not(#_u):not(#_v){align-self:stretch;padding-top:0;padding-bottom:0;min-height:0!important;font-size:.78rem}
+.sc-tbar>.sc-env.sc-env-t.gseg:not(#_u){align-self:stretch;align-items:stretch;height:auto!important;margin-top:0!important;margin-bottom:0!important}
+.sc-tbar>.sc-env.sc-env-t.gseg:not(#_u)>button{display:inline-flex;align-items:center;height:auto!important}
+/* thanh lọc dưới thẻ (Lệnh: Tất cả/Đang mở…; Hoạt động: nhóm/tài khoản/ngày) = CÙNG 1 cỡ (trước: Lệnh 36px chữ 13px, Hoạt động 34px chữ 12,5px) */
+.sc-ofl>.bseg.sc-om:not(#_u)>button{min-height:28px!important;padding:0 11px!important;font-size:.78rem}
