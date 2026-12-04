@@ -35,7 +35,12 @@ CG_GROUP = [("meme-token", "Meme"), ("ai-agents", "AI"), ("artificial-intelligen
             ("real-world-assets-rwa", "RWA"), ("privacy-coins", "Riêng tư"), ("oracle", "Oracle"), ("exchange-based-tokens", "Sàn tập trung"),
             ("decentralized-derivatives", "Phái sinh"), ("decentralized-exchange", "DEX"), ("lending-borrowing", "Cho vay"), ("liquid-staking-governance-tokens", "Staking"),
             ("prediction-markets", "Dự đoán"), ("layer-2", "Layer 2"), ("zero-knowledge-zk", "Layer 2"), ("bitcoin-ecosystem", "Hệ Bitcoin"),
-            ("payment-solutions", "Thanh toán"), ("layer-1", "Layer 1"), ("decentralized-finance-defi", "DeFi khác"), ("infrastructure", "Hạ tầng")]
+            ("payment-solutions", "Thanh toán"),
+            # 4/12: thêm danh mục – trước 115/521 coin rơi vào "Khác" (sàn NFT, fan token, stablecoin, cổ phiếu token hoá, cầu nối, mạng xã hội, L1 đời cũ…)
+            ("nft-marketplace", "NFT"), ("non-fungible-tokens-nft", "NFT"), ("fan-token", "Fan token"), ("stablecoins", "Stablecoin/CDP"),
+            ("tokenized-stock", "RWA"), ("cross-chain-communication", "Cầu nối"), ("socialfi", "Mạng xã hội"),
+            ("layer-1", "Layer 1"), ("smart-contract-platform", "Layer 1"), ("bitcoin-fork", "Thanh toán"),
+            ("decentralized-finance-defi", "DeFi khác"), ("infrastructure", "Hạ tầng")]
 CAT2LAB = dict(CG_GROUP)
 # coin lớn: gán tay để không bị danh mục phụ của CoinGecko kéo sai nhóm
 GROUP_FIX = {"bitcoin": "Layer 1", "ethereum": "Layer 1", "solana": "Layer 1", "cardano": "Layer 1", "avalanche-2": "Layer 1", "tron": "Layer 1",

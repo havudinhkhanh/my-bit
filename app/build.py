@@ -148,6 +148,13 @@ def run(notify: bool = False) -> dict:
         for r in groups.assign(_o=groups["cat"].map(order).fillna(99)).sort_values("_o").to_dict("records"):
             gmap.setdefault(r["id"], cval.CAT2LAB.get(r["cat"], r["group"]))
     gmap.update(cval.GROUP_FIX)
+    # coin "mồ côi" (id x-…: có trên sàn nhưng ngoài CoinGecko top 1000, vd PORTAL, SAGA, BLUR) → nhóm theo KÝ HIỆU trong danh sách từng danh mục
+    #   cùng ký hiệu nhiều coin → lấy coin vốn hoá lớn nhất (trước: cả ~70 coin này rơi vào "Khác")
+    smap = {}
+    if not groups.empty and "sym" in groups:
+        for r in groups.assign(_o=groups["cat"].map(order).fillna(99), _m=-pd.to_numeric(groups.get("mc"), errors="coerce").fillna(0)).sort_values(["_m", "_o"]).to_dict("records"):
+            if r.get("sym"):
+                smap.setdefault(r["sym"], cval.CAT2LAB.get(r["cat"], r["group"]))
     cf = cval.cashflows(store.read("ll_protocols"), store.read("ll_parents"), store.read("ll_fees"), store.read("ll_chains"))
     cfmap = {r["gecko_id"]: r for r in cf.to_dict("records")} if not cf.empty else {}
     unl_files = _unlock_files()
@@ -207,7 +214,7 @@ def run(notify: bool = False) -> dict:
         cgp = g("current_price")
         mcap = (circ * price) if circ else g("market_cap")
         fdv = ((mx or tot) * price) if (mx or tot) else g("fully_diluted_valuation")
-        grp = gmap.get(r["id"])
+        grp = gmap.get(r["id"]) or (smap.get(str(r.get("sym") or "").upper()) if str(r["id"]).startswith("x-") else None)
         cfr = cfmap.get(r["id"])
         if cfr and cfr.get("category") and r["id"] not in cval.GROUP_FIX:   # có dòng tiền DefiLlama → nhóm theo hoạt động tạo doanh thu chính
             cat = cfr.get("main_cat") or cfr["category"]

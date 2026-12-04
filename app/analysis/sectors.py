@@ -92,6 +92,11 @@ INFO = {
                 "money": "Phí dịch vụ trả bằng token.", "drivers": "Số ứng dụng và lượng truy vấn.", "risks": "Dễ bị thay thế, doanh thu nhỏ."},
     "DeFi khác": {"what": "Các ứng dụng tài chính phi tập trung khác (quản lý tài sản, bảo hiểm, ví, launchpad…).", "product": "Đa dạng.",
                   "money": "Phí sử dụng giao thức.", "drivers": "TVL & khối lượng DeFi chung.", "risks": "Thanh khoản thấp, lỗi hợp đồng."},
+    "NFT": {"what": "Sàn mua bán NFT và hạ tầng NFT (Magic Eden, Blur, Tensor…).", "product": "Chợ mua bán NFT, công cụ cho người sưu tầm và nhà phát hành.",
+            "money": "Phí giao dịch trên mỗi lượt mua bán NFT; token dùng để thưởng người giao dịch và bỏ phiếu.", "drivers": "Khối lượng NFT, đợt phát hành hot, chương trình thưởng điểm.",
+            "risks": "Thị trường NFT nguội hẳn từ 2022, token thưởng xả liên tục."},
+    "Fan token": {"what": "Token của câu lạc bộ thể thao / giải đấu (Juventus, Atlético, PSG…) trên Chiliz và các nền tảng tương tự.", "product": "Quyền bỏ phiếu nhỏ, quà, trải nghiệm cho người hâm mộ.",
+                  "money": "Bán token cho người hâm mộ; phí nền tảng.", "drivers": "Trận đấu lớn, giải vô địch, tin chuyển nhượng.", "risks": "Giá trị sử dụng thấp, phụ thuộc phong độ đội bóng."},
     "Khác": {"what": "Coin chưa phân loại được vào nhóm nào.", "product": "—", "money": "—", "drivers": "—", "risks": "Xem từng coin."},
 }
 PLAY = {
@@ -117,12 +122,14 @@ PLAY = {
  "Dự đoán": "Theo sự kiện lớn (bầu cử, thể thao).",
  "Hạ tầng": "Ít câu chuyện – swing theo thị trường chung.",
  "DeFi khác": "Thanh khoản thấp, đánh nhỏ theo thiết lập kỹ thuật có lợi thế.",
+ "NFT": "Đi theo phong trào NFT – chỉ lướt khi có đợt phát hành / chương trình thưởng; tránh giữ lâu vì token thưởng xả đều.",
+ "Fan token": "Lướt quanh trận đấu / giải lớn (mua tin đồn, bán sự kiện); thanh khoản mỏng – khối lượng nhỏ.",
  "Khác": "Xem từng coin."
 }
 for _k, _v in PLAY.items():
     INFO.setdefault(_k, {})["play"] = _v
 
-ALIAS = {"Launchpad": "DeFi khác", "Dịch vụ": "Hạ tầng", "Interface": "DeFi khác", "Token Locker": "DeFi khác", "NFT": "Game", "CeDeFi": "DeFi khác",
+ALIAS = {"Launchpad": "DeFi khác", "Dịch vụ": "Hạ tầng", "Interface": "DeFi khác", "Token Locker": "DeFi khác", "CeDeFi": "DeFi khác",
          "Mạng xã hội": "DeFi khác", "Ví": "Hạ tầng", "Bot giao dịch": "DEX", "Blockchain L1/L2": "Layer 1"}
 
 

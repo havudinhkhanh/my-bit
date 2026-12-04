@@ -590,7 +590,7 @@ def cg_groups() -> dict:
         try:
             for pg in (1, 2, 3):
                 j = src.get(src.CG + "coins/markets", "coingecko", params={"vs_currency": "usd", "category": cat, "order": "market_cap_desc", "per_page": 250, "page": pg})
-                rows += [{"id": x["id"], "cat": cat, "group": lab} for x in j]
+                rows += [{"id": x["id"], "cat": cat, "group": lab, "sym": str(x.get("symbol") or "").upper(), "mc": x.get("market_cap") or 0} for x in j]      # ký hiệu + vốn hoá: gán nhóm cho coin "mồ côi" (không khớp CoinGecko top 1000)
                 if len(j) < 250:
                     break
         except src.FetchError as e:

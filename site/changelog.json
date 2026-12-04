@@ -9,6 +9,14 @@
    "se": "The cat loads all its video poses within ~25 seconds again.",
    "it": [
     {
+     "c": "fix",
+     "a": "res",
+     "t": "Ít coin rơi vào \"Nhóm khác\" hơn",
+     "te": "Far fewer coins left in \"Other\"",
+     "d": "Trước có 115/521 coin không xếp được nhóm, vì 2 lý do. Thứ nhất, khoảng 70 coin có trên sàn nhưng nằm ngoài top 1.000 CoinGecko (PORTAL, SAGA, BLUR, DYM…) nên không được tra nhóm; giờ chúng được xếp theo ký hiệu trong danh sách từng nhóm. Thứ hai, còn thiếu nhiều nhóm; giờ thêm nhóm mới NFT (Magic Eden, Tensor, Blur) và Fan token (JUV, ATM…), đồng thời tra thêm stablecoin, cổ phiếu token hoá, cầu nối (Wormhole, deBridge, Celer), mạng xã hội và các nền tảng hợp đồng thông minh đời cũ (QTUM, NEO, ONT, KSM, CFX → Layer 1). Áp dụng từ lượt cập nhật dữ liệu kế tiếp.",
+     "de": "115 of 521 coins had no group, for two reasons. About 70 trade on exchanges but sit outside CoinGecko's top 1,000 (PORTAL, SAGA, BLUR, DYM…), so their group was never looked up; they are now matched by ticker in each category list. Many categories were also missing: new NFT (Magic Eden, Tensor, Blur) and Fan token (JUV, ATM…) groups, plus stablecoins, tokenised stocks, bridges (Wormhole, deBridge, Celer), social and older smart-contract chains (QTUM, NEO, ONT, KSM, CFX → Layer 1). Takes effect from the next data update."
+    },
+    {
      "c": "imp",
      "a": "bot",
      "t": "Thẻ lệnh hiện nhóm coin (Meme, AI, Cho vay, DePIN…)",
