@@ -1475,7 +1475,10 @@ async function viewScalp() { const H0 = location.hash;
     const cb = (h) => (h.ch ? `<button type="button" class="lvt-c" data-${h.ch[0]}="${h.ch[1]}" aria-label="${bi("Xem biểu đồ", "Show chart")}">📈 ${bi("Biểu đồ", "Chart")}</button>` : ""), cbox = (h) => (h.ch ? `<div class="sc-hc" id="${h.ch[0].replace(/^data-/, "")}${h.ch[1]}" hidden></div>` : "");
     // dòng TỔNG NGÀY thẳng cột với bảng: tỉ lệ thắng (thanh) · tổng giá trị · giữ TB · lý do đóng hay gặp · bps TB · lời/lỗ ngày + % · mũi tên thu/mở
     const dRow = (d, r) => { r = DFULL[d] || r; const H = r.map(([h]) => h), n = H.length, w = H.filter((h) => h.pnl > 0).length, u = H.reduce((a, h) => a + (h.pnl || 0), 0);
-      const N = H.reduce((a, h) => a + (isNum(h.N) ? h.N : h.q > 0 && h.e > 0 ? h.q * h.e : 0), 0), Q = H.map(pctF).filter(isNum), qs = Q.reduce((a, x) => a + x, 0);
+      const N = H.reduce((a, h) => a + (isNum(h.N) ? h.N : h.q > 0 && h.e > 0 ? h.q * h.e : 0), 0), Q = H.map(pctF).filter(isNum);
+      // % cả ngày = lời/lỗ cả ngày ÷ tài sản ĐẦU ngày (lấy từ lệnh sớm nhất có %) – trước CỘNG % từng lệnh, mỗi lệnh chia cho tài sản lúc đó khác nhau
+      //   → lệnh lỗ lúc tài sản lớn ra % nhỏ, lệnh lời lúc tài sản nhỏ ra % to: −$0,79 mà hiện +0,68% (Jason 04/12)
+      const TB = H.map((h) => { const q = pctF(h); return isNum(q) && q !== 0 && isNum(h.pnl) && h.pnl !== 0 ? h.pnl / (q / 100) : null; }).filter((x) => x > 0), qs = TB.length ? u / TB[TB.length - 1] * 100 : null;
       const hs = H.map((h) => (Date.parse(String(h.t2).slice(0, 19) + "Z") - Date.parse(String(h.t1 || h.ts).slice(0, 19) + "Z")) / 1000).filter((x) => isNum(x) && x > 0), hm = hs.length ? hs.reduce((a, x) => a + x, 0) / hs.length : null;
       const B = H.map((h) => h.net).filter(isNum), bm = B.length ? B.reduce((a, x) => a + x, 0) / B.length : null;
       const W = {}; H.forEach((h) => { const t = String(h.whyL || lvWhy(h.why) || "").replace(/<[^>]+>/g, "").split(" · ")[0].trim(); if (t) W[t] = (W[t] || 0) + 1; });
@@ -1484,7 +1487,7 @@ async function viewScalp() { const H0 = location.hash;
         <td><span class="clg-wr" title="${bi("tỉ lệ thắng", "win rate")}"><i style="--w:${n ? w / n * 100 : 0}%"></i></span><small class="${w / Math.max(1, n) >= 0.5 ? "up" : "down"}">${n ? nf(w / n * 100, 0) : 0}%</small></td>
         <td><small class="faint">${bi("tổng", "total")}</small> ${N ? usd2(N) : "—"}</td><td><small>${hm ? `${bi("TB", "avg")} ${jHold(hm)}` : "—"}</small></td>
         <td class="l lvt-why"><small class="faint">${why || ""}</small></td><td class="${cls(bm)}"><small>${isNum(bm) ? `${bi("TB", "avg")} ${pctB(bm)}` : "—"}</small></td>
-        <td class="lvt-pl"><b class="${cls(u)}">${sg$(u)}</b>${Q.length ? ` <small class="${cls(qs)}">${qs >= 0 ? "+" : ""}${nf(qs, 2)}%</small>` : ""}</td><td><i class="clg-ch" aria-hidden="true"></i></td>`; };
+        <td class="lvt-pl"><b class="${cls(u)}">${sg$(u)}</b>${Q.length && isNum(qs) ? ` <small class="${cls(qs)}" title="${bi("so với tài sản đầu ngày", "vs assets at the start of the day")}">${qs >= 0 ? "+" : ""}${nf(qs, 2)}%</small>` : ""}</td><td><i class="clg-ch" aria-hidden="true"></i></td>`; };
     const allC = days.length && days.every(({ d }) => isC(d));
     clBar[env] = days.length > 1 ? `<button type="button" class="clg-all" data-cdall="${env}" data-on="${allC ? 1 : 0}" title="${allC ? bi("Mở tất cả", "Expand all") : bi("Thu gọn tất cả", "Collapse all")} · ${bi(`${days.length} ngày – bấm tiêu đề từng ngày để thu / mở riêng`, `${days.length} days – tap a day header to toggle it`)}">${clAllL(allC)}</button>` : "";
     // chữ ký nội dung: không đổi (không lệnh mới đóng, không đổi thu gọn / ngôn ngữ / khổ) → trang tự làm mới GIỮ NGUYÊN bảng cũ (không vẽ lại = không nháy, giữ cuộn & độ rộng cột)

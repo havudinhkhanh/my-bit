@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "live",
+     "t": "% cả ngày ở Lệnh đã đóng cùng dấu với số tiền",
+     "te": "Daily % in Closed trades matches the dollar sign",
+     "d": "Dòng tổng mỗi ngày trước cộng % của từng lệnh, mà mỗi lệnh lại chia cho tài sản lúc lệnh đó đóng. Vì vậy có ngày lỗ −$0,79 vẫn hiện +0,68%. Giờ % cả ngày = lời/lỗ cả ngày ÷ tài sản đầu ngày (rê chuột để xem cách tính).",
+     "de": "The daily total used to add up each trade's %, each divided by assets at its own close time, so a −$0.79 day could show +0.68%. It is now the day's P/L ÷ assets at the start of the day (hover for the basis)."
+    },
+    {
+     "c": "fix",
      "a": "res",
      "t": "Ít coin rơi vào \"Nhóm khác\" hơn",
      "te": "Far fewer coins left in \"Other\"",
