@@ -352,7 +352,8 @@ function pxTags(el, c, cs, lines, cur, ext) {
   const tip = document.createElement("div"); tip.className = "pxtip"; tip.hidden = true; el.appendChild(tip);
   const tg = L.map((l) => { const d = document.createElement("span"); d.className = "pxtag"; d.style.setProperty("--c", l.color || css("--ink-3")); d.textContent = el.clientWidth < 520 ? String(T(l.title)).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "") : T(l.title); d.title = `${T(l.title)} · ${px(+l.price)}`; box.appendChild(d); return { l, d, p: +l.price }; });
   // điện thoại (biểu đồ hẹp): cột tên đường giá tối đa 64px, bỏ biểu tượng đầu tên cho đủ chữ ("hẹn đóng" không còn bị cắt "hẹ…"); chữ dài hơn mới tự "…"
-  const TW = Math.min(el.clientWidth < 520 ? 64 : 96, Math.ceil(Math.max(...tg.map((t) => t.d.offsetWidth))) + 16); box.style.width = TW + "px"; c._ptW = TW;      // +10: chỗ cho mũi tên ↑ / ↓ khi đường nằm ngoài khung
+  const TW = Math.min(el.clientWidth < 520 ? 72 : 104, Math.ceil(Math.max(...tg.map((t) => t.d.offsetWidth))) + 24); box.style.width = TW + "px"; c._ptW = TW;      // +10: chỗ cho mũi tên ↑ / ↓ khi đường nằm ngoài khung; +8: chỗ cho đường chấm nối nhãn bị đẩy lệch về đúng đường giá
+  const ld = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ld.setAttribute("class", "pxld"); ld.setAttribute("aria-hidden", "true"); box.prepend(ld);
   c.applyOptions({ rightPriceScale: { minimumWidth: 74 + TW } });
   let raf = 0, alive = true, last = "";
   const place = () => {
@@ -363,13 +364,16 @@ function pxTags(el, c, cs, lines, cur, ext) {
     const V = tg.map((t) => { const y0 = cs.priceToCoordinate(t.p); t.y = y0; if (!isNum(y0)) return null; const e = y0 < 0 ? -1 : y0 > H ? 1 : 0; return { t, e, y: e < 0 ? 8 : e > 0 ? H - 8 : y0 }; }).filter(Boolean).sort((a, b) => a.y - b.y || a.e - b.e);
     const key = V.map((v) => v.y.toFixed(1) + v.e).join() + H; if (key === last) return; last = key;
     // nhãn tên nằm ĐÚNG ngang đường giá của nó (trước: bắt chước cách thư viện xếp ô giá, tính cả ô giá hiện tại → ô bị đẩy lệch khỏi đường, vd. "vào" thấp hơn đường vào);
-    // chỉ khi 2 nhãn tên chồng lên nhau mới đẩy ra vừa đủ (viền đứt = đã lệch khỏi đường)
-    const G = 16, Q = V.map((v, i) => ({ i, y: v.y }));
-    for (let k = 1; k < Q.length; k++) Q[k].y = Math.max(Q[k].y, Q[k - 1].y + G);
-    for (let k = Q.length - 1; k >= 0; k--) { const mx = k === Q.length - 1 ? H - 8 : Q[k + 1].y - G; if (Q[k].y > mx) Q[k].y = mx; }
-    const Y = V.map((v) => v.y); for (const q of Q) if (q.i >= 0) Y[q.i] = q.y;
-    tg.forEach((t) => (t.d.hidden = true));
-    V.forEach((v, i) => { const d = v.t.d; d.hidden = false; d.style.transform = `translateY(${Math.round(Y[i] - 8)}px)`; d.classList.toggle("off", !v.e && Math.abs(Y[i] - v.y) > 3); d.classList.toggle("eu", v.e < 0); d.classList.toggle("ed", v.e > 0); });
+    // chỉ khi 2 nhãn tên chồng lên nhau mới đẩy ra; nhãn bị đẩy lệch → giãn xa hơn (dễ thấy không phải của đường bên cạnh), lùi vào 8px và có đường chấm nối về đúng mức giá của nó
+    const n = V.length, Y = V.map((v) => v.y);
+    const lay = (gap) => { for (let k = 0; k < n; k++) Y[k] = k ? Math.max(V[k].y, Y[k - 1] + gap(k)) : V[k].y; for (let k = n - 1; k >= 0; k--) { const mx = k === n - 1 ? H - 8 : Y[k + 1] - gap(k + 1); if (Y[k] > mx) Y[k] = mx; } };
+    const offOf = () => V.map((v, i) => !v.e && Math.abs(Y[i] - v.y) > 3);
+    lay(() => 16); let off = offOf();
+    if (off.some(Boolean)) { const o0 = off; lay((k) => (o0[k] || o0[k - 1] ? 20 : 16)); off = offOf(); }
+    tg.forEach((t) => (t.d.hidden = true)); let svg = "";
+    V.forEach((v, i) => { const d = v.t.d; d.hidden = false; d.style.transform = `translateY(${Math.round(Y[i] - 8)}px)`; d.classList.toggle("off", off[i]); d.classList.toggle("eu", v.e < 0); d.classList.toggle("ed", v.e > 0);
+      if (off[i]) { const a = Math.round(v.y) + 0.5, b = Math.round(Y[i]) + 0.5, col = esc(v.t.l.color || css("--ink-3")); svg += `<path d="M0 ${a}H2L9 ${b}H10" stroke="${col}"/><circle cx="1.5" cy="${a}" r="1.6" fill="${col}"/>`; } });
+    ld.innerHTML = svg;
   };
   // ⏱ trước: chạy MỖI khung hình (60 lần/giây) cho từng biểu đồ, đọc kích thước khung → trang có biểu đồ luôn bận, cuộn giật.
   //    Giờ: vẽ lại ngay khi kéo / thu phóng / rê trên biểu đồ hoặc đổi cỡ; còn lại dò 3 lần/giây (giá mới, trục tự giãn); khuất màn hình thì nghỉ

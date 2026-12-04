@@ -9,6 +9,14 @@
    "se": "The cat loads all its video poses within ~25 seconds again.",
    "it": [
     {
+     "c": "imp",
+     "a": "chart",
+     "t": "Tên đường giá bị đẩy lệch có đường chấm chỉ về đúng mức giá",
+     "te": "Displaced price-line labels get a dotted leader to their level",
+     "d": "Khi nhiều đường giá sát nhau (vào, chốt, TB Long / Short…), nhãn tên bị đẩy ra xa hơn một chút, lùi vào trong và có đường chấm nối về đúng mức giá của nó – không còn nhìn nhầm sang đường bên cạnh.",
+     "de": "When price lines crowd together (entry, targets, avg long / short…), pushed labels move a bit further apart, indent, and get a dotted leader back to their own level – no more reading them as the neighbouring line."
+    },
+    {
      "c": "fix",
      "a": "chart",
      "t": "Biểu đồ lệnh luôn có đường giá thanh lý",
