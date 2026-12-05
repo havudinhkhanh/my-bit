@@ -11,6 +11,14 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Thanh thẻ dính trên màn hình rộng tràn hết tới mép phải",
+     "te": "Sticky tab bar reaches the right edge on wide screens",
+     "d": "Màn hình rộng (vùng nội dung canh giữa): nền thanh thẻ trang Bot khi cuộn bị cụt, chừa một dải bên phải – giờ tràn hết tới mép màn hình.",
+     "de": "On wide screens (centred content area) the Bot page's sticky tab bar background stopped short, leaving a strip on the right – it now reaches the screen edge."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Nút trên cùng một hàng giờ cùng một kiểu",
      "te": "Controls in the same row now share one style",
      "d": "Nút sắp xếp \"⇅ Mặc định\" và nút lọc phương pháp trông như thanh chọn bên cạnh (cùng cao, bo góc, nền); thanh chọn không còn bị lệch lên trong hàng; thanh đổi sàn cao bằng thanh thẻ trang Bot; thanh lọc ở Lệnh và Hoạt động cùng cỡ; nút thao tác trên thẻ danh mục, trang coin, quản trị dùng chung kiểu nút; mọi nút cùng bo góc với thanh chọn.",

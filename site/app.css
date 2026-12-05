@@ -1159,6 +1159,9 @@ main{padding:16px 22px 48px}
 
 /* không cho cả trang bị kéo ngang vì 1 phần tử tràn */
 main{overflow-x:clip}
+/* máy tính: cắt tràn ở mép MÀN HÌNH (body) thay vì mép vùng nội dung – màn rộng (vùng nội dung tối đa 1920px, canh giữa) nền thanh tab dính
+   phải tràn qua lề tới mép màn hình; cắt ở main thì nền bị cụt, chừa 1 dải bên phải (Jason 05/12) */
+@media (min-width:761px){main{overflow-x:visible}body{overflow-x:clip}}
 .multi>*{min-width:0}
 /* rổ chỉ số & ETF · tâm lý → nên làm gì */
 
