@@ -1094,6 +1094,25 @@ function navGrpOf(r) {
   if (!r) return null; let g = -1, hit = null;
   for (const n of $("#tabs")?.children || []) { if (n.classList.contains("nav-scg") || n.classList.contains("nav-pins") || n.classList.contains("nav-cus")) continue; if (n.classList.contains("nav-g")) { g++; continue; } if (n.tagName === "A" && n.dataset.r === r) { hit = g; break; } }
   return hit; }
+// nút chính (thanh dưới điện thoại) đại diện cho 1 trang: nút chính đứng gần nhất PHÍA TRƯỚC trang đó trong cùng nhóm (vd Radar → "Cơ hội", Sàn thử lệnh tay → "Giao dịch");
+//   trang đứng trước mọi nút chính của nhóm (vd Tổng quan bot) → nút chính đầu tiên của nhóm. Trước: mọi nút chính cùng nhóm cùng sáng.
+function navMainOf(r) {
+  if (!r) return null; let grp = [], hitI = -1;
+  for (const n of $("#tabs")?.children || []) { if (n.classList.contains("nav-scg") || n.classList.contains("nav-pins") || n.classList.contains("nav-cus")) continue;
+    if (n.classList.contains("nav-g")) { if (hitI >= 0) break; grp = []; continue; }
+    if (n.tagName === "A") { grp.push(n); if (n.dataset.r === r && hitI < 0) hitI = grp.length - 1; } }
+  if (hitI < 0) return null; for (let i = hitI; i >= 0; i--) if (grp[i].classList.contains("nav-m")) return grp[i].dataset.r;
+  return grp.find((x) => x.classList.contains("nav-m"))?.dataset.r || null; }
+// 🧭 THỨ TỰ NHÓM MENU THEO HÀNH TRÌNH (Jason 05/12): người có bot – mở app để xem bot & tiền của mình trước → Bot · Tài sản · Giao dịch · Thị trường · Học;
+//   gói chưa có bot – đi từ thị trường → tìm lệnh → tài sản → Bot (giới thiệu nâng cấp) → Học. Số thứ tự nhóm đánh lại theo thứ tự mới.
+function navOrder() {
+  const nav = $("#tabs"), ref = $("#railPin"); if (!nav || !ref) return;
+  const ord = can("bot") ? ["bot", "asset", "trade", "market", "learn"] : ["market", "trade", "asset", "bot", "learn"], B = {};
+  for (const g of nav.querySelectorAll(":scope > .nav-g[data-g]")) { const L = [g]; let n = g.nextElementSibling; while (n && n.tagName === "A" && !n.classList.contains("nav-cus")) { L.push(n); n = n.nextElementSibling; } B[g.dataset.g] = L; }
+  if (ord.some((k) => !B[k])) return;
+  if (ord.map((k) => B[k][0]).every((g, i, a) => !i || a[i - 1].compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING)) { ord.forEach((k, i) => { const x = B[k][0].querySelector("i"); if (x) x.textContent = i + 1; }); return; }
+  ord.forEach((k, i) => { for (const n of B[k]) nav.insertBefore(n, ref); const x = B[k][0].querySelector("i"); if (x) x.textContent = i + 1; });
+}
 // 📱 thanh dưới kiểu iOS 26: GIỮ & LƯỚT ngón tay dọc thanh → giọt kính chạy theo ngón (phồng như thấu kính, phóng to biểu tượng bên dưới), thả tay ở mục nào thì mở mục đó
 (function navScrub() {
   let S = null, sup = 0;
@@ -1120,7 +1139,7 @@ function navGrpOf(r) {
 function setTab(r) {
   CUR_TAB = r; try { cusDraw(); } catch (e) { /* bỏ qua */ }
   requestAnimationFrame(navThumb);
-  $$("#tabs a").forEach((a) => { if (a.dataset.sc) { a.classList.toggle("on", scOn(a.dataset.sc)); return; } a.classList.toggle("on", a.dataset.r === r || (a.dataset.r === "botdays" && r === "botjournal")); a.classList.toggle("par", a.classList.contains("nav-m") && !a.classList.contains("nav-cus") && a.dataset.r !== r && (innerWidth < 980 ? navGrpOf(a.dataset.r) != null && navGrpOf(a.dataset.r) === navGrpOf(r === "botjournal" ? "botdays" : r) : a.dataset.r === "botscalp" && /^bot/.test(r || ""))); });      // trang con của một nhóm (vd Sổ thuế, Danh mục ⊂ Giao dịch) → nút chính của nhóm sáng theo
+  $$("#tabs a").forEach((a) => { if (a.dataset.sc) { a.classList.toggle("on", scOn(a.dataset.sc)); return; } a.classList.toggle("on", a.dataset.r === r || (a.dataset.r === "botdays" && r === "botjournal")); a.classList.toggle("par", a.classList.contains("nav-m") && !a.classList.contains("nav-cus") && a.dataset.r !== r && (innerWidth < 980 ? a.dataset.r === navMainOf(r === "botjournal" ? "botdays" : r) : a.dataset.r === "botscalp" && /^bot/.test(r || "") && r !== "botbin")); });      // trang con của một nhóm (vd Sổ thuế, Danh mục ⊂ Giao dịch) → nút chính của nhóm sáng theo
   // điện thoại: thanh dưới chỉ 5 nút – trang đang mở không nằm trong 4 nút chính thì sáng nút "Thêm"
   $$("#tabs a[data-sp-off]").forEach((a) => delete a.dataset.spOff); navSpecific();
   $("#navMore")?.classList.toggle("on", !$$("#tabs a.nav-m").some((a) => a.classList.contains("on") || a.classList.contains("par")));
@@ -9675,6 +9694,7 @@ function snowApply() {
 }
 addEventListener("resize", () => { if (SNOW.cv) snowApply(); }, { passive: true });
 function initAccountUI() {
+  try { navOrder(); } catch (e) { /* bỏ qua */ }
   if (!multiUser()) { document.documentElement.classList.remove("acct-c"); lsSet("acct", 0); return; }      // tài khoản cũ (không đa người dùng): nút giao diện / ngôn ngữ vẫn ở thanh trên
   lsSet("acct", 1);      // lần mở sau: ẩn sẵn 2 nút này ngay từ đầu (index.html) – trước: nút "VI" hiện lúc tải rồi biến mất khi trang vẽ xong
   const th = $("#theme");

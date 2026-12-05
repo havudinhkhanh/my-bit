@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Menu sắp lại theo hành trình dùng hằng ngày",
+     "te": "Menu reordered around the daily journey",
+     "d": "Có bot: Bot (Tổng quan bot · Bot Phản Xạ · Kết quả & sổ lệnh) → Tài sản (Danh mục · Tài khoản Binance · Sổ thuế) → Giao dịch (Cơ hội · Radar · Tra cứu coin · Lên kế hoạch · Sàn thử · Công cụ) → Thị trường → Học. Gói chưa có bot: bắt đầu từ Thị trường → Giao dịch → Tài sản → Bot → Học. Thanh dưới điện thoại theo cùng thứ tự (Bot đứng đầu), và chỉ sáng đúng nút của trang đang mở (vd Radar → Cơ hội, Sàn thử → Giao dịch).",
+     "de": "With bots: Bot → Assets (Portfolio · Binance account · Tax) → Trade (Ideas · Radar · Coin lookup · Plan · Paper · Tools) → Market → Learn. Without bots: Market → Trade → Assets → Bot → Learn. The phone bottom bar follows the same order and lights only the right button for the current page."
+    },
+    {
+     "c": "imp",
      "a": "bot",
      "f": "bot",
      "t": "Bảng \"Sắp tự đóng mà đang lỗ\" gọn và dễ quyết hơn",
