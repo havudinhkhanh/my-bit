@@ -3940,7 +3940,7 @@ function ladSweep(el, m, P) {
   const sd = +el.dataset.sd;
   for (const [c, v] of [["bx", sd > 0 ? s.hi : s.lo], ["wx", sd > 0 ? s.lo : s.hi]]) {
     let i = el.querySelector(`.${c}`); if (!i) { i = document.createElement("i"); i.className = c; el.appendChild(i); }
-    i.style.left = P(v).toFixed(1) + "%"; i.dataset.v = v;      // chú thích (giá) đọc khi rê chuột – không ghi title mỗi nhịp
+    i.style.left = P(v).toFixed(1) + "%"; i.dataset.v = v; i.title = `${c === "bx" ? bi("giá tốt nhất đã tới", "best price reached") : bi("giá xấu nhất đã tới", "worst price reached")} ${px(v)}`;      // chỉ chạy khi đỉnh/đáy đổi (sig ở trên)
   }
 }
 function ladAt(el, cx) {      // giá ở toạ độ x trên thang + thông tin để ước tính

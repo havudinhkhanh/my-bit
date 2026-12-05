@@ -10,6 +10,22 @@
    "it": [
     {
      "c": "imp",
+     "a": "bot",
+     "t": "Thang giá trên thẻ lệnh: mỗi mốc 1 hình riêng",
+     "te": "Price ladder on position cards: a distinct icon per marker",
+     "d": "Vạch đứng = giá vào · cờ xanh = chốt lời · biển dừng đỏ = cắt lỗ · tam giác cảnh báo = thanh lý · mũi nhọn nhỏ dưới thanh = giá tốt nhất / xấu nhất đã tới. Rê chuột lên mốc để xem giá.",
+     "de": "Bar = entry · green flag = target · red stop sign = stop · warning triangle = liquidation · small carets under the bar = best / worst price reached. Hover a marker to see its price."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "t": "Thẻ lệnh trong thùng: nút ✕ thành “🗑 Bỏ qua”, biểu tượng và chữ các nút thẳng hàng",
+     "te": "Bin cards: ✕ is now “🗑 Dismiss”, button icons and labels line up",
+     "d": "Bỏ qua = bỏ lệnh khỏi thùng, không vào lại (vẫn xem được ở Lệnh › Hụt).",
+     "de": "Dismiss removes the order from the bin without re-entering (still visible under Orders › Missed)."
+    },
+    {
+     "c": "imp",
      "a": "ui",
      "hi": 1,
      "t": "Menu sắp lại theo hành trình dùng hằng ngày",

@@ -6226,11 +6226,12 @@ a .chg-n{margin-left:auto}
 .sc-lad .tr{position:absolute;left:0;right:0;top:50%;background:var(--line-2,var(--line))}
 .sc-lad .fill{position:absolute;top:50%;background:var(--down);transition:left .3s,width .3s}
 .sc-lad.win .fill{background:var(--up)}
-.sc-lad .lm{position:absolute;top:50%;transform:translate(-50%,-50%);background:var(--ink-3)}
-.sc-lad .lm.sl{background:var(--down)}.sc-lad .lm.tp{background:var(--up)}
-.sc-lad .lm.lq{background:repeating-linear-gradient(180deg,var(--down) 0 3px,transparent 3px 5px)}
-.sc-lad .lm.far{width:auto;height:auto;background:none;font:700 .8125rem/1 system-ui;color:var(--down);transform:translateY(-50%)}
-.sc-lad .lm.far.r{left:auto!important;right:-8px}.sc-lad .lm.far.l{left:-8px!important}
+/* 📏 mốc trên thang giá – mỗi loại 1 HÌNH riêng (Jason 05/12: vạch giống nhau dễ nhầm): vào = vạch đứng · chốt = cờ xanh · cắt lỗ = biển dừng đỏ · thanh lý = tam giác cảnh báo · giá đã tới = mũi nhọn dưới thanh */
+.sc-lad .lm{position:absolute;top:50%;transform:translate(-50%,-50%);background:var(--ink-3);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.sc-lad .lm.tp{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Crect x='1' width='1.8' height='14' rx='.9'/%3E%3Cpath d='M2.8.6h7.8L8.3 3.6l2.3 3H2.8z'/%3E%3C/svg%3E");width:12px;height:14px;transform:translate(-1.9px,-12px);background:var(--up)}
+.sc-lad .lm.sl{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M3.5 0h5L12 3.5v5L8.5 12h-5L0 8.5v-5zM2.8 5.2v1.6h6.4V5.2z'/%3E%3C/svg%3E");width:11px;height:11px;background:var(--down)}
+.sc-lad .lm.lq{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12'%3E%3Cpath fill-rule='evenodd' d='M7 0l7 12H0zM6.2 4h1.6v3.8H6.2zm0 4.9h1.6v1.6H6.2z'/%3E%3C/svg%3E");width:13px;height:11px;background:color-mix(in srgb,var(--down) 72%,var(--ink))}
+.sc-lad .lm.far{opacity:.8}.sc-lad .lm.far.r{left:100%!important}.sc-lad .lm.far.l{left:0!important}
 .sc-lad .cur{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(0,0,0,.25);transition:left .3s cubic-bezier(.2,.8,.2,1);z-index:1}
 .sc-oc .sc-lvs:not(.lvg) small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:0;background:var(--ink-3)}
 /* 🎯 khối mức giá thống nhất: chấm · tên (+ còn cách) · giá · ≈ lời/lỗ nếu chạm – mọi hàng cùng cột */
@@ -7708,10 +7709,8 @@ select.tap-on,input.tap-on{transform:scale(.97);background-color:var(--fill-h,va
 .sc-lad .sw{height:4px!important;margin-top:-2px!important;border-radius:2px!important;background:color-mix(in srgb,var(--ink) 20%,transparent)!important}
 .sc-lad .fill{height:4px;margin-top:-2px;border-radius:2px;opacity:1;background:color-mix(in srgb,var(--down) 85%,transparent)}
 .sc-lad.win .fill{background:color-mix(in srgb,var(--up) 85%,transparent)}
-.sc-lad .bx,.sc-lad .wx{width:2px!important;height:8px!important;margin:-4px 0 0 -1px!important;border-radius:1px!important;opacity:.85}
-.sc-lad .lm{width:2px;height:12px;border-radius:1px}
-.sc-lad .lm.en{width:2px;height:12px;background:var(--ink-2)}
-.sc-lad .lm.lq{width:3px}
+.sc-lad .bx,.sc-lad .wx{width:8px!important;height:5px!important;margin:4px 0 0 -4px!important;border-radius:0!important;opacity:.9;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sc-lad .lm.en{width:2px;height:14px;border-radius:1px;background:var(--ink-2);-webkit-mask:none;mask:none}
 .sc-lad .cur{width:12px;height:12px;border:2.5px solid var(--down);background:var(--surface);box-shadow:0 1px 3px rgba(15,23,42,.28),0 0 0 3px color-mix(in srgb,var(--down) 14%,transparent)}
 .sc-lad.win .cur{border-color:var(--up);box-shadow:0 1px 3px rgba(15,23,42,.28),0 0 0 3px color-mix(in srgb,var(--up) 14%,transparent)}
 .sc-lad.out .cur{background:var(--down);border-color:var(--surface)}
@@ -8303,8 +8302,9 @@ html.oc-ic .sc-oc .sc-mxr>button.sc-keep.on:not(#_i){width:auto;padding:0 8px!im
 @media (max-width:760px){
   html:not(.oc-ic) .sc-oc .sc-mxr:not(#_m){display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
   html:not(.oc-ic) .sc-oc .sc-mxr>.oc-sp{display:none}
-  html:not(.oc-ic) .sc-oc .sc-mxr>button:not([hidden]):not(#_m),html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab:not(#_m){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:46px;padding:4px 2px!important;border-radius:11px!important;font-size:.625rem!important;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.oc-ic) .sc-oc .sc-mxr>button:not([hidden]):not(#_m),html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab:not(#_m){display:grid!important;grid-template-rows:20px 13px;grid-auto-rows:0;align-content:start;justify-items:center;align-items:center;row-gap:0!important;column-gap:0!important;min-width:0;height:46px!important;padding:7px 2px 0!important;border-radius:11px!important;font-size:.6875rem!important;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}      /* 2 hàng cố định: biểu tượng 16px · chữ 13px → mọi ô biểu tượng & chữ thẳng hàng (trước: căn giữa theo nội dung → nhãn dài / cỡ chữ nhỏ thì trồi sụt) */
   html:not(.oc-ic) .sc-oc .sc-mxr>button svg,html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab svg{width:16px!important;height:16px!important;margin:0!important}
+  html:not(.oc-ic) .sc-oc .sc-mxr>button>svg,html:not(.oc-ic) .sc-oc .sc-mxr>.oc-ab>svg{grid-row:1;align-self:start}html:not(.oc-ic) .sc-oc .sc-mxr>[data-s]::after{grid-row:2;line-height:13px!important;margin:0!important}      /* nút biểu đồ / clip: nhãn ngắn ở ::after – ép đúng hàng chữ, chữ gốc (cỡ 0) dồn sang hàng 0px */
   .sc-ext{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.sc-ext::-webkit-scrollbar{display:none}.sc-ext>*{flex:none}
 }
 /* 🎛 v2 (30/11): ô nút thẻ lệnh – nhãn ngắn (data-s) không bao giờ tràn ô, nền trung tính đồng nhất, chỉ Đóng có sắc đỏ; biểu tượng mang màu vai trò */
