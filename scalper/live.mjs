@@ -417,7 +417,7 @@ export class LiveExec {
       if (l.mk) {      // vào ngay: lệnh thị trường, gửi 1 lần
         try {
           const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "MARKET", quantity: l.qs, newClientOrderId: l.cid, newOrderRespType: "RESULT" });
-          l.st = "open"; this.S.errs = 0; this.say(`Đã ${ev.side > 0 ? "mua" : "bán"} ngay ${coin(ev.sym)} ${l.q} (lệnh thị trường${+o.avgPrice > 0 ? `, giá TB ${+o.avgPrice}` : ""})`);
+          l.st = "open"; l.oAt = Date.now(); this.S.errs = 0; this.say(`Đã ${ev.side > 0 ? "mua" : "bán"} ngay ${coin(ev.sym)} ${l.q} (lệnh thị trường${+o.avgPrice > 0 ? `, giá TB ${+o.avgPrice}` : ""})`);
         } catch (e) { this.err(`vào ngay ${ev.sym}`, e); l.st = "cxl"; }
         continue;
       }
@@ -426,7 +426,7 @@ export class LiveExec {
       if (!okBand) continue;
       try {
         await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "LIMIT", timeInForce: "GTC", quantity: l.qs, price: l.pxs, newClientOrderId: l.cid });
-        l.st = "open"; this.S.errs = 0; this.say(`Đã đặt lệnh chờ ${ev.side > 0 ? "mua" : "bán"} ${coin(ev.sym)} ${l.q} @ ${l.px}`);
+        l.st = "open"; l.oAt = Date.now(); this.S.errs = 0; this.say(`Đã đặt lệnh chờ ${ev.side > 0 ? "mua" : "bán"} ${coin(ev.sym)} ${l.q} @ ${l.px}`);
       } catch (e) { this.err(`đặt lệnh ${ev.sym}`, e); if (/-2019|-2018|Margin is insufficient|balance/i.test(e.message)) l.st = "cxl"; }
     }
     this.save();
@@ -480,8 +480,12 @@ export class LiveExec {
     if (!ev.qAt || now - ev.qAt > 4000) {
       ev.qAt = now;
       for (const l of ev.lv) {
-        if (l.st !== "open") continue;
-        const o = await this.req("GET", "/fapi/v1/order", { symbol: ev.sym, origClientOrderId: l.cid });
+        if (l.st !== "open" || now - (l.oAt || 0) < 1500) continue;      // lệnh vừa gửi < 1,5 giây: sàn chưa kịp ghi → hỏi ở vòng sau
+        let o; try { o = await this.req("GET", "/fapi/v1/order", { symbol: ev.sym, origClientOrderId: l.cid }); }
+        catch (e) {      // -2013 "Order does not exist": lệnh vừa đặt sàn chưa ghi sổ kịp (trước: báo ⚠ "quản lý XPL" + bỏ dở cả vòng quản lý) → im lặng hỏi lại;
+          if (e.code !== -2013) throw e;      //   quá 60 giây vẫn không có → coi như sàn không nhận lệnh, thôi theo dõi
+          if (now - (l.oAt || 0) > 60e3) { l.st = l.fq > 0 ? "filled" : "cxl"; this.say(`Lệnh chờ ${coin(ev.sym)} @ ${l.px} không thấy trên sàn sau 1 phút – thôi theo dõi`, "warn"); }
+          continue; }
         const fq = +o.executedQty, ap = +o.avgPrice;
         if (fq > l.fq) { if (!ev.ft && +o.updateTime > 0) ev.ft = +o.updateTime; this.addFill(ev, fq - l.fq, (ap * fq - l.ap * l.fq) / Math.max(1e-12, fq - l.fq), l.mk); l.fq = fq; l.ap = ap; }
         if (o.status === "FILLED") l.st = "filled"; else if (["CANCELED", "EXPIRED", "REJECTED"].includes(o.status)) l.st = l.fq > 0 ? "filled" : "cxl";

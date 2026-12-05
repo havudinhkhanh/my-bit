@@ -9,6 +9,15 @@
    "se": "Controls side by side now share height, corners and background.",
    "it": [
     {
+     "c": "fix",
+     "a": "live",
+     "aud": "admin",
+     "t": "Hết báo lỗi \"Order does not exist\" ngay sau khi đặt lệnh chờ",
+     "te": "No more \"Order does not exist\" right after placing a limit order",
+     "d": "Bot hỏi trạng thái lệnh ngay trong lúc sàn chưa ghi sổ kịp → sàn trả lỗi -2013, nhật ký hiện ⚠ và vòng quản lý lệnh bị bỏ dở. Giờ lệnh vừa gửi chờ 1,5 giây mới hỏi; sàn chưa thấy thì im lặng hỏi lại; quá 1 phút vẫn không có mới báo và thôi theo dõi.",
+     "de": "The bot queried an order before Binance had recorded it, got -2013, logged a warning and skipped that management round. It now waits 1.5 s, retries quietly, and only gives up (with a note) after a minute."
+    },
+    {
      "c": "new",
      "a": "bot",
      "hi": 1,
