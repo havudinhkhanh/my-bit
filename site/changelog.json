@@ -9,6 +9,14 @@
    "se": "Controls side by side now share height, corners and background.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Hàng \"Liên quan\" nằm dưới thanh thẻ, thẳng mép với các khối",
+     "te": "\"Related\" row moved under the tab bar, aligned with the cards",
+     "d": "Trước nằm trên thanh thẻ: cuộn xuống thì hàng này trôi mất còn thanh thẻ bị kéo lên dính đỉnh, trông như lỗi. Giờ thanh thẻ (và hàng lọc ở Lệnh, thẻ con trang coin) luôn ở trên cùng, hàng Liên quan nằm ngay dưới và cuộn như nội dung; chữ \"Liên quan\" thẳng mép trái với các khối bên dưới. Thẻ con trang coin trên điện thoại gọn 1 hàng, vuốt ngang.",
+     "de": "It used to sit above the tab bar: scrolling made it vanish while the tab bar jumped up to stick, which looked broken. The tab bar (and the Orders filter row, coin-page sub-tabs) now always comes first, with the Related row right below scrolling like content; \"Related\" lines up with the cards' left edge. Coin-page sub-tabs on phones fit one swipeable row."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Thanh thẻ dính trên màn hình rộng tràn hết tới mép phải",

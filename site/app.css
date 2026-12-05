@@ -177,7 +177,8 @@ td.wrap{white-space:normal;min-width:180px}
 .chip{padding:2px 9px;cursor:pointer}
 .subtabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--bd);margin:10px 0}
 .subtabs button{border:0;cursor:pointer;white-space:nowrap}
-.bseg.subtabs{width:fit-content;max-width:100%;border-bottom:0}      /* thẻ con trong khung = cùng kiểu thanh chọn kính như mọi trang (trước: viên tối kiểu chip) */
+.bseg.subtabs{width:fit-content;max-width:100%;border-bottom:0}
+.bseg.subtabs:not(#_u){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bseg.subtabs::-webkit-scrollbar{display:none}.bseg.subtabs>button{flex:0 0 auto}      /* 1 hàng, vuốt ngang như mọi thanh chọn (trước: điện thoại xuống 3 dòng) */      /* thẻ con trong khung = cùng kiểu thanh chọn kính như mọi trang (trước: viên tối kiểu chip) */
 .gauge{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--down),var(--ref),var(--up));position:relative;margin:6px 0 10px}
 .gauge i{position:absolute;top:-4px;width:3px;height:14px;border-radius:2px;background:var(--ink);transform:translateX(-1px)}
 .svgchart{display:block;max-width:100%}
@@ -8447,6 +8448,7 @@ table.pf-tbl .ck small{display:none}      /* bảng gọn: chỉ mã coin, tên 
 /* lối tắt theo ngữ cảnh (đầu trang) */
 .ctx{display:flex;align-items:center;gap:6px;margin:14px 0 10px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);padding-right:24px;animation:goIn2 .25s ease-out both}
 .ctx::-webkit-scrollbar{display:none}
+.ctx.ctx-in{margin:0 0 12px}      /* nằm ngay dưới thanh dính: khoảng cách = khoảng cách thường giữa các khối */
 @keyframes goIn2{from{opacity:0}to{opacity:1}}
 .ctx>small{flex:none;font-size:.6875rem;font-weight:650;color:var(--ink-3);letter-spacing:.03em;text-transform:uppercase;margin-right:2px}
 .ctx-c{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--bd-2);background:var(--surface);color:var(--ink-2);font-size:.75rem;white-space:nowrap}

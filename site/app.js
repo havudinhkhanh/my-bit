@@ -1033,7 +1033,7 @@ function crDock() {
 CRQ.addEventListener?.("change", () => { crDock(); try { stickH(); topFit(); } catch (e) { /* bỏ qua */ } });
 function navDecor(r) {
   const app_ = $("#app"); if (!app_) return;
-  if (!app_.querySelector(":scope > .ctx") && typeof ctxApply === "function") try { ctxApply(...LINK_R); } catch (e) { /* bỏ qua */ }      // trang tự vẽ lại (đổi chế độ xem…) → giữ lối tắt liên quan
+  if (!app_.querySelector(".ctx[data-nd]") && typeof ctxApply === "function") try { ctxApply(...LINK_R); } catch (e) { /* bỏ qua */ }      // trang tự vẽ lại (đổi chế độ xem…) → giữ lối tắt liên quan
   app_.querySelectorAll(".crumb[data-nd], .nextstep[data-nd]").forEach((x) => x.remove()); document.getElementById("topNav")?.replaceChildren();
   const X = navCtx(r); if (!X) { crDock(); requestAnimationFrame(() => { try { stickH(); topFit(); } catch (e) { /* bỏ qua */ } }); return; }      // trang không có đường dẫn: vẫn đo lại thanh trên – trước băng giá đè lên ô tìm
   const gname = X.cur.g?.querySelector("b")?.textContent || "", name = X.cur.a.querySelector(".nav-t")?.textContent || "";
@@ -2486,12 +2486,19 @@ function ctxChips(r, arg) {
   }
   return C.slice(0, 4);
 }
+// chỗ đặt hàng "Liên quan": NGAY DƯỚI các thanh dính (thanh thẻ Bot, hàng lọc Lệnh, thẻ con trang coin) – trước nằm TRÊN thanh thẻ:
+//   cuộn xuống thì hàng này trôi mất còn thanh thẻ bị "kéo lên" dính vào đỉnh → trông như trang lỗi (Jason 05/12). Giờ thanh dính luôn là thứ đầu tiên, hàng liên quan cuộn như nội dung
+function ctxAnchor(root) { return root.querySelector(":scope > .sc-body > .sc-ofl") || root.querySelector(":scope > .sc-tbar") || root.querySelector(":scope > .subtabs") || null; }
+function ctxPlace() {
+  const root = $("#app"), nav = root?.querySelector(".ctx[data-nd]"); if (!nav) return; const an = ctxAnchor(root);
+  if (an) { if (an.nextElementSibling !== nav) an.after(nav); } else { const ph = root.querySelector(":scope > .ph"); if (ph && ph.nextElementSibling !== nav) ph.after(nav); }
+}
 function ctxApply(r, arg) {
-  const root = $("#app"); if (!root) return; root.querySelectorAll(":scope > .ctx").forEach((x) => x.remove());
+  const root = $("#app"); if (!root) return; root.querySelectorAll(".ctx[data-nd]").forEach((x) => x.remove());
   const C = ctxChips(r, arg || []); if (!C.length) return;
   const nav = document.createElement("nav"); nav.className = "ctx"; nav.dataset.nd = ""; nav.setAttribute("aria-label", bi("Liên quan tới trang này", "Related"));
   nav.innerHTML = `<small>${bi("Liên quan", "Related")}</small>${C.map((c) => `<a class="ctx-c" href="${c.href}"${c.hl ? ` data-hl="${esc(c.hl)}"` : ""} data-back><span aria-hidden="true">${c.ic}</span><span>${c.t}</span><i aria-hidden="true">›</i></a>`).join("")}`;
-  const ph = root.querySelector(":scope > .ph"); if (ph) ph.after(nav); else root.prepend(nav);
+  const an = ctxAnchor(root), ph = root.querySelector(":scope > .ph"); if (an) { nav.classList.add("ctx-in"); an.after(nav); } else if (ph) ph.after(nav); else root.prepend(nav);
 }
 let LINK_R = ["", []];
 async function linkAfter(r, arg) {
