@@ -9,6 +9,17 @@
    "se": "Controls side by side now share height, corners and background.",
    "it": [
     {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "f": "bot",
+     "go": "#/bot/scalp?do=exp",
+     "t": "⏰ Lệnh sắp tự đóng mà đang lỗ: nhắc 9h sáng & 22h tối + bảng gia hạn nhanh",
+     "te": "⏰ Trades about to auto-close at a loss: 9am & 10pm digest + quick-extend board",
+     "d": "Mỗi ngày 9:00 sáng (lệnh sẽ tự đóng trong 24 giờ tới) và 22:00 tối (lệnh sẽ tự đóng trong đêm) bot gửi 1 thông báo liệt kê các lệnh còn lỗ, kèm tổng lỗ. Nhắc riêng từng lệnh trước giờ đóng không còn gửi lúc 23:00–7:00. Bấm thông báo → thẻ Lệnh · Đang mở có bảng \"Sắp tự đóng mà đang lỗ\": +1 giờ, +1 ngày, Tuỳ chọn (chọn nhanh +3 giờ … +7 ngày, tự nhập số giờ / ngày, hoặc chọn giờ đóng cụ thể), Chờ hoà vốn, Cách khác…, và gia hạn cả bảng +1 ngày. Sửa thêm: Short coin bơm / định lượng chọn \"chờ hoà vốn\" giờ đóng đúng khi về hoà vốn.",
+     "de": "Every day at 9:00 (trades closing in the next 24 h) and 22:00 (trades closing overnight) the bot sends one notification listing losing trades and the total loss. Per-trade pre-close alerts are no longer sent 23:00–07:00. Tapping it opens Orders · Open with a \"Closing soon at a loss\" board: +1 h, +1 day, Custom (quick picks, hours / days, or an exact close time), Break-even, More…, and extend-all +1 day. Also fixed: pump shorts / quant trades set to \"break-even\" now actually close at break-even."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Thanh thẻ và hàng lọc đứng yên khi cuộn",

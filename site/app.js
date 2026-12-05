@@ -2512,7 +2512,7 @@ async function route() {
   if (SR_H && SR_P && location.hash !== SR_H) await Promise.race([SR_P, new Promise((r) => setTimeout(r, 4000))]);
   if (SR_H && location.hash !== SR_H) { SR_H = null; SR_DUMMY = null; }      // lượt cũ treo quá lâu → trang mới vẫn được vẽ
   // đường dẫn từ thông báo: #/bot/scalp?do=close|ext|snz|show&k=<ref> → nhớ việc cần làm, bỏ phần ?… khỏi địa chỉ (bấm lùi / tải lại không làm lại lần nữa)
-  if (location.hash.includes("?")) { const [h0, q] = location.hash.split("?"); const P = new URLSearchParams(q); if (P.get("do") === "topup" && P.get("k")) { const k = P.get("k"); setTimeout(() => topupSheet(k, { from: "nt" }), 600); } else if (P.get("do") && P.get("k")) window.__ntDo = { do: P.get("do"), k: P.get("k"), at: Date.now() }; history.replaceState(null, "", h0 || "#/"); }
+  if (location.hash.includes("?")) { const [h0, q] = location.hash.split("?"); const P = new URLSearchParams(q); if (P.get("do") === "topup" && P.get("k")) { const k = P.get("k"); setTimeout(() => topupSheet(k, { from: "nt" }), 600); } else if (P.get("do") === "exp") window.__ntDo = { do: "exp", k: "", at: Date.now() }; else if (P.get("do") && P.get("k")) window.__ntDo = { do: P.get("do"), k: P.get("k"), at: Date.now() }; history.replaceState(null, "", h0 || "#/"); }
   disposeCharts();
   const h = location.hash.replace(/^#\/?/, "");
   const parts = h.split("/");

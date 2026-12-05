@@ -307,12 +307,35 @@ export class LiveExec {
     if (!o || o.keep || o.xm || !(end > 0) || !isFinite(pr) || !isFinite(upnl)) return;
     const now = Date.now(), left = end - now, lead = Math.min(kind === "swp" ? 3 * 3600e3 : 15 * 60e3, Math.max(3 * 60e3, hold * 0.17));
     if (left <= 0 || left > lead || pr > -0.1 || o.askAt === end) return;
+    { const vh = new Date(now + 7 * 3600e3).getUTCHours(); if (vh >= 23 || vh < 7) return; }      // 😴 23:00–07:00 giờ VN không gọi dậy – lệnh đóng trong đêm đã có bản tin 22:00 (expDigest)
     o.askAt = end; this.save();
     const mm = Math.max(1, Math.round(left / 60e3)), hm = new Date(end + 7 * 3600e3).toISOString().slice(11, 16), lt = mm >= 120 ? `${(mm / 60).toFixed(1)} giờ` : `${mm} phút`;
     const tip = kind === "lv" ? " · Kiểm chứng 22 tháng: lệnh còn lỗ gần hết giờ, ra ở đỉnh nhịp nảy kế tiếp nhỉnh hơn đóng đúng giờ (+154% so với +146% cả giai đoạn)." : "";
     this.note(`ask${kind === "lv" ? "" : kind === "swp" ? "w" : "q"}:${id}:${Math.round(end / 6e4)}`, 2,
       `${LTAG(o.env || this.env())} · ⏰ ${coin(sym)} sắp tự đóng – đang lỗ ${upnl.toFixed(2)} USDT (${pr.toFixed(2)}%)`,
       `Bot sẽ đóng lúc ${hm} (còn ${lt}) theo chiến lược. Anh muốn: để bot đóng đúng giờ · gia hạn thêm giờ · ra ở đỉnh nhịp nảy · chờ về hoà vốn · hay đóng ngay?${tip}`, `lv:${id}`);
+  }
+  // ⏰ DANH SÁCH LỆNH SẼ TỰ ĐÓNG MÀ ĐANG LỖ (bot / Short bơm / định lượng trên Binance) – lệnh anh đã chọn giữ / chờ hoà vốn (xm) thì bỏ qua
+  expList(now = Date.now()) {
+    const L = [], add = (o, kind, id, sym, end, u, pr) => { if (!o || o.done || o.xm || !(end > now) || !(u < 0) || !isFinite(pr)) return; L.push({ kind, id, sym, end, u, pr, env: o.env || this.env() }); };
+    for (const ev of this.active()) if (ev.pos?.q > 0 && ev.pos.ap > 0) { const m = this.mark(ev.k); if (m) add(ev, "lv", ev.id, ev.sym, ev.pos.t1 + ev.hold * 60e3, ev.side * ev.pos.q * (m - ev.pos.ap), ev.side * (m / ev.pos.ap - 1) * 100); }
+    for (const p of this.swOpen()) { const m = this.core.sw?.px?.[p.sym]?.m; if (m > 0 && p.ap > 0) add(p, "swp", p.id, p.sym, p.exp, -p.q * (m - p.ap), -(m / p.ap - 1) * 100); }
+    for (const p of this.qOpen()) { let u = 0, ok = (p.legs || []).length > 0; for (const g of p.legs || []) { const m = this.qmid(g.sym); if (!(m > 0)) { ok = false; break; } u += g.side * g.q * (m - g.ap); } if (ok && p.N > 0) add(p, "lq", p.id, p.legs.map((g) => coin(g.sym)).join("/"), p.exp, u, u / p.N * 100); }
+    return L.sort((a, b) => a.end - b.end);
+  }
+  // 📰 BẢN TIN 2 LẦN / NGÀY (giờ VN, lúc anh còn thức): 09:00 → lệnh sẽ tự đóng trong 24 giờ tới mà còn lỗ · 22:00 → lệnh sẽ tự đóng trong đêm (tới 09:00 sáng mai)
+  //   1 lần / mốc / ngày (ghi S.xd), cửa sổ 30 phút đầu giờ (máy chủ khởi động lại giữa chừng vẫn gửi). Bấm thông báo → trang "Sắp tự đóng" gia hạn từng lệnh.
+  expDigest() {
+    const now = Date.now(), vn = new Date(now + 7 * 3600e3), h = vn.getUTCHours(), d = vn.toISOString().slice(0, 10);
+    const slot = h === 9 ? "am" : h === 22 ? "pm" : null; if (!slot || vn.getUTCMinutes() >= 30) return;
+    const X = (this.S.xd ||= {}); if (X[slot] === d) return; X[slot] = d; this.save();
+    const am9 = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate(), 2), until = slot === "am" ? now + 24 * 3600e3 : am9 + 24 * 3600e3;      // 09:00 VN = 02:00 UTC
+    const L = this.expList(now).filter((x) => x.end <= until); if (!L.length) return;
+    const hm = (t) => { const z = new Date(t + 7 * 3600e3).toISOString(); return z.slice(11, 16) + (z.slice(0, 10) !== d ? ` ${z.slice(8, 10)}/${z.slice(5, 7)}` : ""); };
+    const tot = L.reduce((a, x) => a + x.u, 0), NM = { lv: "🪝", swp: "🧪", lq: "📐" };
+    const body = L.slice(0, 8).map((x) => `${NM[x.kind] || ""} ${coin(x.sym)} ${x.u.toFixed(2)} USDT (${x.pr.toFixed(1)}%) · tự đóng ${hm(x.end)}`).join("\n") + (L.length > 8 ? `\n… và ${L.length - 8} lệnh nữa` : "") + "\nCân nhắc gia hạn hoặc chờ về hoà vốn – bấm để xem và gia hạn từng lệnh.";
+    this.note(`xd:${d}:${slot}`, 2, `${LTAG(this.env())} · ⏰ ${L.length} lệnh sẽ tự đóng ${slot === "am" ? "trong 24 giờ tới" : "trong đêm nay"} mà còn lỗ ${tot.toFixed(2)} USDT`, body, null, "#/bot/scalp?do=exp");
+    this.say(`⏰ Bản tin ${slot === "am" ? "9 giờ sáng" : "22 giờ"}: ${L.length} lệnh sẽ tự đóng mà còn lỗ (${tot.toFixed(2)} USDT) – đã gửi thông báo`, "info");
   }
   active() { return Object.values(this.S.ev).filter((e) => !e.done); }
   // ---------------------------------------------------------------- 1) phương pháp vừa đặt lệnh chờ trên sàn thử → đặt lệnh thật tương ứng
@@ -424,6 +447,7 @@ export class LiveExec {
   }
   async tick() {
     try { this.remindKept(); } catch (e) { /* bỏ qua */ }
+    try { this.expDigest(); } catch (e) { /* bỏ qua */ }
     if (this.busy) { this.again = true; return; } this.busy = true; this.again = false;
     try { await this.fast(); } catch (e) { /* đường nhanh lỗi → cách cũ vẫn chạy */ }
     try {
@@ -1187,6 +1211,7 @@ export class LiveExec {
     for (const p of this.swOpen()) {
       try {
         if (!p.keep && now >= p.exp) { await this.swClose(p, "TIME"); continue; }
+        { const m = this.core.sw?.px?.[p.sym]?.m, xw = p.xm && m > 0 && p.ap > 0 ? extExit(p, -(m / p.ap - 1) * 1e4, now) : null; if (xw) { await this.swClose(p, xw); continue; } }      // ⏱ gia hạn kiểu chờ hoà vốn / đỉnh nhịp nảy (trước: Short bơm chọn "hoà vốn" thì không bao giờ tự đóng)
         { const m = this.core.sw?.px?.[p.sym]?.m; if (m > 0 && p.ap > 0) this.askNear(p, "swp", p.id, p.sym, p.exp, p.exp - p.t0, -p.q * (m - p.ap), -(m / p.ap - 1) * 100); }
         if (now - (p.chk || 0) < 5 * 60e3) continue;
         p.chk = now; const pr = await this.pos(p.sym);
@@ -1287,6 +1312,7 @@ export class LiveExec {
     for (const p of this.qOpen()) {
       try {
         if (!p.keep && now >= p.exp) { await this.qClose(p, "TIME"); continue; }
+        if (p.xm && p.N > 0) { let u = 0, ok = true; for (const L of p.legs) { const m = this.qmid(L.sym); if (!(m > 0)) { ok = false; break; } u += L.side * L.q * (m - L.ap); } const xw = ok ? extExit(p, u / p.N * 1e4, now) : null; if (xw) { await this.qClose(p, xw); continue; } }      // ⏱ chờ hoà vốn / đỉnh nhịp nảy
         { let u = 0, ok = true; for (const L of p.legs) { const m = this.qmid(L.sym); if (!(m > 0)) { ok = false; break; } u += L.side * L.q * (m - L.ap); } if (ok && p.N > 0) this.askNear(p, "lq", p.id, p.legs[0]?.sym, p.exp, p.exp - p.t0, u, u / p.N * 100); }
         if (now - (p.chk || 0) < 5 * 60e3) continue; p.chk = now;
         let gone = 0; for (const L of p.legs) { const pr = await this.pos(L.sym); if (!pr.amt) gone++; }

@@ -558,7 +558,7 @@ async function viewScalp() { const H0 = location.hash;
   window.__scDirty = false;
   // 🔔 tới từ thông báo (#/bot/scalp?do=…&k=<ref>): mở tab Lệnh, đúng sàn, bỏ bộ lọc – rồi cuối hàm làm việc được yêu cầu (ntDoRun)
   const ND = window.__ntDo && Date.now() - window.__ntDo.at < 60e3 ? window.__ntDo : null;
-  if (ND) { window.__scTab = "ord"; window.__scEnv = /^(lv|swp|lq):/.test(ND.k) ? "live" : "paper"; window.__scOl = "all"; window.__scOm = "all"; }
+  if (ND) { window.__scTab = "ord"; window.__scEnv = ND.do === "exp" || /^(lv|swp|lq):/.test(ND.k) ? "live" : "paper"; window.__scOl = ND.do === "exp" ? "open" : "all"; window.__scOm = "all"; if (ND.do === "exp") window.__xpW = "24"; }
   if (ME && !can("bot")) { { if (rStale(H0)) return; } app().innerHTML = `<div class="ph"><h1>⚡ Bot Phản Xạ</h1></div><div class="panel"><p class="muted">🔒 Dành cho gói Pro.</p></div>`; return; }
   // đổi tab con: dùng lại dữ liệu vừa tải (< 20 giây) → vẽ ngay, không chờ mạng (trang không "giật")
   const cc = window.__scCache, useC = window.__scUseCache && cc && Date.now() - cc.t < 180000; window.__scUseCache = false;      // đổi sàn / đổi thẻ: vẽ ngay từ dữ liệu vừa có (≤ 3 phút), vòng tự cập nhật 3 giây sẽ thay bằng số mới
@@ -834,6 +834,38 @@ async function viewScalp() { const H0 = location.hash;
   const keepBtn = (key, real) => { const o = extOf(key); if (!o) return ""; const on = !!(o.xm || o.x0);
     return `<button type="button" class="sc-mx sc-keep${on ? " on" : ""}" data-mkeep="${esc(key)}" data-s="${o.xm ? bi("Đang giữ", "Kept") : bi("Gia hạn", "Extend")}" data-mreal="${real ? 1 : 0}" title="${bi("Gia hạn / giữ lệnh – không đóng ngay khi hết giờ", "Extend / keep – don't close right at the time limit")}">${o.xm ? EXT_LB[o.xm] || EXT_LB.man : o.x0 ? bi("⏱ Đã gia hạn", "⏱ Extended") : bi("⏱ Gia hạn", "⏱ Extend")}${o.xm === "man" && o.xs > Date.now() ? " 🔕" : ""}</button>`; };
   const keepTxt = (html, key) => { const o = extOf(key); if (!o?.xm) return html; return html.replace(/(tự đóng sau|auto-closes (?:after|in)) [^<·]*/, o.xm === "man" ? bi("✋ đang giữ – hết giờ không tự đóng ", "✋ kept – no auto-close ") : o.xm === "be" ? bi("⚖️ đóng khi về hoà vốn ", "⚖️ closes at break-even ") : bi("🎯 đóng ở đỉnh nhịp nảy kế tiếp ", "🎯 closes at the next bounce peak ")); };
+  // ⏰ SẮP TỰ ĐÓNG MÀ ĐANG LỖ (Jason 05/12): gom mọi lệnh có giờ tự đóng của sàn đang xem, đang lỗ, chưa chọn giữ / chờ hoà vốn
+  //   → 1 bảng gia hạn nhanh (+1 giờ · +1 ngày · tuỳ chọn · hoà vốn · thêm cách khác). Thông báo 9h sáng / 22h tối dẫn thẳng tới đây (#/bot/scalp?do=exp)
+  const XPN = { lv: bi("🪝 Bắt râu sập", "🪝 Wick catch"), pp: bi("🪝 Bắt râu sập", "🪝 Wick catch"), swp: bi("🧪 Short coin bơm", "🧪 Pump short"), sw: bi("🧪 Short coin bơm", "🧪 Pump short"), lq: bi("📐 Định lượng", "📐 Quant"), q: bi("📐 Định lượng", "📐 Quant") };
+  const xpz = (v) => (typeof v === "number" ? v : Date.parse(String(v) + (/Z$/.test(String(v)) ? "" : "Z")));
+  const expRows = (paper) => { const now = Date.now(), R = [];
+    const add = (key, end, sym, e, m, sd, q, u0, N) => { const o = extOf(key); if (!o || o.xm || !isNum(end) || end <= now) return;
+      const okP = e > 0 && m > 0, u = isNum(u0) ? u0 : okP && q > 0 ? sd * q * (m - e) : null, pr = isNum(u0) && N > 0 ? u0 / N * 100 : okP ? sd * (m / e - 1) * 100 : null;
+      if (!(isNum(pr) && pr < 0)) return; R.push({ key, end, sym: String(sym || "").replace(/USDT$/, ""), u, pr, x0: !!o.x0, nm: XPN[key.split(":")[0]] || "" }); };
+    if (paper) {
+      for (const [k, p] of POS) if (p.strat === "hook") add("pp:" + k, xpz(p.t0) + (+p.h || 0) * 1000, k.split(":")[0], +p.e, SCL.px?.[k] || +p.m, p.side, +p.q);
+      for (const kk of ["pump", "list"]) for (const p of SWX?.[kk]?.pos || []) add(`sw:${kk}:${p.id}`, xpz(p.t1), p.sym, +p.e, +p.m || SCL.px?.[String(p.sym).replace(/USDT$/, "") + ":F"], -1, +p.q);
+      for (const kk of QK) for (const p of QX?.[kk]?.pos || []) { const g = (p.legs || [])[0]; add(`q:${kk}:${p.id}`, xpz(p.exp), (p.legs || []).map((x) => String(x.sym).replace(/USDT$/, "")).join("/"), g?.e ?? g?.ap, g?.m, g?.side || 1, (p.legs || []).length === 1 ? +g?.q || (p.N && (g?.e ?? g?.ap) ? p.N / (g.e ?? g.ap) : 0) : 0, (p.legs || []).length > 1 ? p.upnl : null, p.N); }
+    } else {
+      for (const e of LV?.ev || []) if (e.pos?.q > 0 && e.pos.ap > 0) { const k = String(e.sym).replace(/USDT$/, "") + ":F"; add("lv:" + e.id, e.pos.t1 + (e.hold || 60) * 60e3, e.sym, e.pos.ap, SCL.px?.[k] || e.m || e.pos.m, e.side, e.pos.q); }
+      for (const p of LV?.swp?.open || []) add("swp:" + p.id, xpz(p.exp), p.sym, p.ap, SCL.px?.[String(p.sym).replace(/USDT$/, "") + ":F"] || p.m, -1, p.q);
+      for (const p of LV?.qp?.open || []) { const g = (p.legs || [])[0], one = (p.legs || []).length === 1; add("lq:" + p.id, xpz(p.exp), (p.legs || []).map((x) => String(x.sym).replace(/USDT$/, "")).join("/"), one ? g.ap : 0, one ? SCL.px?.[String(g.sym).replace(/USDT$/, "") + ":F"] || g.m : 0, one ? g.side : 1, one ? g.q : 0, one ? null : p.upnl, p.N); }
+    }
+    return R.sort((a, b) => a.end - b.end); };
+  const xpLeft = (ms) => { const m2 = Math.max(0, Math.round((ms - Date.now()) / 6e4)); return m2 >= 1440 ? `${Math.floor(m2 / 1440)} ${bi("ngày", "d")} ${Math.floor(m2 % 1440 / 60)} ${bi("giờ", "h")}` : m2 >= 60 ? `${Math.floor(m2 / 60)} ${bi("giờ", "h")} ${m2 % 60} ${bi("phút", "m")}` : `${m2} ${bi("phút", "min")}`; };
+  const xpAt = (t) => { const z = new Date(t + 7 * 3600e3).toISOString(), td = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); return z.slice(11, 16) + (z.slice(0, 10) !== td ? ` ${z.slice(8, 10)}/${z.slice(5, 7)}` : ""); };
+  const expPanel = (paper) => { const A = expRows(paper), W = window.__xpW || "24", R = W === "24" ? A.filter((r) => r.end - Date.now() <= 864e5) : A;
+    if (!A.length) return "";
+    const tot = R.reduce((a, r) => a + (isNum(r.u) ? r.u : 0), 0), real = !paper;
+    const rows = R.map((r) => `<div class="xp-r${r.end - Date.now() <= 3 * 36e5 ? " soon" : ""}" data-xpk="${esc(r.key)}">
+        <div class="xp-i"><b>${esc(r.sym)}</b> <small class="faint">${r.nm}</small>${r.x0 ? ` <span class="jtag">${bi("đã gia hạn", "extended")}</span>` : ""}</div>
+        <div class="xp-v"><b class="down">${isNum(r.u) ? sg$(r.u) : "—"}</b> <small class="down">${nf(r.pr, 2)}%</small></div>
+        <div class="xp-t"><small>${bi("tự đóng", "closes")} <b>${xpAt(r.end)}</b></small><small class="faint">${bi("còn", "in")} ${xpLeft(r.end)}</small></div>
+        <div class="xp-a"><button type="button" class="btn sm" data-xpx="${esc(r.key)}|t60">${bi("+1 giờ", "+1 h")}</button><button type="button" class="btn sm" data-xpx="${esc(r.key)}|t1440">${bi("+1 ngày", "+1 day")}</button><button type="button" class="btn sm" data-xpc="${esc(r.key)}">${bi("Tuỳ chọn…", "Custom…")}</button><button type="button" class="btn sm" data-xpx="${esc(r.key)}|be">${bi("⚖️ Chờ hoà vốn", "⚖️ Break-even")}</button><button type="button" class="btn sm" data-mkeep="${esc(r.key)}" data-mreal="${real ? 1 : 0}">${bi("Cách khác…", "More…")}</button></div></div>`).join("");
+    const seg = `<div class="bseg xp-w" role="tablist">${[["24", bi("24 giờ tới", "Next 24 h")], ["all", bi("Tất cả", "All")]].map(([k, t]) => `<button type="button" data-xpw="${k}" class="${W === k ? "on" : ""}">${t} <small>${k === "24" ? A.filter((r) => r.end - Date.now() <= 864e5).length : A.length}</small></button>`).join("")}</div>`;
+    return `<div id="expBox">${panel(bi("⏰ Sắp tự đóng mà đang lỗ", "⏰ Closing soon at a loss"), `<div class="xp-top">${seg}${R.length > 1 ? `<button type="button" class="btn sm" data-xpall="t1440">${bi(`Gia hạn cả ${R.length} lệnh +1 ngày`, `Extend all ${R.length} +1 day`)}</button>` : ""}</div>
+      ${R.length ? `<div class="xp-l">${rows}</div>` : `<p class="faint">${bi("Không có lệnh nào tự đóng trong 24 giờ tới mà đang lỗ.", "Nothing closes at a loss in the next 24 h.")}</p>`}
+      <p class="faint sc-cap">${bi(`Gia hạn = làm khác chiến lược đã kiểm chứng. Cắt lỗ trên sàn vẫn chạy. "Chờ hoà vốn" bỏ giới hạn giờ – lệnh đóng khi lời ≥ 0,15% (đủ phí), có thể lỗ sâu hơn nếu giá không quay lại. Thông báo nhắc lúc 9:00 sáng và 22:00 tối${real ? "" : " (lệnh Binance)"}.`, `Extending deviates from the tested strategy. Exchange stops still apply. "Break-even" removes the time limit.`)}</p>`, R.length ? `${R.length} ${bi("lệnh", "trades")} · <b class="down">${sg$(tot)}</b>` : "", "xp")}</div>`; };
   // 🏁 hẹn đóng theo giá (chọn trên biểu đồ – chuột phải / giữ lâu): hiện ngay trên thẻ, biểu đồ đọc lại để vẽ đường "hẹn đóng"
   const uxRow = (key) => { const o = /^(pp|lv|swp|lq):/.test(key) ? extOf(key) : null, u = o?.ux; return u?.px > 0 ? `<div class="r4 r4n sc-uxr" data-uxp="${u.px}" data-uxd="${u.dir}"><small>🏁 ${bi("đóng khi giá", "close when price")} ${u.dir > 0 ? bi("lên tới", "rises to") : bi("xuống tới", "falls to")} <b>${px(u.px)}</b></small></div>` : ""; };
   const withMx = (html, key, name, real, est, enter) => keepTxt(html, key).replace(/<\/div>\s*$/, uxRow(key) + mxRow(key, name, real, est).replace('<div class="sc-mxr">', `<div class="sc-mxr">${enter ? enterBtn(key, name, real) : ""}${est?.nofill || /^mx:/.test(key) ? "" : keepBtn(key, real)}`) + "</div>");
@@ -1083,7 +1115,7 @@ async function viewScalp() { const H0 = location.hash;
       <div class="r4 r4n"><small class="faint">${bi("vào", "opened")} ${dt(o.t0 + "Z")}${o.exp ? ` · ${bi("tự đóng sau", "auto-closes in")} ${xLeft(o.exp)}` : ""}</small></div>`}</div>`, key, `${XNM[o.k] || o.k} ${L.map((x) => String(x.sym).replace(/USDT$/, "")).join("/")} (${real ? (LV?.env === "live" ? "TIỀN THẬT" : "Demo") : "sàn thử"})`, real, est); };
   const xOpenP = [...(SWX ? ["pump", "list"].flatMap((k) => (SWX[k]?.pos || []).map((p) => withCp(xCard({ ...p, k, legs: [{ sym: p.sym, side: -1, e: p.e, m: p.m }], exp: p.t1 }, "paper", false, `sw:${k}:${p.id}`, { e: p.e, q: p.q, sd: -1, f0: p.fee || 0, fr: 0.15, fund: p.fund || 0, m: p.m, sl: 0, paper: 1, long: 1 }), { pk: `sw:${k}:${p.id}`, sym: p.sym, sd: -1, N: p.N || p.q * p.e, sl: 0, tp: 0, exp: Date.parse(p.t1 + "Z"), nm: `${String(p.sym).replace(/USDT$/, "")} ${XNM[k]}`, lev: 1 }))) : []),
     ...(QX ? QK.flatMap((k) => (QX[k]?.pos || []).map((p) => { const h = xCard({ ...p, k }, "paper", false, `q:${k}:${p.id}`, null), g = (p.legs || [])[0]; return (p.legs || []).length === 1 && g ? withCp(h, { pk: `q:${k}:${p.id}`, sym: g.sym, sd: g.side, N: p.N || (g.q || 0) * (g.e || g.ap || 0), sl: p.sl, tp: p.tp, exp: Date.parse(p.exp + "Z"), nm: `${String(g.sym).replace(/USDT$/, "")} ${XNM[k] || k}` }) : h; })) : [])].join("");
-  const XWHY = { TIME: bi("hết giờ", "time"), SL: bi("cắt lỗ", "stop"), TP: bi("chốt lời", "target"), X: bi("tín hiệu thoát", "exit signal"), MANUAL: bi("anh đóng tay", "manual"), OFF: bi("tắt phương pháp", "method off"), EOD: bi("hết ngày", "end of day"), EOM: bi("hết tháng", "end of month"), NOPX: bi("mất giá", "no price"), LIQ: bi("giá ×2 – mất trắng", "wiped out"), DELIST: bi("ngừng giao dịch", "delisted") };
+  const XWHY = { TIME: bi("hết giờ", "time"), SL: bi("cắt lỗ", "stop"), TP: bi("chốt lời", "target"), X: bi("tín hiệu thoát", "exit signal"), MANUAL: bi("anh đóng tay", "manual"), OFF: bi("tắt phương pháp", "method off"), EOD: bi("hết ngày", "end of day"), EOM: bi("hết tháng", "end of month"), NOPX: bi("mất giá", "no price"), LIQ: bi("giá ×2 – mất trắng", "wiped out"), DELIST: bi("ngừng giao dịch", "delisted"), BE: bi("về hoà vốn (gia hạn)", "break-even (extended)"), PEAK: bi("ra ở đỉnh nhịp nảy", "bounce peak"), EXT: bi("hết giờ gia hạn", "extension over") };
   const xHist = [...(QX ? QK.flatMap((k) => (QX[k]?.hist || []).map((h) => ({ ...h, k }))) : []), ...(SWX ? ["pump", "list"].flatMap((k) => (SWX[k]?.hist || []).map((h) => ({ ...h, k, legs: [{ sym: h.sym, side: -1, e: h.e, x: h.x }] }))) : [])].sort((a, b) => (a.t2 < b.t2 ? 1 : -1)).slice(0, 40);
   const xOpenL = (LV?.qp?.open || []).map((p) => xCard(p, LV?.env === "live" ? "live" : "demo", true, `lq:${p.id}`, null)).join("");
   // ✋ thẻ lệnh tay: giá & lời/lỗ trực tiếp, cắt lỗ / chốt lời đang đặt trên sàn, giá thanh lý; nút đóng (cả / ½) và đặt / sửa / huỷ cắt lỗ – chốt lời
@@ -1646,11 +1678,11 @@ async function viewScalp() { const H0 = location.hash;
       ${lvEqChart}` : `${lvEqChart}
       <div class="sc-g2 sc-g2o">${panel(bi("Đang mở & chờ khớp", "Open & pending"), `${lvOpen || swOpenL || xOpenL || manOpenL || manPendL || binLH ? `${riskSum}${ocSplit(EVO.map(lvCard).join("") + swOpenL + xOpenL + manOpenL, EVW.map(lvCard).join("") + manPendL, binLH)}` : empty(bi("Không có lệnh nào đang mở trên sàn.", "No open orders on the exchange."))}${allOrd(nLive, LV?.man?.pend?.length || 0)}`)}${panel(bi("📜 Sự kiện tài khoản", "📜 Account events"), `${feed(LVEV.slice(0, 12), false)}<p class="sc-more-l"><button type="button" class="btn sm" data-sctab="ev">Xem tất cả sự kiện →</button></p>`)}</div>`}
       <!--LB--><p class="sc-goord"><span>${bi("Tổng tài sản các ví, giới hạn an toàn, trạng thái khoá của tài khoản", "Total assets across wallets, safety limits, key status")}</span><a class="btn sm" href="#/bot/binance">${bi("Tài khoản Binance →", "Binance account →")}</a></p>`;
-  else if (TB === "ord") body = ENV === "paper" ? `${olChips}<div data-ol="open">${openP}</div>
+  else if (TB === "ord") body = ENV === "paper" ? `${olChips}<div data-ol="open">${expPanel(true)}${openP}</div>
       <div data-ol="closed">${panel(bi("Lệnh đã đóng", "Closed trades"), `${paperTrades()}<p class="faint sc-cap">${bi("Sàn thử khớp mô phỏng trên giá Binance thật, đã trừ phí. Bấm 📈 để xem nến 1 phút quanh cú sốc (Bắt râu sập). Lệnh anh tự vào bằng tiền ảo nằm ở trang Sàn thử lệnh tay.", "Paper fills are simulated on real Binance prices, after fees. Press 📈 for the 1-minute candles around the shock (Wick Catcher). Your own paper trades are on the Paper trading page.")}</p>`, `${clBar.paper || ""}${PCL.length} ${bi("lệnh", "trades")}`)}</div>
       <div data-ol="miss">${missOf(LMSp, "paper")}</div><div data-ol="cmp">${cmpPanel}</div>
       <p class="sc-goord"><span>${bi("Sổ lệnh mọi ngày của mọi bot · lọc theo coin, nhóm, lời/lỗ", "Every bot's full trade book")}</span><a class="btn sm" href="#/bot/journal/paper">${bi("Sổ lệnh →", "Trade book →")}</a></p>`
-    : lvOff ? lvOffP : `${halt}${olChips}<div data-ol="open">${openL}</div><div data-ol="closed">${panel(bi("Lệnh đã đóng", "Closed trades"), `${lvTrades()}<p class="faint sc-cap">${bi(`Lời/lỗ, phí và funding lấy từ sổ thu chi của sàn. Bấm 📈 để xem nến 1 phút${LVE === "demo" ? " của sàn Demo" : ""} quanh lệnh.`, `P/L, fees and funding come from the exchange's income history. Press 📈 for the 1-minute candles${LVE === "demo" ? " on Demo" : ""} around the trade.`)}</p>`, `${LHr.length} ${bi("lệnh", "trades")}${MH.length ? ` · ✋ ${MH.length} ${bi("lệnh tay", "manual")}` : ""}${clBar[LVE] || ""}`)}${exMon()}</div>
+    : lvOff ? lvOffP : `${halt}${olChips}<div data-ol="open">${expPanel(false)}${openL}</div><div data-ol="closed">${panel(bi("Lệnh đã đóng", "Closed trades"), `${lvTrades()}<p class="faint sc-cap">${bi(`Lời/lỗ, phí và funding lấy từ sổ thu chi của sàn. Bấm 📈 để xem nến 1 phút${LVE === "demo" ? " của sàn Demo" : ""} quanh lệnh.`, `P/L, fees and funding come from the exchange's income history. Press 📈 for the 1-minute candles${LVE === "demo" ? " on Demo" : ""} around the trade.`)}</p>`, `${LHr.length} ${bi("lệnh", "trades")}${MH.length ? ` · ✋ ${MH.length} ${bi("lệnh tay", "manual")}` : ""}${clBar[LVE] || ""}`)}${exMon()}</div>
       <div data-ol="miss">${missP}</div><div data-ol="cmp">${ivPanel(ivKey(LH, C, LVE, HT))}${cmpPanel}</div>
       <p class="sc-goord"><span>${bi("Sổ lệnh đầy đủ mọi ngày · lọc theo coin, nhóm, lời/lỗ · lệnh hụt", "Full trade book · filter by coin, group, win/loss · missed orders")}</span><a class="btn sm" href="#/bot/journal/${LVE}">${bi("Sổ lệnh →", "Trade book →")}</a></p>`;
   else if (TB === "hook") body = `${goOrd(nHook, "Bắt râu sập")}${hkPanel}${filterPanel}`;
@@ -2455,6 +2487,35 @@ async function viewScalp() { const H0 = location.hash;
   };
   clBind();
   $$("[data-mkeep]").forEach((b) => (b.onclick = () => extSheet(b.dataset.mkeep, b.dataset.mreal === "1")));
+  // ⏰ bảng "Sắp tự đóng mà đang lỗ": gia hạn nhanh từng lệnh / cả bảng · tuỳ chọn số giờ / ngày / giờ đóng cụ thể · chờ hoà vốn (hỏi lại vì bỏ giới hạn giờ)
+  const xpSend = async (key, sp) => { await scCmd("close", `kp:${key}:${sp}`, new Date().toISOString()); (window.__extUI ||= {})[key] = { o: sp[0] === "t" ? { x0: 1 } : { xm: sp, x0: 1 }, at: Date.now() }; };
+  const xpLb = (sp) => sp === "be" ? bi("chờ về hoà vốn", "wait for break-even") : (() => { const n = +sp.slice(1); return n >= 1440 && n % 1440 === 0 ? `+${n / 1440} ${bi("ngày", "day(s)")}` : n >= 60 && n % 60 === 0 ? `+${n / 60} ${bi("giờ", "h")}` : `+${n} ${bi("phút", "min")}`; })();
+  const xpRe = () => { window.__scUseCache = true; viewScalp(); };
+  $$("[data-xpw]").forEach((b) => (b.onclick = () => { window.__xpW = b.dataset.xpw; xpRe(); }));
+  $$("[data-xpx]").forEach((b) => (b.onclick = async () => { const [key, sp] = b.dataset.xpx.split("|");
+    if (sp === "be" && !(await askOk(bi("Chờ về hoà vốn?\n\nLệnh sẽ KHÔNG tự đóng theo giờ nữa – chỉ đóng khi lời ≥ 0,15% (đủ phí). Nếu giá không quay lại, lỗ có thể sâu hơn (cắt lỗ trên sàn vẫn chạy).", "Wait for break-even?\n\nThe time limit is removed – it closes at ≥ +0.15%. Losses can grow if price never returns."), { ok: bi("Chờ hoà vốn", "Wait") }))) return;
+    b.disabled = true; await xpSend(key, sp); toast(bi(`Đã gửi: ${xpLb(sp)} – máy chủ áp dụng trong vài giây`, `Sent: ${xpLb(sp)}`)); xpRe(); }));
+  $$("[data-xpall]").forEach((b) => (b.onclick = async () => { const K = [...document.querySelectorAll("#expBox [data-xpk]")].map((x) => x.dataset.xpk); if (!K.length) return;
+    if (!(await askOk(bi(`Gia hạn cả ${K.length} lệnh thêm 1 ngày?\n\nMỗi lệnh dời giờ tự đóng thêm 24 giờ. Cắt lỗ trên sàn vẫn chạy.`, `Extend all ${K.length} trades by 1 day?`), { ok: bi("Gia hạn", "Extend") }))) return;
+    b.disabled = true; for (const k of K) await xpSend(k, b.dataset.xpall); toast(bi(`Đã gia hạn ${K.length} lệnh +1 ngày`, `Extended ${K.length} trades`)); xpRe(); }));
+  $$("[data-xpc]").forEach((b) => (b.onclick = async () => { const key = b.dataset.xpc, r = (document.querySelector(`#expBox [data-xpk="${CSS.escape(key)}"]`)), sym = r?.querySelector(".xp-i b")?.textContent || "";
+    const row = expRows(ENV === "paper").find((x) => x.key === key), end0 = row?.end || Date.now(), loc = (t) => { const z = new Date(t + 7 * 3600e3).toISOString(); return z.slice(0, 16); };
+    const Q = [[180, bi("+3 giờ", "+3 h")], [360, bi("+6 giờ", "+6 h")], [720, bi("+12 giờ", "+12 h")], [2880, bi("+2 ngày", "+2 days")], [4320, bi("+3 ngày", "+3 days")], [10080, bi("+7 ngày", "+7 days")]];
+    const body = `<p class="ext-h"><b>${esc(sym)}</b> · ${bi("đang tự đóng lúc", "closes at")} <b>${xpAt(end0)}</b> (${bi("còn", "in")} ${xpLeft(end0)})</p>
+      <p class="ext-g">${bi("Chọn nhanh", "Quick pick")}</p><div class="ext-t">${Q.map(([m2, t]) => `<button type="button" class="ext-c" data-xq="${m2}">${t}</button>`).join("")}</div>
+      <p class="ext-g">${bi("Hoặc tự nhập", "Or enter")}</p><div class="xp-in"><input id="xpN" type="number" min="1" max="168" step="1" inputmode="numeric" value="2" aria-label="${bi("Số lượng", "Amount")}"><div class="bseg xp-u" role="tablist"><button type="button" data-xu="60" class="on">${bi("giờ", "hours")}</button><button type="button" data-xu="1440">${bi("ngày", "days")}</button></div></div>
+      <p class="ext-g">${bi("Hoặc chọn giờ đóng", "Or pick the close time")} <small class="faint">(${bi("giờ VN", "VN time")})</small></p><input id="xpD" type="datetime-local" class="xp-dt" value="${loc(end0 + 864e5)}" min="${loc(end0 + 6e4)}" max="${loc(end0 + 7 * 864e5)}">
+      <p class="faint" id="xpP"></p>`;
+    let mins = 120; const pv = () => { const p2 = document.getElementById("xpP"); if (p2) p2.innerHTML = `${bi("Sẽ tự đóng lúc", "Will close at")} <b>${xpAt(Math.max(end0, Date.now()) + mins * 6e4)}</b> · ${bi("thêm", "adds")} ${xpLb("t" + mins).replace("+", "")}${mins > 10080 ? ` · <b class="down">${bi("tối đa 7 ngày mỗi lần", "max 7 days per step")}</b>` : ""}`; const ok = document.querySelector("#iosSheet [data-ok]"); if (ok) ok.disabled = !(mins >= 1 && mins <= 10080); };
+    const go = iosSheet({ title: bi("⏱ Gia hạn tuỳ chọn", "⏱ Custom extension"), body, ok: bi("Gia hạn", "Extend"), cancel: bi("Huỷ", "Cancel") });
+    setTimeout(() => { const n = document.getElementById("xpN"), d = document.getElementById("xpD"); let u = 60;
+      const fromN = () => { mins = Math.round((+n.value || 0) * u); pv(); };
+      n.oninput = fromN; $$("#iosSheet [data-xu]").forEach((x) => (x.onclick = () => { u = +x.dataset.xu; $$("#iosSheet [data-xu]").forEach((y) => y.classList.toggle("on", y === x)); fromN(); }));
+      $$("#iosSheet [data-xq]").forEach((x) => (x.onclick = () => { mins = +x.dataset.xq; $$("#iosSheet [data-xq]").forEach((y) => y.classList.toggle("on", y === x)); pv(); }));
+      d.oninput = () => { const t = Date.parse(d.value + ":00Z") - 7 * 3600e3; if (isNum(t)) { mins = Math.round((t - Math.max(end0, Date.now())) / 6e4); pv(); } };
+      fromN(); }, 0);
+    if (!(await go) || !(mins >= 1 && mins <= 10080)) return;
+    await xpSend(key, "t" + mins); toast(bi(`Đã gia hạn ${xpLb("t" + mins)} – tự đóng lúc ${xpAt(Math.max(end0, Date.now()) + mins * 6e4)}`, `Extended ${xpLb("t" + mins)}`)); xpRe(); }));
   function extSheet(key, real) {
     const o = extOf(key); if (!o) return;
     const t = key.split(":")[0], days = /^(sw|swp|q|lq)$/.test(t), hook = t === "lv" || (t === "pp" && o.strat === "hook"), sec = t === "pp" && o.strat !== "hook";
@@ -3521,6 +3582,7 @@ if (!window.__lvDockW) { window.__lvDockW = 1; let q = 0;
 
 // 🔔 việc yêu cầu từ thông báo: tìm đúng thẻ lệnh trên tab Lệnh → làm sáng + cuộn tới; đóng / gia hạn = bấm đúng nút (mở bảng XÁC NHẬN như bấm tay); hoãn nhắc = gửi luôn (không đổi lệnh)
 async function ntDoRun(D) {
+  if (D.do === "exp") { const b = document.getElementById("expBox"); if (b) { const t = parseFloat(document.documentElement.style.getPropertyValue("--oflt")) || 120; window.scrollTo({ top: Math.max(0, scrollY + b.getBoundingClientRect().top - t - 8), behavior: "smooth" }); b.classList.remove("nt-hl"); void b.offsetWidth; b.classList.add("nt-hl"); } else toast(bi("Không còn lệnh nào sắp tự đóng mà đang lỗ.", "Nothing is closing at a loss now.")); return; }
   const k = D.k, q = (a) => document.querySelector(`[${a}="${CSS.escape(k)}"]`);
   const btn = q("data-mclose") || q("data-mkeep"), card = btn?.closest(".sc-oc, .sc-ht, tr") || null;
   if (!btn) { toast(bi("Lệnh này đã đóng hoặc không còn đang mở – xem lại trong mục Đã đóng.", "This trade is already closed.")); window.__scOl = "closed"; document.querySelector('[data-scol="closed"]')?.click(); return; }

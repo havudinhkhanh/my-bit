@@ -8689,3 +8689,14 @@ html.pls .ntp.rgt .ntp-in{top:8px!important}
 .sc-tbar>.sc-env.sc-env-t.gseg:not(#_u)>button{display:inline-flex;align-items:center;height:auto!important}
 /* thanh lọc dưới thẻ (Lệnh: Tất cả/Đang mở…; Hoạt động: nhóm/tài khoản/ngày) = CÙNG 1 cỡ (trước: Lệnh 36px chữ 13px, Hoạt động 34px chữ 12,5px) */
 .sc-ofl>.bseg.sc-om:not(#_u)>button{min-height:28px!important;padding:0 11px!important;font-size:.78rem}
+/* ⏰ bảng "Sắp tự đóng mà đang lỗ" (thẻ Lệnh · Đang mở) */
+.xp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.xp-top>.bseg{margin:0}
+.xp-l{display:flex;flex-direction:column;gap:8px}
+.xp-r{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(110px,.8fr) minmax(130px,1fr) auto;align-items:center;gap:6px 14px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface)}
+.xp-r.soon{border-color:color-mix(in srgb,var(--down) 45%,var(--line-2))}
+.xp-i,.xp-v,.xp-t{min-width:0}.xp-i small{display:block;margin-top:1px}.xp-t{display:flex;flex-direction:column;gap:1px}
+.xp-a{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media (max-width:1100px){.xp-r{grid-template-columns:1fr auto}.xp-t{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:4px 10px}.xp-a{grid-column:1/-1;justify-content:flex-start}}
+.xp-in{display:flex;gap:8px;align-items:center}.xp-in .bseg{margin:0}
+.xp-in input,.xp-dt{height:38px;padding:0 12px;border:1px solid var(--bd);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.xp-in input{width:96px}.xp-dt{width:100%;box-sizing:border-box}
