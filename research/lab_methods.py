@@ -377,6 +377,34 @@ def fade20(D):
     return _after(D, -1, hi=0.20)      # hôm qua tăng ≥ 20% → Short 1 ngày
 
 
+def _hi(D, h):
+    """"Gần đỉnh" (Fičura 2023, FFA WP 3/2023 – "high momentum"): điểm = log(giá đóng hôm trước) − log(giá CAO NHẤT trong h ngày tới hết hôm trước). Trong 40 coin khối lượng lớn nhất
+    (bỏ hợp đồng cổ phiếu / hàng hoá): mua 1/5 coin sát đỉnh nhất, bán khống 1/5 coin xa đỉnh nhất, chia đều, giữ 1 tuần – đúng như bài (xếp 5 nhóm, chia đều, giữ 1 tuần; h = 1 tuần và 4 tuần).
+    Bài xếp theo tuần lịch; ở đây vốn chia 7 phần, mỗi phần đổi danh mục 1 thứ khác nhau (bài học từ xmom14: kết quả không được phụ thuộc chọn thứ). Không dò tham số."""
+    tf = _tradfi(D); q = pd.DataFrame(D.Q).where(np.isfinite(D.C)); v30 = q.rolling(30, min_periods=20).mean().shift(1).values
+    el = D.elig & ~tf; rk = np.argsort(np.argsort(-np.where(el, v30, -1), 1), 1).astype(float); rk[~el] = np.inf
+    C = pd.DataFrame(D.C).astype(float); H = pd.DataFrame(D.H).astype(float)
+    sig = (np.log(C.shift(1)) - np.log(H.rolling(h, min_periods=h).max().shift(1))).where(rk < 40).values      # mọi số liệu tới hết ngày d−1
+    W = np.zeros((D.nd, D.S))
+    for k in range(7):
+        w = np.zeros(D.S)
+        for d in range(1, D.nd):
+            if D.wd[d] == k:
+                ok = np.nonzero(np.isfinite(sig[d]))[0]
+                if len(ok) >= 10:
+                    n = max(1, len(ok) // 5); o = ok[np.argsort(sig[d][ok], kind="stable")]; w = np.zeros(D.S); w[o[-n:]] = 0.5 / n; w[o[:n]] = -0.5 / n
+            w = np.where(np.isfinite(D.O[d]), w, 0.0); W[d] += w / 7
+    return _out(D, W)
+
+
+def hi7(D):
+    return _hi(D, 7)      # khoảng cách tới đỉnh 1 tuần – kết quả chính của bài (2,68%/tuần gộp, t = 4,93)
+
+
+def hi28(D):
+    return _hi(D, 28)      # khoảng cách tới đỉnh 4 tuần – biến thể bài nêu (2,60%/tuần gộp, t = 4,75)
+
+
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
            coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
@@ -390,6 +418,8 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            qh=dict(t="The Quarter-Hour Effect: Periodic Algorithmic Trading and Return Predictability in Cryptocurrency Futures (arXiv 2607.09426)", u="https://arxiv.org/abs/2607.09426"),
            ovn=dict(t="Quantpedia – How To Profitably Trade Bitcoin's Overnight Sessions?", u="https://quantpedia.com/how-to-profitably-trade-bitcoins-overnight-sessions/"),
            wk=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 23/11/2026", u="#/bot/scalp/cand"),
+           hm=dict(t="Fičura – Impact of size and volume on cryptocurrency momentum and reversal (FFA Working Paper 3/2023)", u="https://wp.ffu.vse.cz/pdfs/wps/2023/01/03.pdf"),
+           np_=dict(t="Schwenkler & Zheng – News-Driven Peer Co-Movement in Crypto Markets", u="https://cdar.berkeley.edu/sites/default/files/cryptopeers_latestversion.pdf"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"))
 
 METHODS = [
@@ -460,6 +490,12 @@ METHODS = [
     dict(id="ovn10", fn=ovn10, name="BTC: giữ qua đêm khi đang ở đỉnh 10 ngày", name_en="BTC overnight hold at a 10-day high", hold="giữ 18 giờ (cuối tuần 66 giờ) · chỉ Long", hold_en="holds 18 hours (weekend 66) · long only",
          desc="Chỉ BTC. Lúc chứng khoán Mỹ đóng cửa (04:00 sáng giờ VN) vào thứ Sáu, thứ Hai, thứ Ba: nếu giá BTC đang cao nhất 10 ngày thì mua, giữ tới 22:00 giờ VN của phiên Mỹ kế tiếp rồi bán (lệnh thứ Sáu giữ qua cuối tuần). Bài gốc đo 2015–2024 và không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
          desc_en="BTC only. At the US stock close (21:00 UTC) on Friday, Monday and Tuesday: if BTC is at a 10-day high, buy and hold until 15:00 UTC of the next US session (Friday's trade is held over the weekend). The source covers 2015–2024 and ignores fees – here every entry and exit pays full costs.", src=[SRC["ovn"]]),
+    dict(id="hi7", fn=hi7, name="Mua coin sát đỉnh tuần – bán coin xa đỉnh tuần", name_en="Nearness to the 1-week high (long near, short far)", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
+         desc="Trong 40 coin lớn (bỏ hợp đồng cổ phiếu, vàng, dầu): mua 8 coin có giá đóng cửa sát mức cao nhất 7 ngày qua nhất, bán khống 8 coin đang cách đỉnh 7 ngày xa nhất, hai bên bằng tiền nhau, giữ 1 tuần. Nghiên cứu gốc (coin lớn, 2017–2022, giao ngay, CHƯA trừ phí) thấy nhóm sát đỉnh tiếp tục hơn nhóm xa đỉnh ~2,7%/tuần – ở đây trừ đủ phí, trượt và funding.",
+         desc_en="Among the top 40 coins (stock, gold and oil contracts excluded): long the 8 coins closing nearest their 7-day high, short the 8 furthest below it, equal money each side, held one week. The source (large coins, 2017–2022, spot, BEFORE costs) found the near-high group beat the far group by ~2.7%/week – here full fees, slippage and funding are charged.", src=[SRC["hm"]]),
+    dict(id="hi28", fn=hi28, name="Mua coin sát đỉnh 4 tuần – bán coin xa đỉnh 4 tuần", name_en="Nearness to the 4-week high (long near, short far)", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
+         desc="Cùng luật với bản đỉnh tuần nhưng đo khoảng cách tới mức cao nhất 28 ngày: mua 8 coin sát đỉnh 4 tuần nhất, bán khống 8 coin xa đỉnh nhất trong 40 coin lớn, giữ 1 tuần. Biến thể chính bài gốc nêu (~2,6%/tuần trước phí, 2017–2022).",
+         desc_en="Same rule as the 1-week version but measured against the 28-day high: long the 8 coins nearest their 4-week high, short the 8 furthest below it among the top 40, held one week. A variant reported by the same source (~2.6%/week before costs, 2017–2022).", src=[SRC["hm"]]),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
@@ -474,4 +510,7 @@ QUEUE = [
     dict(name="Dòng lệnh đầu mỗi 15 phút báo trước hướng giá 4–12 giờ sau", name_en="Order flow at each quarter-hour predicts the next 4–12 hours",
          why="arXiv 2607.09426 (Binance futures, 2021 → 10/2024): lệch mua/bán trong 10 giây đầu mỗi mốc 15 phút đi cùng hướng giá 4–12 giờ sau (chênh 5–17 bps giữa nhóm cao và thấp). Cần dữ liệu từng lệnh khớp (aggTrades) từng 10 giây – máy chấm chỉ có nến giờ; bài cũng chưa có chiến lược sau phí.",
          why_en="arXiv 2607.09426 (Binance futures, 2021 → Oct 2024): buy/sell imbalance in the first 10 seconds of each quarter-hour lines up with returns 4–12 hours later (5–17 bps interquartile). Needs 10-second trade data (aggTrades) – the lab only has hourly bars; the paper has no after-cost strategy either.", src=[SRC["qh"]]),
+    dict(name="Bán khống coin \"họ hàng\" sau khi 1 coin cùng nhóm sập vì tin riêng", name_en="Short the news-peers of a coin hit by an idiosyncratic crash",
+         why="Schwenkler & Zheng (top 100 coin, 10/2017 → 11/2020): coin vừa giảm bất thường (phần riêng, không do thị trường) thì các coin hay được báo chí nhắc cùng và niêm yết cùng sàn lại TĂNG lệch trong tuần đó rồi trôi về trong 4+ tuần; bán khống nhóm này + mua BTC, giữ 6–12 tuần: Sharpe 1,2–2,1 SAU phí theo bài. Cần bản đồ coin nào là \"họ hàng\" của coin nào (dựng từ ~200 nghìn bài báo bằng mô hình ngôn ngữ) – máy chấm chưa có; mẫu dừng 2020.",
+         why_en="Schwenkler & Zheng (top 100 coins, Oct 2017 → Nov 2020): after a coin suffers an idiosyncratic crash, coins that the news co-mentions with it and that share its exchanges rise abnormally that week, then drift back over 4+ weeks; shorting them against long BTC for 6–12 weeks had Sharpe 1.2–2.1 after fees per the paper. Needs the news-based peer map (built from ~200k articles with a language model) – the lab has none; sample ends 2020.", src=[SRC["np_"]]),
 ]
