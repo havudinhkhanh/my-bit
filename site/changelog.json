@@ -9,6 +9,15 @@
    "se": "Controls side by side now share height, corners and background.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "f": "bot",
+     "t": "Bảng \"Sắp tự đóng mà đang lỗ\" gọn và dễ quyết hơn",
+     "te": "\"Closing soon at a loss\" board is cleaner and more useful",
+     "d": "Mỗi lệnh: giá vào → giá giờ, cần giá đi bao nhiêu % để hoà vốn, thanh thời gian đã giữ / còn lại (đỏ < 3 giờ, cam < 12 giờ), giờ đóng ghi \"hôm nay / mai\". Nút gọn còn 3: +1 ngày · Gia hạn khác ▾ (+1 giờ, +6 giờ, +3 ngày, +7 ngày, Tuỳ chọn, Chờ hoà vốn, Cách khác) · Biểu đồ. Dòng tóm tắt: lệnh nào đóng gần nhất, tổng lỗ nếu để tự đóng hết. Nhãn tài khoản trên thẻ lệnh ghi \"Binance thật / Binance Demo\".",
+     "de": "Each trade shows entry → now, the % move needed to break even, a held/remaining time bar (red < 3 h, amber < 12 h) and \"today / tomorrow\" close times. Three buttons: +1 day · More ▾ (+1 h, +6 h, +3 d, +7 d, Custom, Break-even, More) · Chart. A summary line shows the next close and total loss if all auto-close. Trade-card account tags read \"Binance live / Binance Demo\"."
+    },
+    {
      "c": "fix",
      "a": "live",
      "aud": "admin",
