@@ -749,7 +749,7 @@ export class LiveExec {
     } catch (e) { /* giữ số cũ – lần đọc 5 phút vẫn chạy */ }
     const MF = this.S.mof?.[env] || {};
     const fx = {}; for (const p of pos) { const F = await this.filters(p.sym).catch(() => null); if (F) fx[p.sym] = { n: F.minN, s: F.step, q: F.minQ }; }      // mức tối thiểu của sàn → trang kiểm tra số tiền vào thêm trước khi gửi
-    for (const p of pos) { const f = MF[p.sym]; if (f && f.sd === Math.sign(p.amt) && f.t1) { p.t1 = iso(f.t1); if (Number.isFinite(f.fund)) p.fund = f.fund; if (f.part) p.part = f.part; } }      // 💸 funding đã trả của lệnh tay đang mở (mFund đọc)
+    for (const p of pos) { const f = MF[p.sym]; if (f && f.sd === Math.sign(p.amt) && f.t1) { p.t1 = iso(f.t1); if (Number.isFinite(f.fund)) p.fund = f.fund; if (f.part) p.part = f.part; if (f.oq > 0) p.fee0 = +(f.fin * Math.abs(p.amt) / f.oq).toFixed(6); } }      // 💸 funding đã trả của lệnh tay đang mở (mFund đọc)
     const ord = {}, lim = {};
     // 📍 lệnh chờ anh tự đặt trên app Binance (LIMIT / STOP vào lệnh, không phải cắt lỗ / chốt) ở MỌI mã – kể cả mã bot đang có lệnh, mã chưa có vị thế
     //   → biểu đồ trên trang vẽ đủ (trước: chỉ đọc lệnh của mã có lệnh tay → mở biểu đồ lệnh bot không thấy lệnh chờ của anh). Bỏ lệnh của bot (mb…) & lệnh chờ đặt từ trang (mp…, đã có trong pend)
@@ -882,6 +882,8 @@ export class LiveExec {
       const fee$ = (t) => (/^(USDT|USDC|FDUSD)$/.test(t.commissionAsset) ? +t.commission : +t.commission * (this.pxm?.[t.commissionAsset] || 0));
       const X = T.filter((t) => (t.side === "BUY" ? 1 : -1) !== sd), ids = new Set(X.map((t) => t.orderId));
       const rp = X.reduce((a, t) => a + (+t.realizedPnl || 0), 0), xf = X.reduce((a, t) => a + fee$(t), 0), xq = X.reduce((a, t) => a + +t.qty, 0);
+      // 🧾 phí MỞ lệnh đã trả (các lần khớp cùng chiều từ lúc mở) → thẻ trừ đúng phí thật, khớp số "Chốt sổ" (trước thẻ không trừ phí mở → ghi +0,0x mà chốt sổ lỗ – Jason 06/12)
+      const OP = T.filter((t) => (t.side === "BUY" ? 1 : -1) === sd); f.fin = +OP.reduce((a, t) => a + fee$(t), 0).toFixed(6); f.oq = +OP.reduce((a, t) => a + +t.qty, 0).toPrecision(10);
       f.part = X.length ? { n: ids.size, q: +xq.toPrecision(10), gross: +rp.toFixed(4), fee: +xf.toFixed(4), pnl: +(rp - xf).toFixed(4), t2: iso(Math.max(...X.map((t) => +t.time))) } : null;
     }
   }
@@ -996,8 +998,10 @@ export class LiveExec {
     (this.S.mxWhy ||= {})[sym] = { why: this.mWhyNext || "MANUAL", at: Date.now() }; this.mWhyNext = null; this.mhAt = 0;
     // ước ngay lúc đóng = phần giá + funding đã nhận/trả (đóng hết) – chưa trừ phí; số chốt (đúng sổ Binance, gồm phí) báo thêm 1 dòng "🧾 Chốt sổ" khi sàn ghi sổ xong
     //   (trước chỉ ghi phần giá → "ước −0,05" trong khi sổ lệnh ghi +0,01 vì funding +0,06 – Jason 02/12)
-    const fd0 = q >= q0 ? this.S.mof?.[this.env()]?.[sym]?.fund : null, fd = Number.isFinite(fd0) && fd0 ? fd0 : 0, est = pnl + fd, sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(2);
-    this.say(`✋ Anh đóng ${q >= q0 ? "" : `${Math.round(q / q0 * 100)}% `}lệnh tay ${coin(sym)} ${amt > 0 ? "Long" : "Short"} ${q.toFixed(F.sd)} @ ${ax} · ${fd ? `giá ${sg(pnl)} · funding ${sg(fd)} → ` : ""}ước ${sg(est)} USDT (chưa trừ phí – số chốt báo sau khi sàn ghi sổ)`, est >= 0 ? "win" : "loss");
+    //   (06/12: trừ luôn phí mở – đọc từ sổ khớp – và phí đóng ước theo taker → số ước sát số chốt sổ, không còn "ước +0,0x" rồi chốt sổ lỗ)
+    const MF0 = this.S.mof?.[this.env()]?.[sym], fd0 = q >= q0 ? MF0?.fund : null, fd = Number.isFinite(fd0) && fd0 ? fd0 : 0, ft = +this.cfg().fee_t || 0.05;
+    const fe = (MF0?.oq > 0 && Number.isFinite(MF0.fin) ? MF0.fin * q / MF0.oq : q * +P.entryPrice * ft / 100) + q * ax * ft / 100, est = pnl + fd - fe, sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(2);
+    this.say(`✋ Anh đóng ${q >= q0 ? "" : `${Math.round(q / q0 * 100)}% `}lệnh tay ${coin(sym)} ${amt > 0 ? "Long" : "Short"} ${q.toFixed(F.sd)} @ ${ax} · giá ${sg(pnl)}${fd ? ` · funding ${sg(fd)}` : ""} · phí ${sg(-fe)} → ước ${sg(est)} USDT (số chốt đúng sổ Binance báo sau khi sàn ghi sổ)`, est >= 0 ? "win" : "loss");
     if (q >= q0) await this.mCancel(sym, () => true);      // đóng hết → huỷ cắt lỗ / chốt lời còn treo của mã này
     const mf = this.S.mof?.[this.env()]?.[sym]; if (mf) mf.chk = 0;      // đóng bớt → đọc lại phần đã chốt ngay lượt sau
     this.mAt = 0; await this.mSync(true);

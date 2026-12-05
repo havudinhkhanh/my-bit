@@ -2,6 +2,24 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.06",
+   "t": "Lời/lỗ trên thẻ lệnh khớp số chốt sổ",
+   "te": "Card P&L matches the settled result",
+   "s": "Thẻ lệnh tay trừ cả phí mở lệnh, số ước khi đóng sát số Binance ghi sổ.",
+   "se": "Manual-trade cards now deduct the opening fee; the close estimate matches Binance's books.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "bot",
+     "hi": 1,
+     "t": "Lệnh tay: lời/lỗ trên thẻ đã trừ cả phí mở lệnh",
+     "te": "Manual trades: card P&L now deducts the opening fee",
+     "d": "Trước đây thẻ chỉ trừ phí đóng, nên có lúc ghi +0,0x USD nhưng chốt sổ lại lỗ. Giờ số trên thẻ, các mức chốt lời / cắt lỗ, khung xác nhận đóng và tin nhắn lúc đóng đều trừ phí mở (đọc đúng số Binance thu) + phí đóng + funding.",
+     "de": "Cards used to deduct only the closing fee, so they could show +$0.0x while the settled result was a loss. The card, target/stop estimates, the close sheet and the close message now include the opening fee (as charged by Binance), the closing fee and funding."
+    }
+   ]
+  },
+  {
    "v": "2026.12.05",
    "t": "Nút đồng bộ một kiểu",
    "te": "One consistent button style",
