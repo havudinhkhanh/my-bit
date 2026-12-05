@@ -7167,7 +7167,7 @@ body.cz-lock #app,body.app-pop #app{isolation:auto}
   .top-in>.upd{margin-left:-2px}
 }
 /* thanh tab Bot Phản Xạ khi dính (máy tính): cách thanh trên 10px – trước dính sát 6px, bóng 2 thanh chồng nhau trông như tràn vào nhau */
-@media (min-width:761px){.sc-tbar{top:calc(var(--stick,57px) + 10px)!important}}
+@media (min-width:761px){.sc-tbar{top:calc(var(--stick,57px) + 14px)!important}}      /* = lề trên 14px của thanh → dính ĐÚNG chỗ nó đang đứng, cuộn không nhích 1px nào (trước dính ở +10 → thanh trượt lên 4px rồi mới đứng) */
 /* 🎯 băng giá cá nhân: chấm nhỏ trước mã cho biết vì sao mã đó có mặt (đang có lệnh · đang theo dõi · hay xem) – rê chuột xem chú thích */
 .ticker [data-tk][data-w] b::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 5px 2px 0;vertical-align:middle;background:var(--ink-3)}
 .ticker [data-tk][data-w="own"] b::before{background:var(--brass,var(--brand));box-shadow:0 0 0 2px color-mix(in srgb,var(--brass,var(--brand)) 25%,transparent)}
@@ -7647,7 +7647,7 @@ select.tap-on,input.tap-on{transform:scale(.97);background-color:var(--fill-h,va
     border-bottom:1px solid transparent;box-shadow:0 8px 24px -6px rgba(15,23,42,.16),0 0 0 .5px color-mix(in srgb,var(--ink) 7%,transparent);
     transition:top .34s cubic-bezier(.2,.8,.2,1),bottom .34s cubic-bezier(.2,.8,.2,1),left .34s cubic-bezier(.2,.8,.2,1),right .34s cubic-bezier(.2,.8,.2,1),
       border-radius .34s ease,box-shadow .34s ease,border-color .34s ease}
-  .sc-tbar.stuck::before{top:-12px;bottom:-6px;left:calc(-1 * var(--sbL,0px));right:calc(-1 * var(--sbR,0px));border-radius:0;
+  .sc-tbar.stuck::before{top:-16px;bottom:-6px;left:calc(-1 * var(--sbL,0px));right:calc(-1 * var(--sbR,0px));border-radius:0;
     border-bottom-color:var(--bd);box-shadow:0 8px 20px -14px rgba(15,23,42,.35),0 0 0 0 transparent}
   html.pls #app .sc-tbar::before{display:none}
 }

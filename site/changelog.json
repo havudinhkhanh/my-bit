@@ -9,6 +9,14 @@
    "se": "Controls side by side now share height, corners and background.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thanh thẻ và hàng lọc đứng yên khi cuộn",
+     "te": "Tab bar and filter row stay put while scrolling",
+     "d": "Trang Bot: thanh thẻ (Tổng quan, Lệnh…) và hàng lọc (Tất cả, Đang mở…) giờ dính đúng chỗ đang đứng – cuộn không nhích; chỉ lớp nền phía sau giãn ra phủ kín hai bên. Trước: thanh thẻ trượt lên 4px, hàng lọc nhảy thêm 6px khi đổi sang thẻ Lệnh lúc đã cuộn.",
+     "de": "Bot page: the tab bar and filter row now stick exactly where they sit – no nudge while scrolling; only the background behind them spreads out. Before, the tab bar slid up 4px and the filter row jumped another 6px when switching to Orders after scrolling."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Hàng \"Liên quan\" nằm dưới thanh thẻ, thẳng mép với các khối",

@@ -1914,7 +1914,8 @@ async function viewScalp() { const H0 = location.hash;
   }
   { if (rStale(H0)) return; } app().innerHTML = `<div class="ph ph-bot"><h1>Bot Phản Xạ</h1><span class="meta">Bắt râu sập · Lướt giây · <a href="#/bot/days">Kết quả & sổ lệnh →</a></span></div>
     ${hero}<div class="sc-tbar">${tabBar}<span class="sc-tmeta"><a href="#/bot/days">${bi("Kết quả & sổ lệnh →", "Results & trade log →")}</a></span>${envSeg ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(TABS.find(([k]) => k === TOP)[1])}${subSeg}${labBar}${body}</div>`;      // Binance thật | Sàn thử nằm cùng hàng với các tab (đỡ tốn 1 dòng)
-  try { if (typeof ctxPlace === "function") ctxPlace(); } catch (e) { /* bỏ qua */ }      // hàng "Liên quan" luôn nằm ngay dưới thanh thẻ / hàng lọc dính (đổi thẻ thì dời theo)
+  try { if (typeof ctxPlace === "function") ctxPlace(); } catch (e) { /* bỏ qua */ }
+  try { window.__stkChk?.(); } catch (e) { /* bỏ qua */ }      // vẽ lại / đổi thẻ → đo lại vị trí dính của 2 thanh ngay      // hàng "Liên quan" luôn nằm ngay dưới thanh thẻ / hàng lọc dính (đổi thẻ thì dời theo)
   try { if (typeof CUR_TAB !== "undefined" && CUR_TAB && !$("#app .crumb[data-nd]")) navDecor(CUR_TAB); } catch (e) { /* bỏ qua */ }      // đường dẫn trang vẽ NGAY cùng nội dung – không chèn trễ làm cả trang nhảy xuống
   $$("[data-sctab]").forEach((b) => (b.onclick = async () => { if (window.__scDirty && window.__scTab === "set" && !(await askOk("Thiết lập có thay đổi chưa lưu – bỏ thay đổi?"))) return; window.__scDirty = false; if (b.dataset.scenv0) { window.__scEnv = b.dataset.scenv0; lsSet("scenv", b.dataset.scenv0); } scTabGo(b.dataset.sctab); }));
   $$("[data-scenv]").forEach((b) => (b.onclick = async () => {      // đổi sàn: giữ nguyên chỗ đang xem (không giật trang)
