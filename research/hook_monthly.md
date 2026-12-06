@@ -134,3 +134,18 @@ Nhóm lệnh đang bị lọc 6 giờ chặn (thoát tr150): 685 lệnh, TB +93 
 Bước sau (chỉ xét khi bước này chạy ổn ≥ 1 tháng): hk_max 6 → 10 (+111,1% khi gộp, sụt không đổi) – nhưng vốn tối đa đang dùng tăng từ 30% lên 50% tài sản.
 Rủi ro: mô phỏng chưa có hk_trm (đuổi theo nến phút), đỉnh nhịp nảy hk_u40/hk_ub, hk_ag, hk_gmax; lệnh/ngày tăng 3,8 → 5,0 (phí, trượt giá thật).
 Chưa đổi gì trên bot – chờ Jason quyết.
+
+## 06/12/2026 – vòng 28 (Jason hỏi giữa tháng): bỏ hợp đồng cổ phiếu? bỏ lọc 6 giờ? gần đây ra sao
+Dữ liệu vòng 7 chạy lại tới 05/12 (49.404 cú sốc, 933 mã, 703 ngày), danh mục thật (tối đa 6 lệnh, dừng ngày 3%), thoát tr150, 15p chỉ Short.
+Hợp đồng cổ phiếu / hàng hoá nhận diện theo đặc tính cố định (khối lượng cuối tuần < 12%, biên độ cuối tuần < 45% ngày thường): 174 mã, 631 cú sốc.
+
+| Phương án | lệnh/ngày | TB bps | TỔNG | sụt | 2025H1 | 2025H2 | 2026H1 | 2026H2 | 11/2026 | 12/2026 (tới 5/12) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Đang chạy | 3,8 | +79,5 | +69,5% | 5,0% | +3,6% | +17,5% | +18,4% | +17,7% | −1,0% | +0,5% |
+| Bỏ hợp đồng cổ phiếu | 3,8 | +83,3 | +72,2% | 5,0% | +3,6% | +17,5% | +18,3% | +19,6% | +0,9% | +0,4% |
+| Bỏ lọc 6 giờ | 5,1 | +82,1 | +106,5% | 4,3% | +4,1% | +17,8% | +31,1% | +28,6% | +2,0% | +0,8% |
+| Bỏ lọc 6 giờ + bỏ cổ phiếu | 5,0 | +84,9 | +109,4% | 4,3% | +4,1% | +17,8% | +30,8% | +30,6% | +3,9% | +0,7% |
+
+Riêng hợp đồng cổ phiếu (bộ lọc đang chạy): 49 lệnh cả giai đoạn, −0,1%; 11/2026 16 lệnh TB −435 (Short) / −210 (Long) bps – gần hết rơi vào 23/11 (SKDD −2104, MUU −1016, MVLL −746, RAM −657, NBIS −503, SOXS −476, IREN −439, CRWV −346).
+Coin tệ nhất 60 ngày: CTK 12/10, RARE 16/11, XPL 05/12 chạm cắt lỗ thảm hoạ (−3530); SWARMS 05/12 −2005, AKE 10/11 −1661.
+11/2026 là tháng lỗ đầu tiên của cách đang chạy kể từ 06/2025. "Bỏ 6 giờ + bỏ cổ phiếu" đạt cả 3 điều kiện của quy tắc tháng (tổng, từng nửa năm, sụt). Chưa đổi gì trên bot – chờ Jason quyết.
