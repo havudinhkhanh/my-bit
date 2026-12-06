@@ -4,7 +4,8 @@ Máy này chạy lại theo lịch (lab.yml, 4 ngày/lần). Mỗi lần:
   2. chạy mọi phương pháp ứng viên trong research/lab_methods.py – mỗi phương pháp trả về chuỗi lời/lỗ THEO NGÀY (% vốn, tổng vị thế ≤ 1× vốn),
      đã trừ phí taker + trượt giá (6 bps/chiều với 10 mã lớn nhất, 10 bps mã khác) và funding thật; quyết định bằng số liệu tới hết hôm trước,
      khớp ở giá MỞ CỬA ngày/nến kế tiếp (không nhìn trước);
-  3. chấm theo CÙNG một bộ cổng (xem GATES) → "watch" (qua kiểm lịch sử, theo dõi tiếp trên giấy) hoặc "fail" (loại, ghi rõ lý do);
+  3. chấm theo CÙNG một bộ cổng (xem GATES) → "watch" (qua kiểm lịch sử, theo dõi tiếp trên giấy), "low" (trượt cổng nhưng cả giai đoạn vẫn có lời
+     sau phí – không loại, theo dõi tiếp; Jason 06/12/2026) hoặc "fail" (cả giai đoạn lỗ – loại, ghi rõ lý do);
   4. THEO DÕI TIẾP: từ ngày phương pháp được thêm (added) trở đi là số liệu nó CHƯA TỪNG thấy – đủ ngày & vẫn lời → "pass" (đạt, chờ Jason quyết
      có đưa vào bot hay không), xấu đi → "drop";
   5. ghi site/lab.json (web đọc: Bot Phản Xạ › Phương pháp › Ứng viên mới) + mục tin (news) khi có phương pháp mới / đổi trạng thái.
@@ -285,12 +286,15 @@ def evaluate(D, M, prev):
     fwx = net[a0:]; fw = dict(days=len(fwx), sum=round(float((1 + fwx).prod() - 1) * 100, 2) if len(fwx) else 0.0,
                               sharpe=round(fwx.mean() / (fwx.std(ddof=1) or 1e-12) * np.sqrt(365), 2) if len(fwx) > 5 else None, dd=round(_dd(fwx) * 100, 1) if len(fwx) else 0.0)
     G = GATES; was = (prev or {}).get("status")
-    if why: status = "drop" if was == "drop" else "fail"      # trượt cổng kiểm lịch sử → loại (kể cả đang theo dõi / đã đạt); vẫn được chấm lại mỗi lượt, qua lại cổng thì quay về theo dõi
-    elif fw["days"] >= G["fw_days"] and fw["sum"] > 0 and (fw["sharpe"] or 0) >= G["fw_sharpe"] and not why: status = "pass"
-    elif fw["days"] >= 30 and (fw["dd"] > 1.5 * max(st["dd"], 3) or (fw["days"] >= G["fw_fail_days"] and fw["sum"] <= 0)): status = "drop"
-    elif was == "drop" and not (not why and st["d90"] > 0): status = "drop"
-    else: status = "watch"
-    if status == "watch" and was in ("fail", "drop"):      # phương pháp đã loại nay qua lại cổng kiểm → theo dõi trên giấy LẠI TỪ ĐẦU (tính từ hôm nay)
+    # 📈 Jason 06/12/2026: "chỉ cần lời là được, không phải lời thấp là loại" → trượt cổng nhưng CẢ GIAI ĐOẠN vẫn có lời sau phí (đủ ngày) = "low" (có lời – còn thấp):
+    #    KHÔNG loại, theo dõi tiếp trên giấy như "watch"; đủ fw_days ngày mới mà vẫn có lời → "pass" (không đòi Sharpe). Chỉ loại khi cả giai đoạn lỗ hoặc theo dõi xấu đi.
+    pos = st.get("days", 0) >= G["min_days"] and float(np.prod(1 + net) - 1) > 0
+    if why and not pos: status = "drop" if was == "drop" else "fail"      # cả giai đoạn lỗ (hoặc chưa đủ ngày) → loại; vẫn được chấm lại mỗi lượt, có lời lại thì quay về theo dõi
+    elif fw["days"] >= G["fw_days"] and fw["sum"] > 0 and (why or (fw["sharpe"] or 0) >= G["fw_sharpe"]) and was != "fail": status = "pass"
+    elif fw["days"] >= 30 and was != "fail" and (fw["dd"] > 1.5 * max(st["dd"], 3) or (fw["days"] >= G["fw_fail_days"] and fw["sum"] <= 0)): status = "drop"
+    elif was == "drop" and not (st["d90"] > 0): status = "drop"
+    else: status = "low" if why else "watch"
+    if status in ("watch", "low") and was in ("fail", "drop"):      # phương pháp đã loại nay có lời lại / qua lại cổng kiểm → theo dõi trên giấy LẠI TỪ ĐẦU (tính từ hôm nay)
         added = str(TODAY); fw = dict(days=0, sum=0.0, sharpe=None, dd=0.0)
     if status == "drop" and not why: why = [(f"Theo dõi {fw['days']} ngày: {fw['sum']:+.1f}%, sụt {fw['dd']}% – xấu hơn lịch sử", f"Forward {fw['days']} days: {fw['sum']:+.1f}%, drawdown {fw['dd']}% – worse than history")]
     eqw = np.cumprod(1 + net)[::7]; eq = [round(float(v), 4) for v in eqw[-160:]]
@@ -321,7 +325,8 @@ NEWS = {"new_watch": ("🔬 Phương pháp mới qua kiểm lịch sử: {n} –
         "new_fail": ("🔬 Đã thử phương pháp mới: {n} – không đạt, loại", "🔬 Tested a new method: {n} – rejected"),
         "pass": ("✅ {n} đạt sau khi theo dõi trên giấy – chờ anh quyết định", "✅ {n} passed paper-tracking – awaiting your decision"),
         "drop": ("⚠️ {n} xấu đi khi theo dõi – đã loại", "⚠️ {n} deteriorated in tracking – dropped"),
-        "watch": ("🔬 {n} quay lại diện theo dõi", "🔬 {n} is back on the watch list"), "fail": ("🔬 {n} không còn đạt kiểm lịch sử – loại", "🔬 {n} no longer passes – rejected")}
+        "watch": ("🔬 {n} quay lại diện theo dõi", "🔬 {n} is back on the watch list"), "low": ("📈 {n} có lời nhưng còn thấp – không loại, theo dõi tiếp trên giấy", "📈 {n} is profitable but thin – kept, paper-tracking"),
+        "new_low": ("📈 Phương pháp mới có lời nhưng còn thấp: {n} – theo dõi trên giấy", "📈 New method profitable but thin: {n} – paper-tracking"), "fail": ("🔬 {n} không còn đạt kiểm lịch sử – loại", "🔬 {n} no longer passes – rejected")}
 
 
 def main():
@@ -350,12 +355,12 @@ def main():
             if M["id"] in pm: res.append(pm[M["id"]])
             continue
         was = pm.get(M["id"], {}).get("status"); k = None
-        if was is None: k = "new_watch" if r["status"] in ("watch", "pass") else "new_fail"
+        if was is None: k = "new_watch" if r["status"] in ("watch", "pass") else "new_low" if r["status"] == "low" else "new_fail"
         elif was != r["status"]: k = r["status"]
         if k and not syn: news.append(dict(at=str(TODAY), id=M["id"], kind=k, t=NEWS[k][0].format(n=M["name"]), te=NEWS[k][1].format(n=M["name_en"])))
         b = r["bt"]; log(f"{M['id']:10s} {r['status']:6s} ngày {b.get('day')}% · năm {b.get('yr')}% · Sharpe {b.get('sharpe')} · sụt {b.get('dd')}% · 365 ngày {b.get('d365')}% · theo năm {b.get('by')} · {'; '.join(r['why'])}")
         res.append(r)
-    order = {"pass": 0, "watch": 1, "drop": 2, "fail": 3}; res.sort(key=lambda r: (order.get(r["status"], 9), -(r["bt"].get("sharpe") or -9)))
+    order = {"pass": 0, "watch": 1, "low": 2, "drop": 3, "fail": 4}; res.sort(key=lambda r: (order.get(r["status"], 9), -(r["bt"].get("sharpe") or -9)))
     # 🎯 site/lab_targets.json – bot (máy chủ riêng) đọc để giữ đúng danh mục của từng phương pháp trên sàn thử / tiền thật (công tắc riêng từng phương pháp)
     TG = dict(v=1, at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), asof=str(D.dates[D.nreal - 1].date()), day=str(D.dates[D.nreal].date()),
               m={r["id"]: dict(name=r["name"], w=r["_tgt"], gross=round(sum(abs(v) for v in r["_tgt"].values()), 3), ok=bool((r.get("per") or {}).get("all") and r["per"]["all"]["ret"] > 0)) for r in res if r.get("_tgt") is not None})
@@ -366,7 +371,7 @@ def main():
     if not syn:
         json.dump(out, open(SITE_JSON, "w"), ensure_ascii=False, separators=(",", ":"))
         json.dump(TG, open(os.path.join(os.path.dirname(SITE_JSON), "lab_targets.json"), "w"), ensure_ascii=False, separators=(",", ":"))
-    log(f"xong: {sum(r['status'] == 'watch' for r in res)} theo dõi · {sum(r['status'] == 'pass' for r in res)} đạt · {sum(r['status'] in ('fail', 'drop') for r in res)} loại")
+    log(f"xong: {sum(r['status'] == 'watch' for r in res)} theo dõi · {sum(r['status'] == 'pass' for r in res)} đạt · {sum(r['status'] == 'low' for r in res)} có lời thấp · {sum(r['status'] in ('fail', 'drop') for r in res)} loại")
 
 
 if __name__ == "__main__":

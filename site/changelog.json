@@ -9,6 +9,16 @@
    "se": "Open P&L on every card, table and the expiring list is now net – matching the settled result.",
    "it": [
     {
+     "c": "imp",
+     "a": "res",
+     "t": "Phòng thử nghiệm: có lời là không loại, dù lời thấp",
+     "te": "Method lab: profitable methods are no longer rejected, even if thin",
+     "d": "Phương pháp trượt cổng kiểm nhưng cả giai đoạn vẫn có lời sau phí giờ nằm ở nhóm mới \"Có lời – còn thấp\", được theo dõi tiếp trên giấy; đủ 45 ngày mới mà vẫn có lời là Đạt. Chỉ loại khi cả giai đoạn lỗ.",
+     "de": "Methods that miss the quality gate but are still profitable over the full period (after costs) now sit in a new \"Profitable but thin\" group and keep being paper-tracked; still profitable after 45 new days means Passed. Only a loss over the full period means rejected.",
+     "go": "#/bot/scalp",
+     "f": "lab"
+    },
+    {
      "c": "fix",
      "a": "mascot",
      "t": "Mèo chuyển động liền mạch hơn, nón Noel hết nhấp nháy",
