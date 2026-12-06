@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "mascot",
+     "t": "Mèo na không còn leo cầu thang",
+     "te": "Na no longer climbs stairs",
+     "d": "Bỏ hẳn trò leo cầu thang: khối cầu thang to che mất nội dung trang, nền tối thành 1 mảng đen dưới chân mèo. Bỏ luôn mục “Leo cầu thang” trong menu của na.",
+     "de": "The stair-climbing act is gone: the staircase covered page content and showed as a black block in dark mode. The “Climb the stairs” menu item is removed too."
+    },
+    {
+     "c": "fix",
      "a": "ui",
      "go": "#/bot/scalp",
      "t": "Bỏ thanh trắng mỏng phía trên tab Tổng quan (Bot Phản Xạ)",

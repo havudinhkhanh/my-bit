@@ -1059,7 +1059,7 @@
   function idle() {
     if (!S.el) return;
     if (S.away || S.napTill > now() || S.chasing || S.busy || S.bsk || ST.on || NT.cur || (S.bat && now() - S.bat < 25e3)) { sched(idle, 1500); return; }
-    if (S.nextStairs && now() > S.nextStairs && now() - S.act < 60e3 && !(typeof userBusy === "function" && userBusy(3000))) { S.nextStairs = now() + rnd(12, 25) * 60e3; if (stairs()) return; }
+    // 🪜 Jason 06/12: bỏ hẳn leo cầu thang (khối cầu thang che nội dung – nền tối thành 1 mảng đen). Mã vẽ còn giữ nhưng không gọi nữa.
     if (S.nextMouse && now() > S.nextMouse && now() - S.act < 60e3 && !(typeof userBusy === "function" && userBusy(3000))) { S.nextMouse = now() + rnd(8, 18) * 60e3; if (chase()) return; }
     if (S.nextHide && now() > S.nextHide && now() - S.act < 60e3 && mob() && !(typeof userBusy === "function" && userBusy(3000))) { S.nextHide = now() + rnd(10, 20) * 60e3; if (hideSeek()) return; }
     if (S.nextBat && now() > S.nextBat && now() - S.act < 90e3) { S.nextBat = now() + rnd(5, 11) * 60e3; if (batObj()) return; }
@@ -1077,7 +1077,7 @@
     }
     else if (r < 0.55) { const [p, a, b] = still[Math.floor(Math.random() * still.length)]; if (p === "groom" && groomPlay()) return; play(p); if (p === "stretch" && Math.random() < 0.5) say(pick("stretch"), 2400, 0); sched(idle, rnd(a, b) * 1000); }
     else if (r < 0.63) rollPlay();
-    else if (r < 0.7 && G4.every((n) => SHEET[n])) { const q = Math.random(); if (!(q < 0.3 ? basketPlay() : q < 0.55 ? lookV(false) : q < 0.8 ? loafV() : stairsV())) sched(idle, 2000); else if (q >= 0.3 && q < 0.55) sched(idle, rnd(4e3, 7e3)); }      // 🎬 nhóm 4: chui rổ · ngước nhìn · nằm bánh mì · leo cầu thang
+    else if (r < 0.7 && G4.every((n) => SHEET[n])) { const q = Math.random(); if (!(q < 0.3 ? basketPlay() : q < 0.55 ? lookV(false) : loafV())) sched(idle, 2000); else if (q >= 0.3 && q < 0.55) sched(idle, rnd(4e3, 7e3)); }      // 🎬 nhóm 4: chui rổ · ngước nhìn · nằm bánh mì · leo cầu thang
     else { const sp = tr.r - tr.l; let x = rnd(tr.l + sp * 0.08, tr.r - sp * 0.08); if (Math.abs(x - S.x) < 70) x = S.x + (S.x - tr.l > tr.r - S.x ? -1 : 1) * rnd(80, 180); walkTo(x, () => sched(idle, rnd(3e3, 7e3)), { slip: Math.random() < 0.06 }); }      // đi dạo: tránh sát 2 mép
   }
   function seqPlay(name, talk, talkAt) {      // chạy trọn 1 chuỗi khung; bị chạm / đổi dáng giữa chừng thì thôi
@@ -1588,7 +1588,6 @@
       ${mob() && track().b > 0 ? it("hide", "🫣", L("Trốn tìm", "Hide and seek"), L("na trốn sau thanh dưới đáy – chạm trúng cái đầu ló ra", "na hides behind the bottom bar – tap the head that pops up")) : ""}
       ${matchMedia("(hover:hover) and (pointer:fine)").matches ? it("laser", "🔴", LZ.on ? L("Tắt tia laser", "Laser off") : L("Tia laser", "Laser pointer"), LZ.on ? "" : L("chấm đỏ theo chuột – na rình rồi vồ (bấm chuột / Esc để tắt)", "a red dot follows your mouse – na stalks and pounces (click / Esc to stop)")) : ""}
       ${it("bat", "🐾", L("Vồ đồ vật", "Pounce on something"), L("biểu tượng, nút gần chỗ na đứng", "an icon or button near na"))}
-      ${it("stairs", "🪜", L("Leo cầu thang", "Climb the stairs"), L("lên cao ngắm thị trường", "look down on the market"))}
       ${it("sleep", "😴", L("Cho đi ngủ 30 phút", "Nap for 30 min"), L("không đi, không nói", "no walking, no talking"))}
       ${it("quiet", S.cfg.talk === "q" ? "💬" : "🤫", S.cfg.talk === "q" ? L("Nói chuyện bình thường", "Talk normally") : L("Ít nói thôi", "Talk less"), S.cfg.talk === "q" ? "" : L("chỉ đáp khi anh gọi", "only answers when poked"))}
       ${it("snd", S.cfg.snd ? "🔇" : "🔊", S.cfg.snd ? L("Tắt tiếng kêu", "Mute meows") : L("Bật tiếng kêu", "Unmute meows"), L("meo meo khi bật loa", "meows when sound is on"))}
