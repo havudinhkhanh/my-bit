@@ -56,7 +56,9 @@
         { let top = 0; for (let q = 0; q < F.length; q += 3) for (const pl of F[q].polys) { const p = pl.p; for (let i2 = 1; i2 < p.length; i2 += 2) if (-p[i2] > top) top = -p[i2]; } F.top = top; }      // mèo lên cao (cầu thang, nhảy) → khung vẽ cao hơn
         SHEET[nm] = F;      // F.mid: khung giữa (i+½) dựng sẵn bằng luồng quang học
         for (const c of Object.values(CLIP)) if (c.sheet === nm && d.upf && c.upf === 0) c.upf = d.upf;      // tốc độ chân đo từ video (đơn vị / khung)
-        if (nm === "sit" && !SHEET.vsit) CLIP.sit = CLIP.sitIdle; if (nm === "vsit") CLIP.sit = CLIP.vsit; if (nm === "vstalk") CLIP.stalk = CLIP.vstalk;
+        if (nm === "sit" && !SHEET.vsit) CLIP.sit = CLIP.sitIdle; if (nm === "vsit") CLIP.sit = CLIP.lookup = CLIP.vsit; if (nm === "vstalk") CLIP.stalk = CLIP.vstalk;
+        // 🎬 Jason 06/12 "bỏ hết dáng vẽ cũ": bảng video nào tải xong thì thay luôn dáng vẽ tay cùng ý (liếm chân, liếm ngực, liếm mép, vươn vai, nằm, cuộn, bánh mì, khom, lăn)
+        { const VR = { vgpaw: ["groom", "gpaw"], vgbody: ["lickbody", "gbody"], vlick: ["licklip", "lick"], vstr: ["stretch", "vstretch"], vs2l: ["lie", "vlie"], vl2c: ["curl", "vcurl"], vloaf: ["loaf", "loafH"], vpounce: ["crouch", "ready"], vroll: ["roll", "vroll"] }[nm]; if (VR) CLIP[VR[0]] = CLIP[VR[1]]; }
         // bảng vẽ cũ / video chưa có khung giữa: tính sẵn cách khớp điểm các cặp khung kề lúc rảnh (bảng có khung giữa không nắn trong clip → khỏi tính)
         if (!MID) { let k = 0; const n = F.length, warm = () => { const t0 = performance.now(); while (k < n && performance.now() - t0 < 6) { const j = (k + 1) % n; if (j || d.loop) mapOf(F[k], F[j], !(F.hard.has(k) || j < k)); k++; } if (k < n) (window.requestIdleCallback || setTimeout)(warm); };
           (window.requestIdleCallback || setTimeout)(warm); }
@@ -619,8 +621,10 @@
     if (c.osc) { const w = c.osc[1] * (0.5 - 0.5 * Math.cos((2 * Math.PI * A.ct) / c.osc[2])); return morph(POSE[c.p], POSE[c.osc[0]], w, true); }
     return POSE[c.p];
   }
+  // dáng vẽ tay cũ chưa có bản video (bảng chưa tải) → tạm ngồi, không hiện dáng vẽ cũ (méo, sai dáng – Jason 06/12). S.pose vẫn giữ tên gốc cho logic (ngủ, ngồi…)
+  const DRAWN = new Set(["groom", "lickbody", "licklip", "lookup", "stretch", "loaf", "lie", "curl"]);
   function play(name, dur, soft) {      // soft: nối clip video → nắn hình (không hoà tan 2 con mèo chồng nhau) trừ khi 2 dáng khác hẳn
-    const c = CLIP[name]; if (!c || !S.el) return; if (A.clip === c) return;      // đang chạy đúng clip này (kể cả đang nắn vào) → thôi, không bắt đầu lại (trước: đi khom gọi lại giữa lúc nắn → hiện bóng mờ 2 con mèo)
+    let c = CLIP[name]; if (c && c.p && DRAWN.has(name)) c = CLIP.sit; if (!c || !S.el) return; if (A.clip === c) return;      // đang chạy đúng clip này (kể cả đang nắn vào) → thôi, không bắt đầu lại (trước: đi khom gọi lại giữa lúc nắn → hiện bóng mờ 2 con mèo)
     S.pose = name; S.el.dataset.pose = name; leave();
     const F0 = c.sheet && SHEET[c.sheet], st = soft && c.loop && F0 && F0.st ? F0.st : 0;      // vào vòng đi / chạy từ khung giống dáng đứng nhất (đo sẵn từ video)
     const tg = st ? F0[st] : clipStart(c); A.snap = A.sh; A.map = mapOf(A.sh, tg); A.t0 = performance.now(); A.clip = c; A.name = name; A.ct = 0; A.ph = st ? (F0.W ? F0.T[st] - F0.T[c.a || 0] : st - (c.a || 0)) : 0;

@@ -11,6 +11,14 @@
     {
      "c": "fix",
      "a": "mascot",
+     "t": "Na bỏ hẳn mọi dáng vẽ tay cũ",
+     "te": "Na drops every old hand-drawn pose",
+     "d": "Vươn vai, nằm, cuộn ngủ, bánh mì, ngước nhìn, khom, lăn… giờ đều dùng bản quay từ video; video chưa tải xong thì na ngồi yên chờ, không bật dáng vẽ cũ.",
+     "de": "Stretch, lie, curl, loaf, look up, crouch, roll… now all use the video-based moves; until they load, Na just sits instead of showing the old drawings."
+    },
+    {
+     "c": "fix",
+     "a": "mascot",
      "t": "Mèo na không còn hiện dáng vẽ tay cũ (liếm chân, liếm mép…)",
      "te": "Na no longer falls back to the old hand-drawn poses",
      "d": "Khi bộ động tác quay từ video chưa tải xong, na từng dùng tạm dáng vẽ tay cũ (liếm chân, liếm mép, cúi liếm ngực, ngước nhìn) – nhìn méo, sai dáng. Giờ na chỉ ngồi yên chờ tải xong rồi mới làm động tác video.",
