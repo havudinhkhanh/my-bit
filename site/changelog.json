@@ -11,6 +11,14 @@
     {
      "c": "fix",
      "a": "mascot",
+     "t": "Mèo chuyển động liền mạch hơn, nón Noel hết nhấp nháy",
+     "te": "Smoother cat transitions, Santa hat no longer flickers",
+     "d": "Nón Noel đi theo đầu mèo (cả lúc nhắm mắt, quay đầu), không bật tắt từng khung; vồ xong có nhịp đứng dậy thay vì biến thành cục; nhảy vào rổ có nhún người trước; quay đầu xong bước đi không bị tan chân; mèo lăn / cuộn / quay đầu không còn lơ lửng trên mặt đất; hết mảnh xám lạ khi đứng lên ở nền tối; chưa tải xong video thì mèo ngồi chờ, không hiện dáng vẽ cũ.",
+     "de": "The Santa hat follows the cat's head (even with eyes closed or head turned) instead of blinking on and off; after a pounce the cat stands up smoothly instead of turning into a blob; it crouches before jumping into the basket; walking after a turn no longer melts the front legs; rolling, curling and turning no longer float above the ground; no more grey shards when standing up in dark mode; while videos load the cat waits seated instead of showing the old drawn poses."
+    },
+    {
+     "c": "fix",
+     "a": "mascot",
      "t": "Na bỏ hẳn mọi dáng vẽ tay cũ",
      "te": "Na drops every old hand-drawn pose",
      "d": "Vươn vai, nằm, cuộn ngủ, bánh mì, ngước nhìn, khom, lăn… giờ đều dùng bản quay từ video; video chưa tải xong thì na ngồi yên chờ, không bật dáng vẽ cũ.",
