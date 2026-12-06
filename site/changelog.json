@@ -5,9 +5,18 @@
    "v": "2026.12.06",
    "t": "Lời/lỗ trên thẻ lệnh khớp số chốt sổ",
    "te": "Card P&L matches the settled result",
-   "s": "Thẻ lệnh tay trừ cả phí mở lệnh, số ước khi đóng sát số Binance ghi sổ.",
-   "se": "Manual-trade cards now deduct the opening fee; the close estimate matches Binance's books.",
+   "s": "Lời/lỗ đang mở trên mọi kiểu thẻ, bảng, danh sách sắp tự đóng giờ tính RÒNG – khớp số chốt sổ.",
+   "se": "Open P&L on every card, table and the expiring list is now net – matching the settled result.",
    "it": [
+    {
+     "c": "fix",
+     "a": "bot",
+     "hi": 1,
+     "t": "Mọi lời/lỗ đang mở giờ là số RÒNG, khớp số chốt sổ",
+     "te": "All open P&L is now net and matches the settled result",
+     "d": "Rà toàn bộ các kiểu thẻ và sửa chỗ còn lệch: thẻ Bắt râu sập trên Binance cộng cả phần đã chốt trước (cắt lỗ đuổi 1 phần); Short coin bơm và lệnh định lượng trên Binance trừ phí vào + phí đóng (trước hiện lời giá thô); lệnh sàn thử Short bơm/niêm yết trừ đúng phí đóng 0,15% như lúc chốt sổ (trước 0,05%), định lượng gồm trượt giá; lệnh tay: “Cả lệnh tới giờ” và tổng hôm nay trừ phí; bảng lệnh, nhật ký và danh mục 🧪 thử nghiệm cũng trừ phí đóng. Danh sách “Sắp tự đóng mà đang lỗ”, thông báo nhắc và bản tin 9h/22h xét lỗ SAU phí, và “cần … để hoà vốn” tính tới phí.",
+     "de": "Audited every card type and fixed the remaining gaps: Wick Catcher on Binance now includes the already-closed part; pumped-coin shorts and quant trades on Binance deduct entry + exit fees (they showed raw price P&L); paper pump/listing shorts use the real 0.15% exit cost (was 0.05%) and quant includes slippage; manual trades' “whole trade so far” and today's totals deduct fees; order tables, the journal and 🧪 lab portfolios deduct the exit fee too. The expiring-at-loss list, reminders and 9:00/22:00 digests judge loss AFTER fees, and “needs … to break even” accounts for fees."
+    },
     {
      "c": "fix",
      "a": "bot",

@@ -2171,7 +2171,7 @@ function sclApply() {
   let tot = 0, nn = 0; const seen = new Set();
   document.querySelectorAll("[data-lpnl]").forEach((el) => {
     const m = SCL.px[el.dataset.lpnl]; if (!m) return;
-    const e = +el.dataset.e, q = +el.dataset.q, sd = +el.dataset.sd, usd = sd * q * (m - e) - (+el.dataset.f0) - q * m * (+el.dataset.fr) / 100 + (+el.dataset.fund || 0), b = usd / (q * e) * 1e4;
+    const e = +el.dataset.e, q = +el.dataset.q, sd = +el.dataset.sd, usd = sd * q * (m - e) + (+el.dataset.rp || 0) - (+el.dataset.f0) - q * m * (+el.dataset.fr) / 100 + (+el.dataset.fund || 0), b = usd / (q * e) * 1e4;      // rp = phần đã chốt trước (khớp số chốt sổ)
     if (!seen.has(el.dataset.lpnl)) { seen.add(el.dataset.lpnl); tot += usd; nn++; }
     const sl = +el.dataset.sl, tp = +el.dataset.tp, ok = (v) => v > 0 && v < 1e15, w = Math.max(0, Math.min(100, (sd > 0 ? (m - sl) / (tp - sl) : (sl - m) / (sl - tp)) * 100));
     setC(el, (el.classList.contains("r2") ? "r2 " : "") + cls(+usd.toFixed(2)));
@@ -3950,7 +3950,7 @@ function ladAt(el, cx) {      // giá ở toạ độ x trên thang + thông tin
 function ladEst(card, p) {
   const d = card?.querySelector("[data-lpnl]")?.dataset; if (!d) return null; const e = +d.e, q = +d.q, sd = +d.sd; if (!(e > 0 && q > 0 && sd)) return null;
   const fr = isNum(+d.fr) ? +d.fr : 0.05, f0 = +d.f0 > 0 ? +d.f0 : q * e * fr / 100, SLP = Math.max(0, +lsGet("pxSlip", 0.1) || 0);
-  const usd = sd * q * (p - e) - f0 - q * p * (fr + SLP) / 100 + (+d.fund || 0); return { usd, pct: usd / (q * e) * 100 };
+  const usd = sd * q * (p - e) + (+d.rp || 0) - f0 - q * p * (fr + SLP) / 100 + (+d.fund || 0); return { usd, pct: usd / (q * e) * 100 };
 }
 function ladMenu(el, cx, cy) {
   const card = el.closest(".sc-oc"); if (!card || typeof pxMenu !== "function") return; const { p, r } = ladAt(el, cx), I = ocInfo(card), k = el.dataset.lad, cur = SCL.px[k] || null;

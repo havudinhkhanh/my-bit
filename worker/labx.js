@@ -97,7 +97,8 @@ export class LabPort {
     const o = { on: this.core.where === "vps", at: T?.at || null, asof: T?.asof || null, day: T?.day || null, err: this.err || null, WMIN: LXW, upnl: r2(this.upnl(), 2), margin: r2(this.margin(), 2), DEF: LXDEF, m: {} };
     for (const k of new Set([...Object.keys(W.m), ...Object.keys(T?.m || {})])) {
       const B = W.m[k] || { pos: {}, hist: [], st: { n: 0, win: 0, pnl: 0, fee: 0, fund: 0 } }, tg = T?.m?.[k], c = lxR(this.core.cfg, k);
-      const pos = Object.values(B.pos).map((P) => { const m = this.mk(P.sym)?.m || P.last || P.e, u = P.side * P.q * (m - P.e) + P.real + P.fund - P.fee; return { sym: P.sym, side: P.side, q: P.q, e: P.e, m, N: r2(P.q * m, 2), upnl: r2(u, 3), pct: r2(u / (P.q * P.e || 1) * 100, 2), t0: P.t0 }; }).sort((a, b) => b.N - a.N);
+      const pos = Object.values(B.pos).map((P) => { const m = this.mk(P.sym)?.m || P.last || P.e, u = P.side * P.q * (m - P.e) + P.real + P.fund - P.fee - P.q * m * FEE / 100; return {      // trừ luôn phí đóng ước tính → "tạm tính" = số chốt sổ nếu đóng ngay (06/12)
+        sym: P.sym, side: P.side, q: P.q, e: P.e, m, N: r2(P.q * m, 2), upnl: r2(u, 3), pct: r2(u / (P.q * P.e || 1) * 100, 2), t0: P.t0 }; }).sort((a, b) => b.N - a.N);
       o.m[k] = { name: tg?.name || k, ...c, tg: tg ? { n: Object.keys(tg.w || {}).length, nl: Object.values(tg.w || {}).filter((w) => Math.abs(w) >= LXW).length, gross: tg.gross, ok: !!tg.ok, stale: lxStale(T, Date.now()) } : null, id: B.id || null, cap: B.cap || 0,
         st: { ...B.st, pnl: r2(B.st.pnl, 2), fee: r2(B.st.fee, 2), fund: r2(B.st.fund, 2) }, n: pos.length, gross: r2(pos.reduce((a, p) => a + p.N, 0), 2), upnl: r2(pos.reduce((a, p) => a + p.upnl, 0), 2), pos: pos.slice(0, 60), hist: (B.hist || []).slice(-40) };
     }
