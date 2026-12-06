@@ -11,6 +11,15 @@
     {
      "c": "fix",
      "a": "ui",
+     "go": "#/plan",
+     "t": "Lên kế hoạch: biểu đồ tích luỹ không còn bị nén dẹt; ô nhập & nút cùng cỡ",
+     "te": "Planner: accumulation chart no longer squashed; inputs and buttons line up",
+     "d": "Mức chốt 1/3 tiếp theo lấy đỉnh lịch sử chỉ khi còn trong tầm (≤ 2,5 lần mức chốt đầu) – coin rơi sâu như APE trước ra +74.000% và làm biểu đồ dẹt thành 1 đường. Ô coin, nút Phân tích, chọn chiều và ô ngân sách giờ cùng cao, bo góc, chữ cách viền.",
+     "de": "The second target uses the all-time high only when it is within 2.5× the first target – deeply fallen coins like APE showed +74,000% and flattened the chart. The coin box, Analyse button, side switch and budget box now share one height, with rounded corners and padding."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Bỏ mọi gạch chân trên app",
      "te": "No underlines anywhere in the app",
      "d": "Tên nhóm ở thanh bên (Bot, Tài sản, Giao dịch…), nút nhóm ở bảng phụ và chip lọc ở Cẩm nang bị gạch chấm như thể có giải thích khi rê chuột (trùng thuộc tính với ô giải thích thuật ngữ) – đã sửa. Toàn app không còn chữ gạch chân, kể cả liên kết.",

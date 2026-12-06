@@ -8758,3 +8758,15 @@ table td[colspan].muted:not(.l),table td[colspan].faint:not(.l){text-align:cente
 .ext-np b{display:block;font-size:.875rem}.ext-np small{display:block;margin-top:3px;font-size:.75rem;color:var(--ink-2);line-height:1.45}
 @media (hover:hover) and (pointer:fine){html,body{overscroll-behavior-y:none}}      /* máy tính: tắt "kéo dãn" khi cuộn quá đầu/cuối trang (Mac) – trước thanh trên bị kéo xuống, lộ khoảng trống phía trên */
 a,a:hover,a:focus,abbr,abbr[title],u,ins{text-decoration:none!important}      /* Jason 06/12: không gạch chân ở bất kỳ đâu trên app */
+/* 🧾 ô nhập Lên kế hoạch (06/12): cùng cao 42px, bo góc, chữ cách viền */
+.kh-q{align-items:stretch}
+.kh-qi #plK{height:42px!important;padding:0 14px!important;border-radius:10px!important;border:1px solid transparent!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important;box-sizing:border-box;box-shadow:none!important}
+.kh-qi #plK:focus{border-color:var(--ink-3)!important;outline:none}
+.kh-qi .btn:not(#_v5){height:42px;padding:0 18px;border-radius:10px!important;display:inline-flex;align-items:center}
+.kh-q .kh-side:not(#_v5){height:42px;box-sizing:border-box;align-items:stretch;border-radius:10px}
+.kh-q .kh-side:not(#_v5)>button{display:inline-flex;align-items:center;justify-content:center;height:auto;border-radius:8px}
+.kh-q .kh-bud{display:flex;align-items:center;gap:8px;height:42px;box-sizing:border-box;padding:0 14px;border:1px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent);cursor:text}
+.kh-q .kh-bud:focus-within{border-color:var(--ink-3)}
+.kh-q .kh-bud>span{flex:none;font-size:.75rem;font-weight:600;color:var(--ink-3);white-space:nowrap}
+.kh-q .kh-bud>#khBud{flex:1;min-width:0;height:100%!important;border:0!important;border-radius:0!important;background:none!important;padding:0!important;font:inherit;font-weight:600;font-size:.9375rem;color:var(--ink);text-align:right;outline:none;box-shadow:none!important}
+.kh-q .kh-bud>em{flex:none;font-style:normal;font-size:.75rem;color:var(--ink-3)}
