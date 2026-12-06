@@ -6010,6 +6010,7 @@ html[data-fdsz="l"] .sc-feed:not(#_f){max-height:min(640px,var(--scr-cap))!impor
 /* ✂️ lệnh tay đã đóng bớt: phần đã chốt (về ví) + cả lệnh tới giờ */
 .sc-oc .r4.sc-part{flex-direction:column;align-items:flex-start;gap:1px;padding:5px 8px;margin-top:2px;border-radius:8px;background:color-mix(in srgb,var(--brand) 7%,transparent)}
 .sc-oc .r4.sc-part .faint{margin-left:0}
+.sc-oc .r4.sc-part>small:not(#_v5){white-space:normal;flex:0 1 auto;min-width:0;max-width:100%}      /* dòng "đã chốt" xuống hàng, không tràn khỏi thẻ */
 /* 🏷️ tên đường giá: cột bên phải trục giá (pxTags) – nhãn tự giãn khi sát nhau; di chuột gần đường → hộp nhỏ "đường gì · giá · cách %" */
 .pxtags{position:absolute;top:0;right:0;bottom:0;pointer-events:none;z-index:3}
 .pxtag{position:absolute;top:0;left:1px;max-width:calc(100% - 3px);height:16px;box-sizing:border-box;padding:0 5px 0 4px;border-left:2px solid var(--c);border-radius:0 4px 4px 0;font-size:10.5px;font-weight:600;line-height:16px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -8604,7 +8605,7 @@ html.wx-snow body::before{background:radial-gradient(120% 70% at 92% -14%,var(--
 /* ❄️ tuyết đọng trên mép thẻ (mùa Giáng sinh, bật / tắt riêng trong Cài đặt) */
 html.xm-on.xm-cap #app .panel:not(.panel .panel)::before{content:"";position:absolute;z-index:3;left:-1px;right:-1px;top:-1px;height:26px;max-height:calc(100% + 1px);pointer-events:none;border-top-left-radius:inherit;border-top-right-radius:inherit;filter:drop-shadow(0 1px 1.2px rgba(80,110,150,.4));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFFFFF'/%3E%3Cstop offset='.55' stop-color='%23F7FAFE'/%3E%3Cstop offset='1' stop-color='%23DCE7F4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H120V5.2 C116 6.6 112 4.6 108 5.6 C105 6.4 104.5 9.6 103.4 9.8 C102.2 10 101.8 6.6 99 6 C94 5 90 7 84 5.8 C79 4.8 76 6.8 71 6.2 C68.5 5.9 68 11.2 66.6 11.4 C65.2 11.6 65 7 62.5 6 C57 4.4 52 6.6 46 5.4 C41 4.4 38 7.2 33 6.4 C30.6 6 30.4 8.4 29.4 8.5 C28.4 8.6 28.2 6.3 25 5.6 C19 4.4 14 6.8 8 5.6 C4.5 4.9 2 5.8 0 5.2Z' transform='translate(0 .9)' fill='%239FB4CC' fill-opacity='.35'/%3E%3Cpath d='M0 0H120V5.2 C116 6.6 112 4.6 108 5.6 C105 6.4 104.5 9.6 103.4 9.8 C102.2 10 101.8 6.6 99 6 C94 5 90 7 84 5.8 C79 4.8 76 6.8 71 6.2 C68.5 5.9 68 11.2 66.6 11.4 C65.2 11.6 65 7 62.5 6 C57 4.4 52 6.6 46 5.4 C41 4.4 38 7.2 33 6.4 C30.6 6 30.4 8.4 29.4 8.5 C28.4 8.6 28.2 6.3 25 5.6 C19 4.4 14 6.8 8 5.6 C4.5 4.9 2 5.8 0 5.2Z' fill='url(%23s)'/%3E%3Cpath d='M0 1.1H120' stroke='%23FFFFFF' stroke-width='.8' stroke-opacity='.9'/%3E%3Ccircle cx='14' cy='3' r='.5' fill='%23CFE0F2'/%3E%3Ccircle cx='57' cy='2.6' r='.45' fill='%23CFE0F2'/%3E%3Ccircle cx='92' cy='3.2' r='.5' fill='%23CFE0F2'/%3E%3C/svg%3E") repeat-x 0 0/120px 24px}/* tuyết nằm gọn trên mép thẻ: cùng bo góc với thẻ, mép dưới gợn & nhỏ giọt, không tràn ra ngoài viền */
 :root[data-theme="dark"].xm-on.xm-cap #app .panel:not(.panel .panel)::before{filter:brightness(.9)}
-html.xm-on.xm-cap #app .panel:not(.panel .panel){position:relative}
+html.xm-on.xm-cap #app .panel:not(.panel .panel):not(.mside):not(.msib){position:relative}      /* cột dính của Cẩm nang giữ sticky (trước bị đè → lệch 69px, che chân trang) */
 
 /* thẻ lệnh: cụm "funding +$x đã nhận" không bị bẻ đôi; số % giữ bề ngang cố định → dòng không nhảy khi giá chạy */
 .sc-oc .r2 .r2-nw,.sc-oc .r2 small>small{white-space:nowrap}
@@ -8715,3 +8716,6 @@ html.pls .ntp.rgt .ntp-in{top:8px!important}
 .views .btn.primary:not(#_v5){box-shadow:none!important}      /* nút chính luôn phẳng (quy ước: không bóng nổi) */
 .trc-b:not(#_v5){width:auto;min-width:36px;padding:0 12px;font-size:.8125rem;font-weight:600;white-space:nowrap}      /* nút phát / từ đầu có chữ */
 .pn-foot .pn-cusb:not(#_v5){width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-size:.8125rem;font-weight:600;white-space:nowrap}
+.sc-env .es{display:none}
+@media (max-width:979px){.sc-env.sc-env-t .es{display:inline;margin-left:4px;font-size:.8125rem;font-weight:600}}      /* điện thoại: nhãn ngắn Thật / Thử thay vì chỉ biểu tượng */
+table td[colspan].muted:not(.l),table td[colspan].faint:not(.l){text-align:center}      /* dòng "không có dữ liệu" của bảng nằm giữa, không lệch phải */

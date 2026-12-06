@@ -9,6 +9,14 @@
    "se": "Open P&L on every card, table and the expiring list is now net – matching the settled result.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Sửa lỗi giao diện từ đợt chụp toàn app",
+     "te": "UI fixes from the full-app screenshot pass",
+     "d": "Dòng “Đã chốt” trên thẻ lệnh tay không còn tràn ra ngoài thẻ (và ghi rõ số coin). Cẩm nang: cột trái/phải không còn lệch xuống che chân trang. Bảng “Lệnh đang mở”: Binance lên trước sàn thử, tên phương pháp đầy đủ thay vì mã “ou”. Trang Tài khoản Binance đếm đủ lệnh đang mở (bot + định lượng + Short bơm + lệnh tay). Bỏ “−0,00%/ngày”. Nút trên thẻ lệnh mặc định có chữ; công tắc sàn trên điện thoại có nhãn Thật / Thử. Dòng “không có dữ liệu” của bảng nằm giữa.",
+     "de": "Manual-trade “closed so far” line no longer overflows the card. Guide side columns no longer drop over the footer. Open-trades tables list Binance before paper with full method names. The Binance account page counts every open trade. No more “−0.00%/day”. Card buttons show labels by default; the phone venue switch shows Live / Paper. Empty-table messages are centred."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Rà toàn app: thống nhất tên tài khoản, tên phương pháp, nút có chữ, khoá gói",

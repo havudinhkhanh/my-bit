@@ -3638,7 +3638,7 @@ function ocInfo0(card, n) { const g = (sel, a) => card.querySelector(sel)?.datas
 // 🎛 THANH NÚT kiểu macOS (Jason 30/11): chuột phải (giữ lâu trên điện thoại) vào 1 thanh nút → "Biểu tượng và chữ" / "Chỉ biểu tượng" / "Chỉ chữ" / "Mặc định",
 //    nhớ riêng từng thanh trên máy này. Thẻ lệnh: mặc định máy tính chỉ biểu tượng (rê chuột hiện tên), điện thoại biểu tượng + chữ; nút Đóng luôn có chữ.
 const TBG = {
-  oc: { sel: ".sc-oc .sc-mxr > button, .sc-oc .sc-mxr > .oc-ab", name: "Nút trên thẻ lệnh", auto: () => (matchMedia("(hover:hover) and (pointer:fine)").matches ? "i" : "it") },
+  oc: { sel: ".sc-oc .sc-mxr > button, .sc-oc .sc-mxr > .oc-ab", name: "Nút trên thẻ lệnh", auto: () => "it" },      // mặc định luôn có CHỮ (quy ước: nút luôn có chữ) – anh vẫn chọn "Chỉ biểu tượng" được bằng chuột phải
   env: { sel: ".sc-env > button", name: "Nút chọn sàn (Binance thật · Sàn thử)", auto: () => "it" },
   nt: { sel: ".nt-bar > .nt-tb", name: "Thanh thao tác thông báo", auto: () => "it" },
 };
