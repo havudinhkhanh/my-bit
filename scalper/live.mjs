@@ -323,7 +323,7 @@ export class LiveExec {
     const L = [], add = (o, kind, id, sym, end, u, pr) => { if (!o || o.done || o.xm || !(end > now) || !(u < 0) || !isFinite(pr)) return; L.push({ kind, id, sym, end, u, pr, env: o.env || this.env() }); };
     for (const ev of this.active()) if (ev.pos?.q > 0 && ev.pos.ap > 0) { const m = this.mark(ev.k); if (m) { const u = this.netU(ev, ev.side * ev.pos.q * (m - ev.pos.ap), ev.pos.q * m); add(ev, "lv", ev.id, ev.sym, ev.pos.t1 + ev.hold * 60e3, u, u / (ev.pos.q * ev.pos.ap) * 100); } }
     for (const p of this.swOpen()) { const m = this.core.sw?.px?.[p.sym]?.m; if (m > 0 && p.ap > 0) { const u = this.netU(p, -p.q * (m - p.ap), p.q * m); add(p, "swp", p.id, p.sym, p.exp, u, u / (p.q * p.ap) * 100); } }
-    for (const p of this.qOpen()) { let u = 0, ok = (p.legs || []).length > 0; for (const g of p.legs || []) { const m = this.qmid(g.sym); if (!(m > 0)) { ok = false; break; } u += g.side * g.q * (m - g.ap); } if (ok && p.N > 0) { u = this.netU(p, u, p.N); add(p, "lq", p.id, p.legs.map((g) => coin(g.sym)).join("/"), p.exp, u, u / p.N * 100); } }
+    for (const p of this.qOpen()) { let u = 0, ok = (p.legs || []).length > 0; for (const g of p.legs || []) { const m = this.qmid(g.sym); if (!(m > 0)) { ok = false; break; } u += g.side * g.q * (m - g.ap); } if (ok && p.N > 0) { u = this.netU(p, u, p.legs.reduce((a, g) => a + g.q * (this.qmid(g.sym) || g.ap), 0)); add(p, "lq", p.id, p.legs.map((g) => coin(g.sym)).join("/"), p.exp, u, u / p.N * 100); } }
     return L.sort((a, b) => a.end - b.end);
   }
   // 📰 BẢN TIN 2 LẦN / NGÀY (giờ VN, lúc anh còn thức): 09:00 → lệnh sẽ tự đóng trong 24 giờ tới mà còn lỗ · 22:00 → lệnh sẽ tự đóng trong đêm (tới 09:00 sáng mai)
@@ -579,7 +579,7 @@ export class LiveExec {
     const m = this.mark(ev.k) || ev.pos.ap;
     const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "SELL" : "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" });
     const px = +o.avgPrice > 0 ? +o.avgPrice : m, c = this.cfg();
-    ev.prp = (ev.prp || 0) + ev.side * q * (px - ev.pos.ap); ev.pqty = (ev.pqty || 0) + q; ev.ppx = px; ev.fees += q * px * c.fee_t / 100; ev.pos.q = Math.max(0, ev.pos.q - q);
+    ev.prp = (ev.prp || 0) + ev.side * q * (px - ev.pos.ap); ev.pqty = (ev.pqty || 0) + q; ev.ppx = px; ev.fees += q * px * c.fee_t / 100; ev.pos.q = Math.max(0, ev.pos.q - q); ev.ichk = 0; delete ev.feeA;      // phí thật đọc lại ngay (không giữ số cũ thiếu phí phần vừa đóng)
     ev.dxm = m; ev.dxp = ev.side * (m / ev.pos.ap - 1) * 1e4; ev.dxt = Date.now();
     this.say(`🪝 ${coin(ev.sym)}: cắt lỗ đuổi – đã đóng phần lệnh chờ ${+q.toFixed(8)} @ ${+px.toPrecision(8)} (${ev.side * (px / ev.pos.ap - 1) >= 0 ? "+" : ""}${(ev.side * (px / ev.pos.ap - 1) * 100).toFixed(2)}%); phần mua ngay ${+ev.pos.q.toFixed(8)} giữ tới hết giờ`, "info");
     this.save();
@@ -1002,9 +1002,11 @@ export class LiveExec {
     // ước ngay lúc đóng = phần giá + funding đã nhận/trả (đóng hết) – chưa trừ phí; số chốt (đúng sổ Binance, gồm phí) báo thêm 1 dòng "🧾 Chốt sổ" khi sàn ghi sổ xong
     //   (trước chỉ ghi phần giá → "ước −0,05" trong khi sổ lệnh ghi +0,01 vì funding +0,06 – Jason 02/12)
     //   (06/12: trừ luôn phí mở – đọc từ sổ khớp – và phí đóng ước theo taker → số ước sát số chốt sổ, không còn "ước +0,0x" rồi chốt sổ lỗ)
-    const MF0 = this.S.mof?.[this.env()]?.[sym], fd0 = q >= q0 ? MF0?.fund : null, fd = Number.isFinite(fd0) && fd0 ? fd0 : 0, ft = +this.cfg().fee_t || 0.05;
-    const fe = (MF0?.oq > 0 && Number.isFinite(MF0.fin) ? MF0.fin * q / MF0.oq : q * +P.entryPrice * ft / 100) + q * ax * ft / 100, est = pnl + fd - fe, sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(2);
-    this.say(`✋ Anh đóng ${q >= q0 ? "" : `${Math.round(q / q0 * 100)}% `}lệnh tay ${coin(sym)} ${amt > 0 ? "Long" : "Short"} ${q.toFixed(F.sd)} @ ${ax} · giá ${sg(pnl)}${fd ? ` · funding ${sg(fd)}` : ""} · phí ${sg(-fe)} → ước ${sg(est)} USDT (số chốt đúng sổ Binance báo sau khi sàn ghi sổ)`, est >= 0 ? "win" : "loss");
+    //   (06/12 b: đóng 1 phần → funding theo tỉ lệ; đóng HẾT sau khi đã chốt bớt trước đó → cộng phần đã chốt (sau phí mở + đóng của phần đó) vì "Chốt sổ" ghi cả lệnh)
+    const MF0 = this.S.mof?.[this.env()]?.[sym], fd0 = Number.isFinite(MF0?.fund) ? MF0.fund * Math.min(1, q / q0) : 0, fd = fd0 || 0, ft = +this.cfg().fee_t || 0.05;
+    const rpP = q >= q0 && MF0?.part?.n ? (+MF0.part.pnl || 0) - (MF0.oq > 0 && Number.isFinite(MF0.fin) ? MF0.fin * (+MF0.part.q || 0) / MF0.oq : 0) : 0;
+    const fe = (MF0?.oq > 0 && Number.isFinite(MF0.fin) ? MF0.fin * q / MF0.oq : q * +P.entryPrice * ft / 100) + q * ax * ft / 100, est = pnl + fd - fe + rpP, sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(2);
+    this.say(`✋ Anh đóng ${q >= q0 ? "" : `${Math.round(q / q0 * 100)}% `}lệnh tay ${coin(sym)} ${amt > 0 ? "Long" : "Short"} ${q.toFixed(F.sd)} @ ${ax} · giá ${sg(pnl)}${fd ? ` · funding ${sg(fd)}` : ""} · phí ${sg(-fe)}${rpP ? ` · phần đã chốt trước ${sg(rpP)}` : ""} → ước ${rpP ? "cả lệnh " : ""}${sg(est)} USDT (số chốt đúng sổ Binance báo sau khi sàn ghi sổ)`, est >= 0 ? "win" : "loss");
     if (q >= q0) await this.mCancel(sym, () => true);      // đóng hết → huỷ cắt lỗ / chốt lời còn treo của mã này
     const mf = this.S.mof?.[this.env()]?.[sym]; if (mf) mf.chk = 0;      // đóng bớt → đọc lại phần đã chốt ngay lượt sau
     this.mAt = 0; await this.mSync(true);
@@ -1324,7 +1326,7 @@ export class LiveExec {
       try {
         if (!p.keep && now >= p.exp) { await this.qClose(p, "TIME"); continue; }
         if (p.xm && p.N > 0) { let u = 0, ok = true; for (const L of p.legs) { const m = this.qmid(L.sym); if (!(m > 0)) { ok = false; break; } u += L.side * L.q * (m - L.ap); } const xw = ok ? extExit(p, u / p.N * 1e4, now) : null; if (xw) { await this.qClose(p, xw); continue; } }      // ⏱ chờ hoà vốn / đỉnh nhịp nảy
-        { let u = 0, ok = true; for (const L of p.legs) { const m = this.qmid(L.sym); if (!(m > 0)) { ok = false; break; } u += L.side * L.q * (m - L.ap); } if (ok && p.N > 0) { u = this.netU(p, u, p.N); this.askNear(p, "lq", p.id, p.legs[0]?.sym, p.exp, p.exp - p.t0, u, u / p.N * 100); } }
+        { let u = 0, ok = true; for (const L of p.legs) { const m = this.qmid(L.sym); if (!(m > 0)) { ok = false; break; } u += L.side * L.q * (m - L.ap); } if (ok && p.N > 0) { u = this.netU(p, u, p.legs.reduce((a, g) => a + g.q * (this.qmid(g.sym) || g.ap), 0)); this.askNear(p, "lq", p.id, p.legs[0]?.sym, p.exp, p.exp - p.t0, u, u / p.N * 100); } }
         if (now - (p.chk || 0) < 5 * 60e3) continue; p.chk = now;
         let gone = 0; for (const L of p.legs) { const pr = await this.pos(L.sym); if (!pr.amt) gone++; }
         if (gone) await this.qClose(p, gone === p.legs.length ? "GONE" : "LEG");      // sàn đã cắt lỗ / anh tự đóng trên Binance → đóng nốt phần còn lại
@@ -1368,6 +1370,11 @@ export class LiveExec {
       if (now - (x.ichk || 0) < 10 * 60e3) continue; x.ichk = now;
       try { const I = await this.income({ sym: x.sym, t0 }); if (I) { x.fundA = +I.fund.toFixed(4); if (I.com && !I.other) x.feeA = +(-I.com).toFixed(4); } } catch (e) { /* lần sau thử lại */ }
     }
+    // 📐 lệnh định lượng trên Binance: funding + phí thật cộng mọi chân (trước không đọc → thẻ, bảng, cảnh báo sắp tự đóng thiếu funding, lệch số chốt sổ – 06/12)
+    for (const p of this.qOpen()) {
+      if (now - (p.ichk || 0) < 10 * 60e3) continue; p.ichk = now;
+      try { let f = 0, c = 0, ok = true; for (const g of p.legs || []) { const I = await this.income({ sym: g.sym, t0: p.t0 }); if (I) { f += I.fund; if (I.com && !I.other) c -= I.com; else ok = false; } else ok = false; } p.fundA = +f.toFixed(4); if (ok && c > 0) p.feeA = +c.toFixed(4); } catch (e) { /* lần sau thử lại */ }
+    }
   }
   led(h) { try { this.core?.io?.onTrade?.({ env: h.env, strat: h.strat || "hook", k: h.k || coin(h.sym) + ":F", side: h.side, q: h.q, e: h.e, x: h.x, t1: h.t1 || h.ts, t2: h.t2, fee: h.fee, fund: h.fund || 0, pnl: h.pnl, why: h.why, lv: h.nl, R: h.R, tot: h.tot, note: h.note, dx: h.dx }); } catch (e) { /* sổ lệnh lỗi không ảnh hưởng giao dịch */ } }
   // ➕ VÀO THÊM cho lệnh 🧪 Short coin vừa bơm đang mở (anh bấm trên trang): bán thêm bằng lệnh thị trường (cùng ký quỹ cô lập x1),
@@ -1387,7 +1394,7 @@ export class LiveExec {
     { const why = this.riskOk(q * mk, 1, 1); if (why) { this.say(`${tag}: 🛡️ giới hạn an toàn chung: ${why}`, "no"); return; } }
     const o = await this.req("POST", "/fapi/v1/order", { symbol: p.sym, side: "SELL", type: "MARKET", quantity: q.toFixed(F.sd), newOrderRespType: "RESULT" });
     const ap = +o.avgPrice > 0 ? +o.avgPrice : mk, fq = +o.executedQty > 0 ? +o.executedQty : q, q0 = p.q, e0 = p.ap;
-    p.q = +(q0 + fq).toFixed(10); p.ap = (q0 * e0 + fq * ap) / p.q; p.N = +(p.q * p.ap).toFixed(4); p.fees = (p.fees || 0) + fq * ap * c.fee_t / 100; p.adds = [...(p.adds || []), { t: Date.now(), q: fq, px: ap }];
+    p.q = +(q0 + fq).toFixed(10); p.ap = (q0 * e0 + fq * ap) / p.q; p.N = +(p.q * p.ap).toFixed(4); p.fees = (p.fees || 0) + fq * ap * c.fee_t / 100; p.ichk = 0; delete p.feeA; p.adds = [...(p.adds || []), { t: Date.now(), q: fq, px: ap }];
     this.save();
     this.say(`${tag}: BÁN thêm ${fq} @ ${+ap.toPrecision(8)} (~${(fq * ap).toFixed(2)} USDT) · khối lượng ${+q0.toFixed(F.sd)} → ${+p.q.toFixed(F.sd)} · giá vào ${+e0.toPrecision(6)} → ${+p.ap.toPrecision(6)} · mất trắng khi giá ≥ ${+(p.ap * 2).toPrecision(6)}`, "win");
     this.note(`swa:${id}:${p.adds.length}`, 2, `${LTAG(p.env)} · ➕ 🧪 ${base} vào thêm ${(fq * ap).toFixed(2)} USDT`, `Short coin vừa bơm · bán thêm ${fq} @ ${+ap.toPrecision(8)} · giá vào bình quân ${+e0.toPrecision(6)} → ${+p.ap.toPrecision(6)} · giá trị ${p.N.toFixed(2)} USDT · giờ đóng giữ nguyên.`, `lv:${id}`);
@@ -1521,7 +1528,7 @@ export class LiveExec {
     return { on: !!c.lv_on, ready: this.enabled(), env: this.env(), st: this.st, fast: { uds: !!FX.udsOk, ws: !!FX.apiOk, bt: Object.keys(FX.bt || {}).length, rtt: FX.rtt != null ? Math.round(FX.rtt) : null, ping: FX.ping ?? null }, size: { base: +B.toFixed(2), mode: this.env() !== "live" || full ? "pct" : B * 0.25 >= 16.5 ? "min3" : B * 0.25 >= 11 ? "min2" : "min1", dayLim: +(B * c.lv_daily / 100).toFixed(2) }, halt: this.S.halt, day: { d: this.S.day.d, pnl: +this.S.day.pnl.toFixed(2) },
       risk: (() => { const r = this.riskNow(); return { B: +r.B.toFixed(2), N: +r.N.toFixed(2), M: +r.M.toFixed(2), W: +r.W.toFixed(2), lim: RISK, peak: this.S.peak?.[this.env()] || null }; })(),
       qp: { on: Object.fromEntries(["ou", "rsi2", "fund", "orb", "vwap", "liq", "sec"].map((k) => [k, !!this.cfg()["lq_" + k]])), sz: this.cfg().lq_sz, max: this.cfg().lq_max,
-        open: this.qOpen().map((p) => { let u = 0; for (const L of p.legs) { const m = this.qmid(L.sym) || L.ap; u += L.side * L.q * (m - L.ap); } return { id: p.id, ux: p.ux || null, keep: p.keep ? 1 : 0, xm: p.xm || null, xs: p.xs || null, x0: p.x0 || null, pid: p.pid, k: p.k, lab: p.lab || null, name: p.name, legs: p.legs.map((L) => ({ sym: L.sym, side: L.side, q: L.q, ap: L.ap, stop: L.stop?.px || null, m: this.qmid(L.sym) || null })), N: p.N, upnl: +u.toFixed(4), t0: iso(p.t0), exp: iso(p.exp), why: p.why, fees: +p.fees.toFixed(4) }; }) },
+        open: this.qOpen().map((p) => { let u = 0; for (const L of p.legs) { const m = this.qmid(L.sym) || L.ap; u += L.side * L.q * (m - L.ap); } return { id: p.id, ux: p.ux || null, keep: p.keep ? 1 : 0, xm: p.xm || null, xs: p.xs || null, x0: p.x0 || null, pid: p.pid, k: p.k, lab: p.lab || null, name: p.name, legs: p.legs.map((L) => ({ sym: L.sym, side: L.side, q: L.q, ap: L.ap, stop: L.stop?.px || null, m: this.qmid(L.sym) || null })), N: p.N, upnl: +u.toFixed(4), xN: +p.legs.reduce((a, L) => a + L.q * (this.qmid(L.sym) || L.ap), 0).toFixed(4), t0: iso(p.t0), exp: iso(p.exp), why: p.why, fees: +(p.feeA ?? p.fees).toFixed(4), fund: p.fundA ?? null }; }) },
       swp: { on: !!this.cfg().sw_lv_pump, onl: !!this.cfg().sw_lv_list, sz: this.cfg().sw_lv_sz, max: this.cfg().sw_lv_max, open: this.swOpen().map((p) => { const m = this.core.sw?.px?.[p.sym]?.m || p.ap; return { id: p.id, k: p.k || "pump", ux: p.ux || null, keep: p.keep ? 1 : 0, xm: p.xm || null, xs: p.xs || null, x0: p.x0 || null, sym: p.sym, q: p.q, ap: p.ap, N: p.N, m, upnl: +(-p.q * (m - p.ap)).toFixed(4), t0: iso(p.t0), exp: iso(p.exp), why: p.why, fees: +(p.feeA ?? p.fees ?? 0).toFixed(4), fund: p.fundA ?? null }; }) },
       totE: Object.fromEntries(Object.entries(this.S.totE || {}).map(([k, T]) => [k, { ...T, pnl: +T.pnl.toFixed(2), fees: +T.fees.toFixed(2) }])),
       dayE: Object.fromEntries(Object.entries(this.S.dayE || {}).map(([k, D]) => [k, { d: vnDay(Date.now()), pnl: D.d === vnDay(Date.now()) ? +D.pnl.toFixed(2) : 0 }])),      // sang ngày mới chưa có lệnh đóng → 0, không hiện lời ngày cũ tot: { ...this.S.tot, pnl: +this.S.tot.pnl.toFixed(2), fees: +this.S.tot.fees.toFixed(2) },

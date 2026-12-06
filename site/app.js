@@ -2172,7 +2172,7 @@ function sclApply() {
   document.querySelectorAll("[data-lpnl]").forEach((el) => {
     const m = SCL.px[el.dataset.lpnl]; if (!m) return;
     const e = +el.dataset.e, q = +el.dataset.q, sd = +el.dataset.sd, usd = sd * q * (m - e) + (+el.dataset.rp || 0) - (+el.dataset.f0) - q * m * (+el.dataset.fr) / 100 + (+el.dataset.fund || 0), b = usd / (q * e) * 1e4;      // rp = phần đã chốt trước (khớp số chốt sổ)
-    if (!seen.has(el.dataset.lpnl)) { seen.add(el.dataset.lpnl); tot += usd; nn++; }
+    { const key = el.dataset.lpnl + "|" + el.dataset.e + "|" + el.dataset.q; if (!seen.has(key)) { seen.add(key); tot += usd; nn++; } }      // 1 lệnh = 1 lần (bảng + thẻ cùng lệnh); 2 lệnh khác nhau cùng coin đều được cộng (trước gộp theo coin → sót)
     const sl = +el.dataset.sl, tp = +el.dataset.tp, ok = (v) => v > 0 && v < 1e15, w = Math.max(0, Math.min(100, (sd > 0 ? (m - sl) / (tp - sl) : (sl - m) / (sl - tp)) * 100));
     setC(el, (el.classList.contains("r2") ? "r2 " : "") + cls(+usd.toFixed(2)));
     const rg = ok(sl) && ok(tp) && !el.dataset.norg;      // thẻ lệnh tay đã có thang giá riêng (sc-lad) – không vẽ thêm vạch cắt lỗ↔chốt
@@ -2199,6 +2199,7 @@ function sclApply() {
     const f = el.firstChild; if (f && f.nodeType === 3 && f.nextSibling) { const t2 = t + " "; if (f.data !== t2) f.data = t2; } else setT(el, t); });      // còn ⏳ (đang đặt trên Binance) phía sau → chỉ ghi phần chữ, giữ biểu tượng
   document.querySelectorAll("[data-lgap]").forEach((el) => { if (el.dataset.f === "1") return; const m = SCL.px[el.dataset.lgap]; if (!m) return; const g = (+el.dataset.sd > 0 ? m - +el.dataset.px : +el.dataset.px - m) / m * 100; const t = g > 0 ? (EN ? `${nf(g, 2)}% away` : `còn ${nf(g, 2)}%`) : bi("đang chạm", "touching"); setT(el, t); });
   // 📊 tổng lời/lỗ tạm tính ở đầu nhóm "Đang mở" (Jason 30/11: "toàn phải nhìn vào pill live")
+  document.querySelectorAll("[data-lpst]").forEach((el) => { const key = "st|" + el.dataset.lpk; if (!seen.has(key) && isNum(+el.dataset.lpst)) { seen.add(key); tot += +el.dataset.lpst; nn++; } });      // lệnh nhiều chân (không có giá trực tiếp từng chân): số ròng của máy chủ
   if (nn) document.querySelectorAll("[data-ocsum]").forEach((el) => { const bal = +el.dataset.bal, t = `${+tot.toFixed(2) > 0 ? "+" : ""}${usd2(tot)}${bal > 0 ? ` · ${tot >= 0 ? "+" : "-"}${nf(Math.abs(tot / bal * 100), 2)}%` : ""}`;
     setC(el, cls(+tot.toFixed(2))); if (el.textContent !== t) setT(el, t); });
   const u = document.getElementById("scUpnl");
@@ -3611,7 +3612,7 @@ function ocInfo(card) {
     what: [...(card.querySelector(".r1s")?.childNodes || [])].map((x) => x.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).join(" · ").slice(0, 90),      // các nhãn cách nhau (trước dính: "Tiền thậtx1 · cô lập Lệnh tay")
     lv: [...card.querySelectorAll("[data-lgap][data-px]")].filter((x) => x.dataset.f !== "1").map((x) => n(x.dataset.px)).filter(Boolean),      // chỉ mức CÒN CHỜ (mức đã khớp / đã huỷ không phải lệnh chờ)
     lf: [...card.querySelectorAll("[data-lgap][data-px][data-f='1']:not([data-cx])")].map((x) => n(x.dataset.px)).filter(Boolean),
-    fund: +g("[data-lpnl]", "fund") || 0, liq: n(g("[data-lpnl]", "liq")), man: card.classList.contains("man") && !card.classList.contains("mpend"),
+    fund: +g("[data-lpnl]", "fund") || 0, rp: +g("[data-lpnl]", "rp") || 0, liq: n(g("[data-lpnl]", "liq")), man: card.classList.contains("man") && !card.classList.contains("mpend"),
     uxRef: ((r) => (/^(pp|lv|swp|lq):/.test(r || "") ? r : null))(card.querySelector("[data-mclose]")?.dataset.mclose), ux: n(g("[data-uxp]", "uxp")),
     acts: [...card.querySelectorAll(".sc-mxr button")].map((b) => { const k = ["mclose", "menter", "mln", "mlc", "madd", "mkeep", "mcopy"].find((a) => b.dataset[a] != null); if (!k) return null;
       const at = "data-" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()); return { sel: `[${at}="${CSS.escape(b.getAttribute(at) || "")}"]`, html: b.innerHTML, cls: b.className, dis: b.disabled }; }).filter(Boolean) };
@@ -3633,7 +3634,7 @@ function manPendOf(sym) {
 }
 function ocInfo0(card, n) { const g = (sel, a) => card.querySelector(sel)?.dataset?.[a];
   return { e: n(g("[data-lpnl]", "e")), sl: n(g("[data-lpnl]", "sl")) || n(g("[data-lsd]", "sl")), tp: n(g("[data-lpnl]", "tp")), q: n(g("[data-lpnl]", "q")), f0: +g("[data-lpnl]", "f0") || 0, fr: +g("[data-lpnl]", "fr") || 0.05,
-    fund: +g("[data-lpnl]", "fund") || 0, liq: n(g("[data-lpnl]", "liq")), side: +g("[data-lpnl]", "sd") > 0 ? 1 : -1, end: null }; }
+    fund: +g("[data-lpnl]", "fund") || 0, rp: +g("[data-lpnl]", "rp") || 0, liq: n(g("[data-lpnl]", "liq")), side: +g("[data-lpnl]", "sd") > 0 ? 1 : -1, end: null }; }
 // 🎛 THANH NÚT kiểu macOS (Jason 30/11): chuột phải (giữ lâu trên điện thoại) vào 1 thanh nút → "Biểu tượng và chữ" / "Chỉ biểu tượng" / "Chỉ chữ" / "Mặc định",
 //    nhớ riêng từng thanh trên máy này. Thẻ lệnh: mặc định máy tính chỉ biểu tượng (rê chuột hiện tên), điện thoại biểu tượng + chữ; nút Đóng luôn có chữ.
 const TBG = {
@@ -3954,7 +3955,7 @@ function ladEst(card, p) {
 }
 function ladMenu(el, cx, cy) {
   const card = el.closest(".sc-oc"); if (!card || typeof pxMenu !== "function") return; const { p, r } = ladAt(el, cx), I = ocInfo(card), k = el.dataset.lad, cur = SCL.px[k] || null;
-  const C = { base: I.base, man: I.man ? I.base + "USDT" : null, side: I.side, e: I.e, q: I.q, f0: I.f0, fr: I.fr, fund: I.fund, fut: I.fut, uxRef: I.uxRef, ux: I.ux, cur, near: [] };
+  const C = { base: I.base, man: I.man ? I.base + "USDT" : null, side: I.side, e: I.e, q: I.q, f0: I.f0, fr: I.fr, fund: I.fund, rp: I.rp, fut: I.fut, uxRef: I.uxRef, ux: I.ux, cur, near: [] };
   const [SL, TP] = (el.dataset.mk || "").split("|").map(Number), lo = +el.dataset.lo, hi = +el.dataset.hi, X = (v) => r.left + (v - lo) / (hi - lo) * r.width;
   if (I.man) { if (SL > 0 && Math.abs(X(SL) - cx) <= 9) C.near.push({ k: "sl", px: SL }); if (TP > 0 && Math.abs(X(TP) - cx) <= 9) C.near.push({ k: "tp", px: TP }); }      // bấm sát vạch cắt lỗ / chốt → có "Bỏ cắt lỗ / chốt"
   if (C.ux && C.uxRef && Math.abs(X(C.ux) - cx) <= 9) C.near.unshift({ k: "ux", px: C.ux });
@@ -4091,11 +4092,11 @@ function pxMenu(cx, cy, p0, C, ch) {
   // trượt giá khi đóng (lệnh điều kiện → khớp giá thị trường): chọn ở cuối menu, nhớ theo máy · ước tính & mức hoà vốn đều trừ phần này
   const SLP = Math.max(0, +lsGet("pxSlip", 0.1) || 0);
   const est = (pp) => { const e = +C.e, q = +C.q, sd = +C.side; if (!(e > 0 && q > 0 && sd)) return null; const fr = C.fr != null && isNum(+C.fr) ? +C.fr : 0.05, f0 = +C.f0 > 0 ? +C.f0 : q * e * fr / 100;
-    const usd = sd * q * (pp - e) - f0 - q * pp * (fr + SLP) / 100 + (+C.fund || 0); return { usd, pct: usd / (q * e) * 100 }; };
+    const usd = sd * q * (pp - e) + (+C.rp || 0) - f0 - q * pp * (fr + SLP) / 100 + (+C.fund || 0); return { usd, pct: usd / (q * e) * 100 }; };      // rp = phần bot đã chốt trước (số chốt sổ có tính)
   // ⚖️ giá HOÀ VỐN thật: đóng ở đó thì lời/lỗ ròng ≈ 0 sau phí vào + phí ra + trượt giá + funding đã nhận/trả
   //    ròng = sd·q·(X − e) − phí vào − q·X·(phí ra + trượt)% + funding = 0  →  X = (sd·q·e + phí vào − funding) / (q·(sd − (phí ra + trượt)%))
   const beX = (() => { const e = +C.e, q = +C.q, sd = +C.side; if (!(e > 0 && q > 0 && sd)) return null; const fr = C.fr != null && isNum(+C.fr) ? +C.fr : 0.05, f0 = +C.f0 > 0 ? +C.f0 : q * e * fr / 100, c = (fr + SLP) / 100;
-    const X = (sd * q * e + f0 - (+C.fund || 0)) / (q * (sd - c)); return X > 0 ? pxRound(sd > 0 ? X * 1.0001 : X * 0.9999, e) : null; })();      // nhích 0,01% về phía lời: làm tròn giá không biến hoà vốn thành lỗ vài xu
+    const X = (sd * q * e + f0 - (+C.fund || 0) - (+C.rp || 0)) / (q * (sd - c)); return X > 0 ? pxRound(sd > 0 ? X * 1.0001 : X * 0.9999, e) : null; })();      // nhích 0,01% về phía lời: làm tròn giá không biến hoà vốn thành lỗ vài xu
   const estP = (pp) => { const r = est(pp); return r ? `<em class="px-pl ${r.usd >= 0 ? "up" : "dn"}" title="${bi("Ước tính nếu đóng cả lệnh ở giá này – sau phí ra & funding", "Estimate if the whole trade closes here – after exit fee & funding")}"><b>≈ ${r.usd >= 0 ? "+" : "-"}$${nf(Math.abs(r.usd), 2)}</b><small>${r.pct >= 0 ? "+" : ""}${nf(r.pct, 2)}%</small></em>` : ""; };
   const estW = (pp, a) => { const r = est(pp); return !r ? "" : a === "tp" && r.usd < 0 ? `<span class="px-w">${bi("vẫn lỗ – chưa qua giá vào", "still a loss – not past entry")}</span>` : a === "sl" && r.usd > 0 ? `<span class="px-w ok">${bi("vẫn lời – đã qua giá vào", "still a gain – past entry")}</span>` : ""; };
   const typ = (sd) => { const lim = cur == null ? true : sd > 0 ? !above : above; return [lim ? bi("Giới hạn", "Limit") : bi("Dừng", "Stop"), lim ? (sd > 0 ? bi("chờ giá giảm về", "waits for the dip") : bi("chờ giá hồi lên", "waits for the bounce")) : sd > 0 ? bi("khi giá vượt lên", "on break above") : bi("khi giá thủng xuống", "on break below")]; };
@@ -4176,7 +4177,7 @@ async function pxManPart(C, pp, fr, slp) {
   const q = +C.q || 0, sd = +C.side, e = +C.e, F = await bnFx(sym, window.__scCache?.d?.[1]?.data?.live).catch(() => null), st = F?.s || 0;
   const qq = st ? Math.floor(q * fr / st + 1e-9) * st : q * fr, small = F && (qq < (F.q || 0) || qq <= 0);
   const fee = C.fr != null && isNum(+C.fr) ? +C.fr : 0.05, f0 = +C.f0 > 0 ? +C.f0 : q * e * fee / 100;
-  const net = e > 0 && q > 0 && sd ? (sd * qq * (at - e) - f0 * qq / q - qq * at * (fee + (slp || 0)) / 100 + (+C.fund || 0) * qq / q) : null;
+  const net = e > 0 && q > 0 && sd ? (sd * qq * (at - e) - f0 * qq / q - qq * at * (fee + (slp || 0)) / 100 + (+C.fund || 0) * qq / q + (qq >= q ? +C.rp || 0 : 0)) : null;
   const ok = await iosSheet({ title: pp ? bi(`🎯 Chốt ${lab} ${coin} ở ${px(pp)}?`, `🎯 Take ${lab} of ${coin} at ${px(pp)}?`) : bi(`Đóng ${lab} ${coin} ngay?`, `Close ${lab} of ${coin} now?`),
     body: `<table class="mxe"><tbody><tr><td>${bi("Khối lượng", "Size")}</td><td><b>${nf(qq, 6).replace(/,?0+$/, "")}</b> / ${nf(q, 6).replace(/,?0+$/, "")} coin</td></tr>
       <tr><td>${pp ? bi("Kích hoạt (giá mark)", "Trigger (mark)") : bi("Giá", "Price")}</td><td><b>${px(at)}</b>${pp ? "" : ` <small class="faint">${bi("thị trường", "market")}</small>`}</td></tr>
@@ -4193,7 +4194,7 @@ async function pxManCond(sym, kind, p, C) {
   const nm = kind === "sl" ? bi("cắt lỗ", "stop") : bi("chốt lời", "target"), coin = sym.replace(/USDT$/, "");
   // lời/lỗ ròng nếu đóng ở mức này (sau phí ra + trượt giá chọn trong menu + funding) – để thấy rõ trước khi gửi
   const slp = C.slp ?? Math.max(0, +lsGet("pxSlip", 0.1) || 0), e = +C.e, q = +C.q, sd = +C.side, fr = C.fr != null && isNum(+C.fr) ? +C.fr : 0.05, f0 = +C.f0 > 0 ? +C.f0 : q * e * fr / 100;
-  const net = e > 0 && q > 0 && sd ? sd * q * (p - e) - f0 - q * p * (fr + slp) / 100 + (+C.fund || 0) : null;
+  const net = e > 0 && q > 0 && sd ? sd * q * (p - e) + (+C.rp || 0) - f0 - q * p * (fr + slp) / 100 + (+C.fund || 0) : null;
   const netL = isNum(net) ? `<p style="margin:6px 0 0">${C.be ? "⚖️ " : ""}${bi("Lời/lỗ ròng khi chạm", "Net P/L when hit")}: <b class="${Math.abs(net) < 0.005 ? "" : cls(net)}">${Math.abs(net) < 0.005 ? "≈ $0" : `${net >= 0 ? "+" : "-"}$${nf(Math.abs(net), 2)}`}</b> <small class="faint">${bi(`sau phí vào/ra, funding${slp ? `, trượt giá ${nf(slp, 2)}%` : ""}`, `after fees, funding${slp ? `, ${nf(slp, 2)}% slippage` : ""}`)}</small></p>` : "";
   const ok = await iosSheet({ title: kind === "sl" ? bi(`🛑 Đặt cắt lỗ ${coin} ở ${px(p)}?`, `🛑 Stop ${coin} at ${px(p)}?`) : bi(`🎯 Đặt chốt lời ${coin} ở ${px(p)}?`, `🎯 Target ${coin} at ${px(p)}?`),
     body: `${C.be ? `<p style="margin:2px 0 8px"><b>${kind === "sl" ? bi("Dời cắt lỗ về HOÀ VỐN", "Stop to BREAKEVEN") : bi("Đóng khi về HOÀ VỐN", "Close at BREAKEVEN")}</b> – ${bi("giá này đã cộng phí vào, phí ra, funding và trượt giá nên đóng ở đây ≈ không lời không lỗ.", "this price already covers fees, funding and slippage, so closing here ≈ breaks even.")}</p>` : ""}<p style="margin:2px 0 8px">${bi(`Lệnh tay ${coin} ${C.side > 0 ? "Long" : "Short"} – ${nm} mới thay ${nm} đang đặt (nếu có), đặt trên Binance và đóng CẢ vị thế khi giá chạm ${px(p)}.`, `Manual ${coin} – replaces any existing ${nm}, placed on Binance, closes the WHOLE position at ${px(p)}.`)}</p>${C.cur ? `<p class="faint">${bi("Giá hiện tại", "Now")} ${px(C.cur)} · ${bi("cách", "distance")} ${nf(Math.abs(p / C.cur - 1) * 100, 2)}%</p>` : ""}${netL}`,
@@ -4561,7 +4562,7 @@ async function ocDraw(keep) {
     put("t", fT(S.t[i])); put("o", px(S.o[i])); put("h", px(S.h[i])); put("l", px(S.l[i])); put("c", px(S.c[i]), cls(d)); put("d", `${d >= 0 ? "+" : ""}${nf(d, 2)}%`, cls(d)); put("v", usd(S.v[i] || 0)); put("r", `${nf((S.h[i] / S.l[i] - 1) * 100, 2)}%`); };
   OCC.src = o; leg(n - 1);
   OCC.rl = null; let legI = -1; ch.c.subscribeCrosshairMove((pm) => { const i0 = pm?.time != null ? idx.get(pm.time) : null; OCC.rl?.(i0, pm?.time); const i = i0 != null ? i0 : (OCC.src || o).t.length - 1; if (i === legI) return; legI = i; leg(i); });      // cùng nến → không vẽ lại chữ
-  try { chartPxMenu(el, ch, () => ({ base: I.base, man: I.man ? I.base + "USDT" : null, side: I.side, e: I.e, q: I.q, f0: I.f0, fr: I.fr, fund: I.fund, fut: I.fut, uxRef: I.uxRef, ux: I.ux })); } catch (e) { /* bỏ qua */ }
+  try { chartPxMenu(el, ch, () => ({ base: I.base, man: I.man ? I.base + "USDT" : null, side: I.side, e: I.e, q: I.q, f0: I.f0, fr: I.fr, fund: I.fund, rp: I.rp, fut: I.fut, uxRef: I.uxRef, ux: I.ux })); } catch (e) { /* bỏ qua */ }
   // 🧱🔥 tường lệnh + vùng thanh lý ước tính (gói Pro) – bật / tắt chỉ gắn / gỡ LỚP VẼ, không dựng lại biểu đồ (giữ nguyên zoom / khung đang xem)
   OCC.mkLayer = () => { try { OCC.ob?.(); } catch (e) { /* bỏ qua */ } OCC.ob = null;
     const on = { ob: ocOpt("ob"), lqn: I.fut && ocOpt("lqn"), lqf: I.fut && lsGet("oc_lqf", false), pos: I.fut && ocOpt("pos") };
@@ -4597,7 +4598,7 @@ async function ocDraw(keep) {
     const d = I.e ? I.side * (v / I.e - 1) * 100 : null;
     if (pEl) pEl.innerHTML = `${px(v)}${isNum(d) ? ` <small class="${cls(d)}">${d >= 0 ? "+" : ""}${nf(d, 2)}%</small>` : ""}`;
     if (!stEl) return;
-    const pnl = I.e && I.q ? I.side * I.q * (v - I.e) - I.f0 - I.q * v * I.fr / 100 + (I.fund || 0) : null, dSL = I.sl ? Math.abs(I.sl / v - 1) * 100 : null, dTP = I.tp ? Math.abs(I.tp / v - 1) * 100 : null;
+    const pnl = I.e && I.q ? I.side * I.q * (v - I.e) + (I.rp || 0) - I.f0 - I.q * v * I.fr / 100 + (I.fund || 0) : null, dSL = I.sl ? Math.abs(I.sl / v - 1) * 100 : null, dTP = I.tp ? Math.abs(I.tp / v - 1) * 100 : null;
     const left = I.end ? Math.max(0, I.end - Date.now()) / 1000 : null, lv1 = lvP.length ? lvP.reduce((a, x) => (Math.abs(x - v) < Math.abs(a - v) ? x : a)) : null;
     const H = [I.e ? chip(bi("Giá vào", "Entry"), px(I.e)) : "", isNum(pnl) ? chip(bi("Lời/lỗ ròng", "Net P/L"), `${pnl >= 0 ? "+" : "−"}$${nf(Math.abs(pnl), 2)}`, cls(pnl), bi(`ước tính theo giá hiện tại, đã trừ phí vào + phí ra${I.fund ? ` và funding đã trả ${I.fund >= 0 ? "+" : "−"}$${nf(Math.abs(I.fund), 2)}` : ""}`, "estimate at the current price, net of fees and funding")) : "",
       I.q && I.e ? chip(bi("Khối lượng", "Size"), `$${nf(I.q * I.e, 2)} <small>${nf(I.q, I.q < 10 ? 4 : 0)}</small>`) : "", I.sl ? chip(bi("Cắt lỗ", "Stop"), `${px(I.sl)} <small>${nf(dSL, 1)}%</small>`, "down", bi("khoảng cách từ giá hiện tại", "distance from the current price")) : "",
@@ -7626,10 +7627,10 @@ async function pfHistCost() {
 function pfBotMap(LV) {
   const M = {}; if (!LV || (LV.env || "live") !== "live") return M;      // Danh mục đọc ví Binance THẬT → chỉ ghép khi bot đang chạy tiền thật
   const add = (sym, o) => (M[sym] ||= []).push(o);
-  for (const e of LV.ev || []) if (e.pos?.q > 0) add(e.sym, { ic: "🪝", t: bi("Bắt râu sập", "Wick Catcher"), q: +e.pos.q, fees: +e.fees || 0, fund: +e.fund || 0 });
+  for (const e of LV.ev || []) if (e.pos?.q > 0) add(e.sym, { ic: "🪝", t: bi("Bắt râu sập", "Wick Catcher"), q: +e.pos.q, fees: (+e.fees || 0) - (+e.prp || 0), fund: +e.fund || 0 });      // phần đã chốt trước (prp) = tiền đã về ví → trừ ngược vào phí cho khớp số chốt sổ
   for (const p of LV.swp?.open || []) add(p.sym, { ic: p.k === "list" ? "🆕" : "🧪", t: p.k === "list" ? bi("Coin mới niêm yết", "New listing") : bi("Short coin vừa bơm", "Pumped-coin short"), q: +p.q || 0, fees: +(p.fees ?? 0) || 0, fund: +p.fund || 0 });
   for (const p of LV.qp?.open || []) { const n = (p.legs || []).length || 1; for (const L of p.legs || []) add(L.sym, { ic: p.k === "lab" ? "🔬" : "⚖️", t: p.k === "lab" ? p.name || bi("Phòng thử phương pháp", "Method lab") : bi("Cặp coin", "Pair trade"), q: +L.q || 0, fees: (+p.fees || 0) / n, fund: (+p.fund || 0) / n }); }
-  if (LV.man && (LV.man.env || "live") === "live") for (const p of LV.man.pos || []) if (+p.amt && !p.bot && !M[p.sym]) add(p.sym, { ic: "✋", t: bi("Lệnh tay", "Manual trade"), q: Math.abs(+p.amt), fees: +p.fees || 0, fund: +p.fund || 0, man: 1 });
+  if (LV.man && (LV.man.env || "live") === "live") for (const p of LV.man.pos || []) if (+p.amt && !p.bot && !M[p.sym]) add(p.sym, { ic: "✋", t: bi("Lệnh tay", "Manual trade"), q: Math.abs(+p.amt), fees: isNum(p.fee0) && p.fee0 >= 0 ? +p.fee0 : Math.abs(+p.amt) * (+p.ep || 0) * FEE1, fund: +p.fund || 0, man: 1 });      // phí mở thật (fee0) – trước đọc nhầm p.fees (không có) = 0
   return M;
 }
 const pfBotNm = (h) => (h.strat === "man" ? ["✋", bi("Lệnh tay", "Manual")] : h.strat === "pump" ? (h.kk === "list" ? ["🆕", bi("Coin mới niêm yết", "New listing")] : ["🧪", bi("Short coin vừa bơm", "Pumped-coin short")]) : String(h.strat || "").startsWith("q_") ? (h.strat === "q_lab" ? ["🔬", bi("Phòng thử", "Lab")] : ["⚖️", bi("Cặp coin", "Pair")]) : ["🪝", bi("Bắt râu sập", "Wick Catcher")]);
@@ -9953,16 +9954,18 @@ const lvwMs = (v) => (v == null ? null : typeof v === "number" ? v : lvsT(v));
 function lvwItems(D) {
   const L = D?.live, P = D?.paper, out = { live: [], paper: [], lastL: [], lastP: [] }, acc = L?.env === "live" ? "live" : "demo";
   for (const e of L?.ev || []) { const sym = String(e.sym).replace(/USDT$/, ""), Q = e.pos || {}, pend = (e.lv || []).filter((l) => l.st === "open" || l.st === "wait");
-    if (Q.q > 0) out.live.push({ acc, st: "open", sym, side: e.side, strat: "hook", e: Q.ap, q: Q.q, stop: e.stop, f0: +e.fees || 0, fund: +e.fund || 0, a: lvwMs(Q.t1) || lvwMs(e.t0), b: (lvwMs(Q.t1) || lvwMs(e.t0)) + (e.hold || 60) * 60e3, t: lvwMs(e.t0) });
+    if (Q.q > 0) out.live.push({ acc, st: "open", sym, side: e.side, strat: "hook", e: Q.ap, q: Q.q, stop: e.stop, f0: +e.fees || 0, rp: +e.prp || 0, fund: +e.fund || 0, a: lvwMs(Q.t1) || lvwMs(e.t0), b: (lvwMs(Q.t1) || lvwMs(e.t0)) + (e.hold || 60) * 60e3, t: lvwMs(e.t0) });
     if (pend.length) out.live.push({ acc, st: "wait", sym, side: e.side, strat: "hook", R: e.R, lv: pend.map((l) => ({ px: l.px, q: l.q })), a: lvwMs(e.t0), b: lvwMs(e.exp), t: lvwMs(e.t0) }); }
   for (const p of L?.swp || []) out.live.push({ acc, st: "open", sym: String(p.sym).replace(/USDT$/, ""), side: -1, strat: "pump", e: p.ap, q: p.q, N: p.N, upnl: p.upnl, m: p.m, f0: +p.fee || 0, fund: +p.fund || 0, a: lvwMs(p.t0), b: lvwMs(p.exp), t: lvwMs(p.t0) });
-  for (const p of L?.qp || []) { const g = p.legs?.[0]; if (g) out.live.push({ acc, st: "open", sym: String(g.sym).replace(/USDT$/, ""), side: g.side, strat: p.name || p.k, e: g.e, q: +g.q || null, stop: g.stop, upnl: p.upnl, f0: +p.fee || 0, fund: +p.fund || 0, a: lvwMs(p.t0), t: lvwMs(p.t0) }); }
-  for (const p of L?.man || []) { const lk = p.lk || null; out.live.push({ acc, st: "open", man: 1, sym: String(p.sym).replace(/USDT$/, ""), side: p.amt > 0 ? 1 : -1, strat: "man", e: p.ep, q: Math.abs(p.amt), upnl: p.up, m: p.mk, stop: p.sl, f0: 0, fund: isNum(p.fund) ? +p.fund : 0, a: lk?.exp ? lk.at : null, b: lk?.exp || null, t: lk?.at || Date.now() }); }
+  for (const p of L?.qp || []) { const g = p.legs?.[0], one = (p.legs || []).length === 1, xN = +p.xN || +p.N || 0;      // nhiều chân: không tính lại theo giá 1 chân – dùng số RÒNG (lời giá cả cặp − phí vào − phí đóng + funding)
+    if (g) out.live.push({ acc, st: "open", sym: (p.legs || []).map((l) => String(l.sym).replace(/USDT$/, "")).join("/"), side: g.side, strat: p.name || p.k, e: one ? g.e : null, q: one ? +g.q || null : null, stop: one ? g.stop : null, upnl: p.upnl, upN: one ? null : (+p.upnl || 0) - (+p.fee || 0) + (+p.fund || 0) - xN * (LVW.fr ?? 0.05) / 100, f0: +p.fee || 0, fund: +p.fund || 0, a: lvwMs(p.t0), t: lvwMs(p.t0) }); }
+  for (const p of L?.man || []) { const lk = p.lk || null; out.live.push({ acc, st: "open", man: 1, sym: String(p.sym).replace(/USDT$/, ""), side: p.amt > 0 ? 1 : -1, strat: "man", e: p.ep, q: Math.abs(p.amt), upnl: p.up, m: p.mk, stop: p.sl, f0: isNum(p.fee0) && p.fee0 >= 0 ? +p.fee0 : Math.abs(p.amt) * p.ep * (LVW.fr ?? 0.05) / 100, fund: isNum(p.fund) ? +p.fund : 0, a: lk?.exp ? lk.at : null, b: lk?.exp || null, t: lk?.at || Date.now() }); }
   for (const p of L?.mp || []) out.live.push({ acc, st: "wait", man: 1, sym: String(p.sym).replace(/USDT$/, ""), side: p.sd, strat: "man", lv: [{ px: p.px, q: p.q }], usd: p.usd, a: p.t0 || null, b: p.vd || null, t: p.t0 || Date.now() });      // 📍 lệnh anh hẹn giá, đang chờ khớp
   for (const h of P?.hkL || []) out.paper.push({ acc: "paper", st: "wait", sym: h.k.split(":")[0], side: h.side, strat: "hook", R: h.R, lv: (h.lv || []).filter((l) => !l.f).map((l) => ({ px: l.px })), a: lvwMs(h.t0), b: lvwMs(h.exp), t: lvwMs(h.t0) });
-  for (const p of P?.posL || []) out.paper.push({ acc: "paper", st: "open", sym: p.k.split(":")[0], side: p.side, strat: p.strat, e: p.e, q: p.q, stop: p.sl, f0: +p.fee || 0, fund: +p.fund || 0, a: lvwMs(p.t0), b: lvwMs(p.t0) + (p.h || 0) * 1000, t: lvwMs(p.t0) });
-  for (const p of P?.swL || []) out.paper.push({ acc: "paper", st: "open", sym: String(p.sym).replace(/USDT$/, ""), side: -1, strat: p.k, e: p.e, q: p.q, N: p.N, upnl: p.upnl, m: p.m, f0: +p.fee || 0, fund: +p.fund || 0, a: lvwMs(p.t0), b: lvwMs(p.t1), t: lvwMs(p.t0) });
-  for (const p of P?.qL || []) { const g = p.legs?.[0]; if (g) out.paper.push({ acc: "paper", st: "open", sym: String(g.sym).replace(/USDT$/, ""), side: g.side, strat: p.k, e: g.e, q: +g.q || null, m: g.m, upnl: p.upnl, f0: +p.fee || 0, fund: +p.fund || 0, a: lvwMs(p.t0), b: lvwMs(p.exp), t: lvwMs(p.t0) }); }
+  for (const p of P?.posL || []) out.paper.push({ acc: "paper", st: "open", sym: p.k.split(":")[0], side: p.side, strat: p.strat, e: p.e, q: p.q, stop: p.sl, f0: +p.fee || 0, fund: +p.fund || 0, fr: p.fr, a: lvwMs(p.t0), b: lvwMs(p.t0) + (p.h || 0) * 1000, t: lvwMs(p.t0) });
+  for (const p of P?.swL || []) out.paper.push({ acc: "paper", st: "open", sym: String(p.sym).replace(/USDT$/, ""), side: -1, strat: p.k, e: p.e, q: p.q, N: p.N, upnl: p.upnl, m: p.m, f0: +p.fee || 0, fund: +p.fund || 0, fr: p.fr ?? 0.15, a: lvwMs(p.t0), b: lvwMs(p.t1), t: lvwMs(p.t0) });
+  for (const p of P?.qL || []) { const g = p.legs?.[0], one = (p.legs || []).length === 1, fr = p.fr ?? 0.07;      // sàn thử: upnl đã trừ phí vào + funding, còn thiếu phí đóng (gồm trượt giá)
+    if (g) out.paper.push({ acc: "paper", st: "open", sym: (p.legs || []).map((l) => String(l.sym).replace(/USDT$/, "")).join("/"), side: g.side, strat: p.k, e: one ? g.e : null, q: one ? +g.q || (p.N && g.e ? p.N / g.e : null) : null, m: g.m, upnl: p.upnl, upN: one ? null : (+p.upnl || 0) - (+p.xN || +p.N || 0) * fr / 100, f0: +p.fee || 0, fund: +p.fund || 0, fr, a: lvwMs(p.t0), b: lvwMs(p.exp), t: lvwMs(p.t0) }); }
   out.lastL = (L?.last || []).map((h) => ({ acc, sym: String(h.sym).replace(/USDT$/, ""), side: h.side, pnl: h.pnl, net: h.net, t: lvwMs(h.t2), why: h.why, man: h.strat === "man" }));
   out.lastP = (P?.last || []).map((h) => ({ acc: "paper", sym: String(h.k).split(":")[0], side: h.side, pnl: h.usd, net: h.net, t: lvwMs(h.t1), why: h.why }));
   return out;
@@ -9970,14 +9973,15 @@ function lvwItems(D) {
 const lvwAgo = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? bi("vừa xong", "just now") : s < 3600 ? `${Math.round(s / 60)} ${bi("phút trước", "min ago")}` : s < 86400 ? `${Math.round(s / 3600)} ${bi("giờ trước", "h ago")}` : `${Math.round(s / 86400)} ${bi("ngày trước", "d ago")}`; };
 const LVW_NM = { hook: "🪝", sec: "⚡", pump: "🧪", list: "🆕", man: "✋" };
 // 💹 lời/lỗ RÒNG nếu đóng ngay: theo giá trực tiếp − phí vào đã trả − phí ra (taker) + funding đã nhận/trả – CÙNG công thức với thẻ lệnh (trước: viên & bảng nổi chỉ tính chênh giá → lệch thẻ cả funding)
-const lvwNet = (x, m) => { if (!(isNum(m) && x.e > 0)) return null; const N = x.N || (x.q ? x.q * x.e : null); if (!N) return null; const q = N / x.e, fr = LVW.fr ?? 0.05;
-  const usd = x.side * q * (m - x.e) - (+x.f0 || 0) - q * m * fr / 100 + (+x.fund || 0); return { usd, pct: usd / N }; };
+const lvwNet = (x, m) => { if (isNum(x.upN)) return { usd: x.upN, pct: x.N ? x.upN / x.N : null };      // lệnh nhiều chân: số ròng tính sẵn
+  if (!(isNum(m) && x.e > 0)) return null; const N = x.N || (x.q ? x.q * x.e : null); if (!N) return null; const q = N / x.e, fr = isNum(x.fr) ? +x.fr : LVW.fr ?? 0.05;      // fr theo loại lệnh (sàn thử Short bơm 0,15% · định lượng 0,07% · Binance taker)
+  const usd = x.side * q * (m - x.e) + (+x.rp || 0) - (+x.f0 || 0) - q * m * fr / 100 + (+x.fund || 0); return { usd, pct: usd / N }; };
 function lvwRow(x) {
   const mk = LVW.px[x.sym], href = `#/t/${x.acc}/${enc(x.sym)}/${x.t || Date.now()}`, sd = `<b class="${x.side > 0 ? "up" : "down"}">${x.side > 0 ? "Long" : "Short"}</b>`, now = Date.now();
   const bar = x.a && x.b && x.b > x.a ? `<i class="lvw-bar"><b style="width:${Math.max(2, Math.min(100, (now - x.a) / (x.b - x.a) * 100)).toFixed(1)}%"></b></i>` : "";
   const left = x.b ? (x.b - now > 0 ? `${x.st === "wait" ? bi("chờ thêm", "waits") : bi("tự đóng sau", "closes in")} ${lvsLeft(x.b - now)}` : bi("sắp hết giờ", "ending")) : "";
   if (x.st === "open") {
-    const m = mk || x.m, R = lvwNet(x, m), u = R ? R.pct : null, usdU = R ? R.usd : x.upnl;
+    const m = mk || x.m, R = lvwNet(x, m), u = R ? R.pct : null, usdU = R ? R.usd : null;
     return `<a class="lvw-it open" href="${x.man ? "#/bot/scalp" : href}"${x.man ? ' data-lvw-go="live"' : ""}><div class="lvw-r1"><span>${LVW_NM[x.strat] || "📐"} <b>${esc(x.sym)}</b> ${sd}${x.man ? ` <small class="faint">${bi("lệnh tay", "manual")}</small>` : ""}</span><span class="lvw-pl ${cls(usdU)}">${isNum(usdU) ? lvw$(usdU) : "—"}${u != null ? `<small>${u >= 0 ? "+" : ""}${nf(u * 100, 2)}%</small>` : ""}</span></div>
       <div class="lvw-r2"><span>${px(x.e)} → <b>${isNum(m) ? px(m) : "…"}</b></span>${x.stop ? `<span class="down">SL ${px(x.stop)}</span>` : ""}</div>${bar}<div class="lvw-r3">${left || (x.man ? bi("anh tự quản lý · chưa hẹn đóng", "managed by you · no auto-close") : "")}</div></a>`;
   }
@@ -9992,7 +9996,7 @@ function lvwParts(D) {
   const fresh = Date.now() - lvsT(D.at) < 150e3, st = !fresh ? "off" : L?.halt && tab === "live" ? "warn" : (nO(A) || nW(A)) ? "hot" : "on";
   // 💹 LỜI/LỖ ĐANG MỞ (tạm tính theo giá hiện tại) – con số anh cần nhìn nhất khi có lệnh; không có lệnh mở → hiện lời/lỗ hôm nay như cũ
   LVW.fr = D?.cfg?.fee_t ?? LVW.fr ?? 0.05;
-  const upOf = (x) => { if (x.st !== "open") return null; const R = lvwNet(x, LVW.px[x.sym] || x.m); return R ? R.usd : isNum(x.upnl) ? +x.upnl : null; };
+  const upOf = (x) => { if (x.st !== "open") return null; const R = lvwNet(x, LVW.px[x.sym] || x.m); return R ? R.usd : null; };      // không có giá → không cộng số thô chưa trừ phí (trước rơi về upnl thô)
   const opn = A.filter((x) => x.st === "open").map(upOf).filter(isNum), upT = opn.length ? opn.reduce((a, b) => a + b, 0) : null;
   const day = tab === "live" ? L?.day : D.paper?.day, envL = tab === "live" ? EIC.live + (L.env === "live" ? bi("Thật", "Live") : "Demo") : EIC.paper + bi("Sàn thử", "Paper"), nAll = nW(A) + nO(A);
   const pill = `<span class="lvs-dot ${st}"></span><span class="lvw-n${nAll ? "" : " z"}">${nAll || ""}</span><span class="lvw-pi"><b>${envL}</b>${nW(A) ? `<span class="lvw-c w">⏳ ${nW(A)}</span>` : ""}${nO(A) ? `<span class="lvw-c o">📌 ${nO(A)}</span>` : ""}${!nW(A) && !nO(A) ? `<span class="faint lvw-nt">${bi("chưa có lệnh", "no trades")}</span>` : ""}${isNum(upT) ? `<span class="lvw-day lvw-up ${cls(upT)}" title="${bi("Lời/lỗ tạm tính của lệnh đang mở (theo giá hiện tại)", "Unrealised P&L of open trades (at current price)")}"><small>${bi("đang mở", "open")}</small>${lvw$(upT)}</span>` : isNum(day) ? `<span class="lvw-day ${cls(day)}" title="${bi("Lời/lỗ đã chốt hôm nay", "Realised P&L today")}"><small>${bi("hôm nay", "today")}</small>${lvw$(day)}</span>` : ""}${liveOn && tab === "live" && (nW(I.paper) || nO(I.paper)) ? `<span class="lvw-sub">🧪 ${nW(I.paper) + nO(I.paper)}</span>` : ""}<span class="lvw-tk" aria-live="polite"></span><span class="lvw-rot" aria-live="polite"></span></span><span class="lvw-min" data-lvw-dot role="button" tabindex="-1" title="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}" aria-label="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>`;

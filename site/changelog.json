@@ -12,6 +12,15 @@
      "c": "fix",
      "a": "bot",
      "hi": 1,
+     "t": "Rà soát lần 2: ô lệnh nổi, tổng đang mở, funding lệnh định lượng, đóng hết lệnh tay đã chốt bớt",
+     "te": "Second audit: floating trade widget, open total, quant funding, closing a partly-closed manual trade",
+     "d": "Ô lệnh nổi (góc màn hình, mọi trang) giờ tính y như thẻ: lệnh tay trừ phí mở, Short bơm/định lượng trên Binance trừ đúng phí, lệnh nhiều chân dùng số ròng cả cặp, phí đóng theo từng loại sàn thử; không còn rơi về số thô khi chưa có giá. Lệnh định lượng / phòng thử trên Binance đọc funding + phí thật từ sàn. Tổng “đang mở” cộng đủ mọi lệnh (trước 2 lệnh cùng coin chỉ tính 1, lệnh nhiều chân bị bỏ). Đóng hết lệnh tay đã chốt bớt: khung xác nhận và tin nhắn ước cả lệnh như “Chốt sổ”. “Chốt lời ≈ / Cắt lỗ ≈”, biểu đồ và “Lỗ tối đa” tính cả phí mở + funding.",
+     "de": "The floating trade widget (every page) now uses the card formula: manual trades deduct the opening fee, Binance pump/quant trades use the real fees, multi-leg trades show the net pair result, paper exit costs per venue; no fallback to raw numbers without a price. Binance quant/lab trades read real funding + fees. The “open” total counts every trade (two trades on one coin were counted once; multi-leg trades were missing). Closing all of a partly-closed manual trade: the close sheet and message estimate the whole trade like the settled result. “Target ≈ / Stop ≈”, the chart and “Max loss” include the opening fee + funding."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "hi": 1,
      "t": "Mọi lời/lỗ đang mở giờ là số RÒNG, khớp số chốt sổ",
      "te": "All open P&L is now net and matches the settled result",
      "d": "Rà toàn bộ các kiểu thẻ và sửa chỗ còn lệch: thẻ Bắt râu sập trên Binance cộng cả phần đã chốt trước (cắt lỗ đuổi 1 phần); Short coin bơm và lệnh định lượng trên Binance trừ phí vào + phí đóng (trước hiện lời giá thô); lệnh sàn thử Short bơm/niêm yết trừ đúng phí đóng 0,15% như lúc chốt sổ (trước 0,05%), định lượng gồm trượt giá; lệnh tay: “Cả lệnh tới giờ” và tổng hôm nay trừ phí; bảng lệnh, nhật ký và danh mục 🧪 thử nghiệm cũng trừ phí đóng. Danh sách “Sắp tự đóng mà đang lỗ”, thông báo nhắc và bản tin 9h/22h xét lỗ SAU phí, và “cần … để hoà vốn” tính tới phí.",
