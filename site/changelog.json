@@ -9,6 +9,14 @@
    "se": "Open P&L on every card, table and the expiring list is now net – matching the settled result.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Số 0 không còn ghi “+$0,00”",
+     "te": "Zero no longer shows as “+$0.00”",
+     "d": "Lời/lỗ bằng 0 hiện “$0,00” trung tính ở trang Kết quả, Tổng quan bot, Sàn thử tay, Tài khoản Binance… (trước gắn dấu + và màu như đang lời).",
+     "de": "A zero P/L now shows a neutral “$0.00” on Results, Bot overview, manual paper trading and the Binance account page."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "hi": 1,
