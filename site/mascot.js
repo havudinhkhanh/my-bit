@@ -1075,7 +1075,7 @@
       else if (q < 0.5) groomV("gpaw"); else if (q < 0.62) groomV("gbody"); else if (q < 0.82) lieV(); else if (q < 0.94) stretchV(); else if (!meowV()) stretchV();
       if (q >= 0.85 && Math.random() < 0.5) say(pick("stretch"), 2400, 0);
     }
-    else if (r < 0.55) { const [p, a, b] = still[Math.floor(Math.random() * still.length)]; if (p === "groom" && groomPlay()) return; play(p); if (p === "stretch" && Math.random() < 0.5) say(pick("stretch"), 2400, 0); sched(idle, rnd(a, b) * 1000); }
+    else if (r < 0.55) { if (typeof loadG2 === "function") loadG2(); play("sit"); sched(idle, rnd(5, 10) * 1000); }      // bộ video nhóm 2 chưa tải xong → chỉ ngồi yên & tải; KHÔNG dùng dáng vẽ cũ (liếm chân / vươn vai vẽ tay – nhìn lỗi, Jason 06/12)
     else if (r < 0.63) rollPlay();
     else if (r < 0.7 && G4.every((n) => SHEET[n])) { const q = Math.random(); if (!(q < 0.3 ? basketPlay() : q < 0.55 ? lookV(false) : loafV())) sched(idle, 2000); else if (q >= 0.3 && q < 0.55) sched(idle, rnd(4e3, 7e3)); }      // 🎬 nhóm 4: chui rổ · ngước nhìn · nằm bánh mì · leo cầu thang
     else { const sp = tr.r - tr.l; let x = rnd(tr.l + sp * 0.08, tr.r - sp * 0.08); if (Math.abs(x - S.x) < 70) x = S.x + (S.x - tr.l > tr.r - S.x ? -1 : 1) * rnd(80, 180); walkTo(x, () => sched(idle, rnd(3e3, 7e3)), { slip: Math.random() < 0.06 }); }      // đi dạo: tránh sát 2 mép
@@ -1287,8 +1287,8 @@
     S.pokes = S.pokes.filter((t) => now() - t < 6000); S.pokes.push(now()); navigator.vibrate?.(6);
     S.el.classList.remove("hop"); void S.el.offsetWidth; S.el.classList.add("hop");
     if (S.pokes.length === 3) { say(pick("scratch"), 3000, 2); swipe(S.lastPx, S.lastPy); meow(1); sched(idle, 7000); return; }
-    if (S.pokes.length >= 5) { S.pokes = []; say(pick("enough"), 2600, 2); const tr = track(); const away = () => walkTo(S.x - tr.l > tr.r - S.x ? tr.l : tr.r, () => { if (!groomV("gpaw")) { pose("groom"); sched(idle, 6000); } }); if (!annoyV(away)) away(); return; }
-    if (!(Math.random() < 0.5 && (SITS.has(S.pose) ? groomV() : false))) { if (G2.every((n) => SHEET[n])) { if (!SITS.has(S.pose) && !STANDS.has(S.pose)) play("sit"); } else pose(["sit", "groom", "licklip", "lookup"][Math.floor(Math.random() * 4)]); }
+    if (S.pokes.length >= 5) { S.pokes = []; say(pick("enough"), 2600, 2); const tr = track(); const away = () => walkTo(S.x - tr.l > tr.r - S.x ? tr.l : tr.r, () => { if (!groomV("gpaw")) { play("sit"); sched(idle, 6000); } }); if (!annoyV(away)) away(); return; }
+    if (!(Math.random() < 0.5 && (SITS.has(S.pose) ? groomV() : false))) { if (G2.every((n) => SHEET[n])) { if (!SITS.has(S.pose) && !STANDS.has(S.pose)) play("sit"); } else play("sit"); }
     say(pick("poke"), 3000, 2); if (Math.random() < 0.3) meow(1); sched(idle, 7000);      // chạm mèo = na đáp kiểu mèo độc lập (không đọc số liệu tài khoản – chạm để chơi, không phải để báo cáo)
   }
   // 🐾 cào: xù lên thủ thế + 3 vết cào ngay chỗ ngón tay
@@ -1611,7 +1611,7 @@
       else if (k === "bat") setTimeout(() => { if (!batObj(true)) say(L("Chẳng có gì đáng vồ", "Nothing worth pouncing on"), 2400, 2); }, 300);
       else if (k === "roll") setTimeout(() => { clearTimeout(S.tm); rollPlay(); }, 250);
       else if (k === "skim") setTimeout(() => skimTalk(true), 250);
-      else if (k === "lick") setTimeout(() => { clearTimeout(S.tm); if (!groomV("gpaw")) groomPlay(); }, 250);
+      else if (k === "lick") setTimeout(() => { clearTimeout(S.tm); if (!groomV("gpaw")) { if (typeof loadG2 === "function") loadG2(); play("sit"); sched(idle, 4000); } }, 250);
       else if (k === "yarn" || k === "post" || k === "fly") setTimeout(() => toy(k, true), 250);
       else if (k === "sleep") { S.napTill = now() + 30 * 60e3; if (!napping() && !napV()) pose("curl"); clearTimeout(S.tm); S.el.querySelector(".mun-say").hidden = true; }
       else if (k === "quiet") { await setU((u) => (u.talk = S.cfg.talk === "q" ? "n" : "q")); say(S.cfg.talk === "q" ? L("Im thì im.", "Fine. Silent.") : L("na về rồi. Nhớ chứ gì.", "na is back. You missed me."), 3000, 2); }
@@ -1820,7 +1820,7 @@
       if (!lsGet("nana_hi", 0)) { lsSet("nana_hi", 1); say(pick("hi"), 6500, 1); setTimeout(() => say(pick("hi2"), 4500, 1), 7000); S.nextTalk = now() + 3 * 60e3; }
       else S.nextTalk = now() + rnd(1, 2) * 60e3;
       S.nextMouse = now() + rnd(3, 6) * 60e3; S.nextStairs = now() + rnd(6, 12) * 60e3; S.nextMeow = now() + rnd(1, 3) * 60e3; S.nextToy = now() + rnd(1.5, 3.5) * 60e3; S.nextHide = now() + rnd(4, 8) * 60e3; S.nextBat = now() + rnd(2.5, 5) * 60e3;
-      if (!groomV("gpaw")) { pose("groom"); sched(idle, 5000); } }); }));
+      if (!groomV("gpaw")) { play("sit"); sched(idle, 5000); } }); }));
     if (started) return; started = true;
     // 🌊 cuộn mạnh trên điện thoại → giữ thăng bằng; 👃 đang đậu trên đồ vật trong trang mà cuộn → nhảy xuống
     { let y0 = scrollY, t0 = performance.now(), big = 0, st = 0; addEventListener("scroll", () => { if (!S.el) return; if (S.perch?.kind && !LF.on) perchOff();
