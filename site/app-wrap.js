@@ -2,9 +2,9 @@
 // Tải khi cần (lazyJs) từ trang Kết quả & sổ lệnh. Chỉ dùng số liệu đã có trên trang (sổ ngày, lệnh trong ngày, % đã khử nạp/rút) – không gọi máy chủ.
 // Mọi câu chữ chỉ nêu sự kiện đã qua, không phải lời khuyên mua / bán. Gói: ảnh ngày Free có hình mờ, Pro sạch ("sharecard"); tổng kết tháng đầy đủ = Pro ("wrapped").
 (() => {
-  const ST = { hook: ["🪝", "Bắt râu sập", "Wick Catcher"], sec: ["⚡", "Lướt giây", "Scalp"], man: ["✋", "Lệnh tay", "Manual"], pump: ["🧪", "Short coin vừa bơm", "Pump short"], list: ["🧪", "Short coin mới niêm yết", "New-listing short"], hist: ["📜", "Lịch sử sàn", "Exchange history"] };
+  const ST = { hook: ["🪝", "Bắt râu sập", "Wick Catcher"], sec: ["⚡", "Lướt giây", "Scalp"], man: ["✋", "Lệnh tay", "Manual"], pump: ["🧪", "Short coin vừa bơm", "Pumped-coin short"], list: ["🆕", "Short coin mới niêm yết", "New-listing short"], hist: ["📜", "Lịch sử sàn", "Exchange history"] };
   const stN = (k) => { const s = ST[k] || ["🧪", k, k]; return `${s[0]} ${bi(s[1], s[2])}`; };
-  const ENVN = { live: ["Binance · tiền thật", "Binance · live"], demo: ["Binance · Demo", "Binance · Demo"], paper: ["Sàn thử (giả lập)", "Paper (simulated)"] };
+  const ENVN = { live: ["Binance thật", "Binance live"], demo: ["Binance Demo", "Binance Demo"], paper: ["Sàn thử", "Paper"] };
   const ok = (f) => typeof can !== "function" || can(f) || ME?.eff_plan === "pro";
   const sgn = (v, d = 2) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf(Math.abs(v), d)}`;
   const money = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}$${nf(Math.abs(v), Math.abs(v) >= 1000 ? 0 : 2)}`;
@@ -142,7 +142,7 @@
     const bar = m.hr.map((v) => `<i style="--h:${Math.round(v / (Math.max(...m.hr) || 1) * 100)}%"></i>`).join("");
     const big = isNum(m.r) ? `${sgn(m.r * 100)}%` : money(m.usd);
     const slides = [
-      `<div class="wr-s wr-i"><small>${bi(env[0], env[1])}</small><h2>${MON(ym)}</h2><p>${bi("của Bot Phản Xạ", "with Bot Phản Xạ")}</p><div class="wr-cat">${cat || "🐈‍⬛"}</div><p class="wr-m"><b data-wn="${m.n}">${nf(m.n, 0)}</b> ${bi("lệnh", "trades")} · <b>${m.days}</b> ${bi("ngày có lệnh", "active days")}</p></div>`,
+      `<div class="wr-s wr-i"><small>${bi(env[0], env[1])}</small><h2>${MON(ym)}</h2><p>${bi("của Bot Phản Xạ", "with Reflex Bot")}</p><div class="wr-cat">${cat || "🐈‍⬛"}</div><p class="wr-m"><b data-wn="${m.n}">${nf(m.n, 0)}</b> ${bi("lệnh", "trades")} · <b>${m.days}</b> ${bi("ngày có lệnh", "active days")}</p></div>`,
       `<div class="wr-s ${up ? "up" : "dn"}"><small>${bi("Cả tháng", "The month")}</small><h2 class="wr-big">${big}</h2><p>${isNum(m.r) ? `${money(m.usd)} · ${bi("đã khử tiền nạp / rút", "net of deposits / withdrawals")}` : bi("lời/lỗ đã chốt", "realised P&L")}</p>
         <div class="wr-k"><span><b>${m.n ? nf(m.win / m.n * 100, 0) : "—"}%</b><small>${bi("lệnh thắng", "winners")}</small></span><span><b>${m.green}/${m.days}</b><small>${bi("ngày lời", "green days")}</small></span><span><b>${m.stMax}</b><small>${bi("chuỗi ngày lời dài nhất", "longest green streak")}</small></span></div></div>`,
       `<div class="wr-s"><small>${bi("Ngày đáng nhớ", "Days to remember")}</small>${m.best ? `<div class="wr-d up"><em>${bi("Ngày tốt nhất", "Best day")}</em><b>${ddmm(m.best.d)}</b><span>${isNum(m.best.r) ? `${sgn(m.best.r * 100)}%` : money(m.best.usd)}</span></div>` : ""}${m.worst && m.worst.d !== m.best?.d ? `<div class="wr-d dn"><em>${bi("Ngày khó nhất", "Toughest day")}</em><b>${ddmm(m.worst.d)}</b><span>${isNum(m.worst.r) ? `${sgn(m.worst.r * 100)}%` : money(m.worst.usd)}</span></div>` : ""}<p class="faint">${bi("Sụt sâu nhất trong tháng", "Deepest dip of the month")}: <b>${money(m.mdd)}</b></p></div>`,

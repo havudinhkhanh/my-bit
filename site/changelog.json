@@ -9,6 +9,14 @@
    "se": "Open P&L on every card, table and the expiring list is now net – matching the settled result.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Rà toàn app: thống nhất tên tài khoản, tên phương pháp, nút có chữ, khoá gói",
+     "te": "App-wide pass: consistent account names, method names, labelled buttons, plan locks",
+     "d": "Mọi chỗ ghi tài khoản giờ thống nhất “Binance thật / Binance Demo / Sàn thử” (trước lẫn “Tiền thật”, “Tài khoản thật”, “Giả lập MyBit”…), và Binance luôn đứng trước sàn thử. Tên + biểu tượng phương pháp giống nhau ở mọi trang (🪝 Bắt râu sập · ⚡ Lướt giây · 🧪 Short coin vừa bơm · 🆕 Short coin mới niêm yết · ✋ Lệnh tay – trước có nơi ghi “Bot sốc giá”, 🚀, 📈, 📉). Nút chỉ có biểu tượng thêm chữ (★ Theo dõi, ▶ Phát, đổi sàn trên biểu đồ, Tuỳ chỉnh). “Lãi/lỗ” → “Lời/lỗ”, dấu trừ thống nhất “−”. Màn hình khoá gói Pro dùng chung 1 mẫu có nút xem gói. Trang Cẩm nang không còn tiêu đề lặp.",
+     "de": "Account names are now consistently “Binance live / Binance Demo / Paper” everywhere, with Binance always before paper. Method names and icons match on every page. Icon-only buttons got labels (★ Watch, ▶ Play, chart venue switch, Customise). P/L wording and the minus sign are unified. Pro lock screens share one layout with a plan button. The Guide page no longer repeats its title."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "hi": 1,

@@ -79,7 +79,7 @@ const cls = (x) => (!isNum(x) ? "" : x > 0 ? "up" : x < 0 ? "down" : "ref");
 const pdec = (x) => { const a = Math.abs(Number(x)); return a >= 1000 ? 2 : a >= 100 ? 2 : a >= 1 ? 4 : a >= 0.01 ? 5 : a > 0 ? Math.min(10, Math.ceil(-Math.log10(a)) + 3) : 2; };
 const px = (x) => (isNum(x) ? nf(x, pdec(x)) : "—");
 const UNIT = LANG === "en" ? ["T", "B", "M", "k"] : [" nghìn tỷ", " tỷ", " tr", " k"];
-const usd = (x, d = 1) => { if (!isNum(x)) return "—"; const a = Math.abs(x), s = x < 0 ? "-" : ""; return a >= 1e12 ? `${s}$${nf(a / 1e12, 2)}${UNIT[0]}` : a >= 1e9 ? `${s}$${nf(a / 1e9, d + 1)}${UNIT[1]}` : a >= 1e6 ? `${s}$${nf(a / 1e6, d)}${UNIT[2]}` : a >= 1e5 ? `${s}$${nf(a / 1e3, d)}${UNIT[3]}` : `${s}$${nf(a, 0)}`; };
+const usd = (x, d = 1) => { if (!isNum(x)) return "—"; const a = Math.abs(x), s = x < 0 ? "−" : ""; return a >= 1e12 ? `${s}$${nf(a / 1e12, 2)}${UNIT[0]}` : a >= 1e9 ? `${s}$${nf(a / 1e9, d + 1)}${UNIT[1]}` : a >= 1e6 ? `${s}$${nf(a / 1e6, d)}${UNIT[2]}` : a >= 1e5 ? `${s}$${nf(a / 1e3, d)}${UNIT[3]}` : `${s}$${nf(a, 0)}`; };
 const QF = {};
 const qty = (x) => { if (!isNum(x)) return "—"; const a = Math.abs(x), d = a >= 1000 ? 0 : a >= 1 ? 3 : 6; return (QF[d] || (QF[d] = new Intl.NumberFormat(LOC, { minimumFractionDigits: 0, maximumFractionDigits: d }))).format(Number(x)); };
 const CSSV = {};
@@ -1211,7 +1211,7 @@ if (LANG === "en" && $("#navMore span")) $("#navMore span").textContent = "More"
 const BOTSEG = [["bothome", "#/bot/home", "🤖", "Tổng quan bot"], ["botscalp", "#/bot/scalp", "⚡", "Bot Phản Xạ"], ["botdays", "#/bot/days", "📒", "Kết quả & sổ lệnh"], ["botbin", "#/bot/binance", "💵", "Tài khoản Binance"], ["bot", "#/bot", "📈", "Bot xu hướng · thử nghiệm"]];
 // ---------------------------------------------------------------- điện thoại: nút thứ 6 TUỲ CHỌN trên thanh dưới (giữ lâu để đổi) – chọn bất kỳ trang nào, kể cả tab con của Bot Phản Xạ
 const CUS_SUB = [["ov", "Tổng quan · Sàn thử"], ["ord", "Lệnh"], ["pm", "Phương pháp"], ["log", "Hoạt động"], ["set", "Thiết lập"]];
-const CUS_SHORT = { "#/portfolio": "Danh mục", "#/live": "Bảng giá", "#/futures": "Phái sinh", "#/sectors": "Ngành", "#/radar": "Radar", "#/coins": "Coin", "#/pairs": "Cùng nhịp", "#/tools": "Công cụ", "#/paper": "Lệnh tay", "#/bot/scalp": "Phản Xạ", "#/bot/sup": "Giám sát", "#/bot/days": "Kết quả", "#/bot/journal": "Sổ lệnh", "#/bot/home": "Bot", "#/bot/binance": "Binance", "#/tax": "Sổ thuế", "#/methods": "Cẩm nang", "#/backtest": "Kiểm chứng", "#/bot": "Xu hướng", "#/": "Thị trường", "#/ideas": "Cơ hội", "#/plan": "Lên lệnh", "#/plan/saved": "KH đã lưu", "#/plan/log": "Nhật ký KH", "#/notifications": "Thông báo", "#/account": "Tài khoản", "#/settings": "Cài đặt" };
+const CUS_SHORT = { "#/portfolio": "Danh mục", "#/live": "Bảng giá", "#/futures": "Phái sinh", "#/sectors": "Ngành", "#/radar": "Radar", "#/coins": "Coin", "#/pairs": "Cùng nhịp", "#/tools": "Công cụ", "#/paper": "Sàn thử tay", "#/bot/scalp": "Phản Xạ", "#/bot/sup": "Giám sát", "#/bot/days": "Kết quả", "#/bot/journal": "Sổ lệnh", "#/bot/home": "Tổng quan bot", "#/bot/binance": "Binance", "#/tax": "Sổ thuế", "#/methods": "Cẩm nang", "#/backtest": "Kiểm chứng", "#/bot": "Xu hướng", "#/": "Thị trường", "#/ideas": "Cơ hội", "#/plan": "Lên lệnh", "#/plan/saved": "KH đã lưu", "#/plan/log": "Nhật ký KH", "#/notifications": "Thông báo", "#/account": "Tài khoản", "#/settings": "Cài đặt" };
 // icon riêng cho từng tab con của Bot Phản Xạ trên thanh dưới (trước dùng chung tia sét của nút Bot → nút "Lệnh" trông y hệt nút "Bot")
 const SVG0 = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const SC_SVG = { ov: SVG0('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'), ord: SVG0('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'), pm: SVG0('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'), log: SVG0('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'), set: SVG0('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>') };
@@ -1223,7 +1223,7 @@ function cusOpts() {
     if (n.tagName !== "A" || n.classList.contains("nav-cus")) continue;
     const href = n.getAttribute("href"), t = n.querySelector(".nav-t")?.textContent || n.textContent.trim();
     out.push({ g, href, r: n.dataset.r, t, short: CUS_SHORT[href] || t, svg: n.querySelector("svg")?.outerHTML || "" });
-    if (href === "#/bot/scalp") [...CUS_SUB, ["live", "Tổng quan · Binance"]].forEach(([k, st]) => out.push({ g, href, r: n.dataset.r, sc: k, t: `Bot Phản Xạ › ${st}`, tn: `Phản Xạ › ${st.replace("Tổng quan · Binance", "Binance").replace("Tổng quan · Sàn thử", "Sàn thử")}`, nsvg: k === "live" ? $('#tabs a[data-r="botbin"] svg')?.outerHTML : SC_SVG[k] || "", short: st.replace("Tổng quan · Binance", "Binance").replace("Tổng quan · Sàn thử", "Sàn thử").replace("Học & kiểm chứng", "Học"), emo: SC_ICON[k], svg: n.querySelector("svg")?.outerHTML || "" }));
+    if (href === "#/bot/scalp") [["live", "Tổng quan · Binance thật"], ...CUS_SUB].forEach(([k, st]) => out.push({ g, href, r: n.dataset.r, sc: k, t: `Bot Phản Xạ › ${st}`, tn: `Phản Xạ › ${st.replace("Tổng quan · Binance", "Binance").replace("Tổng quan · Sàn thử", "Sàn thử")}`, nsvg: k === "live" ? $('#tabs a[data-r="botbin"] svg')?.outerHTML : SC_SVG[k] || "", short: st.replace("Tổng quan · Binance", "Binance").replace("Tổng quan · Sàn thử", "Sàn thử").replace("Học & kiểm chứng", "Học"), emo: SC_ICON[k], svg: n.querySelector("svg")?.outerHTML || "" }));
   }
   out.push({ g: "Khác", href: "#/notifications", r: "", t: "Thông báo", short: "Thông báo", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' },
     { g: "Khác", href: "#/account", r: "", t: "Hồ sơ & gói", short: "Tài khoản", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg>' },
@@ -1404,7 +1404,7 @@ function cusPick(anchor) {
   addEventListener("hashchange", iosMenuClose, { once: true });
 }
 // menu chọn trang bot kiểu iOS: chạm nút "Bot" ở thanh dưới → menu bật lên ngay trên nút; trên trang bot, chạm tiêu đề (có dấu ⌄) → menu kéo xuống
-const BOTSUB = { bothome: "Mọi bot ở một chỗ: đang chạy, lời/lỗ hôm nay, lệnh mở", bot: "Khung ngày / 4 giờ · sàn thử · đang thử nghiệm", botscalp: "Bắt râu sập + lướt giây · sàn thử & tiền thật", botsup: "Giới hạn rủi ro chung, khám nghiệm lệnh", botdays: "Lãi/lỗ từng ngày · sổ mọi lệnh · bài học", botjournal: "Mọi lệnh: giá vào/ra, khối lượng, phí, funding · bài học tổng hợp", botbin: "Số dư, ví, giới hạn an toàn, khoá API" };
+const BOTSUB = { bothome: "Mọi bot ở một chỗ: đang chạy, lời/lỗ hôm nay, lệnh mở", bot: "Khung ngày / 4 giờ · sàn thử · đang thử nghiệm", botscalp: "Bắt râu sập + lướt giây · sàn thử & tiền thật", botsup: "Giới hạn rủi ro chung, khám nghiệm lệnh", botdays: "Lời/lỗ từng ngày · sổ mọi lệnh · bài học", botjournal: "Mọi lệnh: giá vào/ra, khối lượng, phí, funding · bài học tổng hợp", botbin: "Số dư, ví, giới hạn an toàn, khoá API" };
 const botCur = (h = location.hash) => (h.startsWith("#/bot/home") ? "bothome" : h.startsWith("#/bot/binance") ? "botbin" : (h.startsWith("#/bot/journal") || h.startsWith("#/bot/miss") || h.startsWith("#/bot/stats")) ? "botdays" : h.startsWith("#/bot/sup") ? "bothome" : h.startsWith("#/bot/scalp") ? "botscalp" : h.startsWith("#/bot/days") ? "botdays" : h.startsWith("#/bot/journal") ? "botjournal" : /^#\/bot(\/|$)/.test(h) ? "bot" : "");
 // bảng xác nhận kiểu iOS (action sheet ở đáy màn hình, máy tính thì giữa màn hình) → Promise<true/false>.
 // body: HTML hoặc hàm trả HTML (vẽ lại mỗi giây – số liệu sống); ok: chữ nút hoặc hàm trả [chữ, đỏ?] (cũng vẽ lại mỗi giây); wait: nút xác nhận chỉ bấm được sau bấy nhiêu ms (chống bấm nhầm)
@@ -2105,7 +2105,7 @@ function BWS1(base, stream) {
   if (/^[a-z0-9@_.]+$/.test(stream)) return BWS(base + stream);
   const w = BWS(base.replace(/\/$/, "") + (/fstream/.test(base) ? "?" : "")); w.onopen = () => w.send(JSON.stringify({ method: "SUBSCRIBE", params: [stream], id: 9 })); return w;
 }
-// Bot Phản Xạ: giá khớp từng lệnh (aggTrade) của các coin đang giữ + đầu radar → giá, lãi/lỗ đang mở, đếm ngược cập nhật ~5 lần/giây giữa 2 lần máy chủ gửi trạng thái
+// Bot Phản Xạ: giá khớp từng lệnh (aggTrade) của các coin đang giữ + đầu radar → giá, lời/lỗ đang mở, đếm ngược cập nhật ~5 lần/giây giữa 2 lần máy chủ gửi trạng thái
 const SCL = { px: {}, at: {}, ws: {}, want: { F: "", S: "" }, tm: 0, iv: 0 };
 function sclStop() { for (const t of ["F", "S"]) { try { SCL.ws[t]?.close(); } catch (e) { /* bỏ qua */ } SCL.ws[t] = null; SCL.want[t] = ""; } clearInterval(SCL.iv); SCL.iv = 0; }
 // giá máy chủ gửi kèm trạng thái (mỗi ~10 giây) → mồi cho SCL khi chưa có / đã cũ giá trực tiếp của trình duyệt (luồng Binance chưa nối, mã lạ) – thẻ lệnh luôn có giá & lời/lỗ
@@ -3428,7 +3428,7 @@ async function viewCoin(key, sub = "") {
   const r = D.row;
   app().innerHTML = `<div class="ph stk"><h1>${esc(key)} <small class="muted">${esc(r.n || "")}</small></h1>
     <span class="meta"><b id="lp" data-k="${esc(key)}" class="lp">${px(r.p)}</b> <b class="${cls(r.r1)}">${pct(r.r1)}</b> · ${r.rk ? `hạng #${r.rk}` : "ngoài top CoinGecko"} · ${r.g ? `<a href="#/sector/${enc(r.g)}">nhóm ${esc(r.g)}</a>` : ""} ${r.spot ? pill("Spot Binance", "brand") : ""} ${r.fx ? pill("Futures: " + esc(r.fx), "") : ""}
-    <button class="star ${WL.has(key) ? "on" : ""}" id="wlb" title="Theo dõi">★</button></span></div>
+    <button type="button" class="star ${WL.has(key) ? "on" : ""}" id="wlb" title="${bi("Theo dõi", "Watch")}">★ ${bi("Theo dõi", "Watch")}</button></span></div>
     <div class="bseg subtabs">${SUBT.map(([k, n]) => `<button data-st="${k}" class="${k === sub ? "on" : ""}">${n}</button>`).join("")}</div><div id="sub"></div>`;
   $("#wlb").onclick = async () => { await WL.toggle(key); $("#wlb").classList.toggle("on", WL.has(key)); };
   const show = (s) => {
@@ -3455,7 +3455,7 @@ async function viewCoinLite(key) {
   const D = { lite: 1, row: { k, n: "", p, r1, bf: fut ? sym : null, bfm: 1, sp: spot ? sym : null, sm: 1 } };
   const bot = (window.__scCache?.d?.[1]?.data?.live?.ev || []).some((e) => e.sym === sym) || (window.__scCache?.d?.[1]?.data?.live?.man?.pos || []).some((x) => x.sym === sym && x.amt);
   app().innerHTML = `<div class="ph stk"><h1>${esc(k)} <small class="muted">${fut ? "Binance Futures" : "Binance Spot"}</small></h1>
-    <span class="meta"><b id="lp" data-k="${esc(k)}" class="lp">${px(p)}</b> <b class="${cls(r1)}">${pct(r1)}</b> · 24h <button class="star ${WL.has(k) ? "on" : ""}" id="wlb" title="${bi("Theo dõi", "Watch")}">★</button></span></div>
+    <span class="meta"><b id="lp" data-k="${esc(k)}" class="lp">${px(p)}</b> <b class="${cls(r1)}">${pct(r1)}</b> · 24h <button type="button" class="star ${WL.has(k) ? "on" : ""}" id="wlb" title="${bi("Theo dõi", "Watch")}">★ ${bi("Theo dõi", "Watch")}</button></span></div>
     <div class="note">ℹ️ ${bi(`<b>${esc(k)}</b> chưa có trong bộ dữ liệu phân tích của MyBit (cập nhật 4 giờ/lần, chỉ gồm coin đủ lịch sử – coin mới niêm yết sẽ vào sau). Trang này đọc trực tiếp từ Binance: giá, 24 giờ, funding và biểu đồ nến; chưa có định giá, SMC hay kế hoạch lệnh.`, `<b>${esc(k)}</b> isn't in MyBit's analysis dataset yet. Live Binance price, 24h stats, funding and candles only.`)}${bot ? ` <a href="#/bot/scalp">${bi("Bot đang có lệnh mã này → Bot Phản Xạ", "The bot holds this coin → Reflex Bot")}</a>` : ""}</div>
     <div class="cv-grid cv-lite">${panel(bi("Biểu đồ", "Chart"), chartBox(D, 440, true))}
       <div class="col cv-side">${panel(bi("24 giờ trên Binance", "24h on Binance"), kpis([[bi("Giá", "Price"), px(p)], ["24h", pct(r1), cls(r1)], [bi("Cao 24h", "24h high"), px(+T.highPrice)], [bi("Thấp 24h", "24h low"), px(+T.lowPrice)],
@@ -3776,7 +3776,7 @@ function ocAlt(base, env, I0) {
     const pick = cs.find((x) => x.I.e) || cs[0]; if (pick) { J = pick.I; J.env = env; J.acts = []; J.alt = 1; J.ncard = cs.length; } }      // nút trên thẻ của sàn kia không nằm trong trang → không chép sang
   return J || { base, k: I0.k, fut: I0.fut, side: I0.side, lv: [], lf: [], acts: [], env, none: true, what: "" };
 }
-function ocEnvLbl(env) { const lv = window.__scCache?.d?.[1]?.data?.live?.env || window.__scCache?.d?.[0]?.data?.cfg?.lv_env; return env === "paper" ? bi("Sàn thử", "Paper") : lv === "demo" ? "Binance Demo" : bi("Tiền thật", "Real"); }
+function ocEnvLbl(env) { const lv = window.__scCache?.d?.[1]?.data?.live?.env || window.__scCache?.d?.[0]?.data?.cfg?.lv_env; return env === "paper" ? bi("Sàn thử", "Paper") : lv === "demo" ? "Binance Demo" : bi("Binance thật", "Binance live"); }
 // biểu tượng tài khoản dùng chung cả trang: sàn thử = bình thí nghiệm · tiền thật / demo = đồng xu – nét đơn sắc theo màu chữ (thay emoji màu 🧪 💵 💰 🟡)
 // ================================================================ ◐ BIỂU TƯỢNG ĐƠN SẮC thay emoji màu (Jason 29/11/2026: "các icon logo màu chuyển hết thành mono, được chọn thì filled, không thì outline")
 // Không sửa từng chỗ trong mã (≈1.400 chỗ dùng emoji, cả tên phương pháp trong lab.json): emoji trong chữ của trang được đổi NGAY khi chèn vào DOM thành <svg class="mi"> nét mảnh
@@ -3849,7 +3849,7 @@ const EIC = { bot: miH("bot", "eic"), hand: miH("hand", "eic"), paper: miH("flas
 function ocEnvSw() {
   const A = OCC.alt || {}, cur = OCC.info?.env || "paper";
   return `<span class="seg occ-env" role="tablist" aria-label="${bi("Xem lệnh của sàn", "Show trades from")}">${["live", "paper"].map((v) => { const J = A[v], has = J && !J.none;
-    return `<button type="button" role="tab" data-ocenv="${v}" aria-selected="${v === cur}" class="${v === cur ? "on" : ""}${has ? "" : " no"}" title="${esc(has ? bi(`Xem lệnh ${OCC.info?.base} trên ${ocEnvLbl(v)}`, `Show ${OCC.info?.base} on ${ocEnvLbl(v)}`) : bi(`${ocEnvLbl(v)} không có lệnh ${OCC.info?.base} đang mở`, `No open ${OCC.info?.base} trade on ${ocEnvLbl(v)}`))}">${EIC[v]}<span class="vh">${ocEnvLbl(v)}${has ? "" : ` (${bi("trống", "none")})`}</span></button>`; }).join("")}</span>`;      // biểu tượng đơn sắc thay chữ + emoji màu (tên đầy đủ trong title / đọc màn hình)
+    return `<button type="button" role="tab" data-ocenv="${v}" aria-selected="${v === cur}" class="${v === cur ? "on" : ""}${has ? "" : " no"}" title="${esc(has ? bi(`Xem lệnh ${OCC.info?.base} trên ${ocEnvLbl(v)}`, `Show ${OCC.info?.base} on ${ocEnvLbl(v)}`) : bi(`${ocEnvLbl(v)} không có lệnh ${OCC.info?.base} đang mở`, `No open ${OCC.info?.base} trade on ${ocEnvLbl(v)}`))}">${EIC[v]}<span>${ocEnvLbl(v)}</span>${has ? "" : `<span class="vh"> (${bi("trống", "none")})</span>`}</button>`; }).join("")}</span>`;      // nút luôn có CHỮ (quy ước 30/11): biểu tượng + tên sàn
 }
 function ocLgHtml(I) { const lab = (t, v, c) => (v ? `<span class="occ-l ${c}"><i></i>${t} <b>${px(v)}</b></span>` : "");
   return `${lab(bi("Vào", "Entry"), I.e, "e")}${lab(bi("Cắt lỗ", "Stop"), I.sl, "sl")}${lab(bi("Chốt lời", "Target"), I.tp, "tp")}${(I.lv || []).filter((v) => !I.e || Math.abs(v / I.e - 1) > 1e-4).map((v) => lab(bi("Chờ", "Limit"), v, "lv")).join("")}${I.e ? "" : (I.lf || []).map((v) => lab(bi("Đã khớp", "Filled"), v, "lf")).join("")}<span id="occOb"></span><span id="occPos"></span>`; }
@@ -4173,7 +4173,7 @@ async function pxLV() {
 async function pxManPart(C, pp, fr, slp) {
   const sym = C.man, coin = sym.replace(/USDT$/, ""), MN = window.__scCache?.d?.[1]?.data?.live?.man, at = pp || C.cur, lab = fr > 0.6 ? "2/3" : fr > 0.4 ? "1/2" : "1/3";
   if (pp && !(MN?.cap || []).includes("mfw")) {      // "mfw" = máy chủ đã chuyển được lệnh mtq (bản trước có "mtq" nhưng bộ chuyển lệnh bỏ qua)
- await iosSheet({ title: bi("Máy chủ riêng chưa có bản này", "Server needs an update"), body: `<p>${bi("Chốt một phần ở giá đặt sẵn cần máy chủ riêng bản mới. Cập nhật máy chủ (<code>sudo bash /opt/my-bit/scalper/install.sh</code>) rồi thử lại. Đóng bớt NGAY (giá thị trường) thì dùng được luôn.", "Partial targets need the latest server. Closing part now (at market) already works.")}</p>`, ok: "OK", cancel: "" }); return; }
+ await iosSheet({ title: bi("Máy chủ riêng chưa có bản này", "Server needs an update"), body: `<p>${bi("Chốt một phần ở giá đặt sẵn cần máy chủ riêng bản mới. Cập nhật máy chủ (" + SRV("") + ") rồi thử lại. Đóng bớt NGAY (giá thị trường) thì dùng được luôn.", "Partial targets need the latest server. Closing part now (at market) already works.")}</p>`, ok: "OK", cancel: "" }); return; }
   const q = +C.q || 0, sd = +C.side, e = +C.e, F = await bnFx(sym, window.__scCache?.d?.[1]?.data?.live).catch(() => null), st = F?.s || 0;
   const qq = st ? Math.floor(q * fr / st + 1e-9) * st : q * fr, small = F && (qq < (F.q || 0) || qq <= 0);
   const fee = C.fr != null && isNum(+C.fr) ? +C.fr : 0.05, f0 = +C.f0 > 0 ? +C.f0 : q * e * fee / 100;
@@ -4270,7 +4270,7 @@ async function manAddSheet(sym) {
 async function swAddSheet(id) {
   const R = await pxLV(), LV = R?.LV, real = (LV?.env || "live") === "live", P0 = (LV?.swp?.open || []).find((x) => x.id === id);
   if (!P0) { toast(bi("Lệnh này đã đóng hoặc chưa đọc được – tải lại trang", "This trade is closed or not loaded – reload"), { type: "warn" }); return; }
-  if (!(LV.man?.cap || []).includes("swa")) { iosSheet({ title: bi("➕ Cần cập nhật máy chủ", "➕ Server update needed"), body: `<p>${bi("Máy chủ riêng chưa có tính năng vào thêm cho lệnh của bot. Chạy một lần trên máy chủ:", "The private server can't add to bot trades yet. Run once on the server:")}</p><pre class="cmdl">sudo bash /opt/my-bit/scalper/install.sh</pre>`, ok: bi("Đã hiểu", "OK"), cancel: "" }); return; }
+  if (!(LV.man?.cap || []).includes("swa")) { iosSheet({ title: bi("➕ Cần cập nhật máy chủ", "➕ Server update needed"), body: `<p>${bi("Máy chủ riêng chưa có tính năng vào thêm cho lệnh của bot. Chạy một lần trên máy chủ:", "The private server can't add to bot trades yet. Run once on the server:")}</p><pre class="cmdl">${SRV("", 1)}</pre>`, ok: bi("Đã hiểu", "OK"), cancel: "" }); return; }
   const c0 = String(P0.sym).replace(/USDT$/, ""), q0 = +P0.q, e0 = +P0.ap, N0 = +P0.N || q0 * e0, fq = (q) => nf(q, q >= 100 ? 0 : q >= 1 ? 2 : 4);
   const mk = () => SCL?.px?.[c0 + ":F"] || +P0.m || e0, st = { usd: Math.max(6, Math.round(N0)) }, MUL = [[0.5, "½×"], [1, "1×"], [2, "2×"]];
   let FX = LV.man?.fx?.[P0.sym] || null;
@@ -4282,7 +4282,7 @@ async function swAddSheet(id) {
       <tr><td>${bi("Giá vào bình quân", "Average entry")}</td><td>${px(e0)} → <b>~${px(e1)}</b></td></tr>
       <tr><td>${bi("Mất trắng khi giá", "Wiped out at")}<small>${bi("x1, không cắt lỗ", "x1, no stop")}</small></td><td>≥ <b class="down">${px(e1 * 2)}</b></td></tr>
       <tr><td>${bi("Tự đóng", "Auto-close")}</td><td>${bi("giữ nguyên giờ đóng của lệnh", "same close time")}</td></tr></tbody></table>`; };
-  const body = `<p style="margin:2px 0 8px;text-align:center">🧪 <b>${esc(c0)}</b> <b class="down">Short</b> · ${bi("Short coin vừa bơm", "Short pumped coin")} · ${fq(q0)} @ ${px(e0)}</p>
+  const body = `<p style="margin:2px 0 8px;text-align:center">🧪 <b>${esc(c0)}</b> <b class="down">Short</b> · ${bi("Short coin vừa bơm", "Pumped-coin short")} · ${fq(q0)} @ ${px(e0)}</p>
     <div class="cp-g"><label>${bi("Vào thêm (USDT)", "Add (USDT)")}<input type="number" id="swaUsd" min="6" step="1" value="${st.usd}" inputmode="decimal"></label>
       <div class="pxo-ch" style="align-self:end">${MUL.map(([k, t]) => `<button type="button" class="mchip${Math.abs(st.usd - Math.round(N0 * k)) < 0.5 ? " on" : ""}" data-swamul="${k}">${t} <small>${usd2(N0 * k)}</small></button>`).join("")}</div></div>
     ${tbl()}<div id="swaFx"></div><div class="mxw">⚠️ ${real ? bi("Lệnh TIỀN THẬT. Lệnh này không cắt lỗ: vào thêm làm phần có thể mất trắng (giá ×2) lớn hơn tương ứng.", "REAL money. No stop on this trade: adding raises what a price doubling can wipe out.") : bi("Lệnh trên Binance Demo.", "Binance Demo order.")}</div>
@@ -4305,8 +4305,8 @@ async function pxOrderSheet({ base, sd, px: P, cur, fromPos }) {
   if (BYK && BYK[base] && !BYK[base].bf) { toast(bi(`${c0} không có hợp đồng futures trên Binance`, `${c0} has no Binance futures`), { type: "warn" }); return; }
   const R = await pxLV(), LV = R?.LV, real = (LV?.env || "live") === "live";
   const noSrv = !LV || !LV.man || !(LV.man.cap || []).includes("mlo");
-  if (!LV || !(LV.env === "live" || LV.env === "demo") || !R.C?.lv_on || (LV.env === "live" && !R.C?.lv_live_ok)) { iosSheet({ title: bi("📍 Chưa đặt được lệnh chờ", "📍 Can't place it yet"), body: `<p>${bi("Tài khoản Binance của bot chưa bật (Bot Phản Xạ → Thiết lập → Binance thật / Demo). Lệnh chờ giá được máy chủ riêng đặt trên đúng tài khoản đó.", "The bot's Binance account isn't on (Bot → Settings). Price orders are placed by the private server on that account.")}</p>`, ok: bi("Đã hiểu", "OK"), cancel: bi("Đóng", "Close") }); return; }
-  if (noSrv) { iosSheet({ title: bi("📍 Cần cập nhật máy chủ", "📍 Server update needed"), body: `<p>${bi("Máy chủ riêng chưa có tính năng lệnh chờ giá. Chạy một lần trên máy chủ:", "The private server doesn't support price orders yet. Run once on the server:")}</p><pre class="cmdl">sudo bash /opt/my-bit/scalper/install.sh</pre>`, ok: bi("Đã hiểu", "OK"), cancel: bi("Đóng", "Close") }); return; }
+  if (!LV || !(LV.env === "live" || LV.env === "demo") || !R.C?.lv_on || (LV.env === "live" && !R.C?.lv_live_ok)) { iosSheet({ title: bi("📍 Chưa đặt được lệnh chờ", "📍 Can't place it yet"), body: `<p>${bi("Tài khoản Binance của bot chưa bật (Bot Phản Xạ → Thiết lập → 💵 Binance). Lệnh chờ giá được máy chủ riêng đặt trên đúng tài khoản đó.", "The bot's Binance account isn't on (Bot → Settings). Price orders are placed by the private server on that account.")}</p>`, ok: bi("Đã hiểu", "OK"), cancel: bi("Đóng", "Close") }); return; }
+  if (noSrv) { iosSheet({ title: bi("📍 Cần cập nhật máy chủ", "📍 Server update needed"), body: `<p>${bi("Máy chủ riêng chưa có tính năng lệnh chờ giá. Chạy một lần trên máy chủ:", "The private server doesn't support price orders yet. Run once on the server:")}</p><pre class="cmdl">${SRV("", 1)}</pre>`, ok: bi("Đã hiểu", "OK"), cancel: bi("Đóng", "Close") }); return; }
   const bot = new Set([...(LV.ev || []).map((e) => e.sym), ...(LV.swp?.open || []).map((p) => p.sym), ...(LV.qp?.open || []).flatMap((p) => p.legs.map((L) => L.sym))]);
   if (bot.has(sym)) { iosSheet({ title: bi(`📍 ${c0}: lệnh của bot`, `📍 ${c0}: bot trade`), body: `<p>${bi(`Bot đang giữ ${c0} trên Binance. Binance gộp mọi lệnh cùng mã thành 1 vị thế, nên lệnh tay mới sẽ trộn vào lệnh bot (bot đóng theo luật của nó – đóng cả phần của anh). Không đặt / không bình quân được vào lệnh bot.`, `The bot holds ${c0}; Binance would merge your order into the bot's position. Not allowed.`)}</p>`, ok: bi("Đã hiểu", "OK"), cancel: bi("Đóng", "Close") }); return; }
   const P0 = (LV.man.pos || []).find((x) => x.sym === sym && (x.ps === "BOTH" || !x.ps || x.ps === (sd > 0 ? "LONG" : "SHORT")));
@@ -5088,7 +5088,12 @@ async function viewPlan(...a) { await lazyJs("app-plan.js"); return viewPlan(...
 
 // ================================================================ PHIẾU LỆNH TRỰC TIẾP – giá từng giây, trạng thái vào lệnh đổi theo giá
 const FEE_SPOT = 0.001, FEE_FUT_T = 0.0005, FEE_FUT_M = 0.0002;
-const usd2 = (x) => (isNum(x) && Math.abs(x) < 100 ? `${x <= -0.005 ? "-" : ""}$${nf(Math.abs(x), 2)}` : usd(x));      // −0,004 → "$0,00" (trước "-$0,00")
+const usd2 = (x) => (isNum(x) && Math.abs(x) < 100 ? `${x <= -0.005 ? "−" : ""}$${nf(Math.abs(x), 2)}` : usd(x));      // dấu trừ "−" (U+2212) như mọi số tiền khác trên trang (trước gạch nối "-")
+// 🔒 1 MẪU KHOÁ GÓI duy nhất (giống khối khoá ở trang Lên lệnh): tên tính năng · ★ Pro · mô tả · nút xem gói
+// 🖥️ lệnh cập nhật máy chủ riêng: chỉ quản trị viên thấy câu lệnh; người dùng khác thấy lời nhắn chung (không lộ đường dẫn máy chủ)
+const SRV = (a = "", raw = 0) => (isAdmin() ? (raw ? `sudo bash /opt/my-bit/scalper/install.sh${a}` : `<code>sudo bash /opt/my-bit/scalper/install.sh${a}</code>`) : bi("bản cập nhật máy chủ – quản trị viên sẽ cài", "a server update – the admin will install it"));
+const proLock = (title, desc) => `<div class="kh-lock"><b>${title} · ★ Pro</b><p>${desc}</p><a class="btn primary" href="#/account">${bi("Xem gói Pro", "See Pro")}</a></div>`;
+const usd2s = (x) => (isNum(x) && +(+x).toFixed(2) > 0 ? "+" : "") + usd2(x);      // có dấu +/− (lời / lỗ)      // −0,004 → "$0,00" (trước "-$0,00")
 function spotFutBox(t, open = true) {
   const r = BYK?.[t.k] || {}, L = t.side === "long", sd = L ? 1 : -1, N = t.N, f8 = r.f8 || 0, hold = t.holdDays || 1;
   const canSpot = L && !!r.spot, canFut = !!r.fx;
@@ -6587,7 +6592,7 @@ function dayLessons(D, T, H, C, env) {
     if (two.length >= 2 && twoU < 0 && oneU > twoU) L.push(["", bi(`Lần bắt khớp CẢ 2 lệnh chờ (giá sập sâu tiếp): ${two.length} lệnh, ${usd2(twoU)}; khớp 1 lệnh: ${usd2(oneU)}. Khớp sâu thường là dấu hiệu cú sập chưa xong.`, `Catches that filled BOTH levels (price kept falling): ${two.length} trades, ${usd2(twoU)}; one level filled: ${usd2(oneU)}. Deep fills usually mean the crash isn't over.`)]);
     const sl = D.why?.SL; if (sl?.[0]) L.push(["down", bi(`${sl[0]} lệnh dính cắt lỗ (${usd2(sl[1])}).`, `${sl[0]} trades hit the stop (${usd2(sl[1])}).`)]);
     const gross = usd + (D.fees || 0); if (D.fees > 0 && gross > 0 && D.fees / gross > 0.4) L.push(["", bi(`Phí ${usd2(D.fees)} = ${nf(D.fees / gross * 100, 0)}% lãi gộp – lệnh quá nhỏ so với phí.`, `Fees ${usd2(D.fees)} = ${nf(D.fees / gross * 100, 0)}% of gross profit – trades too small for the fees.`)]);
-    if (D.fund) L.push([D.fund >= 0 ? "up" : "", bi(`Funding: ${D.fund >= 0 ? "nhận" : "trả"} ${usd2(Math.abs(D.fund))} (đã tính trong lãi/lỗ).`, `Funding: ${D.fund >= 0 ? "received" : "paid"} ${usd2(Math.abs(D.fund))} (included in P/L).`)]);
+    if (D.fund) L.push([D.fund >= 0 ? "up" : "", bi(`Funding: ${D.fund >= 0 ? "nhận" : "trả"} ${usd2(Math.abs(D.fund))} (đã tính trong lời/lỗ).`, `Funding: ${D.fund >= 0 ? "received" : "paid"} ${usd2(Math.abs(D.fund))} (included in P/L).`)]);
   }
   if (D.mdd >= 2) L.push(["down", bi(`Sụt giảm trong ngày tối đa ${nf(D.mdd, 1)}% từ đỉnh.`, `Intraday drawdown up to ${nf(D.mdd, 1)}% from the peak.`)]);
   if (D.btc0 && D.btc1) { const b = (D.btc1 / D.btc0 - 1) * 100; if (Math.abs(b) >= 3) L.push(["", bi(`BTC ${b > 0 ? "tăng" : "giảm"} ${nf(Math.abs(b), 1)}% trong ngày – thị trường ${b > 0 ? "hưng phấn" : "giảm mạnh"}, cú sốc của coin nhỏ dễ là xu hướng thật hơn là quét thanh lý.`, `BTC ${b > 0 ? "rose" : "fell"} ${nf(Math.abs(b), 1)}% on the day – a ${b > 0 ? "euphoric" : "sharply falling"} market; small-coin shocks are more likely real trends than liquidation sweeps.`)]); }
@@ -6891,7 +6896,7 @@ async function viewPaper(k0) {
   if (!BYK[PV.k]) PV.k = "BTC";
   const envOn = lsGet("pvenv", "paper");
   app().innerHTML = `<div class="ph"><h1>Sàn thử lệnh tay</h1><span class="meta">Giá thật Binance · phí, funding, thanh lý như sàn thật</span></div>
-    <div class="envbar"><span class="seg" id="pvEnv"><button data-e="bx" class="${envOn === "bx" ? "on" : ""}">🔗 Tài khoản Binance</button><button data-e="paper" class="${envOn === "paper" ? "on" : ""}">🧪 Giả lập MyBit</button></span>
+    <div class="envbar"><span class="seg" id="pvEnv"><button type="button" data-e="bx" class="${envOn === "bx" ? "on" : ""}">🔗 ${BX?.env === "demo" ? "Binance Demo" : bi("Binance thật", "Binance live")}</button><button type="button" data-e="paper" class="${envOn === "paper" ? "on" : ""}">🧪 ${bi("Sàn thử", "Paper")}</button></span>
       <span id="pvEnvInfo" class="faint"></span></div>
     <div id="pvSum"></div>
     <div class="trade">
@@ -6900,7 +6905,7 @@ async function viewPaper(k0) {
       <section class="panel tr-ob"><div class="ph"><h2>Sổ lệnh</h2><span class="meta" id="pvObS">Binance</span></div><div id="pvBook" class="book">${skRows(6)}</div></section>
       <section class="panel tr-form" id="pvForm"></section>
     </div>
-    <section class="panel"><div class="bseg subtabs" id="pvTabs">${[["pos", "Vị thế futures"], ["spot", "Tài sản spot"], ["ord", "Lệnh đang chờ"], ["hist", "Lịch sử lệnh"], ["tr", "Nhật ký lãi/lỗ"], ["eq", "Đường tài sản"]].map(([k, n]) => `<button data-t="${k}" class="${PV.tab === k ? "on" : ""}">${n}</button>`).join("")}</div><div id="pvTab"></div></section>
+    <section class="panel"><div class="bseg subtabs" id="pvTabs">${[["pos", "Vị thế futures"], ["spot", "Tài sản spot"], ["ord", "Lệnh đang chờ"], ["hist", "Lịch sử lệnh"], ["tr", "Nhật ký lời/lỗ"], ["eq", "Đường tài sản"]].map(([k, n]) => `<button data-t="${k}" class="${PV.tab === k ? "on" : ""}">${n}</button>`).join("")}</div><div id="pvTab"></div></section>
     <section class="panel" id="pvBx"></section>
     <p class="faint disclaimer">Giả lập dùng giá thật nhưng khớp lệnh theo quy tắc đơn giản (lệnh giới hạn khớp khi giá chạm, lệnh dừng khớp giá thị trường + trượt giá 0,03%), không có độ sâu sổ lệnh – kết quả thật có thể kém hơn. Lệnh khi trình duyệt tắt được tính lại theo nến 1 phút lúc anh mở lại.</p>`;
   await papReplay();
@@ -7020,15 +7025,15 @@ async function viewPaper(k0) {
   const tab = () => {
     const el = $("#pvTab"); if (!el) return;
     const T = PV.tab, row = (cells) => `<tr>${cells.map((c, i) => `<td class="${i ? "" : "l"}">${c}</td>`).join("")}</tr>`, tbl = (h, rs, empty) => `<div class="tw"><table class="rs"><thead><tr>${h.map((x, i) => `<th class="${i ? "" : "l"}">${x}</th>`).join("")}</tr></thead><tbody>${rs.join("") || `<tr><td colspan="${h.length}" class="muted l">${empty}</td></tr>`}</tbody></table></div>`;
-    if (T === "pos") el.innerHTML = tbl(["Coin", "Chiều", "Số lượng", "Giá vào", "Giá mark", "Đòn bẩy", "Ký quỹ", "Lãi/lỗ", "% ký quỹ", "Thanh lý", "Funding","Thao tác"], PAP.pos.map((p) => { const m = papPx(p.k, "fut") || p.e, u = p.q * (m - p.e);
+    if (T === "pos") el.innerHTML = tbl(["Coin", "Chiều", "Số lượng", "Giá vào", "Giá mark", "Đòn bẩy", "Ký quỹ", "Lời/lỗ", "% ký quỹ", "Thanh lý", "Funding","Thao tác"], PAP.pos.map((p) => { const m = papPx(p.k, "fut") || p.e, u = p.q * (m - p.e);
       return row([coinLink(p.k), `<span class="pill ${p.q > 0 ? "buy" : "sell"}">${p.q > 0 ? "LONG" : "SHORT"}</span>`, qty(Math.abs(p.q)), px(p.e), px(m), `x${p.lev}`, usd2(p.margin), `<b class="${cls(u)}">${u >= 0 ? "+" : ""}${usd2(u)}</b>`, `<span class="${cls(u)}">${pct(u / p.margin * 100, 1)}</span>`, `<span class="down">${px(papLiq(p))}</span>`, usd2(p.fund || 0), `<button class="btn sm" data-cl="${esc(p.k)}">Đóng thị trường</button>`]); }), "Chưa có vị thế futures giả lập.");
-    if (T === "spot") el.innerHTML = tbl(["Coin", "Số lượng", "Giá vốn TB", "Giá hiện tại", "Giá trị", "Lãi/lỗ", "%","Thao tác"], Object.entries(PAP.spot).map(([k, h]) => { const p = papPx(k, "spot") || 0, avg = h.cost / h.q, u = h.q * p - h.cost;
+    if (T === "spot") el.innerHTML = tbl(["Coin", "Số lượng", "Giá vốn TB", "Giá hiện tại", "Giá trị", "Lời/lỗ", "%","Thao tác"], Object.entries(PAP.spot).map(([k, h]) => { const p = papPx(k, "spot") || 0, avg = h.cost / h.q, u = h.q * p - h.cost;
       return row([coinLink(k), qty(h.q), px(avg), px(p), usd2(h.q * p), `<b class="${cls(u)}">${u >= 0 ? "+" : ""}${usd2(u)}</b>`, `<span class="${cls(u)}">${pct(u / h.cost * 100, 1)}</span>`, `<button class="btn sm" data-sl="${esc(k)}">Bán hết</button>`]); }).concat([row(["<b>USDT</b>", usd2(PAP.usdt), "", "", usd2(PAP.usdt), "", "", ""])]), "");
     if (T === "ord") el.innerHTML = tbl(["Coin", "Thị trường", "Lệnh", "Loại", "Giá / kích hoạt", "Số lượng", "Ghi chú", "Đặt lúc","Thao tác"], PAP.orders.map((o) => row([coinLink(o.k), o.mkt === "fut" ? "Futures" : "Spot", `<b class="${o.side === "buy" ? "up" : "down"}">${o.mkt === "fut" ? (o.reduce ? "Đóng" : o.side === "buy" ? "Long" : "Short") : o.side === "buy" ? "Mua" : "Bán"}</b>`, { limit: "Giới hạn", stop: "Dừng", tp: "Chốt lời" }[o.type] || o.type, px(o.px ?? o.stop), qty(o.q), `${esc(o.tag || "")}${o.oco ? ' <small class="faint">OCO</small>' : ""}`, dt(o.ts), `<button class="btn sm" data-cx="${o.id}">Huỷ</button>`])), "Không có lệnh chờ.");
     if (T === "hist") el.innerHTML = tbl(["Thời gian", "Coin", "Lệnh", "Loại", "Giá khớp", "Số lượng", "Phí", "Trạng thái"], PAP.hist.slice(-120).reverse().map((o) => row([dt(o.at), esc(o.k), `<span class="${o.side === "buy" ? "up" : "down"}">${o.mkt === "fut" ? (o.reduce ? "Đóng" : o.side === "buy" ? "Long" : "Short") : o.side === "buy" ? "Mua" : "Bán"}</span>`, `${o.type}${o.tag ? " · " + esc(o.tag) : ""}`, o.fill ? px(o.fill) : "—", qty(o.q), o.fee ? usd2(o.fee) : "—", esc(o.st)])), "Chưa có lịch sử.");
     if (T === "tr") { const tr = PAP.trades, w = tr.filter((x) => x.pnl > 0), sumP = tr.reduce((s, x) => s + x.pnl, 0);
-      el.innerHTML = `${kpis([["Số lệnh đã đóng", nf(tr.length, 0)], ["Thắng", tr.length ? nf(w.length / tr.length * 100, 0) + "%" : "—"], ["Tổng lãi/lỗ", `${sumP >= 0 ? "+" : ""}${usd2(sumP)}`, cls(sumP)], ["Lãi TB lệnh thắng", w.length ? usd2(w.reduce((s, x) => s + x.pnl, 0) / w.length) : "—", "up"], ["Lỗ TB lệnh thua", tr.length - w.length ? usd2(tr.filter((x) => x.pnl <= 0).reduce((s, x) => s + x.pnl, 0) / (tr.length - w.length)) : "—", "down"], ["Tổng phí", usd2(tr.reduce((s, x) => s + (x.fee || 0), 0))]])}
-        ${tbl(["Đóng lúc", "Coin", "Thị trường", "Chiều", "Giá vào", "Giá ra", "Số lượng", "Lãi/lỗ", "Lý do"], tr.slice().reverse().map((x) => row([dt(x.close), esc(x.k), x.mkt === "fut" ? `Futures x${x.lev || 1}` : "Spot", x.side === "long" ? "Long" : "Short", px(x.e), px(x.x), qty(x.q), `<b class="${cls(x.pnl)}">${x.pnl >= 0 ? "+" : ""}${usd2(x.pnl)}</b>`, esc(x.why || "")])), "Chưa có lệnh nào đóng.")}`; }
+      el.innerHTML = `${kpis([["Số lệnh đã đóng", nf(tr.length, 0)], ["Thắng", tr.length ? nf(w.length / tr.length * 100, 0) + "%" : "—"], ["Tổng lời/lỗ", `${sumP >= 0 ? "+" : ""}${usd2(sumP)}`, cls(sumP)], ["Lãi TB lệnh thắng", w.length ? usd2(w.reduce((s, x) => s + x.pnl, 0) / w.length) : "—", "up"], ["Lỗ TB lệnh thua", tr.length - w.length ? usd2(tr.filter((x) => x.pnl <= 0).reduce((s, x) => s + x.pnl, 0) / (tr.length - w.length)) : "—", "down"], ["Tổng phí", usd2(tr.reduce((s, x) => s + (x.fee || 0), 0))]])}
+        ${tbl(["Đóng lúc", "Coin", "Thị trường", "Chiều", "Giá vào", "Giá ra", "Số lượng", "Lời/lỗ", "Lý do"], tr.slice().reverse().map((x) => row([dt(x.close), esc(x.k), x.mkt === "fut" ? `Futures x${x.lev || 1}` : "Spot", x.side === "long" ? "Long" : "Short", px(x.e), px(x.x), qty(x.q), `<b class="${cls(x.pnl)}">${x.pnl >= 0 ? "+" : ""}${usd2(x.pnl)}</b>`, esc(x.why || "")])), "Chưa có lệnh nào đóng.")}`; }
     if (T === "eq") el.innerHTML = PAP.eq.length > 1 ? lineSvg([{ color: css("--brand"), pts: PAP.eq.map(([t, v]) => ({ x: new Date(t).toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" }), y: v })) }], { h: 220, cur: true, fmt: (v) => usd(v), hlines: [{ y: PAP.start, label: "vốn ban đầu" }] }) : `<p class="muted">Đường tài sản được ghi mỗi 5 phút khi trang đang mở.</p>`;
     $$("[data-cx]", el).forEach((b) => b.onclick = () => { papCancel(b.dataset.cx); papSave(); tab(); form(); });
     $$("[data-cl]", el).forEach((b) => b.onclick = () => { const p = papPos(b.dataset.cl); if (!p) return; papPlace({ k: p.k, mkt: "fut", side: p.q > 0 ? "sell" : "buy", type: "market", q: Math.abs(p.q), reduce: true, lev: p.lev, tag: "đóng tay" }); tab(); form(); });
@@ -7038,7 +7043,7 @@ async function viewPaper(k0) {
     const E = papEquity(), u = PAP.pos.reduce((s, p) => s + p.q * ((papPx(p.k, "fut") || p.e) - p.e), 0) + Object.entries(PAP.spot).reduce((s, [k, h]) => s + h.q * (papPx(k, "spot") || 0) - h.cost, 0);
     const rz = PAP.trades.reduce((s, x) => s + x.pnl, 0), mg = PAP.pos.reduce((s, p) => s + p.margin, 0);
     const el = $("#pvSum"); if (!el) return;
-    el.innerHTML = `<div class="pvs">${[["Tài sản giả lập", usd2(E), cls(E - PAP.start), `${pct((E / PAP.start - 1) * 100, 2)} từ ${usd(PAP.start)}`], ["USDT khả dụng", usd2(PAP.usdt)], ["Ký quỹ đang dùng", usd2(mg), "", `${nf(mg / Math.max(1, E) * 100, 0)}% tài sản`], ["Lãi/lỗ đang mở", `${u >= 0 ? "+" : ""}${usd2(u)}`, cls(u)], ["Lãi/lỗ đã chốt", `${rz >= 0 ? "+" : ""}${usd2(rz)}`, cls(rz), `${PAP.trades.length} lệnh`], ["Lệnh chờ / vị thế", `${PAP.orders.length} / ${PAP.pos.length + Object.keys(PAP.spot).length}`]].map(([a, b, c, d]) => `<div><i>${a}</i><b class="${c || ""}">${b}</b>${d ? `<small>${d}</small>` : ""}</div>`).join("")}
+    el.innerHTML = `<div class="pvs">${[["Tài sản giả lập", usd2(E), cls(E - PAP.start), `${pct((E / PAP.start - 1) * 100, 2)} từ ${usd(PAP.start)}`], ["USDT khả dụng", usd2(PAP.usdt)], ["Ký quỹ đang dùng", usd2(mg), "", `${nf(mg / Math.max(1, E) * 100, 0)}% tài sản`], ["Lời/lỗ đang mở", `${u >= 0 ? "+" : ""}${usd2(u)}`, cls(u)], ["Lời/lỗ đã chốt", `${rz >= 0 ? "+" : ""}${usd2(rz)}`, cls(rz), `${PAP.trades.length} lệnh`], ["Lệnh chờ / vị thế", `${PAP.orders.length} / ${PAP.pos.length + Object.keys(PAP.spot).length}`]].map(([a, b, c, d]) => `<div><i>${a}</i><b class="${c || ""}">${b}</b>${d ? `<small>${d}</small>` : ""}</div>`).join("")}
       <div class="pvs-a"><button class="btn sm" id="pvReset">Làm lại từ đầu</button></div></div>`;
     $("#pvReset").onclick = () => { el.querySelector(".pvs-a").innerHTML = `<span>Vốn mới (USDT)</span><input id="pvCap" value="${setting("acct", 10000)}" class="sm-in"><button class="btn sm sellb" id="pvRs2">Xoá hết & bắt đầu lại</button>`; $("#pvRs2").onclick = () => { PAP = papNew(+$("#pvCap").value || 10000); papSave(); viewPaper(PV.k); }; };
   };
@@ -7106,7 +7111,7 @@ async function bxAccount() {
   try {
     const p = (await bx("fut", "GET", "/fapi/v2/positionRisk", {})).filter((x) => +x.positionAmt !== 0);
     const b = (await bx("fut", "GET", "/fapi/v2/balance", {})).find((x) => x.asset === "USDT");
-    out.push(`<h4>Futures – USDT ${b ? `${usd2(+b.balance)} · khả dụng ${usd2(+b.availableBalance)}` : ""}</h4>${p.map((x) => `<div class="bxo"><b>${esc(x.symbol)}</b> <span class="${+x.positionAmt > 0 ? "up" : "down"}">${+x.positionAmt > 0 ? "LONG" : "SHORT"}</span> ${esc(x.positionAmt)} @ ${esc(x.entryPrice)} · x${esc(x.leverage)} · lãi/lỗ <b class="${cls(+x.unRealizedProfit)}">${usd2(+x.unRealizedProfit)}</b> · thanh lý ${esc(x.liquidationPrice)}</div>`).join("") || "<p class='muted'>Không có vị thế.</p>"}`);
+    out.push(`<h4>Futures – USDT ${b ? `${usd2(+b.balance)} · khả dụng ${usd2(+b.availableBalance)}` : ""}</h4>${p.map((x) => `<div class="bxo"><b>${esc(x.symbol)}</b> <span class="${+x.positionAmt > 0 ? "up" : "down"}">${+x.positionAmt > 0 ? "LONG" : "SHORT"}</span> ${esc(x.positionAmt)} @ ${esc(x.entryPrice)} · x${esc(x.leverage)} · lời/lỗ <b class="${cls(+x.unRealizedProfit)}">${usd2(+x.unRealizedProfit)}</b> · thanh lý ${esc(x.liquidationPrice)}</div>`).join("") || "<p class='muted'>Không có vị thế.</p>"}`);
     const fo = await bx("fut", "GET", "/fapi/v1/openOrders", {});
     out.push(`<h4>Futures – lệnh đang chờ (${fo.length})</h4>${fo.map((o) => `<div class="bxo"><b>${esc(o.symbol)}</b> ${esc(o.side)} ${esc(o.type)} ${esc(+o.stopPrice ? o.stopPrice : o.price)} × ${esc(o.origQty)}${o.reduceOnly ? " · reduce" : ""} <button class="btn sm" data-bxc="fut|${esc(o.symbol)}|${o.orderId}">Huỷ</button></div>`).join("") || "<p class='muted'>Không có.</p>"}`);
   } catch (e) { out.push(`<p class="down">Futures: ${esc(e.message)}</p>`); }
@@ -7431,7 +7436,7 @@ async function viewMethods(id) {
   const fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
   const IDX = METHODS.map((m) => ({ m, n: fold(m[2] + " " + m[3] + " " + m[0]), b: fold(Object.values(m[4]).join(" ") + " " + Object.values(m[5]).join(" ")) }));
   let cur = METHODS.find((m) => m[0] === id) || METHODS[0], q = "", grp = "", PH = [];
-  app().innerHTML = `<div data-noi18n><div class="ph"><h1>${en ? "Methods – what each one means and how to use it" : "Cẩm nang chỉ báo"}</h1><span class="meta">${METHODS.length} ${en ? "concepts" : "khái niệm"}</span></div>
+  app().innerHTML = `<div data-noi18n><div class="ph"><h1>${en ? "Indicator guide" : "Cẩm nang chỉ báo"}</h1><span class="meta">${METHODS.length} ${en ? "concepts" : "khái niệm"}</span></div>
     ${en ? `<section class="panel mguide"><details id="mHelp"><summary>🧭 What MyBit does – overview & how to use it</summary><ul class="why">
       <li><b>Market</b>: market light, sentiment, on-chain, derivatives, sectors – data every 4 hours, live prices every second from Binance.</li>
       <li><b>Find opportunities</b>: <a href="#/ideas">Today's opportunities</a> – historically tested SMC/trend setups on 4h & daily, plus 🪝 wick catcher (1-minute shocks found by Reflex Bot); live <a href="#/radar">Radar</a>; <a href="#/pairs">Coins moving together</a>.</li>
@@ -7628,12 +7633,12 @@ function pfBotMap(LV) {
   const M = {}; if (!LV || (LV.env || "live") !== "live") return M;      // Danh mục đọc ví Binance THẬT → chỉ ghép khi bot đang chạy tiền thật
   const add = (sym, o) => (M[sym] ||= []).push(o);
   for (const e of LV.ev || []) if (e.pos?.q > 0) add(e.sym, { ic: "🪝", t: bi("Bắt râu sập", "Wick Catcher"), q: +e.pos.q, fees: (+e.fees || 0) - (+e.prp || 0), fund: +e.fund || 0 });      // phần đã chốt trước (prp) = tiền đã về ví → trừ ngược vào phí cho khớp số chốt sổ
-  for (const p of LV.swp?.open || []) add(p.sym, { ic: p.k === "list" ? "🆕" : "🧪", t: p.k === "list" ? bi("Coin mới niêm yết", "New listing") : bi("Short coin vừa bơm", "Pumped-coin short"), q: +p.q || 0, fees: +(p.fees ?? 0) || 0, fund: +p.fund || 0 });
+  for (const p of LV.swp?.open || []) add(p.sym, { ic: p.k === "list" ? "🆕" : "🧪", t: p.k === "list" ? bi("Short coin mới niêm yết", "New-listing short") : bi("Short coin vừa bơm", "Pumped-coin short"), q: +p.q || 0, fees: +(p.fees ?? 0) || 0, fund: +p.fund || 0 });
   for (const p of LV.qp?.open || []) { const n = (p.legs || []).length || 1; for (const L of p.legs || []) add(L.sym, { ic: p.k === "lab" ? "🔬" : "⚖️", t: p.k === "lab" ? p.name || bi("Phòng thử phương pháp", "Method lab") : bi("Cặp coin", "Pair trade"), q: +L.q || 0, fees: (+p.fees || 0) / n, fund: (+p.fund || 0) / n }); }
   if (LV.man && (LV.man.env || "live") === "live") for (const p of LV.man.pos || []) if (+p.amt && !p.bot && !M[p.sym]) add(p.sym, { ic: "✋", t: bi("Lệnh tay", "Manual trade"), q: Math.abs(+p.amt), fees: isNum(p.fee0) && p.fee0 >= 0 ? +p.fee0 : Math.abs(+p.amt) * (+p.ep || 0) * FEE1, fund: +p.fund || 0, man: 1 });      // phí mở thật (fee0) – trước đọc nhầm p.fees (không có) = 0
   return M;
 }
-const pfBotNm = (h) => (h.strat === "man" ? ["✋", bi("Lệnh tay", "Manual")] : h.strat === "pump" ? (h.kk === "list" ? ["🆕", bi("Coin mới niêm yết", "New listing")] : ["🧪", bi("Short coin vừa bơm", "Pumped-coin short")]) : String(h.strat || "").startsWith("q_") ? (h.strat === "q_lab" ? ["🔬", bi("Phòng thử", "Lab")] : ["⚖️", bi("Cặp coin", "Pair")]) : ["🪝", bi("Bắt râu sập", "Wick Catcher")]);
+const pfBotNm = (h) => (h.strat === "man" ? ["✋", bi("Lệnh tay", "Manual")] : h.strat === "pump" ? (h.kk === "list" ? ["🆕", bi("Short coin mới niêm yết", "New-listing short")] : ["🧪", bi("Short coin vừa bơm", "Pumped-coin short")]) : String(h.strat || "").startsWith("q_") ? (h.strat === "q_lab" ? ["🔬", bi("Phòng thử", "Lab")] : ["⚖️", bi("Cặp coin", "Pair")]) : ["🪝", bi("Bắt râu sập", "Wick Catcher")]);
 // 📈 đường giá 24 giờ nhỏ trên thẻ vị thế: nến 1 giờ lấy thẳng từ Binance (futures / spot), nhớ 10 phút
 const PFSP = (window.__pfSp ||= new Map());
 async function pfSpark() {
@@ -7767,7 +7772,7 @@ async function viewPortfolio() {
       ${proX ? `<button type="button" class="chip sm${btcOn ? " on" : ""}" id="pfBtc" aria-pressed="${btcOn}" title="Vẽ thêm đường: cùng số vốn đầu khoảng nhưng chỉ giữ BTC">So với BTC</button>` : `<span class="acp-lock pf-lk" title="${esc(featName("pf_pro"))}">🔒 So với BTC & mức sụt · Pro</span>`}</div><div id="pfEqC">${eqChart()}</div></div>` : ""}
     ${eq > 0 ? `<div class="pf-mx" aria-label="Cơ cấu tài sản"><div class="mx-b">${mix.map(([t, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join("")}</div><div class="mx-l">${mix.map(([t, v, c]) => `<span><i style="background:${c}"></i>${t} <b>${nf(v / eq * 100, 0)}%</b> <small>${usd2(v)}</small></span>`).join("")}</div></div>` : ""}
     <dl class="pf-kp">
-      ${lk(kp(NET ? "Lãi/lỗ đang mở · sau phí" : "Lãi/lỗ đang mở", PF.holdings.length || PF.futures.length ? sg$(upnl) : "—", cls(upnl), [spotC ? `spot ${sg$(spPnl)}` : "", PF.futures.length ? `futures ${sg$(futPnlD)}` : ""].filter(Boolean).join(" · ") || "chưa có vị thế").replace('<div class="pf-k">', `<div class="pf-k"${PF.holdings.length || PF.futures.length ? ` data-pfsum data-spc="${spotC ? 1 : ""}" data-fu="${PF.futures.length ? 1 : ""}"` : ""}>`), "#", "pfpos", "Xem từng vị thế")}
+      ${lk(kp(NET ? "Lời/lỗ đang mở · sau phí" : "Lời/lỗ đang mở", PF.holdings.length || PF.futures.length ? sg$(upnl) : "—", cls(upnl), [spotC ? `spot ${sg$(spPnl)}` : "", PF.futures.length ? `futures ${sg$(futPnlD)}` : ""].filter(Boolean).join(" · ") || "chưa có vị thế").replace('<div class="pf-k">', `<div class="pf-k"${PF.holdings.length || PF.futures.length ? ` data-pfsum data-spc="${spotC ? 1 : ""}" data-fu="${PF.futures.length ? 1 : ""}"` : ""}>`), "#", "pfpos", "Xem từng vị thế")}
       ${lk(kp("Tiền mặt", usd2(cash), "", eq > 0 ? `${nf(cash / eq * 100, 0)}% tài sản · sẵn để vào lệnh` : "stablecoin trên sàn"), BW ? "#/bot/binance" : "#", BW ? "" : "pfman", BW ? "Số dư từng ví ở Tài khoản Binance" : "Sửa tiền mặt")}
       ${lk(kp("Phơi nhiễm ròng", `${netDelta < -0.005 ? "-" : ""}${usd2(Math.abs(netDelta))}`, "", `x${nf(eff, 2)} tài sản${lgN || shN ? ` · Long ${usd(lgN + spotV)} · Short ${usd(shN)}` : ""}`), "#", "pfmix", "Phơi nhiễm theo từng coin & kịch bản")}
       ${PF.futures.length ? lk(kp("Funding mỗi ngày", sg$(fundDay), cls(fundDay), "dương = nhận · âm = trả"), "#/futures", "", "Funding toàn thị trường ở Phái sinh & funding") : kp("Spot", usd2(spotV), "", spotC ? `đã bỏ ra ${usd2(spotC)}` : `${PF.holdings.length} coin`)}
@@ -7836,14 +7841,14 @@ async function viewPortfolio() {
     ? `<div class="tw pf-tw pf-pl" data-f="${both ? pf0 : "all"}"><table class="pf-tbl"><thead><tr><th class="l">Coin</th><th class="l">Nguồn</th><th>Giá</th><th>Giá trị</th><th>Lời/lỗ</th><th>Cắt lỗ</th><th>Thanh lý</th><th>24 giờ</th><th>Thao tác</th></tr></thead><tbody>${ITEMS.map(tRow).join("")}</tbody></table></div>`
     : `<div class="pf-pl" data-f="${both ? pf0 : "all"}">${ITEMS.map((it) => (it.k === "fut" ? fCard(it.x) : sCard(it.x))).join("")}</div>`;
   const posPanel = panel("Vị thế đang giữ", nPos ? `${ctl}${posBody}${NET ? `<p class="faint pf-cap">Sau phí: trừ phí vào + phí ra ước tính (futures ${nf(FEE1 * 100, 2)}%, spot ${nf(FEE_S * 100, 1)}%/lượt)${Object.keys(BOTP).length ? ", lệnh bot dùng phí & funding thật bot đã ghi" : ""}; lệnh không qua bot chưa gồm funding.</p>` : ""}<div id="pfHist"></div>`
-    : `<div class="pf-empty"><p>Chưa có vị thế nào.</p><p class="faint">${BW ? `Bấm <b>🔄 Cập nhật</b> ở trên để lấy vị thế từ Binance thật, hoặc ` : ""}<a href="#" id="pfManGo">thêm thủ công</a> – hệ thống tính lãi/lỗ, rủi ro và nhắc cắt lỗ.</p></div><div id="pfHist"></div>`,
+    : `<div class="pf-empty"><p>Chưa có vị thế nào.</p><p class="faint">${BW ? `Bấm <b>🔄 Cập nhật</b> ở trên để lấy vị thế từ Binance thật, hoặc ` : ""}<a href="#" id="pfManGo">thêm thủ công</a> – hệ thống tính lời/lỗ, rủi ro và nhắc cắt lỗ.</p></div><div id="pfHist"></div>`,
     PF.futures.length ? `${PF.futures.length} futures · ký quỹ ${usd2(futMargin)}` : "").replace("<section ", '<section data-hl="pfpos" ');
   // ---------------------------------------------------------------- (3) PHÂN BỔ THEO COIN + KỊCH BẢN THỊ TRƯỜNG
   const EL = Object.values(EXP).filter((e) => Math.abs(e.net) > 0.005 || e.lg || e.sh).sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
   const eMax = Math.max(1e-9, ...EL.map((e) => Math.abs(e.net)));
   const exRows = EL.map((e) => `<div class="pf-xr"><span class="xr-k">${coinLink(e.k)}</span><i class="xr-b"><b class="${e.net >= 0 ? "l" : "s"}" style="width:${Math.max(2, Math.abs(e.net) / eMax * 100).toFixed(1)}%"></b></i><b class="xr-v ${e.net >= 0 ? "" : "down"}">${e.net < 0 ? "-" : ""}${usd2(Math.abs(e.net))}</b><small class="xr-p">${eq > 0 ? nf(Math.abs(e.net) / eq * 100, 1) + "%" : ""}</small>
     <small class="xr-s">${[e.spot ? `spot ${usd2(e.spot)}` : "", e.lg ? `Long ${usd2(e.lg)}` : "", e.sh ? `Short ${usd2(e.sh)}` : ""].filter(Boolean).join(" · ")}</small></div>`).join("");
-  // lãi/lỗ nếu MỌI coin cùng đi m (crypto thường đi cùng nhau) – futures lỗ tối đa bằng ký quỹ (bị thanh lý)
+  // lời/lỗ nếu MỌI coin cùng đi m (crypto thường đi cùng nhau) – futures lỗ tối đa bằng ký quỹ (bị thanh lý)
   const shock = (m, only) => EL.filter((e) => !only || e.k === only).reduce((a, e) => a + e.spot * m + e.fut.reduce((b, q) => b + Math.max(-q.margin, q.s * q.n * m), 0), 0);
   const MV = [-0.2, -0.1, 0.1, 0.2];
   const liqL = FUD.filter((x) => x.s > 0 && isNum(x.dist)).sort((a, b) => a.dist - b.dist)[0], liqS = FUD.filter((x) => x.s < 0 && isNum(x.dist)).sort((a, b) => a.dist - b.dist)[0];
@@ -7901,11 +7906,11 @@ async function viewPortfolio() {
       const best = J.reduce((a, j) => (!a || j.pnl > a.pnl ? j : a), null), worst = J.reduce((a, j) => (!a || j.pnl < a.pnl ? j : a), null);
       const gw = J.filter((j) => j.pnl > 0).reduce((a, j) => a + j.pnl, 0), gl = -J.filter((j) => j.pnl < 0).reduce((a, j) => a + j.pnl, 0);
       let s0 = 0; const cum = J.map((j) => ({ x: new Date(j.closed).toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" }), y: (s0 += j.pnl || 0) }));
-      return `${kpis([["Số lệnh", nf(J.length, 0)], ["Thắng", nf(w / J.length * 100, 0) + "%"], ["Tổng lãi/lỗ", sg$(tot), cls(tot)], Rr.length ? ["TB mỗi lệnh (R)", nf(Rr.reduce((a, j) => a + j.r, 0) / Rr.length, 2) + "R"] : ["TB mỗi lệnh", sg$(tot / J.length), cls(tot)], ["Hệ số lời/lỗ", gl > 0 ? nf(gw / gl, 2) : gw > 0 ? "∞" : "—", gl > 0 && gw / gl >= 1 ? "up" : gl > 0 ? "down" : ""]])}
-      ${J.length > 1 ? lineSvg([{ name: "Lãi/lỗ cộng dồn", color: tot >= 0 ? css("--up") : css("--down"), width: 2, pts: cum }], { h: 120, dec: 2, cur: true, hlines: [{ y: 0, tag: 0 }] }) : ""}
+      return `${kpis([["Số lệnh", nf(J.length, 0)], ["Thắng", nf(w / J.length * 100, 0) + "%"], ["Tổng lời/lỗ", sg$(tot), cls(tot)], Rr.length ? ["TB mỗi lệnh (R)", nf(Rr.reduce((a, j) => a + j.r, 0) / Rr.length, 2) + "R"] : ["TB mỗi lệnh", sg$(tot / J.length), cls(tot)], ["Hệ số lời/lỗ", gl > 0 ? nf(gw / gl, 2) : gw > 0 ? "∞" : "—", gl > 0 && gw / gl >= 1 ? "up" : gl > 0 ? "down" : ""]])}
+      ${J.length > 1 ? lineSvg([{ name: "Lời/lỗ cộng dồn", color: tot >= 0 ? css("--up") : css("--down"), width: 2, pts: cum }], { h: 120, dec: 2, cur: true, hlines: [{ y: 0, tag: 0 }] }) : ""}
       ${best && worst && J.length > 1 ? `<p class="pf-cap">Tốt nhất <b>${esc(best.k)}</b> <span class="up">${sg$(best.pnl)}</span> · tệ nhất <b>${esc(worst.k)}</b> <span class="${cls(worst.pnl)}">${sg$(worst.pnl)}</span></p>` : ""}
-      <div class="tw" style="max-height:320px"><table class="rs"><thead><tr><th class="l">Coin</th><th class="l">Nguồn</th><th>Chiều</th><th>Vào</th><th>Ra</th><th>Lãi/lỗ</th><th>R</th><th>Đóng lúc</th></tr></thead><tbody>${R.slice(0, 80).map((j) => `<tr><td class="l">${j.k.includes("/") ? `<b>${esc(j.k)}</b>` : coinLink(j.k)}</td><td class="l"><small>${j.src === "bot" ? `${j.ic} ${esc(j.nm)}` : "Ghi tay"}</small></td><td>${j.side === "short" ? '<b class="down">Short</b>' : j.side === "spot" ? "Spot" : '<b class="up">Long</b>'}</td><td>${px(j.entry)}</td><td>${px(j.exit)}</td><td class="${cls(j.pnl)}">${sg$(j.pnl)}</td><td class="${cls(j.r)}">${isNum(j.r) ? nf(j.r, 2) : "—"}</td><td><small>${new Date(j.closed).toLocaleString(LOC, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></td></tr>`).join("")}</tbody></table></div>`; })()}
-    <p class="faint pf-cap">${JB.length ? "Lệnh bot: lãi/lỗ ròng sau phí & funding (tiền thật, ~200 lệnh gần nhất) – chi tiết ở <a href=\"#/bot/days\">Kết quả & sổ lệnh</a>. " : ""}Lệnh ghi tay: bấm "Đóng & ghi sổ" / "Bán hết & ghi sổ" ở vị thế – hệ thống dùng để tính lỗ trong ngày và chuỗi thua.</p>`, `<a href="#/plan/log">✍️ lý do & bài học ở Nhật ký →</a>`).replace("<section ", '<section data-hl="pfjr" ');
+      <div class="tw" style="max-height:320px"><table class="rs"><thead><tr><th class="l">Coin</th><th class="l">Nguồn</th><th>Chiều</th><th>Vào</th><th>Ra</th><th>Lời/lỗ</th><th>R</th><th>Đóng lúc</th></tr></thead><tbody>${R.slice(0, 80).map((j) => `<tr><td class="l">${j.k.includes("/") ? `<b>${esc(j.k)}</b>` : coinLink(j.k)}</td><td class="l"><small>${j.src === "bot" ? `${j.ic} ${esc(j.nm)}` : "Ghi tay"}</small></td><td>${j.side === "short" ? '<b class="down">Short</b>' : j.side === "spot" ? "Spot" : '<b class="up">Long</b>'}</td><td>${px(j.entry)}</td><td>${px(j.exit)}</td><td class="${cls(j.pnl)}">${sg$(j.pnl)}</td><td class="${cls(j.r)}">${isNum(j.r) ? nf(j.r, 2) : "—"}</td><td><small>${new Date(j.closed).toLocaleString(LOC, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></td></tr>`).join("")}</tbody></table></div>`; })()}
+    <p class="faint pf-cap">${JB.length ? "Lệnh bot: lời/lỗ ròng sau phí & funding (tiền thật, ~200 lệnh gần nhất) – chi tiết ở <a href=\"#/bot/days\">Kết quả & sổ lệnh</a>. " : ""}Lệnh ghi tay: bấm "Đóng & ghi sổ" / "Bán hết & ghi sổ" ở vị thế – hệ thống dùng để tính lỗ trong ngày và chuỗi thua.</p>`, `<a href="#/plan/log">✍️ lý do & bài học ở Nhật ký →</a>`).replace("<section ", '<section data-hl="pfjr" ');
   const planA = (PF.plans || []).filter((p) => !p.done), planD = (PF.plans || []).filter((p) => p.done);
   const planPanel = !planA.length ? "" : panel("🧾 Kế hoạch đang chờ", `<div class="rows">${planA.slice(0, 6).map((p) => { const cur = BYK[p.k]?.p, L = p.side !== "short"; return `<div class="kh-mini"><span>${coinLink(p.k, "/plan")} <span class="pill ${L ? "buy" : "sell"}">${p.m === "dca" ? "Spot" : L ? "Long" : "Short"}</span></span><small>vào ${px(p.e)} · cắt lỗ <span class="down">${px(p.s)}</span> · MT1 <span class="up">${px(p.t1)}</span>${isNum(cur) ? ` · giá ${px(cur)}` : ""}</small></div>`; }).join("")}</div><p class="faint">${planA.length > 6 ? `+${planA.length - 6} kế hoạch · ` : ""}<a href="#/plan/saved">Xem trạng thái từng kế hoạch ở Kế hoạch › Đã lưu →</a>${planD.length ? ` · <a href="#/plan/log">${planD.length} kế hoạch đã xong ở Nhật ký</a>` : ""}</p>`, `${planA.length}`);
   app().innerHTML = `<div class="ph"><h1>Danh mục</h1></div>
@@ -7927,7 +7932,7 @@ async function viewPortfolio() {
     $("#hF").innerHTML = hm === "usdt" ? fld("hU", "Tổng USDT đã bỏ ra <small>(cả các lần mua)</small>", "vd 500")
       : hm === "vnd" ? fld("hV", "Tổng tiền VND đã bỏ ra", "vd 12.000.000") + fld("hFx", `Tỷ giá lúc mua (₫/USDT)`, nf(fx, 0), `value="${nf(fx, 0)}"`)
       : hm === "date" ? `<div class="field"><label>Ngày mua (gần đúng)</label><input id="hD" type="date" max="${new Date().toISOString().slice(0, 10)}"></div>` + fld("hU", "hoặc tổng USDT đã bỏ ra <small>(nếu không nhớ số lượng)</small>", "tuỳ chọn")
-      : hm === "price" ? fld("hC", "Giá mua trung bình / coin (USDT)", "vd 64.000") : `<p class="faint pf-now">Giá vốn = giá hiện tại. Lãi/lỗ sẽ tính từ hôm nay.</p>`;
+      : hm === "price" ? fld("hC", "Giá mua trung bình / coin (USDT)", "vd 64.000") : `<p class="faint pf-now">Giá vốn = giá hiện tại. Lời/lỗ sẽ tính từ hôm nay.</p>`;
     $$("#hF input, #hS, #hQ").forEach((e) => (e.oninput = calc));
     const getD = async () => { dpx = null; calc(); const k = $("#hS").value.trim().toUpperCase(); if (!BYK[k] || !$("#hD")?.value) return; $("#hPrev").innerHTML = "Đang lấy giá ngày đó…"; const d0 = $("#hD").value, x = await pxOnDate(k, d0); if (k === $("#hS").value.trim().toUpperCase() && d0 === $("#hD")?.value) { dpx = x; calc(); } };
     if ($("#hD")) { $("#hD").onchange = getD; $("#hS").onchange = getD; } else $("#hS").onchange = null;
@@ -7950,7 +7955,7 @@ async function viewPortfolio() {
     if (v.err) { el.innerHTML = `<span class="faint">${esc(v.err)}${hm === "date" && dpx === null && $("#hD")?.value ? "" : ""}</span>`; return; }
     const val2 = v.q * v.now, pnl = val2 - v.usdt;
     const odd = v.now > 0 && (v.cost / v.now > 20 || v.now / v.cost > 20);
-    el.innerHTML = `${odd ? `<b class="down">⚠️ Giá vốn lệch quá xa giá hiện tại – kiểm tra lại số lượng / số tiền.</b><br>` : ""}→ <b>${qty(v.q)} ${esc(v.k)}</b> · giá vốn TB <b>${px(v.cost)}</b> · đã bỏ ra <b>${usd2(v.usdt)}</b> (≈ ${vndF(v.vnd ?? v.usdt * fx)}) · giá trị hiện tại ${usd2(val2)} · lãi/lỗ <b class="${cls(pnl)}">${pnl >= 0 ? "+" : ""}${usd2(pnl)} (${pct((v.now / v.cost - 1) * 100, 1)})</b>${dpx && hm === "date" ? ` <small class="faint">· giá ngày đó ${px(dpx.p)} (${esc(dpx.src)})</small>` : ""}`;
+    el.innerHTML = `${odd ? `<b class="down">⚠️ Giá vốn lệch quá xa giá hiện tại – kiểm tra lại số lượng / số tiền.</b><br>` : ""}→ <b>${qty(v.q)} ${esc(v.k)}</b> · giá vốn TB <b>${px(v.cost)}</b> · đã bỏ ra <b>${usd2(v.usdt)}</b> (≈ ${vndF(v.vnd ?? v.usdt * fx)}) · giá trị hiện tại ${usd2(val2)} · lời/lỗ <b class="${cls(pnl)}">${pnl >= 0 ? "+" : ""}${usd2(pnl)} (${pct((v.now / v.cost - 1) * 100, 1)})</b>${dpx && hm === "date" ? ` <small class="faint">· giá ngày đó ${px(dpx.p)} (${esc(dpx.src)})</small>` : ""}`;
   };
   $$("#hM button").forEach((b) => b.onclick = () => { hm = b.dataset.m; lsSet("hmode", hm); dpx = null; form(); });
   $$("[data-pfrg]").forEach((b) => b.onclick = () => { rg = b.dataset.pfrg; lsSet("pfrg", rg); $$("[data-pfrg]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); const c = $("#pfEqC"); if (c) c.innerHTML = eqChart(); });
@@ -8015,7 +8020,7 @@ async function viewPortfolio() {
   };
   $$("[data-dh]").forEach((b) => b.onclick = async () => { PF.holdings.splice(Number(b.dataset.dh), 1); await pfSave(); viewPortfolio(); });
   $$("[data-df]").forEach((b) => b.onclick = async () => { PF.futures.splice(Number(b.dataset.df), 1); await pfSave(); viewPortfolio(); });
-  // đóng vị thế → ghi sổ lệnh (lãi/lỗ thực), tiền về tiền mặt – để hệ thống tính lỗ ngày/tuần & chuỗi thua
+  // đóng vị thế → ghi sổ lệnh (lời/lỗ thực), tiền về tiền mặt – để hệ thống tính lỗ ngày/tuần & chuỗi thua
   const askExit = async (k, def) => { const v = (await askText(`Giá thoát ${k} (để trống = giá hiện tại ${px(def)}):`, "")); if (v === null) return null; const x = Number(String(v).replace(",", ".")); return x > 0 ? x : def; };
   $$("[data-cf]").forEach((b) => b.onclick = async () => {
     const f = PF.futures[Number(b.dataset.cf)], cur = BYK[f.symbol]?.p, x = await askExit(f.symbol, cur); if (!x) return;
@@ -8631,14 +8636,14 @@ function ntfRow(n) {
   if (pl) title = String(title).replace(/\s*[+\-−]\s?[\d.,]+\s*USDT(?:\s*\([^)]*\))?/, "");      // số lời/lỗ đã có nhãn màu bên phải → bỏ khỏi tiêu đề cho gọn
   // lệnh bot: bỏ tiền tố "TIỀN THẬT ·" (đã có nhãn riêng) và biểu tượng lẻ giữa tiêu đề (🟢 📈 ⏳ – đã có nhãn lời/lỗ & trạng thái) → tiêu đề chỉ còn chữ
   if (acc) title = String(title).replace(/^\s*(?:TIỀN THẬT|LỆNH THẬT|DEMO|Demo|SÀN THỬ)\s*[·:–-]?\s*/u, "").replace(/(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D|\p{Extended_Pictographic})*/gu, "").replace(/\s{2,}/g, " ").replace(/^\s*[·:–-]\s*/, "").trim() || title;
-  const accB = acc ? `<span class="nt-acc a-${acc}">${{ real: bi("Tiền thật", "Live"), demo: "Demo", paper: bi("Sàn thử", "Paper") }[acc]}</span>` : "";
+  const accB = acc ? `<span class="nt-acc a-${acc}">${{ real: bi("Binance thật", "Binance live"), demo: "Binance Demo", paper: bi("Sàn thử", "Paper") }[acc]}</span>` : "";
   const plc = pl ? `<span class="nt-pl ${pl.v >= 0 ? "up" : "down"}"><b>${pl.v >= 0 ? "+" : "−"}$${nf(Math.abs(pl.v), 2)}</b>${pl.p != null ? `<small>${pl.p >= 0 ? "+" : "−"}${nf(Math.abs(pl.p), 2)}%</small>` : ""}</span>` : "";
   // dòng thời gian của lệnh: các mốc trước → mốc hiện tại
   const tl = n._steps?.length ? `<span class="nt-tl">${[...n._steps].reverse().concat([{ n, st: n._st }]).map((s, i, A) => `<span class="nt-st${i === A.length - 1 ? " cur" : ""}">${bi(NT_ST[s.st]?.[1] || "", NT_ST[s.st]?.[2] || "")} ${hm(s.n.created_at)}</span>`).join('<span class="nt-ar" aria-hidden="true">→</span>')}</span>` : "";
   const stb = n._ref && !n._steps?.length ? `<span class="nt-tl"><span class="nt-st cur s-${n._st}">${bi(NT_ST[n._st]?.[1] || "", NT_ST[n._st]?.[2] || "")}</span></span>` : "";
   return `<div class="nt-i ${unr ? "new" : "rd"}${nteLow(n) ? " nt-low" : ""} sev${n.sev || 0}${acc ? " nt-" + acc : ""}${n._ref ? " nt-th" : ""}" data-nid="${n.id}"><a class="nt-a" href="${esc(url || "#/notifications")}"${unr ? ` aria-label="${bi("Chưa đọc", "Unread")}: ${esc(viDec(title))}"` : ""}><span class="nt-dot" aria-hidden="true"></span><span class="nt-ic" aria-hidden="true">${ic}</span>
     <span class="nt-b"><span class="nt-h1"><b>${esc(viDec(title))}</b></span>${plc}${n.body ? `<span class="nt-t">${esc(viDec(n.body))}</span>` : ""}<small class="nt-m">${accB}${tl || stb}${acc ? "" : `<span>${esc(g[1])}</span>${n.sym ? `<span class="nt-s">${esc(n.sym)}</span>` : ""}`}<span class="nt-ago">${tl ? "" : `${tm} · `}${agoShort(n.created_at)}</span></small></span></a>
-    ${!unr ? `<button type="button" class="nt-rd nt-ur" data-ur="${n.id}" title="Đánh dấu chưa đọc" aria-label="Đánh dấu chưa đọc"><i></i></button>` : `<button type="button" class="nt-rd" data-rd="${n.id}" title="Đánh dấu đã đọc" aria-label="Đánh dấu đã đọc">✓</button>`}${ntActsHtml(n)}</div>`;
+    ${!unr ? `<button type="button" class="nt-rd nt-ur" data-ur="${n.id}" title="${bi("Đánh dấu chưa đọc", "Mark unread")}" aria-label="${bi("Đánh dấu chưa đọc", "Mark unread")}"><i></i></button>` : `<button type="button" class="nt-rd" data-rd="${n.id}" title="${bi("Đánh dấu đã đọc", "Mark read")}" aria-label="${bi("Đánh dấu đã đọc", "Mark read")}">✓</button>`}${ntActsHtml(n)}</div>`;
 }
 // danh sách gom theo ngày + thanh lọc; f = "all" | "new" | mã nhóm
 function ntfList(items, f) {
@@ -8970,7 +8975,7 @@ async function topupSheet(sym, o = {}) {
   const L = LVS.d?.live, P = (L?.lq || []).find((x) => x.sym === sym), c0 = sym.replace(/USDT$/, ""), real = (L?.env || "demo") === "live", env = L?.env || "demo";
   if (!P) { toast(bi(`${c0}: không còn vị thế đang mở (đã đóng hoặc chưa đọc được)`, `${c0}: no open position`), { type: "warn" }); return; }
   const sd = P.amt > 0 ? 1 : -1, q = Math.abs(P.amt), m0 = () => lqPx(P), d0 = () => Math.abs(P.liq / m0() - 1) * 100, pr = () => Math.max(0, Math.min(1, lqProg(P)));
-  const tag = `${real ? bi("Tiền thật", "Live") : "Demo"} · x${P.lev || 1} ${P.mt === "iso" ? bi("cô lập", "isolated") : bi("chéo", "cross")}${P.bot ? ` · ${bi("lệnh bot", "bot trade")}` : ""}`;
+  const tag = `${real ? bi("Binance thật", "Binance live") : "Binance Demo"} · x${P.lev || 1} ${P.mt === "iso" ? bi("cô lập", "isolated") : bi("chéo", "cross")}${P.bot ? ` · ${bi("lệnh bot", "bot trade")}` : ""}`;
   const head = `<div class="lqt"><div class="lqt-r"><span>${bi("Vào", "Entry")} <b>${px(P.ep)}</b></span><span>${bi("Giá", "Mark")} <b>${px(m0())}</b></span><span class="down">${bi("Thanh lý", "Liq.")} <b>${px(P.liq)}</b></span></div>
     <i class="lqt-bar"><b style="width:${(pr() * 100).toFixed(1)}%"></b></i><small>${bi(`Đã đi ${Math.round(pr() * 100)}% quãng tới giá thanh lý · còn cách ${nf(d0(), 1)}%`, `${Math.round(pr() * 100)}% of the way to liquidation · ${nf(d0(), 1)}% away`)}</small></div>`;
   const snz = () => { const S = lsGet("lqask", {}) || {}, k = `${env}:${sym}`; S[k] = { ...(S[k] || {}), snz: Date.now() + 30 * 60e3, slv: Math.max(o.auto || 0, lqLv(pr())) }; lsSet("lqask", S); };
@@ -8980,7 +8985,7 @@ async function topupSheet(sym, o = {}) {
   }
   if (!(L.cap || []).includes("mfw")) {      // cần cả bộ chuyển lệnh mới (bản có "madd" trước 03/12 vẫn bỏ qua lệnh Vào thêm)
 
-    await iosSheet({ title: bi("💉 Cần cập nhật máy chủ", "💉 Server update needed"), body: `${head}<p>${bi("Máy chủ riêng chưa có tính năng nạp thêm ký quỹ. Chạy một lần trên máy chủ:", "The private server can't add margin yet. Run once on the server:")}</p><pre class="cmdl">sudo bash /opt/my-bit/scalper/install.sh</pre><p class="mxn">${bi("Trong lúc chờ: nạp ký quỹ trực tiếp trên app Binance (Vị thế → biểu tượng ✏️ cạnh Ký quỹ → Thêm).", "Meanwhile: add margin in the Binance app (Positions → ✏️ next to Margin → Add).")}</p>`, ok: bi("Đã hiểu", "Got it"), cancel: bi("Nhắc lại sau 30 phút", "Remind me in 30 min") }).then((ok) => { if (!ok) snz(); });
+    await iosSheet({ title: bi("💉 Cần cập nhật máy chủ", "💉 Server update needed"), body: `${head}<p>${bi("Máy chủ riêng chưa có tính năng nạp thêm ký quỹ. Chạy một lần trên máy chủ:", "The private server can't add margin yet. Run once on the server:")}</p><pre class="cmdl">${SRV("", 1)}</pre><p class="mxn">${bi("Trong lúc chờ: nạp ký quỹ trực tiếp trên app Binance (Vị thế → biểu tượng ✏️ cạnh Ký quỹ → Thêm).", "Meanwhile: add margin in the Binance app (Positions → ✏️ next to Margin → Add).")}</p>`, ok: bi("Đã hiểu", "Got it"), cancel: bi("Nhắc lại sau 30 phút", "Remind me in 30 min") }).then((ok) => { if (!ok) snz(); });
     return;
   }
   const av = isNum(L.av) ? +L.av : null, im = +P.im || q * P.ep / (P.lev || 1);
@@ -9012,8 +9017,8 @@ async function topupSheet(sym, o = {}) {
 }
 // ---------------------------------------------------------------- ⏪ LỆNH VỪA ĐÓNG – ngăn kéo bên TRÁI, cùng kiểu bảng thông báo (điện thoại: vuốt vào từ mép trái; máy tính: phím L)
 //   mọi sàn (tiền thật · demo · sàn thử, bot & lệnh tay) gộp 1 danh sách, mới nhất trước, gom theo ngày; lọc theo sàn / lời / lỗ; bấm 1 lệnh → trang chi tiết lệnh
-const CL_ST = { hook: ["Bot sốc giá", "Shock bot"], sec: ["Bot sốc giá", "Shock bot"], pump: ["Short coin vừa bơm", "Short fresh pumps"], list: ["Short coin mới niêm yết", "Short new listings"], man: ["Lệnh tay", "Manual"] };
-const CL_ACC = { live: ["real", "Tiền thật", "Live"], demo: ["demo", "Demo", "Demo"], paper: ["paper", "Sàn thử", "Paper"] };
+const CL_ST = { hook: ["🪝 Bắt râu sập", "🪝 Wick Catcher"], sec: ["⚡ Lướt giây", "⚡ Scalp"], pump: ["🧪 Short coin vừa bơm", "🧪 Pumped-coin short"], list: ["🆕 Short coin mới niêm yết", "🆕 New-listing short"], man: ["✋ Lệnh tay", "✋ Manual"] };
+const CL_ACC = { live: ["real", "Binance thật", "Binance live"], demo: ["demo", "Binance Demo", "Binance Demo"], paper: ["paper", "Sàn thử", "Paper"] };
 function clRow(r) {
   const sym = String(r.k || "").split(":")[0], acc = CL_ACC[r.env] || CL_ACC.paper, t = jT(r.t2), pct = r.bps / 100, why = (typeof JWHY !== "undefined" && JWHY[r.why]) || r.why || "";
   const ic = r.strat === "man" ? EIC.hand : r.env === "paper" ? EIC.paper : r.env === "live" ? EIC.live : EIC.bot, st = CL_ST[r.strat] || CL_ST[String(r.strat).replace(/^q:/, "")];
@@ -9052,7 +9057,7 @@ function clOpen(o = {}) {
   const FL = { all: () => true, live: (r) => r.env === "live", demo: (r) => r.env === "demo", paper: (r) => r.env === "paper", man: (r) => r.strat === "man", win: (r) => r.pnl > 0, loss: (r) => r.pnl <= 0 };
   const draw = () => {
     if (!box.isConnected) return; if (!FL[f]) f = "all";
-    const C = [["all", bi("Tất cả", "All")], ["live", bi("Tiền thật", "Live")], ["demo", "Demo"], ["paper", bi("Sàn thử", "Paper")], ["man", bi("Lệnh tay", "Manual")], ["win", bi("Lời", "Wins")], ["loss", bi("Lỗ", "Losses")]]
+    const C = [["all", bi("Tất cả", "All")], ["live", bi("Binance thật", "Binance live")], ["demo", "Binance Demo"], ["paper", bi("Sàn thử", "Paper")], ["man", bi("Lệnh tay", "Manual")], ["win", bi("Lời", "Wins")], ["loss", bi("Lỗ", "Losses")]]
       .map(([k, t]) => [k, t, A.filter(FL[k]).length]).filter(([k, , n]) => k === "all" || k === f || n);
     box.querySelector(".nt-cs").innerHTML = C.map(([k, t, n]) => `<button type="button" class="nt-c ${k === f ? "on" : ""}" data-nf="${k}">${esc(t)}${n ? ` <i>${n}</i>` : ""}</button>`).join("");
     const L = A.filter(FL[f]), TD = vnDayOf(new Date().toISOString().slice(0, 19)), td = L.filter((r) => r.d === TD), sum = td.reduce((a, r) => a + r.pnl, 0), w = td.filter((r) => r.pnl > 0).length;
@@ -9245,7 +9250,7 @@ const ST_SEC = [["st-trade", "💹", "Giao dịch"], ["st-bx", "🔑", "Binance"
 function acPage(o) {
   const ini = esc(((ME.name || ME.email || "?").trim()[0] || "?").toUpperCase()), pro = ME.eff_plan === "pro";
   const login = [ME.has_pw ? "Mật khẩu" : "", ME.google ? "Google" : ""].filter(Boolean).join(" + ") || "—";
-  const lv = (k, v) => `<select id="${k}">${[["all", "Tất cả"], ["normal", "Bình thường"], ["important", "Chỉ việc quan trọng"], ["off", "Tắt"]].map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${b}</option>`).join("")}</select>`;
+  const lv = (k, v) => `<select id="${k}">${[["all", "Tất cả"], ["normal", "Bình thường (bỏ tin nhỏ)"], ["important", "Chỉ việc quan trọng"], ["off", "Tắt"]].map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${b}</option>`).join("")}</select>`;
   const { N, ps, subs } = o;
   const push = !can("notify_push") ? `<span class="acp-lock">🔒 Gói Pro</span>` : !ps.ok ? `<span class="acp-warn">${esc(ps.why)}</span>`
     : `<span class="acp-st ${ps.on ? "on" : ""}">${ps.on ? "● Đang bật" : ps.perm === "denied" ? "Bị chặn trong trình duyệt" : "Chưa bật"}</span>${ps.on ? '<button class="btn" id="puTest">Gửi thử</button><button class="btn" id="puOff">Tắt</button>' : '<button class="btn primary" id="puOn">Bật</button>'}`;
@@ -9998,8 +10003,8 @@ function lvwParts(D) {
   LVW.fr = D?.cfg?.fee_t ?? LVW.fr ?? 0.05;
   const upOf = (x) => { if (x.st !== "open") return null; const R = lvwNet(x, LVW.px[x.sym] || x.m); return R ? R.usd : null; };      // không có giá → không cộng số thô chưa trừ phí (trước rơi về upnl thô)
   const opn = A.filter((x) => x.st === "open").map(upOf).filter(isNum), upT = opn.length ? opn.reduce((a, b) => a + b, 0) : null;
-  const day = tab === "live" ? L?.day : D.paper?.day, envL = tab === "live" ? EIC.live + (L.env === "live" ? bi("Thật", "Live") : "Demo") : EIC.paper + bi("Sàn thử", "Paper"), nAll = nW(A) + nO(A);
-  const pill = `<span class="lvs-dot ${st}"></span><span class="lvw-n${nAll ? "" : " z"}">${nAll || ""}</span><span class="lvw-pi"><b>${envL}</b>${nW(A) ? `<span class="lvw-c w">⏳ ${nW(A)}</span>` : ""}${nO(A) ? `<span class="lvw-c o">📌 ${nO(A)}</span>` : ""}${!nW(A) && !nO(A) ? `<span class="faint lvw-nt">${bi("chưa có lệnh", "no trades")}</span>` : ""}${isNum(upT) ? `<span class="lvw-day lvw-up ${cls(upT)}" title="${bi("Lời/lỗ tạm tính của lệnh đang mở (theo giá hiện tại)", "Unrealised P&L of open trades (at current price)")}"><small>${bi("đang mở", "open")}</small>${lvw$(upT)}</span>` : isNum(day) ? `<span class="lvw-day ${cls(day)}" title="${bi("Lời/lỗ đã chốt hôm nay", "Realised P&L today")}"><small>${bi("hôm nay", "today")}</small>${lvw$(day)}</span>` : ""}${liveOn && tab === "live" && (nW(I.paper) || nO(I.paper)) ? `<span class="lvw-sub">🧪 ${nW(I.paper) + nO(I.paper)}</span>` : ""}<span class="lvw-tk" aria-live="polite"></span><span class="lvw-rot" aria-live="polite"></span></span><span class="lvw-min" data-lvw-dot role="button" tabindex="-1" title="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}" aria-label="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>`;
+  const day = tab === "live" ? L?.day : D.paper?.day, envL = tab === "live" ? EIC.live + (L.env === "live" ? bi("Binance thật", "Binance live") : "Binance Demo") : EIC.paper + bi("Sàn thử", "Paper"), nAll = nW(A) + nO(A);
+  const pill = `<span class="lvs-dot ${st}"></span><span class="lvw-n${nAll ? "" : " z"}">${nAll || ""}</span><span class="lvw-pi"><b>${envL}</b>${nW(A) ? `<span class="lvw-c w">⏳ ${nW(A)}</span>` : ""}${nO(A) ? `<span class="lvw-c o">📌 ${nO(A)}</span>` : ""}${!nW(A) && !nO(A) ? `<span class="faint lvw-nt">${bi("chưa có lệnh", "no trades")}</span>` : ""}${isNum(upT) ? `<span class="lvw-day lvw-up ${cls(upT)}" title="${bi("Lời/lỗ tạm tính của lệnh đang mở (theo giá hiện tại)", "Unrealised P/L of open trades (at current price)")}"><small>${bi("đang mở", "open")}</small>${lvw$(upT)}</span>` : isNum(day) ? `<span class="lvw-day ${cls(day)}" title="${bi("Lời/lỗ đã chốt hôm nay", "Realised P/L today")}"><small>${bi("hôm nay", "today")}</small>${lvw$(day)}</span>` : ""}${liveOn && tab === "live" && (nW(I.paper) || nO(I.paper)) ? `<span class="lvw-sub">🧪 ${nW(I.paper) + nO(I.paper)}</span>` : ""}<span class="lvw-tk" aria-live="polite"></span><span class="lvw-rot" aria-live="polite"></span></span><span class="lvw-min" data-lvw-dot role="button" tabindex="-1" title="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}" aria-label="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>`;
   const seg = liveOn ? `<div class="lvw-seg">${[["live", L.env === "live" ? bi("Binance thật", "Binance live") : "Binance Demo", I.live.length], ["paper", bi("Sàn thử", "Paper"), I.paper.length]].map(([k, t, n]) => `<button type="button" data-lvw-tab="${k}" class="${tab === k ? "on" : ""}">${t}${n ? ` <i>${n}</i>` : ""}</button>`).join("")}</div>` : "";
   const O = A.filter((x) => x.st === "open").sort((a, b) => (b.a || 0) - (a.a || 0)), W = A.filter((x) => x.st === "wait").sort((a, b) => (a.b || 0) - (b.b || 0));
   const sec = (t, L2) => (L2.length ? `<div class="lvw-h">${t} <i>${L2.length}</i></div>${L2.map(lvwRow).join("")}` : "");
@@ -10635,13 +10640,13 @@ const KS = [
     { k: ["Shift+←", "Shift+→"], sep: "/", t: ["Thẻ trước / thẻ sau", "Previous / next tab"] },
     { k: ["o"], t: ["Thẻ con kế tiếp (Tất cả → Đang mở → Đã đóng…, các nút chọn ngay dưới thẻ chính)", "Next sub-tab (All → Open → Closed…)"], run: () => ksCycle(ksSubs(), 1), sel: KS_SUBSEL },
     { k: ["Shift+O"], t: ["Thẻ con trước", "Previous sub-tab"], run: () => ksCycle(ksSubs(), -1) },
-    { k: ["e"], t: ["Đổi sàn / tài khoản đang xem: Binance thật ⇄ Sàn thử (Bot), Giả lập ⇄ Binance (Sàn thử tay), Thử / Demo / Thật (Kết quả)", "Switch venue / account being viewed"], run: () => ksCycle(ksEnv(), 1), sel: KS_ENVSEL },
+    { k: ["e"], t: ["Đổi sàn / tài khoản đang xem: Binance thật ⇄ Sàn thử (Bot), Binance ⇄ Sàn thử (Sàn thử tay), Thật / Demo / Thử (Kết quả)", "Switch venue / account being viewed"], run: () => ksCycle(ksEnv(), 1), sel: KS_ENVSEL },
     { sel: '[data-cz="full"]', k: ["f"], t: ["Biểu đồ dưới con trỏ: phóng to toàn màn hình / thu lại", "Chart under the pointer: full screen / back"], run: () => { const b = ksChart(); if (!b) return false; if (b.closest(".cv-chart")) return cvFs(); czToggle(b, "full"); return true; } },
   ] },
   { id: "bot", t: ["Bot Phản Xạ", "Reflex Bot"], d: ["Trang #/bot/scalp", "On #/bot/scalp"], it: [
     { k: ["1 … 5"], t: ["Tổng quan · Lệnh · Phương pháp · Hoạt động · Thiết lập", "Overview · Trades · Methods · Activity · Settings"] },
     { k: ["e"], t: ["Đổi Binance thật ⇄ Sàn thử (nút giữ nguyên chỗ)", "Switch Binance ⇄ Paper (controls stay put)"] },
-    { k: ["o"], t: ["Thẻ Lệnh: Tất cả → Đang mở → Đã đóng → Hụt → So sàn thử", "Trades tab: All → Open → Closed → Missed → Vs paper"] },
+    { k: ["o"], t: ["Thẻ Lệnh: Tất cả → Đang mở → Đã đóng → Hụt → So sánh", "Trades tab: All → Open → Closed → Missed → Compare"] },
   ] },
   { id: "coin", t: ["Coin đang xem", "Current coin"], d: ["Trang coin, Lên lệnh, Sàn thử", "Coin, planner and paper pages"], it: [
     { k: ["s"], t: ["Theo dõi / bỏ theo dõi coin (★)", "Watch / unwatch the coin (★)"], on: (r) => r === "c", run: () => ksClick("#wlb"), sel: "#wlb" },
@@ -10650,7 +10655,7 @@ const KS = [
     { k: ["Shift+T"], t: ["Mở Sàn thử với coin này", "Open paper trading with this coin"], run: () => { const k = ksCoin(); if (!k) return false; location.hash = `#/paper/${k}`; return true; } },
   ] },
   { id: "paper", t: ["Sàn thử lệnh tay", "Paper trading"], d: ["Trang #/paper", "On #/paper"], it: [
-    { k: ["e"], t: ["Đổi Giả lập MyBit ⇄ Tài khoản Binance", "Switch MyBit sim ⇄ Binance account"] },
+    { k: ["e"], t: ["Đổi Binance ⇄ Sàn thử", "Switch Binance ⇄ Paper"] },
     { k: ["Shift+B"], t: ["Chọn Long / Mua", "Pick Long / Buy"], on: (r) => r === "paper", run: () => ksClick('#fSide [data-s="buy"]'), sel: '#fSide [data-s="buy"]' },
     { k: ["Shift+S"], t: ["Chọn Short / Bán", "Pick Short / Sell"], on: (r) => r === "paper", run: () => ksClick('#fSide [data-s="sell"]'), sel: '#fSide [data-s="sell"]' },
     { sel: "#fType button", k: ["Shift+M"], t: ["Đổi kiểu lệnh: Giới hạn → Thị trường → Dừng → Chốt lời", "Cycle order type: Limit → Market → Stop → Take profit"], on: (r) => r === "paper", run: () => { const L = [...document.querySelectorAll("#fType button")]; if (!L.length) return false; L[(L.findIndex((b) => b.classList.contains("on")) + 1) % L.length].click(); return true; } },
