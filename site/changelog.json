@@ -9,6 +9,14 @@
    "se": "Open P&L on every card, table and the expiring list is now net – matching the settled result.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Bỏ mọi gạch chân trên app",
+     "te": "No underlines anywhere in the app",
+     "d": "Tên nhóm ở thanh bên (Bot, Tài sản, Giao dịch…), nút nhóm ở bảng phụ và chip lọc ở Cẩm nang bị gạch chấm như thể có giải thích khi rê chuột (trùng thuộc tính với ô giải thích thuật ngữ) – đã sửa. Toàn app không còn chữ gạch chân, kể cả liên kết.",
+     "de": "Sidebar group names, side-panel group buttons and Guide filter chips were dotted-underlined as if they had a hover explanation – fixed. Nothing in the app is underlined any more, links included."
+    },
+    {
      "c": "new",
      "a": "bot",
      "hi": 1,

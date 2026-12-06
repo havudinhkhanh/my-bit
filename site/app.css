@@ -530,7 +530,7 @@ h1 small{font-family:"Be Vietnam Pro",system-ui,sans-serif;letter-spacing:0}
 
 
 /* ---- giải thích chỉ số (rê chuột / chạm) ---- */
-[data-g]{text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}
+[data-g]{cursor:help}
 .pill[data-g],.seg button[data-g],.views button[data-g],h2[data-g],summary[data-g]{text-decoration:none}
 .pill[data-g]{cursor:help}
 .seg button[data-g],.views button[data-g]{cursor:pointer}
@@ -1130,7 +1130,7 @@ main{padding:16px 22px 48px}
 .oi{position:relative;cursor:pointer;transition:background .15s,transform .15s}
 .oi:hover{transform:translateX(2px)}
 
-#cmp td.sym a,#secTbl td.sym a{font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+#cmp td.sym a,#secTbl td.sym a{font-weight:600}
 
 /* ---------- trang ngành 3 cột + cột dính khi cuộn ---------- */
 
@@ -7566,7 +7566,7 @@ select.tap-on,input.tap-on{transform:scale(.97);background-color:var(--fill-h,va
 .lb2-at td b{display:block;font-size:.875rem;font-variant-numeric:tabular-nums}.lb2-at td small{display:block;font-size:.6875rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .lb2-at b.up,.lb2-pt .up{color:var(--up)}.lb2-at b.down,.lb2-pt .down{color:var(--down)}
 .lb2-at tr.lb2-gr td{padding:10px 8px 4px!important;background:transparent!important;font-size:.75rem;font-weight:700;color:var(--ink-2)}.lb2-at tr.lb2-gr small{display:inline;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--sunk)}
-.lb2-go{border:0;background:none;padding:0;font:inherit;font-weight:650;color:var(--ink);text-align:left;cursor:pointer}.lb2-go:hover{color:var(--brand);text-decoration:underline}
+.lb2-go{border:0;background:none;padding:0;font:inherit;font-weight:650;color:var(--ink);text-align:left;cursor:pointer}.lb2-go:hover{color:var(--brand);}
 .lb2-pt{font-size:.71875rem;width:100%}.lb2-pt td,.lb2-pt th{padding:4px 4px!important;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.lb2-pt td.l,.lb2-pt th.l{text-align:left}
 .lb2-hist{margin-top:8px}.lb2-hist>summary{cursor:pointer;font-size:.75rem;font-weight:600;color:var(--ink-2)}.lb2-hist .tw{margin-top:6px;max-height:240px;overflow:auto}
 .lb2-c.flash{animation:lb2Flash 1.2s ease}@keyframes lb2Flash{0%,60%{box-shadow:0 0 0 2px var(--brand)}100%{box-shadow:0 0 0 0 transparent}}
@@ -8461,7 +8461,7 @@ a.kl:hover::after,a.kl:focus-visible::after{opacity:1}
 a.pf-k.kl:hover{background:color-mix(in srgb,var(--sunk) 70%,var(--fill))}
 a.rk-r.kl,a.rk-s.kl{display:grid}a.rk-s.kl{display:flex}
 a.rk-r.kl{border-radius:8px;margin:-4px -6px;padding:4px 6px}a.rk-r.kl:hover{background:var(--sunk)}a.rk-r.kl::after{top:2px;right:2px}
-.rk-lt{color:inherit}.rk-lt:hover b{text-decoration:underline}
+.rk-lt{color:inherit}
 .cpk-a{flex-wrap:nowrap}.cpk-a .chip{white-space:nowrap}.cpk-s b{white-space:nowrap}
 .go-back{background:var(--ink);color:color-mix(in srgb,var(--surface) 80%,transparent);border-color:var(--ink)}.go-back b{color:var(--surface)}.go-back:hover{color:var(--surface);border-color:var(--ink)}      /* nút nổi trên nội dung: nền đậm để tách khỏi thẻ trắng (vẫn phẳng, không bóng) */
 /* ===== 📖 Sổ lệnh kiểu sàn thật (30/11) ===== */
@@ -8757,3 +8757,4 @@ table td[colspan].muted:not(.l),table td[colspan].faint:not(.l){text-align:cente
 .ext-np input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--brand,var(--ink))}
 .ext-np b{display:block;font-size:.875rem}.ext-np small{display:block;margin-top:3px;font-size:.75rem;color:var(--ink-2);line-height:1.45}
 @media (hover:hover) and (pointer:fine){html,body{overscroll-behavior-y:none}}      /* máy tính: tắt "kéo dãn" khi cuộn quá đầu/cuối trang (Mac) – trước thanh trên bị kéo xuống, lộ khoảng trống phía trên */
+a,a:hover,a:focus,abbr,abbr[title],u,ins{text-decoration:none!important}      /* Jason 06/12: không gạch chân ở bất kỳ đâu trên app */

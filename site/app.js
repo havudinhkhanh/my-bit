@@ -1108,7 +1108,7 @@ function navMainOf(r) {
 function navOrder() {
   const nav = $("#tabs"), ref = $("#railPin"); if (!nav || !ref) return;
   const ord = can("bot") ? ["bot", "asset", "trade", "market", "learn"] : ["market", "trade", "asset", "bot", "learn"], B = {};
-  for (const g of nav.querySelectorAll(":scope > .nav-g[data-g]")) { const L = [g]; let n = g.nextElementSibling; while (n && n.tagName === "A" && !n.classList.contains("nav-cus")) { L.push(n); n = n.nextElementSibling; } B[g.dataset.g] = L; }
+  for (const g of nav.querySelectorAll(":scope > .nav-g[data-ng]")) { const L = [g]; let n = g.nextElementSibling; while (n && n.tagName === "A" && !n.classList.contains("nav-cus")) { L.push(n); n = n.nextElementSibling; } B[g.dataset.ng] = L; }
   if (ord.some((k) => !B[k])) return;
   if (ord.map((k) => B[k][0]).every((g, i, a) => !i || a[i - 1].compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING)) { ord.forEach((k, i) => { const x = B[k][0].querySelector("i"); if (x) x.textContent = i + 1; }); return; }
   ord.forEach((k, i) => { for (const n of B[k]) nav.insertBefore(n, ref); const x = B[k][0].querySelector("i"); if (x) x.textContent = i + 1; });
@@ -2697,10 +2697,10 @@ function pnApply() {
   const grp = [...G.entries()].sort((a, b) => a[1].o - b[1].o);
   const html = top.map((i) => one(res[i], i)).join("") + grp.map(([g, { xs }]) => {
     const has = xs.some((i) => res[i].p === cur), nS = xs.filter((i) => res[i].show).length, shut = gc[g] && !f;
-    return `<div class="pn-g ${shut ? "shut" : ""} ${has ? "cur" : ""} ${f && !nS ? "dim" : ""}"><button type="button" class="pn-gh" data-g="${esc(g)}"><span>${esc(T(g))}</span><em>${f ? nS + "/" : ""}${xs.length}</em></button><div class="pn-gb">${xs.map((i) => one(res[i], i)).join("")}</div></div>`;
+    return `<div class="pn-g ${shut ? "shut" : ""} ${has ? "cur" : ""} ${f && !nS ? "dim" : ""}"><button type="button" class="pn-gh" data-pg="${esc(g)}"><span>${esc(T(g))}</span><em>${f ? nS + "/" : ""}${xs.length}</em></button><div class="pn-gb">${xs.map((i) => one(res[i], i)).join("")}</div></div>`;
   }).join("");
   $("#pnlist").innerHTML = html || `<p class="muted" style="padding:6px 8px;font-size:.84375rem">${I18N.lang === "en" ? "Type to filter rows on this page" : "Gõ để lọc các dòng trên trang"}</p>`;
-  $$("#pnlist .pn-gh").forEach((b) => b.onclick = () => { const g = b.dataset.g, o = pnLS("gc_" + PN.r) || {}; o[g] = !o[g]; pnLS("gc_" + PN.r, o); b.parentElement.classList.toggle("shut", o[g]); });
+  $$("#pnlist .pn-gh").forEach((b) => b.onclick = () => { const g = b.dataset.pg, o = pnLS("gc_" + PN.r) || {}; o[g] = !o[g]; pnLS("gc_" + PN.r, o); b.parentElement.classList.toggle("shut", o[g]); });
   $$("#pnlist a[data-i]").forEach((a) => a.onclick = (e) => { e.preventDefault(); pnGo(res[+a.dataset.i].p); });
   $$("#pnlist a[data-s]").forEach((a) => a.onclick = (e) => { e.preventDefault(); const c = PN.subs[+a.dataset.s]; const p = res.find((x) => x.p.contains(c))?.p; if (PN.focus && p) pnGo(p); pnGo(c); });
   pnMark(f);
@@ -7454,7 +7454,7 @@ async function viewMethods(id) {
     <div class="mlay">
       <aside class="mside panel">
         <label class="msearch sbx-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" type="search" autocomplete="off" placeholder="${en ? "Search: BOS, funding, MVRV…" : "Tìm: BOS, funding, định giá…"}"><kbd>/</kbd></label><small id="mcnt" class="mcnt"></small>
-        <div class="mchips"><button class="mchip on" data-g="">${en ? "All" : "Tất cả"}</button>${groups.map((g) => `<button class="mchip" data-g="${g}" title="${esc(L(MG[g]))}">${ICO[g]} ${L(SH[g])}</button>`).join("")}</div>
+        <div class="mchips"><button type="button" class="mchip on" data-mg="">${en ? "All" : "Tất cả"}</button>${groups.map((g) => `<button type="button" class="mchip" data-mg="${g}" title="${esc(L(MG[g]))}">${ICO[g]} ${L(SH[g])}</button>`).join("")}</div>
         <nav id="mlist" class="mlist"></nav>
       </aside>
       <article id="mdet" class="mdet"></article>
@@ -7496,7 +7496,7 @@ async function viewMethods(id) {
   };
   $("#mq").oninput = (e) => { q = e.target.value; const h = list(); if (h.length && q.trim()) show(h[0].m, true); };
   $("#mq").onkeydown = (e) => { if (e.key === "Enter") { const h = list(); if (h.length) show(h[0].m); } };
-  $$(".mchip").forEach((b) => b.onclick = () => { grp = b.dataset.g; $$(".mchip").forEach((x) => x.classList.toggle("on", x === b)); const h = list(); if (h.length && grp && cur[1] !== grp) show(h[0].m, true); });
+  $$(".mchip").forEach((b) => b.onclick = () => { grp = b.dataset.mg; $$(".mchip").forEach((x) => x.classList.toggle("on", x === b)); const h = list(); if (h.length && grp && cur[1] !== grp) show(h[0].m, true); });
   list(); show(cur, true);
 }
 const mLink = (id, t) => `<a class="mhelp" href="#/methods/${id}" title="${I18N.lang === "en" ? "What is this?" : "Đây là gì?"}">${t || "?"}</a>`;
