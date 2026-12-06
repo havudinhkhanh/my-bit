@@ -7918,9 +7918,9 @@ body.pn-sheet .pn-coll{visibility:hidden}      /* tấm trượt (điện thoạ
 }
 /* công tắc Sàn thử / Tiền thật: biểu tượng đơn sắc (bình thí nghiệm / đồng xu) thay chữ + emoji màu */
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-#ocChart .occ-env button,.occ-env button{width:38px;padding:0!important;justify-content:center;gap:0}
+#ocChart .occ-env button,.occ-env button{width:auto;padding:0 10px!important;justify-content:center;gap:5px}      /* nút có chữ (trước rộng cố định 38px cho biểu tượng → chữ đè lên nhau) */
 .occ-env button svg{display:block;flex:none}.occ-env button.no:not(.on){opacity:.45}
-@media (max-width:760px){#ocChart .occ-h .occ-env button{width:34px}}
+@media (max-width:760px){#ocChart .occ-h .occ-env button{width:auto;padding:0 8px!important}}
 /* biểu tượng tài khoản đơn sắc (bình thí nghiệm / đồng xu) trong nhãn, viên, dòng mô tả */
 .eic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.28em;flex:none}
 .occ-env .eic{width:16px;height:16px;margin:0;vertical-align:middle}
@@ -8751,3 +8751,9 @@ table td[colspan].muted:not(.l),table td[colspan].faint:not(.l){text-align:cente
   .kh-wr{grid-template-columns:1fr}
 }
 .kh-mc:not(.on):not(#_v5){background:color-mix(in srgb,var(--ink) 4%,transparent);border-color:transparent}      /* ô cách đánh phẳng, nhìn rõ trên nền panel (trước trùng màu nền → trôi nổi) */
+.occ-env .es{display:none}
+@media (max-width:760px){.occ-env .et{display:none}.occ-env .es{display:inline}}      /* màn hẹp: nhãn ngắn Thật / Demo / Thử */
+.ext-np{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer}
+.ext-np input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--brand,var(--ink))}
+.ext-np b{display:block;font-size:.875rem}.ext-np small{display:block;margin-top:3px;font-size:.75rem;color:var(--ink-2);line-height:1.45}
+@media (hover:hover) and (pointer:fine){html,body{overscroll-behavior-y:none}}      /* máy tính: tắt "kéo dãn" khi cuộn quá đầu/cuối trang (Mac) – trước thanh trên bị kéo xuống, lộ khoảng trống phía trên */

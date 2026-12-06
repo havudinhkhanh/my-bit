@@ -9,6 +9,23 @@
    "se": "Open P&L on every card, table and the expiring list is now net – matching the settled result.",
    "it": [
     {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "t": "Gia hạn lệnh 🪝: hỏi có bỏ luật “ra ở đỉnh nhịp nảy” không",
+     "te": "Extending a 🪝 trade: choose whether to drop the “exit at bounce peak” rule",
+     "d": "Luật này (lệnh còn lỗ từ phút 40 → đóng sớm khi đường lời/lỗ vừa đổi chiều đi xuống để giảm lỗ) vẫn chạy khi thêm giờ, nên lệnh có thể bị đóng trước giờ gia hạn. Giờ khung Gia hạn có ô “Bỏ luật này khi thêm giờ”; bảng “Sắp tự đóng mà đang lỗ” hỏi trước khi gia hạn (cả bảng: hỏi 1 lần). Bỏ = giữ đủ giờ gia hạn; cắt lỗ trên sàn và cắt lỗ đuổi vẫn chạy. Áp cho Binance và sàn thử.",
+     "de": "That rule (a losing trade is closed early from minute 40 when the P/L curve turns down) still ran after adding time, so trades could close before the extension ended. The Extend sheet now has a “Drop this rule when adding time” box, and the expiring-at-loss board asks first (once for the whole board). The exchange stop and the trailing stop still run."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Nút đổi sàn trên biểu đồ lệnh không còn chữ đè lên nhau; máy tính không còn kéo dãn đầu trang",
+     "te": "Chart venue switch labels no longer overlap; no more page stretch at the top on desktop",
+     "d": "Nút Binance thật / Sàn thử trong khung biểu đồ lệnh giãn theo chữ (màn hẹp ghi ngắn Thật / Thử). Trên máy tính, cuộn quá đầu trang không còn kéo thanh trên xuống để lộ khoảng trống.",
+     "de": "The Binance / Paper buttons in the trade chart fit their labels (short Live / Paper on narrow screens). On desktop, scrolling past the top no longer drags the top bar down."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Số 0 không còn ghi “+$0,00”",

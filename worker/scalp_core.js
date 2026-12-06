@@ -262,10 +262,13 @@ export function sgVA(y) {
 // o = lệnh; end = giờ đóng hiện tại (ms); setEnd(ms) ghi giờ đóng mới theo kiểu của từng loại lệnh. Trả câu mô tả để ghi nhật ký.
 export function extSet(o, spec, now, end, setEnd) {
   spec = spec === "1" ? "man" : String(spec || "0");
+  // hậu tố "n" (vd t60n): anh chọn BỎ luật "ra ở đỉnh nhịp nảy" (giảm lỗ theo đạo hàm / tiếp tuyến đường lời-lỗ) cho lệnh này → giữ đủ giờ gia hạn (Jason 06/12)
+  //   hậu tố "p" = anh chọn GIỮ luật đó (bỏ lựa chọn "bỏ" của lần gia hạn trước); không hậu tố = giữ nguyên như đang có
+  const sx = /^t\d+[np]$/.test(spec) ? spec.slice(-1) : ""; if (sx) spec = spec.slice(0, -1);
   if (o.x0 == null) o.x0 = end;
-  delete o.keep; delete o.xm; delete o.xu; delete o.pm; delete o.pmi;
-  if (spec === "0") { setEnd(o.x0); delete o.x0; delete o.xs; return "áp lại chiến lược gốc – đóng theo giờ gốc" + (now >= end ? " (đã quá giờ → đóng ngay)" : ""); }
-  if (spec[0] === "t") { const n = Math.max(1, Math.min(10080, +spec.slice(1) || 0)), e = Math.max(end, now) + n * 60e3; setEnd(e); return `gia hạn thêm ${n >= 1440 ? n / 1440 + " ngày" : n >= 60 ? n / 60 + " giờ" : n + " phút"} → đóng lúc ${new Date(e + 7 * 3600e3).toISOString().slice(11, 16)} (giờ VN)`; }
+  delete o.keep; delete o.xm; delete o.xu; delete o.pm; delete o.pmi; if (sx === "n") o.npk = 1; else if (sx === "p") delete o.npk;
+  if (spec === "0") { setEnd(o.x0); delete o.x0; delete o.xs; delete o.npk; return "áp lại chiến lược gốc – đóng theo giờ gốc" + (now >= end ? " (đã quá giờ → đóng ngay)" : ""); }
+  if (spec[0] === "t") { const n = Math.max(1, Math.min(10080, +spec.slice(1) || 0)), e = Math.max(end, now) + n * 60e3; setEnd(e); return `gia hạn thêm ${n >= 1440 ? n / 1440 + " ngày" : n >= 60 ? n / 60 + " giờ" : n + " phút"} → đóng lúc ${new Date(e + 7 * 3600e3).toISOString().slice(11, 16)} (giờ VN)${o.npk ? " · đã bỏ luật ra ở đỉnh nhịp nảy" : ""}`; }
   o.keep = 1; o.xm = spec === "peak" || spec === "be" ? spec : "man";
   if (o.xm === "peak") { o.xu = now + 60 * 60e3; return "ra ở đỉnh nhịp nảy kế tiếp (tối đa thêm 60 phút)"; }
   if (o.xm === "be") return "ra khi về hoà vốn (lời ≥ 15 bps, đủ phí)";
@@ -898,7 +901,7 @@ export class ScalpCore {
       if (this.cfg.hk_trm) { const mi = Math.floor(now / 60e3); if (P.tmi != null && mi > P.tmi && !P.mk) { const pc = P.tlp; if (!(pc <= P.pk)) P.pk = pc; tr = P.pk >= this.cfg.hk_tra && pc <= P.pk - this.cfg.hk_trg; } if (P.tmi !== mi || P.tmi == null) P.tmi = mi; P.tlp = pr; }      // vòng 19: chỉ xét lúc nến phút đóng (lời ở giá cuối phút trước)
       else { if (!(pr <= P.pk)) P.pk = pr; tr = P.pk >= this.cfg.hk_tra && pr <= P.pk - this.cfg.hk_trg; }
       if (tr) this.close1(x, exitPx, "TRAIL", now);
-      else if (!P.xm && this.hookPeak(P, pr, now)) this.close1(x, exitPx, "PEAK", now);
+      else if (!P.xm && !P.npk && this.hookPeak(P, pr, now)) this.close1(x, exitPx, "PEAK", now);      // npk: anh đã bỏ luật này khi gia hạn
     }
     else if (P.side > 0 ? exitPx >= P.tp : exitPx <= P.tp) this.close1(x, exitPx, "TP", now);
   }
