@@ -2500,10 +2500,7 @@ function ctxChips(r, arg) {
     if (mv.length) C.push({ ic: "💼", t: `${bi("Danh mục hôm nay", "Your holdings today")}: ${mv.map((x) => `${esc(x.k)} <b class="${cls(x.c)}">${pct(x.c, 1)}</b>`).join(" · ")}`, href: "#/portfolio", hl: "pfpos" });
     if (nBot && r !== "futures") C.push({ ic: "🤖", t: bi(`Bot đang mở ${nBot} lệnh tiền thật`, `Bot has ${nBot} live trade(s) open`), href: "#/bot/scalp" });
     if (r === "futures" && (P?.futures || []).length) C.push({ ic: "💸", t: bi(`Funding các vị thế của anh`, `Funding on your positions`), href: "#/portfolio", hl: "pfpos" });
-  } else if (r === "plan") {
-    const no = [...held.keys()].filter((k) => !(P?.plans || []).some((x) => x.k === k && !x.done)).slice(0, 3);
-    for (const k of no) C.push({ ic: "🧾", t: bi(`Anh giữ ${k} – chưa có kế hoạch`, `You hold ${k} – no plan yet`), href: `#/c/${enc(k)}/plan` });
-  }
+  }      // trang Lên kế hoạch: coin đang giữ đã thành nút chọn nhanh ngay ô coin (không lặp ở dải Liên quan)
   return C.slice(0, 4);
 }
 // chỗ đặt hàng "Liên quan": NGAY DƯỚI các thanh dính (thanh thẻ Bot, hàng lọc Lệnh, thẻ con trang coin) – trước nằm TRÊN thanh thẻ:
@@ -4734,7 +4731,8 @@ const MMR = 0.005;
 // thông số giao dịch của anh: lưu theo tài khoản (Store "profile"), dự phòng trên máy
 let SET = null;
 async function loadSettings() { if (SET) return SET; try { const r = await Store.get("profile"); SET = (r.data && typeof r.data === "object" && r.data.trade) ? r.data.trade : {}; } catch (e) { SET = {}; } return SET; }
-function setting(k, d) { const v = SET && SET[k] != null ? SET[k] : lsGet(k, d); return isNum(v) ? Number(v) : d; }
+const SET_POS = new Set(["acct", "risk", "maxlev", "maxlevi"]);      // vốn / rủi ro / đòn bẩy = 0 hay âm → dùng mặc định (trước: vốn 0 → phiếu lệnh "x NaN", "0 coin · $0")
+function setting(k, d) { const v = SET && SET[k] != null ? SET[k] : lsGet(k, d); return isNum(v) && !(SET_POS.has(k) && !(+v > 0)) ? Number(v) : d; }
 async function saveSettings(o) { SET = { ...(SET || {}), ...o }; Object.entries(o).forEach(([k, v]) => lsSet(k, v)); let cur = {}; try { cur = (await Store.get("profile")).data || {}; } catch (e) { /* rỗng */ } await Store.put("profile", { ...cur, trade: SET }); }
 function liqPrice(side, entry, lev, mmr = MMR) { if (!isNum(entry) || !isNum(lev) || lev <= 0) return null; return side === "long" ? entry * (1 - 1 / lev + mmr) : entry * (1 + 1 / lev - mmr); }
 function sizing(acct, riskPct, entry, stop, lev) {
@@ -5149,6 +5147,7 @@ function liveSt(t, p) {
   if (sd * (p - t.s) <= 0) return { k: "dead", rank: 6, c: "sell", lbl: "HUỶ", txt: `Giá đã chạm cắt lỗ ${px(t.s)} – kế hoạch không còn hiệu lực` };
   if (sd * (p - t.t1) >= 0) return { k: "missed", rank: 5, c: "", lbl: "LỠ NHỊP", txt: `Giá đã tới MT1 ${px(t.t1)} – không đuổi theo, chờ cơ hội mới` };
   const rr = Math.abs(t.t1 - p) / Math.abs(p - t.s), gap = (p / t.e - 1) * 100;
+  if (t.verdict === "watch") return { k: "watch", rank: 4, c: "warn", lbl: bi("CHỈ THEO DÕI", "WATCH ONLY"), rr, txt: (t.warn || []).slice(0, 2).join(" · ") || bi("Lợi thế lịch sử còn yếu – chưa nên vào", "Historical edge too weak – don't enter yet") };      // hệ thống kết luận chỉ theo dõi → đầu phiếu không ghi "VÀO ĐƯỢC NGAY" (06/12: 2 nhãn trái nhau)
   if (t.order === "limit" && sd * (p - t.e) > Math.abs(t.e) * 0.0015) return { k: "wait", rank: 2, c: "brand", lbl: "ĐẶT LỆNH CHỜ", rr, txt: `Đặt sẵn lệnh ${sd === 1 ? "mua" : "bán"} ở ${px(t.e)} – giá còn cách ${pct(Math.abs(gap), 2, false)}. Khớp được thì R:R ${nf(t.r1, 1)}` };
   if (rr >= 1.2) return { k: "go", rank: 0, c: "buy", lbl: "VÀO ĐƯỢC NGAY", rr, txt: `Vào ở giá hiện tại ${px(p)}: R:R tới MT1 ${nf(rr, 1)}${sd * (p - t.e) < 0 ? " (giá đang tốt hơn kế hoạch)" : ""}` };
   return { k: "chase", rank: 3, c: "warn", lbl: "ĐỪNG ĐUỔI", rr, txt: `Giá đã chạy – vào bây giờ R:R chỉ còn ${nf(rr, 1)}. Đặt chờ ở ${px(t.e)} hoặc bỏ qua` };

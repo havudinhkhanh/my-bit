@@ -9,6 +9,16 @@
    "se": "Open P&L on every card, table and the expiring list is now net – matching the settled result.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "go": "#/plan",
+     "t": "Lên kế hoạch lệnh: gọn hơn, nói thẳng kết luận",
+     "te": "Trade planner: tighter, with a clear verdict",
+     "d": "Bỏ tiêu đề lặp; ô coin rộng, có nút chọn nhanh coin đang giữ / đang theo dõi / vừa xem – bấm là phân tích ngay. Dòng KẾT LUẬN trên cùng: vào được, đặt chờ, chỉ theo dõi, chờ tín hiệu hay đứng ngoài – kèm lý do và phương án tích luỹ spot nếu có. Không còn ô “Tự chọn” trống: khi chưa có cách vào được thì hiện cách đang chờ tín hiệu (biết điều kiện để vào), hoặc danh sách lý do đứng ngoài. Điện thoại: 5 cách đánh xếp dọc thay vì giấu sang ngang. Phiếu lệnh không còn ghi “VÀO ĐƯỢC NGAY” khi hệ thống kết luận chỉ theo dõi; vốn chưa nhập không còn ra “x NaN / 0 coin”.",
+     "de": "No repeated title; a wide coin box with one-tap picks (holding / watching / recent) that analyse instantly. A verdict line on top: enter, place limit, watch, wait for signal or stay out – with reasons and a spot-accumulation option. No more empty “Auto” box. Phone: the 5 styles stack vertically. Tickets no longer say “ENTER NOW” when the verdict is watch-only; an unset account size no longer shows “x NaN / 0 coins”."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Sửa lỗi giao diện từ đợt chụp toàn app",

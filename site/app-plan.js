@@ -369,24 +369,45 @@ async function khNew(k0) {
   const host = $("#khBody");
   const O = { k: k0 || lsGet("plk", ""), m: lsGet("pltf", "auto"), side: lsGet("plside", "auto"), bud: lsGet("pldca", Math.round(setting("acct", 10000) * 0.1)) };
   if (!["auto", ...KHM.map((x) => x[0])].includes(O.m)) O.m = "auto";
-  host.innerHTML = `<section class="panel"><div class="ph"><h2>🧾 ${bi("Tạo kế hoạch cho một coin", "Plan a trade for one coin")}</h2><span class="meta">${bi("chọn coin → xem 5 cách đánh cạnh nhau → bấm 1 cách để ra phiếu lệnh đầy đủ", "pick a coin → compare 5 styles → open one")}</span></div>
-      <div class="filters kh-f"><div class="field"><label for="plK">Coin</label><input id="plK" list="plList" value="${esc(O.k)}" placeholder="VD: SOL" autocomplete="off" autocapitalize="characters"></div>
-        <div class="field w2"><label>${bi("Chiều", "Side")}</label><div class="bseg kh-side" role="radiogroup">${[["auto", bi("Theo hệ thống", "System")], ["long", "Long"], ["short", "Short"]].map(([k, t]) => `<button type="button" role="radio" aria-checked="${O.side === k}" data-khs="${k}" class="${O.side === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
-        <div class="field w2 kh-bud"${O.m === "dca" ? "" : ' style="display:none"'}><label for="khBud">${bi("Ngân sách tích luỹ (USDT)", "Budget (USDT)")}</label><input id="khBud" inputmode="decimal" value="${esc(String(O.bud))}"></div>
-        <button class="btn primary" id="plGo">${bi("Tạo kế hoạch", "Build plan")}</button></div>
+  // 🧾 Jason 06/12 "trống quá, rối, không thông minh": bỏ tiêu đề lặp (tên trang đã ở thanh trên) · ô coin rộng + gợi ý 1 chạm (coin đang giữ / theo dõi / vừa xem)
+  //   → chọn là phân tích ngay · KẾT LUẬN 1 dòng trước (vào / chờ tín hiệu / đứng ngoài + lý do) · bảng 5 cách đánh gọn (điện thoại: danh sách dọc, không giấu 4/6 sang ngang)
+  const held = [...new Set([...(PF?.holdings || []), ...(PF?.futures || [])].map((h) => String(h.symbol || "").toUpperCase().replace(/USDT$/, "")).filter((k) => BYK[k]))];
+  const noPlan = (k) => !(PF?.plans || []).some((x) => x.k === k && !x.done), rec = (lsGet("plrec", []) || []).filter((k) => BYK[k]);
+  const chipRow = (lb, L) => (L.length ? `<span class="kh-pk-l">${lb}</span>${L.map((k) => `<button type="button" class="chip kh-pk" data-khk="${esc(k)}">${esc(k)}${BYK[k] && isNum(BYK[k].r1) ? ` <small class="${cls(BYK[k].r1)}">${pct(BYK[k].r1, 1)}</small>` : ""}</button>`).join("")}` : "");
+  const picks = [chipRow(bi("💼 Đang giữ", "💼 Holding"), held.sort((a, b) => noPlan(b) - noPlan(a)).slice(0, 6)), chipRow(bi("★ Theo dõi", "★ Watching"), [...(WL?.set || [])].filter((k) => BYK[k] && !held.includes(k)).slice(0, 6)), chipRow(bi("🕘 Vừa xem", "🕘 Recent"), rec.filter((k) => !held.includes(k) && !WL?.set?.has(k)).slice(0, 5))].filter(Boolean);
+  host.innerHTML = `<section class="panel kh-new">
+      <div class="kh-q"><div class="kh-qi"><label for="plK" class="vh">Coin</label><input id="plK" list="plList" value="${esc(O.k)}" placeholder="${bi("Nhập coin – VD: SOL", "Enter a coin – e.g. SOL")}" autocomplete="off" autocapitalize="characters" enterkeyhint="go"><button type="button" class="btn primary" id="plGo">${bi("Phân tích", "Analyse")}</button></div>
+        <div class="bseg kh-side" role="radiogroup" aria-label="${bi("Chiều", "Side")}">${[["auto", bi("Chiều theo hệ thống", "System side")], ["long", "Long"], ["short", "Short"]].map(([k, t]) => `<button type="button" role="radio" aria-checked="${O.side === k}" data-khs="${k}" class="${O.side === k ? "on" : ""}">${t}</button>`).join("")}</div>
+        <div class="field kh-bud"${O.m === "dca" ? "" : ' style="display:none"'}><label for="khBud">${bi("Ngân sách tích luỹ (USDT)", "Budget (USDT)")}</label><input id="khBud" inputmode="decimal" value="${esc(String(O.bud))}"></div></div>
+      ${picks.length ? `<div class="kh-pks">${picks.join("")}</div>` : ""}
       <datalist id="plList">${COINS.rows.map((r) => `<option value="${esc(r.k)}">${esc(r.n)}</option>`).join("")}</datalist>
-      <div class="kh-mcw" id="khCmp"></div><div id="plOut"></div></section>
+      <div id="khSum"></div><div class="kh-mcw" id="khCmp"></div><div id="plOut">${O.k ? "" : `<p class="faint kh-hint">${bi("Chọn 1 coin → hệ thống so 5 cách đánh (Lướt 4h · Swing ngày · SMC tuần · Kỹ thuật · Tích luỹ spot) và nói thẳng nên vào, chờ hay đứng ngoài.", "Pick a coin → the system compares 5 styles and tells you to enter, wait or stay out.")}</p>`}</div></section>
     <section class="panel"><div class="ph"><h2>🎯 ${bi("3 lệnh đáng làm nhất lúc này", "Top 3 trades right now")} <span class="live-dot"></span></h2><span class="meta"><a href="#/ideas">${bi("xem tất cả ở Cơ hội hôm nay →", "all ideas →")}</a> · ${bi("thiết lập Lướt / Swing có thống kê của hệ thống · giá & trạng thái cập nhật từng giây", "system Intraday / Swing setups · live")}</span></div><div id="plTop"><p class="muted">${bi("Đang tính…", "Computing…")}</p></div></section>
     <p class="faint disclaimer">${bi("Kế hoạch được tính tự động từ quy tắc cố định & thống kê quá khứ – không phải lời khuyên đầu tư và không đảm bảo kết quả. Đòn bẩy chỉ làm giảm tiền ký quỹ; mức lỗ do khối lượng và điểm cắt lỗ quyết định – luôn đặt cắt lỗ trên sàn.", "Plans are computed from fixed rules & past statistics – not investment advice. Always place the stop on the exchange.")}</p>`;
   let D = null, cur = O.m, RES = {}, seq = 0;
   const side = () => $(".kh-side button.on")?.dataset.khs || "auto";
   const bud = () => { const v = numIn($("#khBud")?.value); return v > 0 ? v : 1000; };
-  const strip = () => { const el = $("#khCmp"); if (!el || !D) return; el.innerHTML = `<div class="kh-mcg" role="tablist">${[["auto"], ...KHM].map(([m]) => (m === "auto" ? `<button type="button" class="kh-mc kh-auto${cur === "auto" ? " on" : ""}" data-khm="auto"><b>🤖 ${bi("Tự chọn", "Auto")}</b><small>${bi("cách có kế hoạch tốt nhất", "best available")}</small><span class="kh-mcs">${RES._best ? `<span class="pill brand">${khLbl(RES._best)}</span>` : ""}</span></button>` : khMini(m, RES[m], cur === m))).join("")}</div>`; $$("[data-khm]", el).forEach((b) => (b.onclick = () => pick(b.dataset.khm))); };
+  const strip = () => { const el = $("#khCmp"); if (!el || !D) return; el.innerHTML = `<div class="kh-mcg" role="tablist">${[["auto"], ...KHM].map(([m]) => (m === "auto" ? `<button type="button" class="kh-mc kh-auto${cur === "auto" ? " on" : ""}" data-khm="auto"><b>🤖 ${bi("Tự chọn", "Auto")}</b><small>${bi("cách có kế hoạch tốt nhất", "best available")}</small><span class="kh-mcs">${RES._best ? `<span class="pill brand">${khLbl(RES._best)}</span>` : KHM.every(([x]) => x === "dca" || khLock(x) || RES[x]) ? `<span class="pill">${KHM.some(([x]) => x !== "dca" && !khLock(x) && isW(RES[x])) ? bi("CHỜ TÍN HIỆU", "WAIT") : bi("ĐỨNG NGOÀI", "STAY OUT")}</span>` : `<span class="pill">…</span>`}</span></button>` : khMini(m, RES[m], cur === m))).join("")}</div>`; $$("[data-khm]", el).forEach((b) => (b.onclick = () => pick(b.dataset.khm))); };
+  // 🧭 KẾT LUẬN 1 dòng: vào được / chờ tín hiệu / đứng ngoài – kèm lý do & phương án tích luỹ nếu có
+  const isW = (t) => t && !t.none && (t.forceWatch || t.verdict === "watch");
+  const sumHtml = () => {
+    const r = D.row || {}, T = D.tech || {}, tr = D.trend || {}, M = KHM.map(([m]) => m).filter((m) => m !== "dca" && !khLock(m)), done = M.filter((m) => RES[m]);
+    const head = `<div class="kh-sh"><b>${esc(r.k || "")}</b> <span class="kh-px">${px(BYK[r.k]?.p ?? r.p)}</span> <span class="${cls(r.r1)}">${pct(r.r1, 1)} ${bi("24h", "24h")}</span>${T.trend_vi ? ` · ${esc(T.trend_vi)}${tr.days ? ` ${nf(tr.days, 0)} ${bi("ngày", "d")}` : ""}` : ""}${isNum(tr.atr_pct) ? ` · ${bi("biên độ", "range")} ${nf(tr.atr_pct, 1)}%/${bi("ngày", "d")}` : ""}</div>`;
+    if (done.length < M.length) return `<div class="kh-sum">${head}<p class="faint">${bi("Đang so các cách đánh…", "Comparing styles…")}</p></div>`;
+    const best = RES._best, w = M.filter((m) => isW(RES[m])), no = M.filter((m) => RES[m]?.none || RES[m]?.verdict === "no"), dca = !khLock("dca") && RES.dca && !RES.dca.none ? RES.dca : null;
+    let v;
+    const P = BYK[r.k]?.p ?? r.p, sdB = (t) => `<b class="${t.side === "long" ? "up" : "down"}">${t.side === "long" ? "LONG" : "SHORT"}</b>`;      // trạng thái theo GIÁ HIỆN TẠI – cùng chữ với phiếu lệnh bên dưới (vào được / đặt chờ / đừng đuổi…)
+    if (best && !isW(RES[best])) { const t = RES[best], L = liveSt(t, P), ok = L.k === "go" || L.k === "wait"; v = [ok ? "go" : "wait", ok ? "✅" : "⏳", `${khLbl(best)} · ${sdB(t)} · <span class="pill ${L.c}">${L.lbl}</span>`, `${esc(L.txt)} · R:R ${nf(t.r1, 1)} · ${bi("chạm MT1", "T1 hit")} ${nf(t.p1, 0)}%${isNum(t.n) ? ` ${bi("trong", "of")} ${nf(t.n, 0)} ${bi("lần", "cases")}` : ""}`]; }
+    else if (w.length) { const m = w[0], t = RES[m], L = liveSt(t, P); v = ["wait", "⏳", `${t.forceWatch ? bi("Chưa vào – chờ tín hiệu", "Not yet – wait for a signal") : bi("Chưa vào – chỉ theo dõi", "Not yet – watch only")}: ${khLbl(m)} ${sdB(t)}`, esc(String((t.forceWatch ? t.waitTxt : L.txt) || t.reason || "").replace(/ – đặt nhắc.*$/, ""))]; }      // L.txt của "chỉ theo dõi" = lý do (cảnh báo của hệ thống)
+    else { const R0 = no.map((m) => RES[m]?.reason).find(Boolean); v = ["no", "⛔", `${bi("Đứng ngoài", "Stay out")} – ${no.length}/${M.length} ${bi("cách đánh nói KHÔNG VÀO", "styles say NO TRADE")}`, R0 ? esc(String(R0)) : ""]; }
+    return `<div class="kh-sum ${v[0]}">${head}<div class="kh-sv"><span class="kh-si" aria-hidden="true">${v[1]}</span><div><b>${v[2]}</b>${v[3] ? `<small>${v[3]}</small>` : ""}</div></div>${dca ? `<button type="button" class="kh-sdca" data-khm="dca">🧺 ${bi("Muốn tích luỹ spot", "Accumulate spot instead")}: ${dca.L.length} ${bi("mức mua", "buy levels")} · ${bi("giá vốn TB", "avg")} ${px(dca.avg)} (${pct((dca.avg / dca.p - 1) * 100, 0)}) →</button>` : ""}</div>`;
+  };
+  const sum = () => { const el = $("#khSum"); if (!el || !D) return; el.innerHTML = sumHtml(); $$("[data-khm]", el).forEach((b) => (b.onclick = () => pick(b.dataset.khm))); };
   const detail = () => {
     const out = $("#plOut"); if (!out || !D) return;
     $(".kh-bud").style.display = cur === "dca" ? "" : "none";
-    let m = cur === "auto" ? RES._best : cur;
-    if (!m) { out.innerHTML = `<div class="empty">${bi("Chưa có cách đánh nào ra kế hoạch có lợi thế cho coin này lúc này. Không vào lệnh cũng là một quyết định tốt.", "No style has an edge on this coin right now.")}</div>`; return; }
+    let m = cur === "auto" ? RES._best || KHM.map(([x]) => x).find((x) => x !== "dca" && !khLock(x) && isW(RES[x])) : cur;      // không có cách vào được → hiện cách đang CHỜ tín hiệu (biết điều kiện để vào) thay vì để trống
+    if (!m) { const L = KHM.map(([x]) => x).filter((x) => x !== "dca" && !khLock(x) && RES[x]); out.innerHTML = L.length ? `<div class="kh-why"><b>${bi("Vì sao đứng ngoài", "Why stay out")}</b>${L.map((x) => `<button type="button" class="kh-wr" data-khm="${x}"><span>${khLbl(x)}</span><small>${esc(String(RES[x].reason || (VERD[RES[x].verdict] || [""])[0]))}</small></button>`).join("")}</div>` : ""; $$("[data-khm]", out).forEach((b) => (b.onclick = () => pick(b.dataset.khm))); return; }
     if (khLock(m)) { out.innerHTML = khLockBody(m); return; }
     const t = RES[m]; if (!t) { out.innerHTML = skLines(4); return; }
     if (m === "dca") { out.innerHTML = khDcaHtml(t); $$("[data-khdca]", out).forEach((b) => (b.onclick = async () => { if (await planSave(JSON.parse(b.dataset.khdca))) { b.disabled = true; b.textContent = bi("Đã lưu ✓", "Saved ✓"); khBadge(); } })); khChartsDraw(out); return; }
@@ -396,22 +417,24 @@ async function khNew(k0) {
     khChartsDraw(out);
     $$("[data-tsave]", out).forEach((b) => b.addEventListener("click", () => setTimeout(khBadge, 400)));
   };
-  const pick = (m) => { cur = m; lsSet("pltf", m); strip(); detail(); };
+  const pick = (m) => { cur = m; lsSet("pltf", m); strip(); detail(); };      // (chọn cách khác không đổi kết luận)
   const go = async () => {
     const k = $("#plK").value.trim().toUpperCase(); if (!BYK[k]) { $("#plOut").innerHTML = `<p class="muted">${bi("Chọn coin có trong danh sách.", "Pick a listed coin.")}</p>`; $("#khCmp").innerHTML = ""; return; }
-    const my = ++seq; lsSet("plk", k); lsSet("plside", side()); lsSet("pldca", bud());
+    const my = ++seq; lsSet("plk", k); lsSet("plside", side()); lsSet("pldca", bud()); lsSet("plrec", [k, ...(lsGet("plrec", []) || []).filter((x) => x !== k)].slice(0, 8));
     if (location.hash !== `#/plan/${k}`) history.replaceState(null, "", `#/plan/${enc(k)}`);
-    $("#khCmp").innerHTML = ""; $("#plOut").innerHTML = skLines(4);
+    $("#khCmp").innerHTML = ""; $("#khSum").innerHTML = ""; $("#plOut").innerHTML = skLines(4);
     try { D = await load(`data/c/${enc(k)}.json`); } catch (e) { $("#plOut").innerHTML = `<p class="muted">${bi("Chưa có dữ liệu phân tích cho coin này.", "No analysis data for this coin.")}</p>`; return; }
     if (my !== seq) return;
-    RES = {}; strip(); if (cur !== "auto") detail();
+    RES = {}; strip(); sum(); if (cur !== "auto") detail();
     const sd = side(), B = bud();
-    await Promise.all(KHM.map(async ([m]) => { if (khLock(m)) return; try { RES[m] = await khBuild(D, m, sd, B); } catch (e) { console.error(e); RES[m] = { none: true, k, reason: bi("Không tính được cách đánh này cho coin này.", "Could not compute this style.") }; } if (my === seq) strip(); }));
+    await Promise.all(KHM.map(async ([m]) => { if (khLock(m)) return; try { RES[m] = await khBuild(D, m, sd, B); } catch (e) { console.error(e); RES[m] = { none: true, k, reason: bi("Không tính được cách đánh này cho coin này.", "Could not compute this style.") }; } if (my === seq) { strip(); sum(); } }));
     if (my !== seq) return;
     const cand = KHM.map(([m]) => m).filter((m) => m !== "dca" && RES[m] && !RES[m].none).sort((a, b) => (KH_RANK[RES[a].verdict] ?? 9) - (KH_RANK[RES[b].verdict] ?? 9) || (RES[b].evR || 0) - (RES[a].evR || 0));
-    RES._best = cand.find((m) => RES[m].verdict !== "no") || null; strip(); detail();
+    RES._best = cand.find((m) => RES[m].verdict !== "no" && !RES[m].forceWatch) || null; strip(); sum(); detail();
   };
   $("#plGo").onclick = go; $("#plK").addEventListener("change", go);
+  $("#plK").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  $$("[data-khk]", host).forEach((b) => (b.onclick = () => { $("#plK").value = b.dataset.khk; $$("[data-khk]", host).forEach((x) => x.classList.toggle("on", x === b)); go(); }));
   $$(".kh-side button").forEach((b) => (b.onclick = () => { $$(".kh-side button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); if (D) go(); }));
   $("#khBud").addEventListener("change", async () => { if (!D || khLock("dca")) return; lsSet("pldca", bud()); RES.dca = await khBuild(D, "dca", side(), bud()); strip(); if (cur === "dca" || (cur === "auto" && RES._best === "dca")) detail(); });
   if (O.k && BYK[O.k]) go();
@@ -427,7 +450,7 @@ async function khNew(k0) {
     const sig = tops.map((x) => x.t.k + x.t.side + x.t.e).join("|");
     if (fresh && sig === top.dataset.sig) return;
     top.dataset.sig = sig;
-    if (!tops.length) { top.innerHTML = `<div class="empty">${bi(`Hiện không có thiết lập có lợi thế lịch sử. Không vào lệnh cũng là một quyết định tốt – hoặc tự tạo kế hoạch cho coin anh quan tâm ở trên, hoặc xem <a href="#/radar">Radar</a> cho khung ngắn.`, "No setups with a historical edge right now.")}</div>`; return; }
+    if (!tops.length) { top.innerHTML = `<p class="faint kh-none">${bi(`Hiện không có thiết lập nào có lợi thế lịch sử – đứng ngoài cũng là quyết định tốt. Khung ngắn hơn: <a href="#/radar">Radar tín hiệu →</a>`, `No setups with a historical edge right now. Shorter frames: <a href="#/radar">Signal radar →</a>`)}</p>`; return; }
     liveTickets(top, tops, { refresh: () => build(true) });
   };
   await build(false);
