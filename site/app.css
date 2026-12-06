@@ -8770,3 +8770,4 @@ a,a:hover,a:focus,abbr,abbr[title],u,ins{text-decoration:none!important}      /*
 .kh-q .kh-bud>span{flex:none;font-size:.75rem;font-weight:600;color:var(--ink-3);white-space:nowrap}
 .kh-q .kh-bud>#khBud{flex:1;min-width:0;height:100%!important;border:0!important;border-radius:0!important;background:none!important;padding:0!important;font:inherit;font-weight:600;font-size:.9375rem;color:var(--ink);text-align:right;outline:none;box-shadow:none!important}
 .kh-q .kh-bud>em{flex:none;font-style:normal;font-size:.75rem;color:var(--ink-3)}
+.sc-hero.hz-up::before,.sc-hero.hz-up::after{display:none!important}      /* dải trạng thái đã lên thanh trên → khung rỗng còn lại không vẽ tuyết / viền (trước thành 1 thanh trắng mỏng phía trên tab Tổng quan) */

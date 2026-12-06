@@ -11,6 +11,15 @@
     {
      "c": "fix",
      "a": "ui",
+     "go": "#/bot/scalp",
+     "t": "Bỏ thanh trắng mỏng phía trên tab Tổng quan (Bot Phản Xạ)",
+     "te": "Removed the thin white bar above the Overview tab (Reflex Bot)",
+     "d": "Trên máy tính, dải trạng thái bot (đèn · dữ liệu · sàn · công tắc) đã chuyển lên thanh trên cùng; khung trống còn lại vẫn vẽ lớp tuyết Giáng sinh + viền nên thành 1 thanh trắng mỏng vô nghĩa.",
+     "de": "On desktop the bot status strip moved to the top bar; the empty box left behind still drew the Christmas snow cap and border, showing as a meaningless thin white bar."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "go": "#/plan",
      "t": "Lên kế hoạch: biểu đồ tích luỹ không còn bị nén dẹt; ô nhập & nút cùng cỡ",
      "te": "Planner: accumulation chart no longer squashed; inputs and buttons line up",
