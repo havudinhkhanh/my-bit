@@ -149,3 +149,17 @@ Hợp đồng cổ phiếu / hàng hoá nhận diện theo đặc tính cố đ�
 Riêng hợp đồng cổ phiếu (bộ lọc đang chạy): 49 lệnh cả giai đoạn, −0,1%; 11/2026 16 lệnh TB −435 (Short) / −210 (Long) bps – gần hết rơi vào 23/11 (SKDD −2104, MUU −1016, MVLL −746, RAM −657, NBIS −503, SOXS −476, IREN −439, CRWV −346).
 Coin tệ nhất 60 ngày: CTK 12/10, RARE 16/11, XPL 05/12 chạm cắt lỗ thảm hoạ (−3530); SWARMS 05/12 −2005, AKE 10/11 −1661.
 11/2026 là tháng lỗ đầu tiên của cách đang chạy kể từ 06/2025. "Bỏ 6 giờ + bỏ cổ phiếu" đạt cả 3 điều kiện của quy tắc tháng (tổng, từng nửa năm, sụt). Chưa đổi gì trên bot – chờ Jason quyết.
+
+## 07/12/2026 – vòng 29 (sau lệnh AZTEC): lời 2–3% thì chốt / khoá lời luôn?
+Cùng dữ liệu vòng 28 (49.494 cú sốc, 704 ngày), bộ lọc đang chạy, danh mục thật.
+| Cách thoát (cả 2 chiều) | TB bps | TỔNG | sụt |
+|---|---|---|---|
+| t60 giữ 60 phút | +46,3 | +34,2% | 13,0% |
+| **tr150 (đang dùng: lời ≥ 1,5% thì trả lại tối đa 1%)** | **+78,7** | **+68,7%** | **5,0%** |
+| R200 (≥ 2%, trả lại tối đa 1%) | +73,8 | +63,1% | 5,3% |
+| P200 chốt cứng +2% | −9,9 | −6,9% | 11,7% |
+| P300 chốt cứng +3% | +6,8 | +3,9% | 9,7% |
+| RP300 (tr150 + chốt cứng +3%) | +26,4 | +18,8% | 6,3% |
+Chỉ đổi cho lệnh Short (Long giữ tr150): R200 +70,0% (≈ tr150, chênh không đáng kể), P200 +28,4%, P300 +34,1%. Với phương án vòng 28: tr150 +108,5% vs P300 +55,9%.
+Kiểu AZTEC (từng lời ≥ 2% rồi kết thúc lỗ), lệnh Short: giữ 60 phút 301/1.169 lệnh · tr150 chỉ 6/1.169. → Khoá lời đã có sẵn (tr150) là tốt nhất; chốt cứng 2–3% làm mất các cú chạy lớn.
+Nếu 1 lệnh tiền thật từng lời 2% mà vẫn kết thúc lỗ: kiểm xem luật đuổi lời có chạy cho lệnh đó không (bot chỉ đuổi lời phần LỆNH CHỜ; phần "mua ngay" giữ đủ giờ; chọn "Giữ, tôi tự đóng" thì tắt đuổi lời; lời 2% chỉ là râu nến còn giá giữa chưa tới 1,5%).
