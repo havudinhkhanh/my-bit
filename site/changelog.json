@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "bot",
+     "t": "Phân tích lệnh: chuột phải trên biểu đồ để đặt lệnh",
+     "te": "Trade analysis: right-click charts to place orders",
+     "d": "Chuột phải (điện thoại: giữ lâu) trên biểu đồ lớn và mọi biểu đồ nhỏ trong khung phân tích mở đúng menu như biểu đồ lệnh: cắt lỗ / chốt ở giá đó, đóng bớt, đóng khi về hoà vốn, vào thêm, đặt lệnh chờ. Có thêm nút \"Chọn giá\" để kéo chọn giá chính xác.",
+     "de": "Right-click (long-press on phones) on the big chart and every small chart in the analysis panel opens the same menu as the order chart: stop / target at that price, partial close, close at breakeven, add, limit orders. A \"Pick price\" button lets you drag to an exact price."
+    },
+    {
+     "c": "fix",
      "a": "ui",
      "t": "Phân tích lệnh: chữ kết luận dễ đọc hơn",
      "te": "Trade analysis: easier-to-read verdict",

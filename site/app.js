@@ -11408,6 +11408,8 @@ function paHtml(I, A) {
     <p class="pa-note faint">${bi("Đỉnh / đáy gần nhất của khung 1 giờ, 4 giờ, ngày (gộp các mức sát nhau). Lời / lỗ ước tính đã trừ phí đóng.", "Nearest swing highs / lows on 1 h, 4 h, day (nearby levels merged). P/L estimates include the closing fee.")} ${bi("Cập nhật", "Updated")} ${new Date().toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" })}</p>`;
   return s0 + s1 + s2 + s3 + s4 + s5 + s8 + s6 + s7;
 }
+// 📍 chuột phải (giữ lâu trên điện thoại) trên MỌI biểu đồ trong khung phân tích = đúng menu như biểu đồ lệnh: đặt cắt lỗ / chốt / vào thêm / lệnh chờ / hẹn đóng tại giá đó
+function paPx(el, ch) { try { chartPxMenu(el, ch, () => { const c = paCard(PA.k), J = c ? ocInfo(c) : PA.I || {}; return { base: J.base, man: J.man ? J.base + "USDT" : null, side: J.side, e: J.e, q: J.q, f0: J.f0, fr: J.fr, fund: J.fund, rp: J.rp, fut: J.fut, uxRef: J.uxRef, ux: J.ux }; }); } catch (e) { /* bỏ qua */ } }
 function paLines(I) { const L = []; if (I.e) L.push({ price: I.e, color: css("--brand"), title: bi("vào", "entry"), style: 0 }); if (I.sl) L.push({ price: I.sl, color: css("--down"), title: bi("cắt lỗ", "stop") });
   if (I.tp) L.push({ price: I.tp, color: css("--up"), title: bi("chốt", "target") }); if (I.liq > 0) L.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });
   (I.lv || []).forEach((v) => L.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 })); return L; }
@@ -11421,7 +11423,7 @@ function paBigTf(tf) {
   if (!o || o.c.length < 5) { el.innerHTML = `<p class="muted pa-no">${tf === "1s" ? bi("Nến theo giây chỉ có cho coin niêm yết spot trên Binance.", "Second candles exist only for Binance spot coins.") : bi("Không có nến khung này.", "No candles for this frame.")}</p>`; if (cb) cb.className = "pa-cb"; return; }
   const w = t ? t.dir * I.side : 0; if (cb) { cb.className = `pa-cb pa-tag ${w > 0 ? "up" : w < 0 ? "down" : ""}`; cb.textContent = t ? (w > 0 ? bi("Thuận lệnh", "With trade") : w < 0 ? bi("Ngược lệnh", "Against trade") : bi("Đi ngang", "Flat")) : ""; }
   el.innerHTML = ""; const n = o.t.length;
-  try { const ch = candleChart(el, o, { ma: [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], volume: true, lines: paLines(I), from: o.t[Math.max(0, n - (PA_SHOW[tf] || 140))] }); PA.big = ch?.c || null; } catch (e) { el.innerHTML = `<p class="muted pa-no">${bi("Không vẽ được biểu đồ.", "Couldn't draw the chart.")}</p>`; }
+  try { const ch = candleChart(el, o, { ma: [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], volume: true, lines: paLines(I), from: o.t[Math.max(0, n - (PA_SHOW[tf] || 140))] }); PA.big = ch?.c || null; paPx(el, ch); } catch (e) { el.innerHTML = `<p class="muted pa-no">${bi("Không vẽ được biểu đồ.", "Couldn't draw the chart.")}</p>`; }
 }
 async function paCharts(I, A, tok) {
   const box = document.getElementById("paCh"); if (!box) return; PA.ch.forEach((c) => chartDrop(c)); PA.ch = [];
@@ -11432,7 +11434,7 @@ async function paCharts(I, A, tok) {
     if (!o || o.c.length < 5) { el.innerHTML = `<p class="muted pa-no">${bi("Không có nến khung này.", "No candles for this frame.")}</p>`; continue; }
     const w = t ? t.dir * I.side : 0, cb = f.querySelector(".pa-cb"); if (cb && t) { cb.className = `pa-cb pa-tag ${w > 0 ? "up" : w < 0 ? "down" : ""}`; cb.textContent = w > 0 ? bi("Thuận", "With") : w < 0 ? bi("Ngược", "Against") : bi("Ngang", "Flat"); }
     el.innerHTML = ""; const n = o.t.length;
-    try { const ch = candleChart(el, o, { ma: [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], volume: false, lines, from: o.t[Math.max(0, n - (PA_SHOW[tf] || 120))] }); if (ch?.c) PA.ch.push(ch.c); } catch (e) { el.innerHTML = `<p class="muted pa-no">${bi("Không vẽ được biểu đồ.", "Couldn't draw the chart.")}</p>`; }
+    try { const ch = candleChart(el, o, { ma: [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], volume: false, lines, from: o.t[Math.max(0, n - (PA_SHOW[tf] || 120))] }); if (ch?.c) PA.ch.push(ch.c); paPx(el, ch); } catch (e) { el.innerHTML = `<p class="muted pa-no">${bi("Không vẽ được biểu đồ.", "Couldn't draw the chart.")}</p>`; }
     await new Promise((r) => requestAnimationFrame(r));      // vẽ lần lượt từng biểu đồ – không khựng khung trượt
   }
 }
