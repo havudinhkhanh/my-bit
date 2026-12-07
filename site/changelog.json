@@ -9,6 +9,14 @@
    "se": "Order chart header buttons now match in height and shape.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "t": "Phân tích lệnh: nút Làm mới chỉ tải lại số liệu",
+     "te": "Trade analysis: Refresh only reloads the data",
+     "d": "Bấm Làm mới không còn đóng rồi mở lại khung: nội dung cũ giữ nguyên, đúng chỗ đang đọc, tới khi có số mới thì thay.",
+     "de": "Refresh no longer closes and reopens the panel: the current content and scroll position stay until the new numbers arrive."
+    },
+    {
      "c": "imp",
      "a": "bot",
      "t": "Phân tích lệnh: khung rộng hơn, biểu đồ lớn, phân tích nhiều chiều",

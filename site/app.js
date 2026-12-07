@@ -11180,7 +11180,7 @@ function paOpen(card) {
     <div class="pa-act">${ocActsHtml(I)}</div></aside>`;
   document.body.appendChild(m); void m.offsetWidth; requestAnimationFrame(() => m.classList.add("on"));
   m.querySelectorAll("[data-pax]").forEach((x) => (x.onclick = paClose));
-  m.querySelector("[data-parf]").onclick = () => { const c = paCard(PA.k); if (c) paOpen(c); else paLoad(PA.I, ++PA.tok); };
+  m.querySelector("[data-parf]").onclick = paRefresh;
   m.querySelector("[data-pabig]").onclick = () => { const c = paCard(PA.k), J = c ? ocInfo(c) : PA.I; J.env = c ? ocEnv(c) : PA.I.env; lsSet("ocTf", PA.btf || "1h"); ocOpen(J); };
   m.querySelectorAll("[data-paopen]").forEach((b) => (b.onclick = () => { paBigTf(b.dataset.paopen); m.querySelector(".pa-cbig")?.scrollIntoView({ block: "start", behavior: "smooth" }); }));
   m.querySelectorAll("[data-pabtf]").forEach((b) => (b.onclick = () => paBigTf(b.dataset.pabtf)));
@@ -11189,13 +11189,21 @@ function paOpen(card) {
   m.querySelector(".pa-btf .on")?.scrollIntoView({ inline: "center", block: "nearest" });
   PA.T = setInterval(paTick, 1500); paTick(); paLoad(I, tok);
 }
+// 🔄 Làm mới: chỉ tải lại số liệu & vẽ lại TRONG khung đang mở (không đóng / mở lại khung – Jason 07/12/2026); nội dung cũ giữ nguyên tới khi có số mới
+function paRefresh() {
+  const m = document.getElementById("paSide"); if (!m || !PA.I) return; const b = m.querySelector("[data-parf]"), c = paCard(PA.k);
+  if (c) { const J = ocInfo(c); J.env = ocEnv(c); const L = c.querySelector(".sc-lad"); J.t0 = +L?.dataset.t0 || PA.I.t0; J.sw = L?.__sw || PA.I.sw; PA.I = J;
+    const act = m.querySelector(".pa-act"); if (act) { act.innerHTML = ocActsHtml(J); ocActsBind(act, J); } }
+  if (b) { b.disabled = true; b.querySelector("span").textContent = bi("Đang làm mới…", "Refreshing…"); }
+  paLoad(PA.I, ++PA.tok, () => { if (b?.isConnected) { b.disabled = false; b.querySelector("span").textContent = bi("Làm mới", "Refresh"); } });
+}
 function paTick() {
   const I = PA.I, m = document.getElementById("paSide"); if (!I || !m) return; const cur = SCL?.px?.[I.k] || PA.A?.cur; if (!(cur > 0)) return;
   const c = paCard(I.k), E = c ? ladEst(c, cur) : null, a = m.querySelector("#paPx"), b = m.querySelector("#paPl");
   const t1 = px(cur), t2 = E ? `${usd2s(E.usd)} · ${E.pct >= 0 ? "+" : "−"}${nf(Math.abs(E.pct), 2)}%` : ""; if (a.textContent !== t1) a.textContent = t1;
   if (b.textContent !== t2) { b.textContent = t2; b.className = E ? (E.usd >= 0 ? "up" : "down") : ""; }
 }
-async function paLoad(I, tok) {
+async function paLoad(I, tok, done) {
   const R0 = BYK?.[I.base] || {}, rOf = (tf) => (tf === "1s" ? { k: I.base, sp: R0.sp || (I.fut ? null : I.base + "USDT"), sm: R0.sm || 1 } : I.fut ? { k: I.base, bf: I.base + "USDT", bfm: 1 } : { k: I.base, sp: R0.sp || I.base + "USDT", sm: R0.sm || 1 });
   const K = {}, B = {}, D = {}, sym = I.base + "USDT", isBtc = /^BTC$/.test(I.base), g = (u) => fetchJ(u, 8000).catch(() => null);
   await Promise.all([
@@ -11207,10 +11215,10 @@ async function paLoad(I, tok) {
       g(`https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=${sym}&period=1h&limit=24`).then((j) => { if (Array.isArray(j) && j.length) D.tk = j.map((x) => +x.buySellRatio); }),
       g(`https://fapi.binance.com/fapi/v1/depth?symbol=${sym}&limit=500`).then((j) => { if (j?.bids?.length) D.ob = j; })] : []),
   ]);
-  if (tok !== PA.tok || !document.getElementById("paSide")) return;
+  done?.(); if (tok !== PA.tok || !document.getElementById("paSide")) return;
   const cur = SCL?.px?.[I.k] || K["1m"]?.c?.at(-1) || K["1h"]?.c?.at(-1); if (!(cur > 0)) { document.getElementById("paAn").innerHTML = `<p class="muted">${bi("Không tải được nến của mã này – thử lại sau.", "Couldn't load candles for this symbol – try again later.")}</p>`; return; }
   const A = { cur, tf: {}, K, B, D, btc: {} }; for (const [tf] of PA_TF) A.tf[tf] = paTf(K[tf]); for (const tf of ["1h", "4h", "1d"]) A.btc[tf] = paTf(B[tf]); PA.A = A; paTick();
-  try { document.getElementById("paAn").innerHTML = paHtml(I, A); } catch (e) { document.getElementById("paAn").innerHTML = `<p class="muted">${bi("Lỗi khi phân tích lệnh này.", "Analysis failed for this trade.")}</p>`; console.warn(e); }
+  try { const W = document.getElementById("paAnW"), st = W?.scrollTop || 0; document.getElementById("paAn").innerHTML = paHtml(I, A); if (W) W.scrollTop = st; } catch (e) { document.getElementById("paAn").innerHTML = `<p class="muted">${bi("Lỗi khi phân tích lệnh này.", "Analysis failed for this trade.")}</p>`; console.warn(e); }
   paCharts(I, A, tok);
 }
 function paHtml(I, A) {
