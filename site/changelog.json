@@ -2,6 +2,23 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.07",
+   "t": "Giao diện gọn, đều hơn",
+   "te": "Tidier, more consistent UI",
+   "s": "Nút ở đầu biểu đồ lệnh cao bằng nhau, cùng kiểu bo.",
+   "se": "Order chart header buttons now match in height and shape.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Đầu biểu đồ lệnh: nút cùng chiều cao, cùng kiểu bo",
+     "te": "Order chart header: buttons share one height and corner shape",
+     "d": "Công tắc Binance thật / Sàn thử, nút Phân tích và nút đóng giờ cao bằng nhau và bo góc giống nhau; điện thoại vẫn hiện chữ \"Phân tích\". Ô tìm ở trang Có gì mới cũng cao bằng thanh lọc bên cạnh.",
+     "de": "The Binance live / Test exchange switch, the Analysis button and the close button now share one height and corner shape; phones still show the \"Analysis\" label. The search box on What's new also matches the filter bar height."
+    }
+   ]
+  },
+  {
    "v": "2026.12.06",
    "t": "Lời/lỗ trên thẻ lệnh khớp số chốt sổ",
    "te": "Card P&L matches the settled result",

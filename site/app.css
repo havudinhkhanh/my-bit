@@ -8771,3 +8771,13 @@ a,a:hover,a:focus,abbr,abbr[title],u,ins{text-decoration:none!important}      /*
 .kh-q .kh-bud>#khBud{flex:1;min-width:0;height:100%!important;border:0!important;border-radius:0!important;background:none!important;padding:0!important;font:inherit;font-weight:600;font-size:.9375rem;color:var(--ink);text-align:right;outline:none;box-shadow:none!important}
 .kh-q .kh-bud>em{flex:none;font-style:normal;font-size:.75rem;color:var(--ink-3)}
 .sc-hero.hz-up::before,.sc-hero.hz-up::after{display:none!important}      /* dải trạng thái đã lên thanh trên → khung rỗng còn lại không vẽ tuyết / viền (trước thành 1 thanh trắng mỏng phía trên tab Tổng quan) */
+/* Đầu khung biểu đồ lệnh (Jason 07/12/2026: "nút không đồng dạng, không cao bằng nhau"): công tắc Binance thật / Sàn thử, nút Phân tích, nút đóng
+   cùng 1 chiều cao NGOÀI (34px · màn hẹp 30px) và cùng độ bo với khung công tắc (9px) – không còn công tắc 38px vuông bo cạnh viên thuốc 32/28px */
+#ocChart .occ-h .occ-envr .seg,.occ-h .occ-envr .seg{padding:2px!important;height:34px;box-sizing:border-box;align-items:stretch;border-radius:9px}
+#ocChart .occ-h .occ-env button,.occ-h .occ-env button{height:30px!important;min-height:0!important;border-radius:7px}
+#ocChart .occ-go,.occ-h .occ-go{height:34px!important;border-radius:9px!important}
+#ocChart .occ-x,.occ-h .occ-x{height:34px!important;width:34px!important;padding:0!important}
+@media (max-width:760px){#ocChart .occ-h .occ-envr .seg,.occ-h .occ-envr .seg{height:30px}#ocChart .occ-h .occ-env button,.occ-h .occ-env button{height:26px!important}
+  #ocChart .occ-go,.occ-h .occ-go{height:30px!important}#ocChart .occ-x,.occ-h .occ-x{height:30px!important;width:30px!important}}
+@media (max-width:520px){.occ-go .occ-gt{display:inline}.occ-go{gap:4px;padding:0 9px}}      /* nút luôn có chữ (quy ước) – điện thoại vẫn đủ chỗ cho "Phân tích" */
+.chg-bar>.chg-q{align-self:stretch;height:auto!important;min-height:0}.chg-bar>.chg-q input{height:100%!important;min-height:0}      /* ô tìm cao bằng thanh lọc bên cạnh (trước 34 / 39px) */
