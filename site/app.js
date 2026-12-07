@@ -10578,11 +10578,25 @@ function ksChart() {
   if (ok(KS_HOV)) return KS_HOV;
   return [...document.querySelectorAll("#app .cbox, #app .lwbox")].find((b) => { const r = b.getBoundingClientRect(); return ok(b) && r.bottom > 80 && r.top < innerHeight - 80; });
 }
-function ksReload() {
+function ksReload() { appRefresh(); }
+// 🔄 LÀM MỚI (nút trên thanh trên – Jason 08/12/2026: "đặt đóng lệnh mà không thấy cập nhật, toàn tắt app mở lại mới thấy"):
+//   bỏ hết số liệu đã nhớ (tài khoản, Bot Phản Xạ, lệnh đang mở) → tải lại & vẽ lại TRANG ĐANG XEM tại chỗ (giữ vị trí cuộn, bảng đang mở),
+//   rồi 20 giây đọc trạng thái nhanh (lệnh vừa đặt / vừa đóng hiện ngay khi máy chủ riêng xử lý xong). Khung Phân tích lệnh đang mở cũng tải lại.
+async function appRefresh() {
+  if (appRefresh.p) return appRefresh.p;
+  const b = document.getElementById("rfBtn"); b?.classList.add("busy"); b?.setAttribute("aria-busy", "true");
   for (const k of Object.keys(SCACHE)) delete SCACHE[k];
-  toast(bi("Đang tải lại dữ liệu trang…", "Reloading page data…"));
-  softRender(() => route());
+  window.__scCache = null; window.__scUseCache = false; window.__resumeAt = Date.now(); window.__scFast = Date.now() + 20e3; Store.fast = false;
+  try { lvsPull(); } catch (e) { /* bỏ qua */ } try { bellCount({ quiet: true }); } catch (e) { /* bỏ qua */ }
+  appRefresh.p = (async () => {
+    for (let i = 0; i < 12 && SR_H; i++) await new Promise((r) => setTimeout(r, 300));      // trang đang tự vẽ lại dở → chờ xong rồi mới vẽ lượt của anh
+    await softRender(() => route());
+    if (document.getElementById("paSide")) try { paRefresh(); } catch (e) { /* bỏ qua */ }
+  })().catch(() => toast(bi("Chưa tải lại được – kiểm tra mạng rồi thử lại.", "Couldn't reload – check the connection and retry."), { type: "warn" }))
+    .finally(() => { appRefresh.p = null; b?.classList.remove("busy"); b?.removeAttribute("aria-busy"); const u = document.getElementById("rfBtn"); if (u) { u.classList.add("done"); setTimeout(() => u.classList.remove("done"), 1200); } });
+  return appRefresh.p;
 }
+document.getElementById("rfBtn")?.addEventListener("click", () => appRefresh());
 function ksTheme() { const L = TH_OPT.map((o) => o[0]), n = L[(L.indexOf(thPref()) + 1) % L.length]; thApply(n); toast(bi(`Giao diện: ${TH_OPT.find((o) => o[0] === n)[1]}`, `Theme: ${{ light: "Light", dark: "Dark", system: "System" }[n]}`)); }
 const KS = [
   { id: "gen", t: ["Chung", "General"], d: ["Dùng ở mọi trang", "Works on every page"], it: [

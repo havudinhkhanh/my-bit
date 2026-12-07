@@ -2,6 +2,24 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.08",
+   "t": "Nút Làm mới",
+   "te": "Refresh button",
+   "s": "Tải lại số liệu trang đang xem mà không cần tắt mở lại app.",
+   "se": "Reload the current page's data without reopening the app.",
+   "it": [
+    {
+     "c": "new",
+     "a": "ui",
+     "t": "Nút Làm mới trên thanh trên",
+     "te": "Refresh button in the top bar",
+     "d": "Bấm \"Làm mới\" để tải lại số liệu trang đang xem (lệnh, số dư, giá) ngay tại chỗ, giữ nguyên vị trí đang đọc – không cần tắt app mở lại. Sau đó 20 giây app đọc trạng thái nhanh để lệnh vừa đặt / vừa đóng hiện ra ngay khi máy chủ xử lý xong; khung Phân tích lệnh đang mở cũng tải lại.",
+     "de": "Tap \"Refresh\" to reload the data on the page you're viewing (orders, balances, prices) in place, keeping your scroll position – no need to close and reopen the app. For the next 20 seconds the app polls quickly so orders you just placed or closed show up as soon as the server handles them; an open trade analysis panel reloads too.",
+     "hi": 1
+    }
+   ]
+  },
+  {
    "v": "2026.12.07",
    "t": "Giao diện gọn, đều hơn",
    "te": "Tidier, more consistent UI",
