@@ -377,6 +377,26 @@ def fade20(D):
     return _after(D, -1, hi=0.20)      # hôm qua tăng ≥ 20% → Short 1 ngày
 
 
+def pump20(D):
+    """Rút ra từ nhìn lại tuần 30/11/2026: nhóm lời nhất tuần đó trong research/week_scan.py là chiều NGƯỢC của `fade20` – coin hôm qua tăng ≥ 20% thì hôm nay Long, giữ 1 ngày
+    (cùng ngưỡng 20% đã đặt từ tuần 23/11, không dò). Lưu ý chọn lọc: lúc thêm đã biết `fade20` (chiều Short) lỗ nặng trên lịch sử dài chủ yếu vì TRẢ funding – nên bản Long
+    sống nhờ NHẬN funding âm của coin vừa bơm; chỉ phần theo dõi tiếp trên giấy mới là số liệu chưa thấy."""
+    return _after(D, +1, hi=0.20)
+
+
+def fneg(D, cap=0.2):
+    """Rút ra từ nhìn lại tuần 30/11/2026 (research/week_scan.py – nhóm "Funding hôm trước ÂM", chiều Short: lời tuần đó và dương 5/8 tuần trước): trong 100 coin khối lượng lớn nhất
+    (bỏ hợp đồng cổ phiếu / hàng hoá), coin nào tổng funding HÔM QUA âm (phe bán khống đang phải trả phí = nhiều người đang đặt cược giảm) thì hôm nay bán khống theo, vào giá mở cửa,
+    giữ 1 ngày. Chia đều 1× vốn, mỗi mã tối đa `cap`; ngày không có mã nào thì đứng ngoài. Ngược hướng với `xcarry` (mua coin funding thấp). Ngưỡng 0 và cap 20% lấy nguyên từ week_scan.py."""
+    f1 = pd.DataFrame(D.F).shift(1).values      # funding cộng cả ngày d−1
+    m = (D.rank < 100) & ~_tradfi(D)[None, :] & np.isfinite(D.O) & np.isfinite(f1) & (f1 < 0)
+    n = m.sum(1, keepdims=True); W = -np.where(m, np.minimum(1.0 / np.maximum(n, 1), cap), 0.0)
+    ff = getattr(D, "fund_fill", None)
+    note = (f"Funding từ {ff} lấy từ OKX (Binance chỉ công bố theo tệp tháng) – chỉ các mã có trên OKX được xét trong giai đoạn đó.", f"Funding since {ff} comes from OKX (Binance publishes monthly files only) – only symbols listed on OKX are considered in that span.") if ff \
+        else ("Funding chỉ có theo tệp tháng → số liệu tới hết tháng trước.", "Funding data is monthly → figures run to the end of last month.")
+    return _out(D, W, end=D.fund_until + 1, note=note[0], note_en=note[1])
+
+
 def _hi(D, h):
     """"Gần đỉnh" (Fičura 2023, FFA WP 3/2023 – "high momentum"): điểm = log(giá đóng hôm trước) − log(giá CAO NHẤT trong h ngày tới hết hôm trước). Trong 40 coin khối lượng lớn nhất
     (bỏ hợp đồng cổ phiếu / hàng hoá): mua 1/5 coin sát đỉnh nhất, bán khống 1/5 coin xa đỉnh nhất, chia đều, giữ 1 tuần – đúng như bài (xếp 5 nhóm, chia đều, giữ 1 tuần; h = 1 tuần và 4 tuần).
@@ -418,6 +438,7 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            qh=dict(t="The Quarter-Hour Effect: Periodic Algorithmic Trading and Return Predictability in Cryptocurrency Futures (arXiv 2607.09426)", u="https://arxiv.org/abs/2607.09426"),
            ovn=dict(t="Quantpedia – How To Profitably Trade Bitcoin's Overnight Sessions?", u="https://quantpedia.com/how-to-profitably-trade-bitcoins-overnight-sessions/"),
            wk=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 23/11/2026", u="#/bot/scalp/cand"),
+           wk2=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 30/11/2026", u="#/bot/scalp/cand"),
            hm=dict(t="Fičura – Impact of size and volume on cryptocurrency momentum and reversal (FFA Working Paper 3/2023)", u="https://wp.ffu.vse.cz/pdfs/wps/2023/01/03.pdf"),
            np_=dict(t="Schwenkler & Zheng – News-Driven Peer Co-Movement in Crypto Markets", u="https://cdar.berkeley.edu/sites/default/files/cryptopeers_latestversion.pdf"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"))
@@ -486,6 +507,14 @@ METHODS = [
     dict(id="fade20", fn=fade20, name="Short sau ngày tăng ≥ 20% (giữ 1 ngày)", name_en="Short after a +20% day (1-day hold)", hold="giữ 1 ngày · chỉ Short", hold_en="holds 1 day · short only",
          desc="Rút ra từ nhìn lại tuần 23/11/2026. Trong 100 coin lớn nhất, coin nào hôm qua tăng từ 20% trở lên thì sáng nay bán khống, giữ đúng 1 ngày rồi đóng; vốn chia đều, mỗi coin tối đa 20%. Không có cắt lỗ trong ngày: coin tăng gấp đôi thêm thì phần vốn ở coin đó mất trắng. Ngưỡng 20% đặt trước khi xem kết quả, không dò.",
          desc_en="Drawn from the look-back at the week of 23 Nov 2026. Among the 100 largest coins, short any coin that rose 20% or more yesterday, hold exactly one day; equal split, max 20% per coin. No intraday stop: if a coin doubles again, the capital in that coin is lost. The 20% threshold was fixed before looking at results.", src=[SRC["wk"]],
+         warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả – chỉ kết quả kiểm lịch sử dài và theo dõi trên giấy mới có giá trị.", warn_en="The idea comes from looking back at one known week – only the long history check and paper-tracking count."),
+    dict(id="pump20", fn=pump20, name="Mua theo coin vừa tăng ≥ 20% (giữ 1 ngày)", name_en="Buy after a +20% day (1-day hold)", hold="giữ 1 ngày · chỉ Long", hold_en="holds 1 day · long only",
+         desc="Rút ra từ nhìn lại tuần 30/11/2026. Trong 100 coin lớn nhất, coin nào hôm qua tăng từ 20% trở lên thì sáng nay mua, giữ đúng 1 ngày rồi bán; vốn chia đều, mỗi coin tối đa 20%. Ngày không có coin nào tăng mạnh thì đứng ngoài. Đây là chiều ngược của phương pháp Short sau ngày tăng ≥ 20% (đã loại): coin vừa bơm thường có funding âm nên bên mua được trả phí. Ngưỡng 20% giữ nguyên từ tuần 23/11, không dò.",
+         desc_en="Drawn from the look-back at the week of 30 Nov 2026. Among the 100 largest coins, buy any coin that rose 20% or more yesterday, hold exactly one day; equal split, max 20% per coin. No such coin → stay out. It is the mirror of the (rejected) short-after-a-+20%-day rule: freshly pumped coins usually carry negative funding, so longs get paid. The 20% threshold is unchanged from the 23 Nov look-back.", src=[SRC["wk2"]],
+         warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả, và lúc thêm đã biết chiều ngược lại (Short) lỗ trên lịch sử dài – kết quả kiểm lịch sử vì thế đẹp hơn thật. Chỉ phần theo dõi trên giấy từ ngày thêm mới có giá trị.", warn_en="The idea comes from looking back at one known week, and it was added knowing its mirror (short) lost over the long history – so the history check flatters it. Only paper-tracking from the day it was added counts."),
+    dict(id="fneg", fn=fneg, name="Short theo coin có funding âm (giữ 1 ngày)", name_en="Short coins with negative funding (1-day hold)", hold="giữ 1 ngày · chỉ Short", hold_en="holds 1 day · short only",
+         desc="Rút ra từ nhìn lại tuần 30/11/2026. Trong 100 coin lớn nhất, coin nào hôm qua có funding âm (nhiều người đang bán khống tới mức phải trả phí) thì sáng nay bán khống theo, giữ đúng 1 ngày; vốn chia đều, mỗi coin tối đa 20%. Bên bán khống phải TRẢ funding – đã trừ đủ. Không có cắt lỗ trong ngày.",
+         desc_en="Drawn from the look-back at the week of 30 Nov 2026. Among the 100 largest coins, short any coin whose funding was negative yesterday (shorts crowded enough to be paying), hold exactly one day; equal split, max 20% per coin. Shorts PAY the funding – fully charged here. No intraday stop.", src=[SRC["wk2"]],
          warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả – chỉ kết quả kiểm lịch sử dài và theo dõi trên giấy mới có giá trị.", warn_en="The idea comes from looking back at one known week – only the long history check and paper-tracking count."),
     dict(id="ovn10", fn=ovn10, name="BTC: giữ qua đêm khi đang ở đỉnh 10 ngày", name_en="BTC overnight hold at a 10-day high", hold="giữ 18 giờ (cuối tuần 66 giờ) · chỉ Long", hold_en="holds 18 hours (weekend 66) · long only",
          desc="Chỉ BTC. Lúc chứng khoán Mỹ đóng cửa (04:00 sáng giờ VN) vào thứ Sáu, thứ Hai, thứ Ba: nếu giá BTC đang cao nhất 10 ngày thì mua, giữ tới 22:00 giờ VN của phiên Mỹ kế tiếp rồi bán (lệnh thứ Sáu giữ qua cuối tuần). Bài gốc đo 2015–2024 và không tính phí – ở đây trừ đủ phí mỗi lần vào ra.",
