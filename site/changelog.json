@@ -9,6 +9,14 @@
    "se": "Order chart header buttons now match in height and shape.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Phân tích lệnh: chữ kết luận dễ đọc hơn",
+     "te": "Trade analysis: easier-to-read verdict",
+     "d": "Kết luận và nhãn Nếu / Thì viết chữ thường có dấu, đậm vừa thay cho chữ in hoa chồng dấu.",
+     "de": "The verdict and If / Then labels use sentence case at a medium weight instead of heavy all-caps."
+    },
+    {
      "c": "imp",
      "a": "bot",
      "hi": 1,

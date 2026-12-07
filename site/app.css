@@ -8885,3 +8885,8 @@ body.pa-on{overscroll-behavior:none}
 @media (max-width:640px){.pa-vd b{font-size:1.25rem}.pa-heat{grid-template-columns:repeat(6,minmax(0,1fr))}.pa-mt{height:128px}.pa-if>small{padding-left:0}}
 .pa-if{color:var(--ink-2)}.pa-if p{display:block;padding-left:42px;text-indent:-42px}.pa-if p>em{display:inline-block;text-indent:0;width:34px;margin-right:8px}.pa-if p:first-child{color:var(--ink-2)}.pa-if p:nth-child(2){color:var(--ink)}
 @media (max-width:640px){.pa-if p{padding-left:0;text-indent:0}}
+/* kết luận: chữ thường có dấu, đậm vừa – chữ IN HOA tiếng Việt chồng dấu, nặng và thô (Jason 07/12/2026 "font chữ xấu quá") */
+.pa-vd small{text-transform:none;letter-spacing:0;font-size:.75rem;font-weight:500}
+.pa-vd b{font-size:1.3125rem;font-weight:650;letter-spacing:-.01em;line-height:1.25}
+@media (max-width:640px){.pa-vd b{font-size:1.1875rem}}
+.pa-if p>em{font-size:.75rem;font-weight:600;letter-spacing:0}
