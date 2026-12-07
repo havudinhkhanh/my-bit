@@ -39,6 +39,17 @@
     "Bắt râu sập: bỏ 6 lệnh hợp đồng cổ phiếu thì 43 lệnh còn lại khoảng +79 bps/lệnh. Giả thuyết cần kiểm bằng mô hình nến 1 phút trên lịch sử dài: cú sập ở hợp đồng cổ phiếu không bật lại như coin – chưa kiểm.",
     "Short rổ coin lớn lời cả 8 tuần trước, tuần này hoà (−0,6%) – chiều Short theo đà giảm đã hết dễ khi thị trường đi ngang."
    ]
+  },
+  {
+   "wk": "2026-11-30",
+   "at": "2026-12-07T04:27:00Z",
+   "sum": "Số tạm tính tới 05/12 (chưa có dữ liệu Chủ nhật). BTC sập 28% trong 6 ngày (03–05/12: −10%, −14%, −5%) sau cảnh báo của Mỹ về mật mã hậu lượng tử; altcoin giảm ít hơn nhiều (100 mã lớn: trung vị −7,9%). Có lời: RSI(2) +213 bps/lệnh (35 lệnh, thắng 77%; riêng UAI và SNXX chiếm 3/4 tổng lời); Short coin vừa bơm +79,5% (1 lệnh, PORTAL). Lỗ: Bắt râu sập theo mô hình −61 bps/lệnh, ≈ −5,1% tài khoản dù thắng 67% (XPL −35%, SWARMS −24%); Cặp coin −32 bps/lệnh (106 lệnh); Funding âm → Long −109 bps/lệnh; ORB −10 bps/lệnh; Short coin mới niêm yết −1,7%/lệnh.",
+   "ideas": [
+    "Nhìn lại, lời nhất tuần là đứng phía Short BTC trong 3 ngày sập liên tiếp – sự kiện riêng của BTC, không thành luật: nhóm \"Short rổ lớn sau ngày BTC giảm ≥ 2%\" +8,8% tuần này nhưng 8 tuần trước chỉ dương 4/8.",
+    "Trong bảng quét luật cố định: mua coin vừa tăng ≥ 20% hôm trước +17,1% (8 tuần trước dương 4/8); Short coin có funding âm +13,4% (dương 5/8).",
+    "Đã đưa cả hai vào máy chấm (từ 07/2023), đều KHÔNG đạt: mua sau ngày tăng ≥ 20% Sharpe 0,25, từng sụt 85%, lỗ 3/4 năm; Short coin funding âm Sharpe −0,13, sụt 88% – phần lời giá bị funding phải trả ăn hết.",
+    "Bắt râu sập lỗ tuần thứ 2 liên tiếp, lần này ở coin nhỏ trong tuần BTC sập nhiều ngày. Giả thuyết cần mô hình nến 1 phút, chưa kiểm: nghỉ bắt râu khi hôm trước BTC đã giảm mạnh."
+   ]
   }
  ]
 }
