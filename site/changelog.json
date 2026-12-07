@@ -9,6 +9,16 @@
    "se": "Order chart header buttons now match in height and shape.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "t": "Phân tích lệnh: khung rộng hơn, biểu đồ lớn, phân tích nhiều chiều",
+     "te": "Trade analysis: wider panel, big chart, multi-angle analysis",
+     "d": "Khung gần hết màn hình, 1 biểu đồ lớn chọn khung (giây → tháng) + lưới 6 biểu đồ cao hơn. Thêm: điểm thuận lợi 0–100 theo 5 chiều (xu hướng, động lượng, dòng tiền, phái sinh, BTC); kế hoạch cắt lỗ / chốt 1 nửa / chốt hết, tỉ lệ lời : lỗ, khi nào lệnh sai; cấu trúc giá (BOS / CHoCH, quét thanh khoản, EMA 200, VWAP); MACD, khối lượng so trung bình, mua chủ động, phân kỳ RSI, biến động nén / giãn; funding, hợp đồng mở, tỉ lệ Long/Short, sổ lệnh ±1% / ±3%; BTC đang đi cùng hay ngược lệnh, coin đi theo BTC bao nhiêu; xác suất chạm cắt lỗ / chốt / thanh lý trong 4 giờ và 24 giờ; coin mới niêm yết, vừa bơm.",
+     "de": "Near full-screen panel with one big chart (seconds → month) plus a grid of 6 taller charts. Adds: 0–100 favourability across 5 angles (trend, momentum, order flow, derivatives, BTC); stop / take-half / take-all plan, reward : risk and when the trade is wrong; structure (BOS / CHoCH, liquidity sweeps, EMA 200, VWAP); MACD, volume vs average, taker buys, RSI divergence, volatility squeeze / expansion; funding, open interest, Long/Short ratio, order book ±1% / ±3%; whether BTC moves with or against the trade and how closely the coin tracks it; odds of hitting stop / targets / liquidation within 4 h and 24 h; new listings and recent pumps.",
+     "f": "futures",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "new",
      "a": "bot",
      "hi": 1,

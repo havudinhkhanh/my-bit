@@ -11112,59 +11112,81 @@ setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => chgBadge().c
   const ap = document.getElementById("app"); if (ap) new MutationObserver(() => { last = -1; run(); }).observe(ap, { childList: true }); }      // trang vẽ lại (đổi tab con) → tiêu đề mới nhận ngay độ co theo vị trí cuộn, không hiện to rồi mới co
 
 // ================================================================ 🧠 PHÂN TÍCH LỆNH (Jason 07/12/2026): bấm vào KHOẢNG TRỐNG trên thẻ lệnh đang mở / đang chờ
-//   → khung bên phải: biểu đồ vẽ sẵn nhiều khung (giây · 1p · 15p · 30p · 1h · 4h · ngày · tuần) + phân tích: lệnh thuận / ngược xu hướng ở từng khung
-//   (rất ngắn → dài), độ mạnh, rủi ro (cắt lỗ, thanh lý, dao động, funding, lời đã trả lại), mức giá quan trọng, kịch bản & gợi ý nên làm gì.
-//   Gợi ý = luật cố định trên số liệu kỹ thuật (EMA 20/50, ATR, RSI, đỉnh/đáy gần) – không phải lời khuyên; anh tự quyết. Phần "Nên làm gì" + kịch bản: gói Pro.
-const PA = { I: null, k: null, tok: 0, ch: [], T: 0, A: null };
+//   → khung lớn bên phải: 1 biểu đồ LỚN (chọn khung giây → tháng) + lưới biểu đồ vẽ sẵn 1p · 15p · 1h · 4h · ngày · tuần, và phân tích NHIỀU CHIỀU:
+//   điểm thuận lợi 0–100 (xu hướng · động lượng · dòng tiền · phái sinh · BTC), kế hoạch (cắt lỗ / chốt 1 phần / chốt hết / tỉ lệ lời:lỗ / khi nào lệnh sai),
+//   xu hướng từng khung + cấu trúc giá (BOS/CHoCH, quét thanh khoản, EMA 200, VWAP), động lượng & khối lượng (MACD, RSI phân kỳ, khối lượng so TB,
+//   tỉ lệ mua chủ động, nén / giãn biến động), phái sinh (funding, hợp đồng mở, tỉ lệ Long/Short, mua/bán chủ động, sổ lệnh ±1%/±3%), BTC (xu hướng,
+//   tương quan, beta), rủi ro & xác suất chạm cắt lỗ / chốt / thanh lý trong 4 giờ / 24 giờ, mức giá & kịch bản, đặc điểm coin (mới niêm yết, vừa bơm).
+//   Gợi ý = luật cố định trên số liệu – không phải lời khuyên; anh tự quyết. Kế hoạch / gợi ý / phái sinh / xác suất: gói Pro.
+const PA = { I: null, k: null, tok: 0, ch: [], big: null, T: 0, A: null };
 const PA_TF = [["1s", "Giây", "Seconds", 0], ["1m", "1 phút", "1 min", 0], ["5m", "5 phút", "5 min", 0], ["15m", "15 phút", "15 min", 1], ["30m", "30 phút", "30 min", 1], ["1h", "1 giờ", "1 hour", 1],
   ["4h", "4 giờ", "4 hours", 2], ["1d", "Ngày", "Day", 2], ["3d", "3 ngày", "3 days", 3], ["1w", "Tuần", "Week", 3], ["1M", "Tháng", "Month", 3]];
 const PA_GR = [[bi("Rất ngắn", "Very short"), bi("giây – phút", "seconds – minutes"), 0.5], [bi("Ngắn", "Short"), bi("15 phút – 1 giờ", "15 min – 1 hour"), 1], [bi("Trung", "Medium"), bi("4 giờ – ngày", "4 hours – day"), 1.5], [bi("Dài", "Long"), bi("3 ngày – tháng", "3 days – month"), 1.5]];
-const PA_CH = ["1s", "1m", "15m", "30m", "1h", "4h", "1d", "1w"];      // biểu đồ vẽ sẵn
+const PA_BIG = ["1s", "1m", "5m", "15m", "30m", "1h", "4h", "1d", "3d", "1w", "1M"];      // biểu đồ lớn: chọn khung
+const PA_CH = ["1m", "15m", "1h", "4h", "1d", "1w"];      // lưới biểu đồ vẽ sẵn
 const paTfN = (k) => { const t = PA_TF.find((x) => x[0] === k); return t ? bi(t[1], t[2]) : k; };
 const paDur = (ms) => { const m = Math.max(0, Math.round(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
   return d ? `${d} ${bi("ngày", "d")}${h ? ` ${h} ${bi("giờ", "h")}` : ""}` : h ? `${h} ${bi("giờ", "h")}${mm ? ` ${mm} ${bi("phút", "min")}` : ""}` : `${mm} ${bi("phút", "min")}`; };
 const paPct = (x, d = 2) => (isNum(x) ? `${x >= 0 ? "+" : "−"}${nf(Math.abs(x) * 100, d)}%` : "—");
+const paPhi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+const paHit = (d, sh, t) => (d > 0 && sh > 0 ? Math.min(1, 2 * (1 - paPhi(d / (sh * Math.sqrt(t))))) : d != null && d <= 0 ? 1 : null);      // xác suất giá CHẠM 1 mốc cách d (theo %) trong t giờ, biến động sh / giờ (bước ngẫu nhiên)
 function paCard(k) { if (!k) return null; const x = document.querySelector(`#app .sc-oc [data-lpnl="${CSS.escape(k)}"],#app .sc-oc [data-lgap="${CSS.escape(k)}"],#app .sc-oc [data-lpx="${CSS.escape(k)}"]`); return x?.closest(".sc-oc") || null; }
-// 1 khung: xu hướng (giá so EMA20, EMA20 dốc lên/xuống, EMA20 so EMA50 – đủ 3 cùng chiều = có xu hướng), độ mạnh = cách EMA50 bao nhiêu ATR, RSI 14, đổi giá 20 nến
+// 1 khung: xu hướng (giá so EMA20, EMA20 dốc, EMA20 so EMA50 – đủ 3 cùng chiều = rõ), độ mạnh (cách EMA50 bao nhiêu ATR), RSI, MACD, khối lượng so TB, mua chủ động, nén / giãn
 function paTf(o) {
   const n = o?.c?.length || 0; if (n < 25) return null;
-  const c = o.c, e20 = TA.ema(c, 20), e50 = n >= 60 ? TA.ema(c, 50) : null, at = TA.atr(o, 14), a = at[n - 1], r = TA.rsi(c, 14)[n - 1], L = c[n - 1], E20 = e20[n - 1], E50 = e50?.[n - 1], P = e20[n - 6];
+  const c = o.c, e20 = TA.ema(c, 20), e50 = n >= 60 ? TA.ema(c, 50) : null, e200 = n >= 210 ? TA.ema(c, 200)[n - 1] : null, at = TA.atr(o, 14), a = at[n - 1], rs = TA.rsi(c, 14), r = rs[n - 1], L = c[n - 1], E20 = e20[n - 1], E50 = e50?.[n - 1], P = e20[n - 6];
   if (!(a > 0 && E20 > 0)) return null;
-  const s = (L > E20 ? 1 : -1) + (P > 0 ? (E20 > P ? 1 : -1) : 0) + (E50 > 0 ? (E20 > E50 ? 1 : -1) : 0), full = E50 > 0 ? 3 : 2;
-  const dir = s >= full - (full === 3 ? 1 : 0) ? 1 : s <= -(full - (full === 3 ? 1 : 0)) ? -1 : 0, str = Math.abs(L - (E50 || E20)) / a;
-  return { dir, full: Math.abs(s) === full, s, str, rsi: r, atr: a, atrP: a / L, chg: L / c[Math.max(0, n - 21)] - 1, last: L, e20: E20, e50: E50, n };
+  const s = (L > E20 ? 1 : -1) + (P > 0 ? (E20 > P ? 1 : -1) : 0) + (E50 > 0 ? (E20 > E50 ? 1 : -1) : 0), full = E50 > 0 ? 3 : 2, need = full === 3 ? 2 : 2;
+  const dir = s >= need ? 1 : s <= -need ? -1 : 0, str = Math.abs(L - (E50 || E20)) / a;
+  const M = n >= 40 ? TA.macd(c) : null, h1 = M?.hist[n - 1], h0 = M?.hist[n - 2];
+  const vAvg = o.v.slice(Math.max(0, n - 22), n - 2).reduce((x, y) => x + y, 0) / Math.max(1, Math.min(20, n - 2)), rv = vAvg > 0 ? o.v[n - 2] / vAvg : null;      // nến ĐÃ ĐÓNG gần nhất so TB 20 nến
+  const tbr = o.tb ? (() => { let b = 0, v = 0; for (let i = Math.max(0, n - 24); i < n; i++) { b += o.tb[i] || 0; v += o.v[i] || 0; } return v > 0 ? b / v : null; })() : null;
+  const aAvg = at.slice(Math.max(0, n - 60), n - 1).filter((x) => x > 0), aR = aAvg.length ? a / (aAvg.reduce((x, y) => x + y, 0) / aAvg.length) : null;
+  // phân kỳ RSI: 2 đỉnh (đáy) gần nhất – giá cao hơn mà RSI thấp hơn = phân kỳ giảm; giá thấp hơn mà RSI cao hơn = phân kỳ tăng
+  let div = 0; if (n >= 40) { const { hs, ls } = TA.fractals(o, 3), H = hs.filter((x) => x[0] >= n - 60).slice(-2), Lw = ls.filter((x) => x[0] >= n - 60).slice(-2);
+    if (H.length === 2 && H[1][1] > H[0][1] && rs[H[1][0]] < rs[H[0][0]] - 2) div = -1; if (Lw.length === 2 && Lw[1][1] < Lw[0][1] && rs[Lw[1][0]] > rs[Lw[0][0]] + 2) div = div === -1 ? 0 : 1; }
+  return { dir, full: Math.abs(s) === full, s, str, rsi: r, atr: a, atrP: a / L, chg: L / c[Math.max(0, n - 21)] - 1, last: L, e20: E20, e50: E50, e200, n, mh: h1, mAcc: h1 != null && h0 != null ? (Math.abs(h1) > Math.abs(h0) ? 1 : -1) : 0, rv, tbr, aR, div };
 }
-function paLevels(K, cur) {      // đỉnh / đáy gần (fractal) của khung 1 giờ + 4 giờ, gộp mức sát nhau (< 0,35%)
+function paLevels(K, cur) {      // đỉnh / đáy gần (fractal) khung 1 giờ + 4 giờ + ngày, gộp mức sát nhau (< 0,35%)
   const H = [], Lo = [];
   for (const tf of ["1h", "4h", "1d"]) { const o = K[tf]; if (!o || o.c.length < 20) continue; const n = o.c.length, { hs, ls } = TA.fractals(o, 3), from = Math.max(0, n - (tf === "1d" ? 120 : 200));
     hs.filter((x) => x[0] >= from).forEach((x) => H.push({ p: x[1], tf })); ls.filter((x) => x[0] >= from).forEach((x) => Lo.push({ p: x[1], tf })); }
   const pick = (A, up) => { const out = []; A.filter((x) => (up ? x.p > cur * 1.001 : x.p < cur * 0.999)).sort((a, b) => (up ? a.p - b.p : b.p - a.p))
-    .forEach((x) => { const j = out.find((y) => Math.abs(y.p / x.p - 1) < 0.0035); if (j) { j.n++; if (x.tf !== "1h") j.tf = x.tf; } else if (out.length < 3) out.push({ ...x, n: 1 }); }); return out; };
+    .forEach((x) => { const j = out.find((y) => Math.abs(y.p / x.p - 1) < 0.0035); if (j) { j.n++; if (x.tf !== "1h") j.tf = x.tf; } else if (out.length < 4) out.push({ ...x, n: 1 }); }); return out; };
   return { R: pick(H, true), S: pick(Lo, false) };
 }
-function paClose() { PA.tok++; clearInterval(PA.T); PA.T = 0; PA.ch.forEach((c) => chartDrop(c)); PA.ch = []; PA.I = null; PA.k = null;
+const paRet = (o, n) => { const c = o?.c || [], r = []; for (let i = Math.max(1, c.length - n); i < c.length; i++) r.push(c[i] / c[i - 1] - 1); return r; };
+function paCorr(a, b) { const n = Math.min(a.length, b.length); if (n < 30) return null; const x = a.slice(-n), y = b.slice(-n), mx = x.reduce((s, v) => s + v, 0) / n, my = y.reduce((s, v) => s + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; } return sxx > 0 && syy > 0 ? { r: sxy / Math.sqrt(sxx * syy), beta: sxy / syy } : null; }
+function paClose() { PA.tok++; clearInterval(PA.T); PA.T = 0; PA.ch.forEach((c) => chartDrop(c)); PA.ch = []; chartDrop(PA.big); PA.big = null; PA.I = null; PA.k = null;
   const m = document.getElementById("paSide"); if (m) { m.removeAttribute("id"); m.classList.remove("on"); setTimeout(() => { m.remove(); if (!document.getElementById("paSide")) document.body.classList.remove("pa-on"); }, 260); } }
 function paOpen(card) {
   if (typeof ocInfo !== "function") return; const I = ocInfo(card); I.env = ocEnv(card);
   { const L = card.querySelector(".sc-lad"); I.t0 = +L?.dataset.t0 || (() => { const lt = card.querySelector("[data-lt0]")?.dataset.lt0 || "", t = isFinite(+lt) && +lt > 0 ? +lt : Date.parse(/Z$|[+-]\d\d:\d\d$/.test(lt) ? lt : lt + "Z"); return t > 0 ? (t < 1e11 ? t * 1000 : t) : 0; })(); I.sw = L?.__sw || null; }
-  const old = document.getElementById("paSide"); if (old) { PA.ch.forEach((c) => chartDrop(c)); PA.ch = []; old.remove(); }
-  PA.I = I; PA.k = I.k; const tok = ++PA.tok, side = I.side > 0, EN = ocEnvLbl(I.env);
+  const old = document.getElementById("paSide"); if (old) { PA.ch.forEach((c) => chartDrop(c)); PA.ch = []; chartDrop(PA.big); PA.big = null; old.remove(); }
+  PA.I = I; PA.k = I.k; const tok = ++PA.tok, side = I.side > 0, EN = ocEnvLbl(I.env), btf = PA_BIG.includes(lsGet("paTf", "1h")) ? lsGet("paTf", "1h") : "1h";
+  const NAV = [["pa-s0", bi("Tổng quan", "Overview")], ["pa-s1", bi("Kế hoạch", "Plan")], ["pa-s2", bi("Xu hướng", "Trend")], ["pa-s3", bi("Động lượng", "Momentum")], ...(I.fut ? [["pa-s4", bi("Phái sinh", "Derivatives")]] : []), ["pa-s5", "BTC"], ["pa-s6", bi("Rủi ro", "Risk")], ["pa-s7", bi("Mức giá", "Levels")]];
   const m = document.createElement("div"); m.id = "paSide"; m.className = "pa"; document.body.classList.add("pa-on");
   m.innerHTML = `<div class="pa-bg" data-pax></div><aside class="pa-p" role="dialog" aria-modal="true" aria-label="${bi("Phân tích lệnh", "Trade analysis")} ${esc(I.base)}">
     <header class="pa-h"><div class="pa-t"><b>${esc(I.base)}</b> <span class="sc-t ${I.fut ? "f" : "s"}">${I.fut ? "Futures" : "Spot"}</span> <span class="${side ? "up" : "down"}">${side ? "Long" : "Short"}</span>
       <small class="pa-env">${EIC[I.env === "paper" ? "paper" : "live"]}${esc(EN)}</small></div>
       <div class="pa-now"><b id="paPx">—</b><span id="paPl"></span></div>
-      <div class="pa-hb"><button type="button" class="btn" data-pabig>${miH("chart-candlestick", "mi") || ""}<span>${bi("Biểu đồ lớn", "Full chart")}</span></button><button type="button" class="btn" data-parf><span>${bi("Làm mới", "Refresh")}</span></button><button type="button" class="btn" data-pax><span>${bi("Đóng", "Close")}</span></button></div></header>
+      <div class="pa-hb"><button type="button" class="btn" data-pabig>${miH("chart-candlestick", "mi")}<span>${bi("Biểu đồ lớn", "Full chart")}</span></button><button type="button" class="btn" data-parf><span>${bi("Làm mới", "Refresh")}</span></button><button type="button" class="btn" data-pax><span>${bi("Đóng", "Close")}</span></button></div></header>
     ${I.what ? `<p class="pa-what faint">${esc(I.what)}</p>` : ""}
-    <div class="pa-b"><section class="pa-an" id="paAn" aria-live="polite">${sk("100%", "120px")}${sk("100%", "260px")}</section>
-      <section class="pa-ch" id="paCh" aria-label="${bi("Biểu đồ nhiều khung", "Multi-timeframe charts")}">${PA_CH.map((tf) => `<figure class="pa-c" data-patf="${tf}"><figcaption><b>${paTfN(tf)}</b><i class="pa-cb"></i><button type="button" class="btn sm" data-paopen="${tf}"><span>${bi("Mở lớn", "Open")}</span></button></figcaption><div class="pa-cc">${skChart(190)}</div></figure>`).join("")}</section></div>
+    <div class="pa-b"><section class="pa-an" id="paAnW"><nav class="pa-nav" aria-label="${bi("Các phần phân tích", "Analysis sections")}">${NAV.map(([id, t]) => `<button type="button" data-pago="${id}">${t}</button>`).join("")}</nav><div id="paAn" aria-live="polite">${sk("100%", "150px")}${sk("100%", "320px")}</div></section>
+      <section class="pa-ch" id="paCh" aria-label="${bi("Biểu đồ nhiều khung", "Multi-timeframe charts")}">
+        <figure class="pa-c pa-cbig"><figcaption><span class="seg tfseg pa-btf">${PA_BIG.map((k) => `<button type="button" data-pabtf="${k}" class="${k === btf ? "on" : ""}">${paTfN(k)}</button>`).join("")}</span><i class="pa-cb" id="paBigB"></i></figcaption><div class="pa-cc" id="paBig">${skChart(420)}</div></figure>
+        <div class="pa-grid">${PA_CH.map((tf) => `<figure class="pa-c" data-patf="${tf}"><figcaption><b>${paTfN(tf)}</b><i class="pa-cb"></i><button type="button" class="btn sm" data-paopen="${tf}"><span>${bi("Xem lớn", "Enlarge")}</span></button></figcaption><div class="pa-cc">${skChart(250)}</div></figure>`).join("")}</div></section></div>
     <div class="pa-act">${ocActsHtml(I)}</div></aside>`;
   document.body.appendChild(m); void m.offsetWidth; requestAnimationFrame(() => m.classList.add("on"));
   m.querySelectorAll("[data-pax]").forEach((x) => (x.onclick = paClose));
   m.querySelector("[data-parf]").onclick = () => { const c = paCard(PA.k); if (c) paOpen(c); else paLoad(PA.I, ++PA.tok); };
-  const big = (tf) => { const c = paCard(PA.k), J = c ? ocInfo(c) : PA.I; if (c) J.env = ocEnv(c); else J.env = PA.I.env; if (tf) lsSet("ocTf", tf); ocOpen(J); };
-  m.querySelector("[data-pabig]").onclick = () => big(null); m.querySelectorAll("[data-paopen]").forEach((b) => (b.onclick = () => big(b.dataset.paopen)));
-  ocActsBind(m.querySelector(".pa-act"), I);
+  m.querySelector("[data-pabig]").onclick = () => { const c = paCard(PA.k), J = c ? ocInfo(c) : PA.I; J.env = c ? ocEnv(c) : PA.I.env; lsSet("ocTf", PA.btf || "1h"); ocOpen(J); };
+  m.querySelectorAll("[data-paopen]").forEach((b) => (b.onclick = () => { paBigTf(b.dataset.paopen); m.querySelector(".pa-cbig")?.scrollIntoView({ block: "start", behavior: "smooth" }); }));
+  m.querySelectorAll("[data-pabtf]").forEach((b) => (b.onclick = () => paBigTf(b.dataset.pabtf)));
+  m.querySelectorAll("[data-pago]").forEach((b) => (b.onclick = () => document.getElementById(b.dataset.pago)?.scrollIntoView({ block: "start", behavior: "smooth" })));
+  ocActsBind(m.querySelector(".pa-act"), I); PA.btf = btf;
+  m.querySelector(".pa-btf .on")?.scrollIntoView({ inline: "center", block: "nearest" });
   PA.T = setInterval(paTick, 1500); paTick(); paLoad(I, tok);
 }
 function paTick() {
@@ -11175,89 +11197,165 @@ function paTick() {
 }
 async function paLoad(I, tok) {
   const R0 = BYK?.[I.base] || {}, rOf = (tf) => (tf === "1s" ? { k: I.base, sp: R0.sp || (I.fut ? null : I.base + "USDT"), sm: R0.sm || 1 } : I.fut ? { k: I.base, bf: I.base + "USDT", bfm: 1 } : { k: I.base, sp: R0.sp || I.base + "USDT", sm: R0.sm || 1 });
-  const K = {}; await Promise.all(PA_TF.map(async ([tf]) => { try { const L = await liveKlines(rOf(tf), tf, 1, tf === "1s" ? 600 : tf === "1M" ? 120 : 300); if (L?.o?.c?.length) K[tf] = L.o; } catch (e) { /* khung này không có nến */ } }));
-  let fr = null; if (I.fut) { try { const j = await fetchJ(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${I.base}USDT`, 6000); if (isNum(+j?.lastFundingRate)) fr = { r: +j.lastFundingRate, t: +j.nextFundingTime }; } catch (e) { /* không lấy được funding */ } }
+  const K = {}, B = {}, D = {}, sym = I.base + "USDT", isBtc = /^BTC$/.test(I.base), g = (u) => fetchJ(u, 8000).catch(() => null);
+  await Promise.all([
+    ...PA_TF.map(async ([tf]) => { try { const L = await liveKlines(rOf(tf), tf, 1, tf === "1s" ? 600 : tf === "1M" ? 120 : 300); if (L?.o?.c?.length) K[tf] = L.o; } catch (e) { /* khung này không có nến */ } }),
+    ...(isBtc ? [] : ["1h", "4h", "1d"].map(async (tf) => { try { const L = await liveKlines({ k: "BTC", bf: "BTCUSDT", bfm: 1 }, tf, 1, 300); if (L?.o?.c?.length) B[tf] = L.o; } catch (e) { /* bỏ qua */ } })),
+    ...(I.fut ? [g(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${sym}`).then((j) => { if (isNum(+j?.lastFundingRate)) D.fr = { r: +j.lastFundingRate, t: +j.nextFundingTime, mk: +j.markPrice, ix: +j.indexPrice }; }),
+      g(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${sym}&period=1h&limit=48`).then((j) => { if (Array.isArray(j) && j.length) D.oi = j.map((x) => +x.sumOpenInterestValue); }),
+      g(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=1h&limit=24`).then((j) => { if (Array.isArray(j) && j.length) D.ls = j.map((x) => +x.longShortRatio); }),
+      g(`https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=${sym}&period=1h&limit=24`).then((j) => { if (Array.isArray(j) && j.length) D.tk = j.map((x) => +x.buySellRatio); }),
+      g(`https://fapi.binance.com/fapi/v1/depth?symbol=${sym}&limit=500`).then((j) => { if (j?.bids?.length) D.ob = j; })] : []),
+  ]);
   if (tok !== PA.tok || !document.getElementById("paSide")) return;
   const cur = SCL?.px?.[I.k] || K["1m"]?.c?.at(-1) || K["1h"]?.c?.at(-1); if (!(cur > 0)) { document.getElementById("paAn").innerHTML = `<p class="muted">${bi("Không tải được nến của mã này – thử lại sau.", "Couldn't load candles for this symbol – try again later.")}</p>`; return; }
-  const A = { cur, tf: {}, K }; for (const [tf] of PA_TF) A.tf[tf] = paTf(K[tf]); PA.A = A; paTick();
-  document.getElementById("paAn").innerHTML = paHtml(I, A, fr);
+  const A = { cur, tf: {}, K, B, D, btc: {} }; for (const [tf] of PA_TF) A.tf[tf] = paTf(K[tf]); for (const tf of ["1h", "4h", "1d"]) A.btc[tf] = paTf(B[tf]); PA.A = A; paTick();
+  try { document.getElementById("paAn").innerHTML = paHtml(I, A); } catch (e) { document.getElementById("paAn").innerHTML = `<p class="muted">${bi("Lỗi khi phân tích lệnh này.", "Analysis failed for this trade.")}</p>`; console.warn(e); }
   paCharts(I, A, tok);
 }
-function paHtml(I, A, fr) {
-  const sd = I.side, cur = A.cur, T = A.tf, card = paCard(I.k), est = (p) => (card && p > 0 ? ladEst(card, p) : null), a1 = T["1h"]?.atr || T["15m"]?.atr * 2 || cur * 0.01, a4 = T["4h"]?.atr || a1 * 2, aD = T["1d"]?.atr || a4 * 2.5;
+function paHtml(I, A) {
+  const sd = I.side, cur = A.cur, T = A.tf, D = A.D, card = paCard(I.k), est = (p) => (card && p > 0 ? ladEst(card, p) : null);
+  const a1 = T["1h"]?.atr || (T["15m"]?.atr || cur * 0.004) * 2, a4 = T["4h"]?.atr || a1 * 2, aD = T["1d"]?.atr || a4 * 2.5, sh = a1 / cur / 1.25;      // ATR ≈ 1,25 độ lệch chuẩn / nến
+  const lk = !can("futures"), sN = sd > 0 ? "Long" : "Short";
   const grp = PA_GR.map((g, gi) => { const X = PA_TF.filter((t) => t[3] === gi && T[t[0]]); const v = X.length ? X.reduce((s, t) => s + T[t[0]].dir * sd, 0) / X.length : null; return { g, gi, X, v }; });
   const wsum = grp.reduce((s, x) => s + (x.v == null ? 0 : x.g[2]), 0), al = wsum ? grp.reduce((s, x) => s + (x.v == null ? 0 : x.v * x.g[2]), 0) / wsum : 0;
   const gw = (v) => (v == null ? ["", bi("chưa đủ dữ liệu", "not enough data")] : v >= 0.34 ? ["up", bi("THUẬN", "WITH")] : v <= -0.34 ? ["down", bi("NGƯỢC", "AGAINST")] : ["", bi("lẫn lộn", "mixed")]);
   const dirT = (d) => (d > 0 ? bi("Tăng", "Up") : d < 0 ? bi("Giảm", "Down") : bi("Đi ngang", "Sideways"));
-  // ⚖️ số liệu rủi ro
-  const adv = (p) => (p > 0 ? (sd > 0 ? (cur - p) / cur : (p - cur) / cur) : null);      // còn bao xa thì giá chạm mức xấu (cắt lỗ / thanh lý), theo % giá
+  const tag = (v, t) => `<span class="pa-tag ${v > 0 ? "up" : v < 0 ? "down" : ""}">${t}</span>`, cls = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
+  // ⚖️ số liệu lệnh
+  const adv = (p) => (p > 0 ? (sd > 0 ? (cur - p) / cur : (p - cur) / cur) : null), fav = (p) => (p > 0 ? sd * (p / cur - 1) : null);
   const dSL = adv(I.sl), dLQ = adv(I.liq), E0 = est(cur), nt = I.q > 0 && I.e > 0 ? I.q * I.e : null, eSL = est(I.sl);
-  const sw = I.sw && I.e > 0 ? { best: sd > 0 ? I.sw.hi / I.e - 1 : 1 - I.sw.lo / I.e, worst: sd > 0 ? I.sw.lo / I.e - 1 : 1 - I.sw.hi / I.e } : null, now = I.e > 0 ? sd * (cur / I.e - 1) : null;
+  const sw = I.sw && I.e > 0 && I.sw.hi > 0 ? { best: sd > 0 ? I.sw.hi / I.e - 1 : 1 - I.sw.lo / I.e, worst: sd > 0 ? I.sw.lo / I.e - 1 : 1 - I.sw.hi / I.e } : null, now = I.e > 0 ? sd * (cur / I.e - 1) : null;
   const give = sw && sw.best > 0.004 && now != null ? (sw.best - now) / sw.best : null;
-  const LV = paLevels(A.K, cur), tgt = sd > 0 ? LV.R : LV.S, opp = sd > 0 ? LV.S : LV.R;      // tgt: phía có lời · opp: phía bất lợi
-  const slS = opp[0] ? opp[0].p - sd * 0.3 * a1 : cur - sd * 2 * a1, lsS = est(slS);
-  const fpay = fr && nt ? -sd * fr.r * nt : null;      // >0 = lệnh được nhận funding mỗi kỳ, <0 = phải trả
-  // 🚦 mức rủi ro
+  const LV = paLevels(A.K, cur), tgt = sd > 0 ? LV.R : LV.S, opp = sd > 0 ? LV.S : LV.R;
+  const slS = I.sl || (opp[0] ? opp[0].p - sd * 0.3 * a1 : cur - sd * 2 * a1), tp1 = tgt[0]?.p || cur + sd * 2 * a1, tp2 = tgt[1]?.p || tgt[0]?.p + sd * a4 || cur + sd * 2 * a4;
+  const rr = adv(slS) > 0 && fav(tp1) > 0 ? fav(tp1) / adv(slS) : null;
+  // 📈 động lượng / dòng tiền
+  const mT = ["15m", "1h", "4h"].map((k) => T[k]).filter(Boolean), mom = mT.length ? mT.reduce((s, t) => s + Math.sign(t.mh || 0) * sd * (t.mAcc > 0 ? 1 : 0.5), 0) / mT.length : 0;
+  const t1 = T["1h"], flow = t1?.tbr != null ? Math.max(-1, Math.min(1, (t1.tbr - 0.5) * 8 * sd)) : 0;
+  // 🧾 phái sinh
+  const fr = D.fr, fpay = fr && nt ? -sd * fr.r * nt : null, oiC = D.oi?.length >= 25 ? D.oi.at(-1) / D.oi.at(-25) - 1 : null, pC24 = T["1h"] ? cur / A.K["1h"].c[Math.max(0, A.K["1h"].c.length - 25)] - 1 : null;
+  const lsN = D.ls?.at(-1), lsD = D.ls?.length > 6 ? D.ls.at(-1) - D.ls.at(-7) : null, tkN = D.tk?.length ? D.tk.slice(-6).reduce((s, x) => s + x, 0) / Math.min(6, D.tk.length) : null;
+  const ob = (() => { if (!D.ob) return null; const f = (arr, lo, hi) => arr.reduce((s, [p, q]) => (+p >= lo && +p <= hi ? s + p * q : s), 0); const o = {}; for (const w of [0.01, 0.03]) { const b = f(D.ob.bids, cur * (1 - w), cur), a = f(D.ob.asks, cur, cur * (1 + w)); o[w] = { b, a, imb: b + a > 0 ? (b - a) / (b + a) : 0 }; } return o; })();
+  let dv = 0, dn = 0; if (fr) { dv += Math.max(-1, Math.min(1, fr.r / 0.0005)) * -sd; dn++; }      // funding dương (phe Long đông, trả phí) → hợp lệnh Short (được nhận, đám đông ngược)
+  if (lsN) { dv += Math.max(-1, Math.min(1, lsN - 1)) * -sd; dn++; }      // phe cùng chiều lệnh quá đông → dễ bị quét
+  if (oiC != null && pC24 != null) { dv += Math.sign(pC24 * sd) * Math.min(1, Math.abs(oiC) / 0.05) * (oiC >= 0 ? 1 : 0.4); dn++; }      // tiền mới vào theo chiều giá đang chạy
+  if (ob) { dv += ob[0.03].imb * sd; dn++; } const dS = dn ? dv / dn : 0;
+  // ₿ BTC
+  const bt = A.btc, bAl = ["1h", "4h", "1d"].map((k) => bt[k]).filter(Boolean), bDir = bAl.length ? bAl.reduce((s, t) => s + t.dir, 0) / bAl.length : null, cr = paCorr(paRet(A.K["1h"], 168), paRet(A.B["1h"], 168));
+  const bS = bDir != null && cr ? Math.max(-1, Math.min(1, bDir * sd * Math.max(0, cr.r) * 1.5)) : 0;
+  // 🎯 điểm thuận lợi 0–100
+  const DIMS = [[bi("Xu hướng", "Trend"), al, 0.35], [bi("Động lượng", "Momentum"), mom, 0.2], [bi("Dòng tiền", "Order flow"), flow, 0.15], ...(I.fut ? [[bi("Phái sinh", "Derivatives"), dS, 0.15]] : []), ["BTC", bS, 0.15]];
+  const sc = Math.round(50 + 50 * DIMS.reduce((s, d) => s + d[1] * d[2], 0) / DIMS.reduce((s, d) => s + d[2], 0));
+  // 🚦 rủi ro
   let risk = 0; const why = [];
   if (I.liq > 0 && dLQ != null && dLQ * cur < 1.5 * a4) { risk += 3; why.push(bi("gần giá thanh lý", "close to liquidation")); }
   if (!I.sl && I.e > 0) { risk += 1; why.push(bi("chưa có cắt lỗ", "no stop")); }
   if (al <= -0.34) { risk += 2; why.push(bi("ngược xu hướng chung", "against the overall trend")); } else if (al < 0) { risk += 1; why.push(bi("xu hướng lẫn lộn", "mixed trend")); }
-  if (E0 && E0.usd < 0 && -now * cur > a1) { risk += 1; why.push(bi("đang lỗ hơn 1 nhịp dao động giờ", "losing more than one hourly range")); }
+  if (E0 && E0.usd < 0 && now != null && -now * cur > a1) { risk += 1; why.push(bi("đang lỗ hơn 1 nhịp dao động giờ", "losing more than one hourly range")); }
   if (give != null && give > 0.6 && sw.best * cur > a1) { risk += 1; why.push(bi("đã trả lại phần lớn lời", "gave back most of the profit")); }
+  if (T["1h"]?.aR > 1.8) { risk += 1; why.push(bi("biến động đang giãn mạnh", "volatility expanding")); }
+  const nD = A.K["1d"]?.c?.length || 0, pump = T["1d"]?.chg; if (nD && nD < 45) { risk += 1; why.push(bi(`coin mới niêm yết (${nD} ngày)`, `newly listed (${nD} days)`)); }
+  if (pump != null && Math.abs(pump) > 1) { risk += 1; why.push(bi(`20 ngày ${paPct(pump, 0)}`, `20 days ${paPct(pump, 0)}`)); }
   const RK = risk >= 4 ? ["down", bi("Cao", "High")] : risk >= 2 ? ["warn", bi("Vừa", "Medium")] : ["up", bi("Thấp", "Low")];
-  // 📝 tóm tắt 1 câu
-  const sN = sd > 0 ? "Long" : "Short", gS = grp[1], gM = grp[2], gL = grp[3];
+  const gS = grp[1], gM = grp[2], gL = grp[3];
   const sum = `${bi(`Lệnh ${sN} đang`, `This ${sN} is`)} <b class="${gw(al)[0]}">${al >= 0.34 ? bi("thuận xu hướng", "with the trend") : al <= -0.34 ? bi("ngược xu hướng", "against the trend") : bi("ở thế lẫn lộn", "in a mixed trend")}</b>`
     + ` – ${bi("ngắn hạn", "short-term")} <b class="${gw(gS.v)[0]}">${gw(gS.v)[1].toLowerCase()}</b>, ${bi("trung hạn", "medium")} <b class="${gw(gM.v)[0]}">${gw(gM.v)[1].toLowerCase()}</b>, ${bi("dài hạn", "long-term")} <b class="${gw(gL.v)[0]}">${gw(gL.v)[1].toLowerCase()}</b>.`;
   // 💡 gợi ý (luật cố định)
-  const G = [], add = (lv, t, d) => G.push({ lv, t, d });
-  const r1 = T["1h"]?.rsi, lvT = (p) => `<b>${px(p)}</b> <small>(${paPct(p / cur - 1)})</small>`, pl = (p) => { const e = est(p); return e ? ` – ${bi("nếu đóng ở đó", "if closed there")} <b class="${e.usd >= 0 ? "up" : "down"}">${usd2s(e.usd)}</b>` : ""; };
+  const G = [], add = (lv, t, d) => G.push({ lv, t, d }), r1 = T["1h"]?.rsi, pl = (p) => { const e = est(p); return e ? ` <b class="${e.usd >= 0 ? "up" : "down"}">${usd2s(e.usd)}</b>` : ""; };
   if (I.liq > 0 && dLQ != null && dLQ * cur < 1.5 * a4) add("bad", bi("Giảm vị thế ngay hoặc đặt cắt lỗ trước giá thanh lý", "Cut size now or set a stop before liquidation"), bi(`Thanh lý ở ${px(I.liq)}, chỉ cách ${nf(dLQ * 100, 1)}% ≈ ${nf(dLQ * cur / a4, 1)} nhịp dao động 4 giờ.`, `Liquidation at ${px(I.liq)} is only ${nf(dLQ * 100, 1)}% away ≈ ${nf(dLQ * cur / a4, 1)} 4-hour ranges.`));
-  if (!I.sl && I.e > 0) add("warn", bi(`Đặt cắt lỗ – mức gợi ý ${px(slS)}`, `Set a stop – suggested ${px(slS)}`), bi(`${opp[0] ? `Ngay ${sd > 0 ? "dưới đáy" : "trên đỉnh"} gần nhất (${px(opp[0].p)}, khung ${paTfN(opp[0].tf)}) thêm 0,3 nhịp giờ` : "2 nhịp dao động giờ"}${lsS ? `; nếu chạm ≈ ${usd2s(lsS.usd)}` : ""}.`, `${opp[0] ? `Just ${sd > 0 ? "below the nearest low" : "above the nearest high"} (${px(opp[0].p)}, ${paTfN(opp[0].tf)}) plus 0.3 hourly range` : "2 hourly ranges away"}${lsS ? `; if hit ≈ ${usd2s(lsS.usd)}` : ""}.`));
-  if (al <= -0.34 && E0 && E0.usd < 0) add("bad", bi("Cân nhắc cắt 1 phần (≈ 50%)", "Consider cutting part (≈ 50%)"), bi(`Ngược xu hướng ở khung trung / dài và đang lỗ – giảm 1 nửa để bớt rủi ro, phần còn lại giữ với cắt lỗ ${px(I.sl || slS)}.`, `Against the medium / long trend and losing – halve it, keep the rest with a stop at ${px(I.sl || slS)}.`));
+  if (!I.sl && I.e > 0) add("warn", bi(`Đặt cắt lỗ ở ${px(slS)}`, `Set a stop at ${px(slS)}`), bi(`${opp[0] ? `Ngay ${sd > 0 ? "dưới đáy" : "trên đỉnh"} gần nhất (${px(opp[0].p)}, khung ${paTfN(opp[0].tf)}) thêm 0,3 nhịp giờ` : "2 nhịp dao động giờ"}; nếu chạm ≈${pl(slS) || " —"}.`, `${opp[0] ? `Just ${sd > 0 ? "below the nearest low" : "above the nearest high"} (${px(opp[0].p)}, ${paTfN(opp[0].tf)}) plus 0.3 hourly range` : "2 hourly ranges away"}; if hit ≈${pl(slS) || " —"}.`));
+  if (al <= -0.34 && E0 && E0.usd < 0) add("bad", bi("Cân nhắc cắt 1 phần (≈ 50%)", "Consider cutting part (≈ 50%)"), bi(`Ngược xu hướng ở khung trung / dài và đang lỗ – giảm 1 nửa để bớt rủi ro, phần còn lại giữ với cắt lỗ ${px(slS)}.`, `Against the medium / long trend and losing – halve it, keep the rest with a stop at ${px(slS)}.`));
   else if (gS.v != null && gS.v <= -0.34 && (gM.v ?? 0) >= 0 && (gL.v ?? 0) >= 0) add("ok", bi("Giữ – nhịp ngược chỉ là ngắn hạn", "Hold – the move against you is short-term"), bi("Khung 15 phút – 1 giờ đang ngược nhưng khung 4 giờ trở lên chưa đổi chiều. Không vào thêm cho tới khi khung 15 phút quay lại thuận.", "15 min – 1 hour runs against you but 4 h and above haven't turned. Don't add until 15 min turns back."));
-  if (al >= 0.34 && now != null && now * cur >= a1) add("ok", bi(`Dời cắt lỗ về hoà vốn (${px(I.e)}) hoặc chốt 1 phần`, `Move the stop to breakeven (${px(I.e)}) or take part`), tgt[0] ? bi(`Thuận xu hướng và đã lời hơn 1 nhịp giờ. Mức chốt gần: ${px(tgt[0].p)}${pl(tgt[0].p)}.`, `With the trend and up more than one hourly range. Nearest target: ${px(tgt[0].p)}${pl(tgt[0].p)}.`) : "");
+  if (al >= 0.34 && now != null && now * cur >= a1) add("ok", bi(`Dời cắt lỗ về hoà vốn (${px(I.e)}) hoặc chốt 1 phần ở ${px(tp1)}`, `Move the stop to breakeven (${px(I.e)}) or take part at ${px(tp1)}`), bi(`Thuận xu hướng và đã lời hơn 1 nhịp giờ; chốt ở ${px(tp1)} ≈${pl(tp1)}.`, `With the trend and up more than an hourly range; taking at ${px(tp1)} ≈${pl(tp1)}.`));
   if (r1 != null && now > 0 && ((sd < 0 && r1 < 25) || (sd > 0 && r1 > 75))) add("warn", bi("Giá đã đi xa theo hướng có lời – dễ bật ngược", "Price is stretched in your favour – snap-back risk"), bi(`RSI 1 giờ ${nf(r1, 0)}. Cân nhắc chốt 1 phần hoặc kéo cắt lỗ sát hơn.`, `1-hour RSI ${nf(r1, 0)}. Consider taking part or tightening the stop.`));
   if (r1 != null && ((sd < 0 && r1 > 72) || (sd > 0 && r1 < 28))) add("warn", bi("Giá đang chạy mạnh NGƯỢC lệnh", "Price is running hard against you"), bi(`RSI 1 giờ ${nf(r1, 0)}. Đừng vào thêm để bình quân giá khi chưa có dấu hiệu dừng.`, `1-hour RSI ${nf(r1, 0)}. Don't average in until it stalls.`));
-  if (give != null && give > 0.6 && sw.best * cur > a1) add("warn", bi("Đã trả lại phần lớn phần lời", "Most of the profit has been given back"), bi(`Lời cao nhất từng đạt ${paPct(sw.best)}, giờ còn ${paPct(now)}. Lần sau lời lại cỡ đó: dời cắt lỗ về hoà vốn hoặc chốt 1 nửa.`, `Peak profit was ${paPct(sw.best)}, now ${paPct(now)}. Next time it gets there: stop to breakeven or take half.`));
-  if (fpay != null && fpay < 0 && Math.abs(fr.r) >= 0.0005) add("warn", bi("Funding đang tốn", "Funding is costly"), bi(`${nf(fr.r * 100, 3)}% mỗi kỳ (8 giờ) → lệnh này trả ≈ ${usd2(Math.abs(fpay))} mỗi kỳ.`, `${nf(fr.r * 100, 3)}% per 8 h → this position pays ≈ ${usd2(Math.abs(fpay))} each time.`));
+  { const dv1 = ["1h", "4h"].map((k) => [k, T[k]?.div]).filter((x) => x[1]); dv1.forEach(([k, d]) => add(d * sd > 0 ? "ok" : "warn", d * sd > 0 ? bi(`Phân kỳ ${d > 0 ? "tăng" : "giảm"} khung ${paTfN(k)} – ủng hộ lệnh`, `${d > 0 ? "Bullish" : "Bearish"} divergence on ${paTfN(k)} – supports the trade`) : bi(`Phân kỳ ${d > 0 ? "tăng" : "giảm"} khung ${paTfN(k)} – cảnh báo đảo chiều ngược lệnh`, `${d > 0 ? "Bullish" : "Bearish"} divergence on ${paTfN(k)} – reversal risk against you`), bi("Giá tạo đỉnh / đáy mới nhưng RSI không theo.", "Price made a new extreme but RSI didn't follow."))); }
+  if (give != null && give > 0.6 && sw.best * cur > a1) add("warn", bi("Đã trả lại phần lớn phần lời", "Most of the profit has been given back"), bi(`Lời cao nhất từng đạt ${paPct(sw.best)} (theo giá), giờ còn ${paPct(now)}. Lần sau lời lại cỡ đó: dời cắt lỗ về hoà vốn hoặc chốt 1 nửa.`, `Peak was ${paPct(sw.best)} (price), now ${paPct(now)}. Next time: stop to breakeven or take half.`));
+  if (fpay != null && fpay < 0 && Math.abs(fr.r) >= 0.0005) add("warn", bi("Funding đang tốn", "Funding is costly"), bi(`${nf(fr.r * 100, 3)}% mỗi kỳ → lệnh này trả ≈ ${usd2(Math.abs(fpay))} mỗi kỳ.`, `${nf(fr.r * 100, 3)}% per period → this position pays ≈ ${usd2(Math.abs(fpay))} each time.`));
+  if (lsN && ((sd > 0 && lsN > 2.2) || (sd < 0 && lsN < 0.6))) add("warn", bi("Đám đông đang đứng cùng phía với anh", "The crowd is on your side"), bi(`Tỉ lệ tài khoản Long/Short ${nf(lsN, 2)} – phe ${sN} quá đông dễ bị quét (${sd > 0 ? "long squeeze" : "short squeeze"}).`, `Account Long/Short ratio ${nf(lsN, 2)} – a crowded ${sN} side is prone to a squeeze.`));
+  if (cr && cr.r > 0.6 && bDir != null && bDir * sd < -0.3) add("warn", bi("BTC đang đi ngược lệnh", "BTC is moving against you"), bi(`Coin đi theo BTC khá sát (tương quan ${nf(cr.r, 2)}), mà BTC đang ${bDir > 0 ? "tăng" : "giảm"}.`, `This coin tracks BTC closely (corr ${nf(cr.r, 2)}) and BTC is ${bDir > 0 ? "rising" : "falling"}.`));
   if (I.end && I.end - Date.now() < 6 * 36e5 && I.end > Date.now()) add("", bi(`Còn ${paDur(I.end - Date.now())} là hết hạn giữ`, `${paDur(I.end - Date.now())} until the hold limit`), bi("Hết hạn bot tự đóng – muốn giữ tiếp thì gia hạn trên thẻ lệnh.", "At the limit the bot closes it – extend on the card to keep it."));
-  if (!G.length) add("ok", bi("Chưa có tín hiệu cần làm gì – giữ theo kế hoạch", "Nothing to act on – stick to the plan"), bi("Không chạm luật rủi ro nào ở trên.", "None of the risk rules above triggered."));
-  const lk = !can("futures");
+  if (!G.length) add("ok", bi("Chưa có tín hiệu cần làm gì – giữ theo kế hoạch", "Nothing to act on – stick to the plan"), bi("Không chạm luật rủi ro nào.", "No risk rule triggered."));
   // 🧱 HTML
-  const rows = grp.map((x) => x.X.length ? `<tr class="pa-gr"><td colspan="6"><b>${x.g[0]}</b> <small class="faint">${x.g[1]}</small> <span class="pa-tag ${gw(x.v)[0]}">${gw(x.v)[1]}</span></td></tr>${x.X.map((t) => { const f = T[t[0]], w = f.dir * sd;
-    return `<tr><td class="l">${bi(t[1], t[2])}</td><td class="l ${f.dir > 0 ? "up" : f.dir < 0 ? "down" : ""}">${dirT(f.dir)}${f.dir && !f.full ? ` <small class="faint">${bi("yếu", "weak")}</small>` : ""}</td><td class="l"><span class="pa-tag ${w > 0 ? "up" : w < 0 ? "down" : ""}">${w > 0 ? bi("Thuận", "With") : w < 0 ? bi("Ngược", "Against") : "—"}</span></td><td>${f.str >= 2 ? bi("mạnh", "strong") : f.str >= 1 ? bi("vừa", "moderate") : bi("yếu", "weak")} <small class="faint">${nf(f.str, 1)}×</small></td><td class="${f.rsi >= 70 ? "down" : f.rsi <= 30 ? "up" : ""}">${nf(f.rsi, 0)}</td><td class="${f.chg >= 0 ? "up" : "down"}">${paPct(f.chg, 1)}</td></tr>`; }).join("")}` : "").join("");
-  const kv = (k, v, n, c = "") => `<div class="pa-kv"><span>${k}</span><b class="${c}">${v}</b>${n ? `<small>${n}</small>` : ""}</div>`;
-  const lvRow = (x, t) => `<li><span class="pa-tag ${t}">${t === "up" ? bi("Kháng cự", "Resistance") : bi("Hỗ trợ", "Support")}</span> ${lvT(x.p)} <small class="faint">${paTfN(x.tf)}${x.n > 1 ? ` · ${x.n} ${bi("lần chạm", "touches")}` : ""}</small>${pl(x.p)}</li>`;
-  return `<div class="pa-sum"><div class="pa-rk"><span>${bi("Rủi ro", "Risk")}</span><b class="${RK[0]}">${RK[1]}</b></div><p>${sum}</p>${why.length ? `<small class="faint">${why.join(" · ")}</small>` : ""}</div>
-    <h3 class="pa-hh">${bi("Nên làm gì", "What to do")} <small class="faint">${bi("gợi ý theo số liệu – anh tự quyết", "rule-based – your call")}</small></h3>
-    ${lk ? proLock(bi("Gợi ý cho lệnh", "Trade suggestions"), bi("Gợi ý cắt 1 phần / dời cắt lỗ / chốt theo xu hướng & rủi ro của từng lệnh.", "Cut / move-stop / take-profit suggestions per trade.")) : `<ul class="pa-sg">${G.map((g) => `<li class="${g.lv}"><b>${g.t}</b>${g.d ? `<small>${g.d}</small>` : ""}</li>`).join("")}</ul>`}
-    <h3 class="pa-hh">${bi("Xu hướng theo khung", "Trend by timeframe")}</h3>
-    <div class="tw"><table class="pa-tb"><thead><tr><th class="l">${bi("Khung", "Frame")}</th><th class="l">${bi("Xu hướng", "Trend")}</th><th class="l">${bi("So với lệnh", "Vs trade")}</th><th>${bi("Độ mạnh", "Strength")}</th><th>RSI</th><th>${bi("20 nến", "20 bars")}</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="pa-note faint">${bi("Xu hướng = giá so với EMA 20, EMA 20 dốc lên/xuống và EMA 20 so với EMA 50 (đủ 3 cùng chiều = rõ; 2/3 = yếu). Độ mạnh = giá cách EMA 50 bao nhiêu lần dao động trung bình (ATR).", "Trend = price vs EMA 20, EMA 20 slope and EMA 20 vs EMA 50 (all 3 = clear; 2/3 = weak). Strength = distance from EMA 50 in ATRs.")}</p>
-    <h3 class="pa-hh">${bi("Rủi ro của lệnh", "Trade risk")}</h3>
-    <div class="pa-kvs">${I.e > 0 ? kv(bi("Cắt lỗ", "Stop"), I.sl ? px(I.sl) : bi("chưa đặt", "not set"), I.sl && dSL != null ? bi(`cách ${nf(dSL * 100, 2)}% · ${nf(dSL * cur / a1, 1)} nhịp giờ${eSL ? ` · chạm ≈ ${usd2s(eSL.usd)}` : ""}`, `${nf(dSL * 100, 2)}% away · ${nf(dSL * cur / a1, 1)} hourly ranges${eSL ? ` · hit ≈ ${usd2s(eSL.usd)}` : ""}`) : bi(`gợi ý ${px(slS)}`, `suggested ${px(slS)}`), I.sl ? "" : "warn") : ""}
+  const kv = (k, v, n, c = "", w = 0) => `<div class="pa-kv${w ? " w" : ""}"><span>${k}</span><b class="${c}">${v}</b>${n ? `<small>${n}</small>` : ""}</div>`;
+  const H = (id, t, n = "") => `<h3 class="pa-hh" id="${id}">${t}${n ? ` <small class="faint">${n}</small>` : ""}</h3>`;
+  const PRO = (t) => `<p class="pa-lk faint">${t} <span class="lk">★ Pro</span></p>`;
+  const bar = (v) => `<i class="pa-bar"><i class="${v >= 0 ? "up" : "down"}" style="${v >= 0 ? "left:50%" : `left:${50 + v * 50}%`};width:${Math.abs(v) * 50}%"></i></i>`;
+  const s0 = `<div class="pa-sum" id="pa-s0"><div class="pa-score"><div class="pa-g" style="--v:${sc}"><b>${sc}</b><small>/100</small></div><div><span>${bi("Điểm thuận lợi cho lệnh", "Trade favourability")}</span>
+      <div class="pa-rk"><span>${bi("Rủi ro", "Risk")}</span><b class="${RK[0]}">${RK[1]}</b></div></div></div><p>${sum}</p>${why.length ? `<small class="faint">${why.join(" · ")}</small>` : ""}
+      <div class="pa-dims">${DIMS.map(([n, v]) => `<div><span>${n}</span>${bar(v)}<b class="${cls(v >= 0.15 ? 1 : v <= -0.15 ? -1 : 0)}">${v >= 0.15 ? bi("ủng hộ", "for") : v <= -0.15 ? bi("chống", "against") : bi("trung tính", "neutral")}</b></div>`).join("")}</div></div>`;
+  const s1 = `${H("pa-s1", bi("Kế hoạch & nên làm gì", "Plan & what to do"), bi("gợi ý theo số liệu – anh tự quyết", "rule-based – your call"))}${lk ? PRO(bi("Kế hoạch cắt lỗ / chốt từng phần và gợi ý cho từng lệnh.", "Stop / partial-take plan and per-trade suggestions.")) : `
+    <div class="pa-plan">${[[bi("Cắt lỗ", "Stop"), slS, I.sl ? bi("đang đặt", "set") : bi("gợi ý", "suggested"), "down"], [bi("Chốt 1 phần (½)", "Take half"), tp1, tgt[0] ? `${sd > 0 ? bi("đỉnh", "high") : bi("đáy", "low")} ${paTfN(tgt[0].tf)}` : bi("2 nhịp giờ", "2 hourly ranges"), "up"], [bi("Chốt hết", "Take all"), tp2, tgt[1] ? `${sd > 0 ? bi("đỉnh", "high") : bi("đáy", "low")} ${paTfN(tgt[1].tf)}` : bi("thêm 1 nhịp 4 giờ", "1 more 4h range"), "up"]].map(([n, p, s, c]) =>
+      `<div class="pa-pl ${c}"><span>${n}</span><b>${px(p)}</b><small>${paPct(p / cur - 1)} · ${s}</small><em>${pl(p) || "—"}</em></div>`).join("")}</div>
+    <p class="pa-note">${rr ? bi(`Tỉ lệ lời : lỗ tới mức chốt đầu ≈ <b>${nf(rr, 1)} : 1</b>${rr < 1 ? " – lời tiềm năng nhỏ hơn rủi ro" : ""}.`, `Reward : risk to the first target ≈ <b>${nf(rr, 1)} : 1</b>${rr < 1 ? " – less upside than risk" : ""}.`) : ""}
+      ${opp[0] ? bi(` Lệnh <b>sai</b> khi nến 1 giờ đóng ${sd > 0 ? "dưới" : "trên"} ${px(opp[0].p)}.`, ` The trade is <b>wrong</b> if a 1-hour candle closes ${sd > 0 ? "below" : "above"} ${px(opp[0].p)}.`) : ""}</p>
+    <ul class="pa-sg">${G.map((g) => `<li class="${g.lv}"><b>${g.t}</b>${g.d ? `<small>${g.d}</small>` : ""}</li>`).join("")}</ul>`}`;
+  const rows = grp.map((x) => x.X.length ? `<tr class="pa-gr"><td colspan="7"><b>${x.g[0]}</b><small class="faint">${x.g[1]}</small><span class="pa-tag ${gw(x.v)[0]}">${gw(x.v)[1]}</span></td></tr>${x.X.map((t) => { const f = T[t[0]], w = f.dir * sd;
+    return `<tr><td class="l">${bi(t[1], t[2])}</td><td class="l ${cls(f.dir)}">${dirT(f.dir)}${f.dir && !f.full ? ` <small class="faint">${bi("yếu", "weak")}</small>` : ""}</td><td class="l">${tag(w, w > 0 ? bi("Thuận", "With") : w < 0 ? bi("Ngược", "Against") : "—")}</td><td>${f.str >= 2 ? bi("mạnh", "strong") : f.str >= 1 ? bi("vừa", "moderate") : bi("yếu", "weak")} <small class="faint">${nf(f.str, 1)}×</small></td><td class="${f.rsi >= 70 ? "down" : f.rsi <= 30 ? "up" : ""}">${nf(f.rsi, 0)}</td><td class="${cls(f.chg)}">${paPct(f.chg, 1)}</td><td class="${f.e200 ? cls(f.last - f.e200) : ""}">${f.e200 ? (f.last > f.e200 ? bi("trên", "above") : bi("dưới", "below")) : "—"}</td></tr>`; }).join("")}` : "").join("");
+  const st = ["1h", "4h"].map((k) => { const o = A.K[k]; if (!o || o.c.length < 60) return ""; const S = TA.smc(o); if (!S) return ""; const ev = S.events.at(-1), swp = S.sweeps.filter((x) => x.i >= o.c.length - 12).at(-1);
+    return `<li><b>${paTfN(k)}</b> ${tag(S.trend * sd, S.trend > 0 ? bi("cấu trúc tăng", "bullish structure") : S.trend < 0 ? bi("cấu trúc giảm", "bearish structure") : "—")}${ev ? ` <small>${ev.type === "BOS" ? bi("phá đỉnh/đáy cũ (BOS)", "break of structure (BOS)") : bi("đổi chiều cấu trúc (CHoCH)", "change of character (CHoCH)")} ${ev.dir > 0 ? "↑" : "↓"} ${px(ev.level)} · ${bi(`${o.c.length - 1 - ev.i} nến trước`, `${o.c.length - 1 - ev.i} bars ago`)}</small>` : ""}${swp ? ` <small>· ${bi("vừa quét thanh khoản", "liquidity swept")} ${swp.dir > 0 ? bi("dưới", "below") : bi("trên", "above")} ${px(swp.level)}</small>` : ""}${S.pd ? ` <small>· ${bi("vị trí trong biên", "range position")} ${nf(S.pd.pos, 0)}%${S.pd.pos > 70 ? bi(" (vùng đắt)", " (premium)") : S.pd.pos < 30 ? bi(" (vùng rẻ)", " (discount)") : ""}</small>` : ""}</li>`; }).join("");
+  const vw = A.K["15m"] ? TA.vwap(A.K["15m"], 96).at(-1) : null;
+  const s2 = `${H("pa-s2", bi("Xu hướng theo khung", "Trend by timeframe"))}<div class="tw"><table class="pa-tb"><thead><tr><th class="l">${bi("Khung", "Frame")}</th><th class="l">${bi("Xu hướng", "Trend")}</th><th class="l">${bi("So với lệnh", "Vs trade")}</th><th>${bi("Độ mạnh", "Strength")}</th><th>RSI</th><th>${bi("20 nến", "20 bars")}</th><th>EMA 200</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${st ? `<ul class="pa-st">${st}${vw ? `<li><b>VWAP 24h</b> ${px(vw)} <small>· ${bi("giá đang", "price is")} ${cur > vw ? bi("trên", "above") : bi("dưới", "below")} (${paPct(cur / vw - 1)})${(cur - vw) * sd > 0 ? bi(" – nghiêng về lệnh", " – leans your way") : bi(" – nghiêng ngược lệnh", " – leans against you")}</small></li>` : ""}</ul>` : ""}
+    <p class="pa-note faint">${bi("Xu hướng = giá so với EMA 20, EMA 20 dốc lên/xuống, EMA 20 so với EMA 50 (đủ 3 cùng chiều = rõ; 2/3 = yếu). Độ mạnh = giá cách EMA 50 bao nhiêu lần dao động trung bình (ATR).", "Trend = price vs EMA 20, EMA 20 slope, EMA 20 vs EMA 50 (all 3 = clear; 2/3 = weak). Strength = distance from EMA 50 in ATRs.")}</p>`;
+  const mrow = ["5m", "15m", "1h", "4h", "1d"].filter((k) => T[k]).map((k) => { const f = T[k];
+    return `<tr><td class="l">${paTfN(k)}</td><td class="${cls((f.mh || 0) * sd)}">${f.mh == null ? "—" : `${f.mh > 0 ? bi("tăng", "up") : bi("giảm", "down")} · ${f.mAcc > 0 ? bi("mạnh dần", "accelerating") : bi("yếu dần", "fading")}`}</td><td>${f.rv != null ? `${nf(f.rv, 1)}×` : "—"}</td><td class="${f.tbr != null ? cls((f.tbr - 0.5) * sd) : ""}">${f.tbr != null ? `${nf(f.tbr * 100, 0)}%` : "—"}</td><td class="${f.aR > 1.5 ? "down" : ""}">${f.aR != null ? (f.aR > 1.5 ? bi("giãn", "expanding") : f.aR < 0.7 ? bi("nén", "squeezed") : bi("bình thường", "normal")) : "—"}</td><td>${f.div ? tag(f.div * sd, f.div > 0 ? bi("tăng", "bull") : bi("giảm", "bear")) : "—"}</td></tr>`; }).join("");
+  const s3 = `${H("pa-s3", bi("Động lượng & khối lượng", "Momentum & volume"))}<div class="tw"><table class="pa-tb"><thead><tr><th class="l">${bi("Khung", "Frame")}</th><th>MACD</th><th>${bi("KL so TB", "Vol vs avg")}</th><th>${bi("Mua chủ động", "Taker buy")}</th><th>${bi("Biến động", "Volatility")}</th><th>${bi("Phân kỳ", "Divergence")}</th></tr></thead><tbody>${mrow}</tbody></table></div>
+    <p class="pa-note faint">${bi("KL so TB = khối lượng nến đã đóng gần nhất so với trung bình 20 nến. Mua chủ động = phần khối lượng do lệnh mua khớp ngay (24 nến gần nhất); > 50% là phe mua chủ động lấn át. Biến động: ATR so với trung bình 60 nến.", "Vol vs avg = last closed bar vs the 20-bar average. Taker buy = share of volume from market buys (last 24 bars); > 50% means aggressive buyers dominate. Volatility: ATR vs its 60-bar average.")}</p>`;
+  const s4 = !I.fut ? "" : `${H("pa-s4", bi("Phái sinh & sổ lệnh", "Derivatives & order book"))}${lk ? PRO(bi("Funding, hợp đồng mở, tỉ lệ Long/Short, mua/bán chủ động và sổ lệnh.", "Funding, open interest, Long/Short ratio, taker flow and order book.")) : `<div class="pa-kvs">
+      ${fr ? kv("Funding", `${fr.r >= 0 ? "+" : "−"}${nf(Math.abs(fr.r) * 100, 4)}% / ${bi("kỳ", "period")}`, `${fr.r > 0 ? bi("phe Long trả phe Short (Long đông hơn)", "Longs pay Shorts (Longs crowded)") : fr.r < 0 ? bi("phe Short trả phe Long (Short đông hơn)", "Shorts pay Longs (Shorts crowded)") : ""}${fpay != null ? ` · ${fpay >= 0 ? bi(`lệnh nhận ≈ ${usd2(fpay)}`, `receives ≈ ${usd2(fpay)}`) : bi(`lệnh trả ≈ ${usd2(-fpay)}`, `pays ≈ ${usd2(-fpay)}`)}` : ""}${fr.t ? ` · ${bi("kỳ tới sau", "next in")} ${paDur(fr.t - Date.now())}` : ""}`, fpay != null ? cls(fpay) : "") : ""}
+      ${oiC != null ? kv(bi("Hợp đồng mở 24h", "Open interest 24h"), paPct(oiC, 1), pC24 != null ? (pC24 >= 0 ? (oiC >= 0 ? bi("giá tăng + hợp đồng mở tăng = tiền mới vào phe Long", "price ↑ + OI ↑ = new longs") : bi("giá tăng + hợp đồng mở giảm = phe Short đang đóng lệnh", "price ↑ + OI ↓ = shorts covering")) : (oiC >= 0 ? bi("giá giảm + hợp đồng mở tăng = tiền mới vào phe Short", "price ↓ + OI ↑ = new shorts") : bi("giá giảm + hợp đồng mở giảm = phe Long đang bị cắt / đóng", "price ↓ + OI ↓ = longs exiting"))) : "", cls(oiC)) : ""}
+      ${lsN ? kv(bi("Tỉ lệ tài khoản Long/Short", "Account Long/Short"), nf(lsN, 2), `${lsN > 1 ? bi(`${nf(lsN / (1 + lsN) * 100, 0)}% tài khoản đang Long`, `${nf(lsN / (1 + lsN) * 100, 0)}% of accounts long`) : bi(`${nf(100 / (1 + lsN), 0)}% tài khoản đang Short`, `${nf(100 / (1 + lsN), 0)}% of accounts short`)}${lsD != null ? ` · ${bi("6 giờ qua", "6 h")} ${lsD >= 0 ? "+" : "−"}${nf(Math.abs(lsD), 2)}` : ""}`) : ""}
+      ${tkN ? kv(bi("Mua / bán chủ động 6h", "Taker buy / sell 6h"), nf(tkN, 2), tkN > 1.05 ? bi("bên mua chủ động lấn át", "aggressive buyers dominate") : tkN < 0.95 ? bi("bên bán chủ động lấn át", "aggressive sellers dominate") : bi("cân bằng", "balanced"), cls((tkN - 1) * sd)) : ""}
+      ${ob ? kv(bi("Sổ lệnh ±1% / ±3%", "Order book ±1% / ±3%"), `${paPct(ob[0.01].imb, 0)} / ${paPct(ob[0.03].imb, 0)}`, bi(`mua chờ ${usd2(ob[0.03].b)} · bán chờ ${usd2(ob[0.03].a)} (±3%) – dương = lệnh mua chờ dày hơn`, `bids ${usd2(ob[0.03].b)} · asks ${usd2(ob[0.03].a)} (±3%) – positive = thicker bids`), cls(ob[0.03].imb * sd)) : ""}
+      ${fr?.mk && fr?.ix ? kv(bi("Chênh futures / spot", "Futures / spot basis"), paPct(fr.mk / fr.ix - 1, 3), "") : ""}</div>`}`;
+  const btR = ["1h", "4h", "1d"].filter((k) => bt[k]).map((k) => `<span>${paTfN(k)} <b class="${cls(bt[k].dir)}">${dirT(bt[k].dir)}</b></span>`).join("");
+  const s5 = `${H("pa-s5", bi("Thị trường chung (BTC)", "Market (BTC)"))}${/^BTC$/.test(I.base) ? `<p class="faint">${bi("Lệnh này chính là BTC.", "This trade is BTC itself.")}</p>` : `<div class="pa-kvs">
+      ${btR ? kv(bi("Xu hướng BTC", "BTC trend"), `<span class="pa-btc">${btR}</span>`, bDir != null ? (bDir * sd > 0.3 ? bi("BTC đang đi cùng chiều lệnh", "BTC moves with your trade") : bDir * sd < -0.3 ? bi("BTC đang đi ngược chiều lệnh", "BTC moves against your trade") : bi("BTC chưa rõ chiều", "BTC has no clear direction")) : "", "", 1) : ""}
+      ${cr ? kv(bi("Đi theo BTC (7 ngày, nến giờ)", "Tracks BTC (7 d, hourly)"), `${bi("tương quan", "corr")} ${nf(cr.r, 2)} · beta ${nf(cr.beta, 2)}`, cr.r > 0.6 ? bi(`đi sát BTC: BTC đổi 1% thì coin thường đổi ≈ ${nf(cr.beta, 1)}%`, `tracks BTC: 1% in BTC ≈ ${nf(cr.beta, 1)}% here`) : cr.r > 0.3 ? bi("đi theo BTC một phần", "partly tracks BTC") : bi("đi riêng, ít phụ thuộc BTC", "moves on its own")) : ""}</div>`}`;
+  const hp = (d, t) => { const p = paHit(d, sh, t); return p == null ? "—" : `${nf(p * 100, 0)}%`; };
+  const pr = [[bi("Cắt lỗ", "Stop"), slS, adv(slS), "down"], [bi("Chốt 1 phần", "Take half"), tp1, fav(tp1), "up"], [bi("Chốt hết", "Take all"), tp2, fav(tp2), "up"], ...(I.liq > 0 ? [[bi("Thanh lý", "Liquidation"), I.liq, dLQ, "down"]] : [])];
+  const s6 = `${H("pa-s6", bi("Rủi ro & xác suất", "Risk & odds"))}<div class="pa-kvs">${I.e > 0 ? kv(bi("Cắt lỗ", "Stop"), I.sl ? px(I.sl) : bi("chưa đặt", "not set"), I.sl && dSL != null ? bi(`cách ${nf(dSL * 100, 2)}% · ${nf(dSL * cur / a1, 1)} nhịp giờ${eSL ? ` · chạm ≈ ${usd2s(eSL.usd)}` : ""}`, `${nf(dSL * 100, 2)}% away · ${nf(dSL * cur / a1, 1)} hourly ranges${eSL ? ` · hit ≈ ${usd2s(eSL.usd)}` : ""}`) : bi(`gợi ý ${px(slS)}`, `suggested ${px(slS)}`), I.sl ? "" : "warn") : ""}
       ${I.liq > 0 ? kv(bi("Thanh lý", "Liquidation"), px(I.liq), dLQ != null ? bi(`cách ${nf(dLQ * 100, 1)}% · ${nf(dLQ * cur / a4, 1)} nhịp 4 giờ`, `${nf(dLQ * 100, 1)}% away · ${nf(dLQ * cur / a4, 1)} 4-hour ranges`) : "", dLQ != null && dLQ * cur < 1.5 * a4 ? "down" : "") : ""}
-      ${kv(bi("Dao động", "Volatility"), `${nf(a1 / cur * 100, 2)}% / ${bi("giờ", "h")}`, bi(`≈ ${nf(aD / cur * 100, 1)}% / ngày`, `≈ ${nf(aD / cur * 100, 1)}% / day`))}
-      ${sw ? kv(bi("Lời / lỗ xa nhất từ lúc vào", "Best / worst since entry"), `<span class="up">${paPct(sw.best)}</span> / <span class="down">${paPct(sw.worst)}</span>`, now != null ? bi(`bây giờ ${paPct(now)}`, `now ${paPct(now)}`) : "") : ""}
-      ${fr ? kv("Funding", `${fr.r >= 0 ? "+" : "−"}${nf(Math.abs(fr.r) * 100, 4)}% / 8h`, fpay != null ? (fpay >= 0 ? bi(`lệnh nhận ≈ ${usd2(fpay)} mỗi kỳ`, `receives ≈ ${usd2(fpay)} each time`) : bi(`lệnh trả ≈ ${usd2(-fpay)} mỗi kỳ`, `pays ≈ ${usd2(-fpay)} each time`)) : "", fpay != null ? (fpay >= 0 ? "up" : "down") : "") : ""}
+      ${kv(bi("Dao động", "Volatility"), `${nf(a1 / cur * 100, 2)}% / ${bi("giờ", "h")}`, bi(`≈ ${nf(aD / cur * 100, 1)}% / ngày · biên dự kiến 4 giờ ±${nf(sh * 2 * 100, 1)}%, 24 giờ ±${nf(sh * Math.sqrt(24) * 100, 1)}%`, `≈ ${nf(aD / cur * 100, 1)}% / day · expected 4 h ±${nf(sh * 2 * 100, 1)}%, 24 h ±${nf(sh * Math.sqrt(24) * 100, 1)}%`))}
+      ${sw ? kv(bi("Lời / lỗ xa nhất từ lúc vào (theo giá)", "Best / worst since entry (price)"), `<span class="up">${paPct(sw.best)}</span> / <span class="down">${paPct(sw.worst)}</span>`, now != null ? bi(`bây giờ ${paPct(now)}`, `now ${paPct(now)}`) : "") : ""}
       ${I.t0 ? kv(bi("Đã giữ", "Held"), paDur(Date.now() - I.t0), I.end ? (I.end > Date.now() ? bi(`còn ${paDur(I.end - Date.now())} tới hạn`, `${paDur(I.end - Date.now())} left`) : bi("đã quá hạn giữ", "past the hold limit")) : "") : ""}
-      ${nt ? kv(bi("Giá trị lệnh", "Position value"), usd2(nt), I.q ? `${nf(I.q, I.q < 10 ? 3 : 0)} ${esc(I.base)}` : "") : ""}</div>
-    <h3 class="pa-hh">${bi("Mức giá quan trọng & kịch bản", "Key levels & scenarios")}</h3>
-    ${lk ? `<p class="faint">${bi("Mức giá & lời / lỗ nếu giá tới đó – gói Pro", "Levels & P/L if price gets there – Pro")} <span class="lk">★ Pro</span></p>` : `<ul class="pa-lv">${[...LV.R.slice(0, 3).reverse().map((x) => lvRow(x, "up")), `<li class="pa-cur"><span class="pa-tag">${bi("Giá bây giờ", "Now")}</span> <b>${px(cur)}</b></li>`, ...LV.S.slice(0, 3).map((x) => lvRow(x, "down"))].join("")}</ul>`}
+      ${nt ? kv(bi("Giá trị lệnh", "Position value"), usd2(nt), I.q ? `${nf(I.q, I.q < 10 ? 3 : 0)} ${esc(I.base)}` : "") : ""}
+      ${nD ? kv(bi("Đặc điểm coin", "Coin profile"), nD < 45 ? bi(`mới niêm yết ${nD} ngày`, `listed ${nD} days ago`) : bi(`niêm yết ≥ ${nD} ngày`, `listed ≥ ${nD} days`), `${bi("20 ngày", "20 days")} ${paPct(pump, 0)}${A.K["1d"] ? ` · ${bi("KL 24h", "24h vol")} ${usd2(A.K["1d"].v.at(-1))}` : ""}`) : ""}</div>
+    ${lk ? PRO(bi("Xác suất giá chạm cắt lỗ / chốt / thanh lý trong 4 giờ và 24 giờ.", "Odds of hitting stop / targets / liquidation within 4 h and 24 h.")) : `<div class="tw"><table class="pa-tb"><thead><tr><th class="l">${bi("Khả năng chạm", "Odds of hitting")}</th><th>${bi("Giá", "Price")}</th><th>${bi("Cách", "Away")}</th><th>4 ${bi("giờ", "h")}</th><th>24 ${bi("giờ", "h")}</th></tr></thead><tbody>
+      ${pr.map(([n, p, d, c]) => `<tr><td class="l ${c}">${n}</td><td>${px(p)}</td><td>${d != null ? `${nf(Math.abs(d) * 100, 2)}%` : "—"}</td><td>${hp(d, 4)}</td><td>${hp(d, 24)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="pa-note faint">${bi("Ước tính theo dao động 1 giờ hiện tại, coi giá đi ngẫu nhiên (không tính xu hướng) – để so độ gần / xa giữa các mốc, không phải dự báo.", "Estimated from current hourly volatility as a random walk (no trend) – for comparing how near the levels are, not a forecast.")}</p>`}`;
+  const lvRow = (x, t) => `<li><span class="pa-tag ${t}">${t === "up" ? bi("Kháng cự", "Resistance") : bi("Hỗ trợ", "Support")}</span> <b>${px(x.p)}</b> <small>(${paPct(x.p / cur - 1)})</small> <small class="faint">${paTfN(x.tf)}${x.n > 1 ? ` · ${x.n} ${bi("lần chạm", "touches")}` : ""}</small><span class="pa-lvp">${bi("đóng ở đó", "close there")}${pl(x.p) || " —"}</span></li>`;
+  const s7 = `${H("pa-s7", bi("Mức giá quan trọng & kịch bản", "Key levels & scenarios"))}${lk ? PRO(bi("Mức giá & lời / lỗ nếu giá tới đó.", "Levels & P/L if price gets there.")) : `<ul class="pa-lv">${[...LV.R.slice(0, 4).reverse().map((x) => lvRow(x, "up")), `<li class="pa-cur"><span class="pa-tag">${bi("Giá bây giờ", "Now")}</span> <b>${px(cur)}</b>${E0 ? `<span class="pa-lvp"><b class="${cls(E0.usd)}">${usd2s(E0.usd)}</b></span>` : ""}</li>`, ...LV.S.slice(0, 4).map((x) => lvRow(x, "down"))].join("")}</ul>`}
     <p class="pa-note faint">${bi("Đỉnh / đáy gần nhất của khung 1 giờ, 4 giờ, ngày (gộp các mức sát nhau). Lời / lỗ ước tính đã trừ phí đóng.", "Nearest swing highs / lows on 1 h, 4 h, day (nearby levels merged). P/L estimates include the closing fee.")} ${bi("Cập nhật", "Updated")} ${new Date().toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" })}</p>`;
+  return s0 + s1 + s2 + s3 + s4 + s5 + s6 + s7;
+}
+function paLines(I) { const L = []; if (I.e) L.push({ price: I.e, color: css("--brand"), title: bi("vào", "entry"), style: 0 }); if (I.sl) L.push({ price: I.sl, color: css("--down"), title: bi("cắt lỗ", "stop") });
+  if (I.tp) L.push({ price: I.tp, color: css("--up"), title: bi("chốt", "target") }); if (I.liq > 0) L.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });
+  (I.lv || []).forEach((v) => L.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 })); return L; }
+const PA_SHOW = { "1s": 300, "1m": 180, "5m": 160, "15m": 140, "30m": 140, "1h": 140, "4h": 140, "1d": 150, "3d": 120, "1w": 104, "1M": 60 };
+function paBigTf(tf) {
+  const m = document.getElementById("paSide"), A = PA.A, I = PA.I; if (!m || !I) return; PA.btf = tf; lsSet("paTf", tf);
+  m.querySelectorAll("[data-pabtf]").forEach((b) => b.classList.toggle("on", b.dataset.pabtf === tf));
+  const el = m.querySelector("#paBig"), o = A?.K?.[tf], t = A?.tf?.[tf], cb = m.querySelector("#paBigB"); if (!el) return;
+  chartDrop(PA.big); PA.big = null;
+  if (!A) { el.innerHTML = skChart(420); return; }
+  if (!o || o.c.length < 5) { el.innerHTML = `<p class="muted pa-no">${tf === "1s" ? bi("Nến theo giây chỉ có cho coin niêm yết spot trên Binance.", "Second candles exist only for Binance spot coins.") : bi("Không có nến khung này.", "No candles for this frame.")}</p>`; if (cb) cb.className = "pa-cb"; return; }
+  const w = t ? t.dir * I.side : 0; if (cb) { cb.className = `pa-cb pa-tag ${w > 0 ? "up" : w < 0 ? "down" : ""}`; cb.textContent = t ? (w > 0 ? bi("Thuận lệnh", "With trade") : w < 0 ? bi("Ngược lệnh", "Against trade") : bi("Đi ngang", "Flat")) : ""; }
+  el.innerHTML = ""; const n = o.t.length;
+  try { const ch = candleChart(el, o, { ma: [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], volume: true, lines: paLines(I), from: o.t[Math.max(0, n - (PA_SHOW[tf] || 140))] }); PA.big = ch?.c || null; } catch (e) { el.innerHTML = `<p class="muted pa-no">${bi("Không vẽ được biểu đồ.", "Couldn't draw the chart.")}</p>`; }
 }
 async function paCharts(I, A, tok) {
   const box = document.getElementById("paCh"); if (!box) return; PA.ch.forEach((c) => chartDrop(c)); PA.ch = [];
-  const lines = []; if (I.e) lines.push({ price: I.e, color: css("--brand"), title: bi("vào", "entry"), style: 0 }); if (I.sl) lines.push({ price: I.sl, color: css("--down"), title: bi("cắt lỗ", "stop") });
-  if (I.tp) lines.push({ price: I.tp, color: css("--up"), title: bi("chốt", "target") }); if (I.liq > 0) lines.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });
-  (I.lv || []).forEach((v) => lines.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 }));
+  paBigTf(PA.btf || "1h"); await new Promise((r) => requestAnimationFrame(r));
+  const lines = paLines(I);
   for (const tf of PA_CH) {
     if (tok !== PA.tok) return; const f = box.querySelector(`[data-patf="${tf}"]`), el = f?.querySelector(".pa-cc"), o = A.K[tf], t = A.tf[tf]; if (!f) continue;
-    if (!o || o.c.length < 5) { if (tf === "1s") f.remove(); else el.innerHTML = `<p class="muted">${bi("Không có nến khung này.", "No candles for this frame.")}</p>`; continue; }
-    const w = t ? t.dir * I.side : 0, cb = f.querySelector(".pa-cb"); if (cb && t) { cb.className = `pa-tag ${w > 0 ? "up" : w < 0 ? "down" : ""}`; cb.textContent = w > 0 ? bi("Thuận", "With") : w < 0 ? bi("Ngược", "Against") : bi("Ngang", "Flat"); }
-    el.innerHTML = ""; const show = { "1s": 240, "1m": 180, "15m": 120, "30m": 120, "1h": 120, "4h": 120, "1d": 120, "1w": 104 }[tf] || 120, n = o.t.length;
-    try { const ch = candleChart(el, o, { ma: [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], volume: false, lines, from: o.t[Math.max(0, n - show)] }); if (ch?.c) PA.ch.push(ch.c); } catch (e) { el.innerHTML = `<p class="muted">${bi("Không vẽ được biểu đồ.", "Couldn't draw the chart.")}</p>`; }
+    if (!o || o.c.length < 5) { el.innerHTML = `<p class="muted pa-no">${bi("Không có nến khung này.", "No candles for this frame.")}</p>`; continue; }
+    const w = t ? t.dir * I.side : 0, cb = f.querySelector(".pa-cb"); if (cb && t) { cb.className = `pa-cb pa-tag ${w > 0 ? "up" : w < 0 ? "down" : ""}`; cb.textContent = w > 0 ? bi("Thuận", "With") : w < 0 ? bi("Ngược", "Against") : bi("Ngang", "Flat"); }
+    el.innerHTML = ""; const n = o.t.length;
+    try { const ch = candleChart(el, o, { ma: [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], volume: false, lines, from: o.t[Math.max(0, n - (PA_SHOW[tf] || 120))] }); if (ch?.c) PA.ch.push(ch.c); } catch (e) { el.innerHTML = `<p class="muted pa-no">${bi("Không vẽ được biểu đồ.", "Couldn't draw the chart.")}</p>`; }
     await new Promise((r) => requestAnimationFrame(r));      // vẽ lần lượt từng biểu đồ – không khựng khung trượt
   }
 }
