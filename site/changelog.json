@@ -9,6 +9,17 @@
    "se": "Order chart header buttons now match in height and shape.",
    "it": [
     {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "t": "Phân tích lệnh: bấm vào chỗ trống trên thẻ lệnh",
+     "te": "Trade analysis: click an empty spot on a trade card",
+     "d": "Mở khung bên phải: biểu đồ vẽ sẵn nhiều khung (giây, 1 phút, 15 phút, 30 phút, 1 giờ, 4 giờ, ngày, tuần) cùng giá vào, cắt lỗ, chốt, thanh lý; lệnh đang thuận hay ngược xu hướng ở từng khung từ rất ngắn tới dài, mạnh hay yếu; rủi ro (cắt lỗ, thanh lý, dao động, funding, lời đã trả lại); mức hỗ trợ / kháng cự và lời / lỗ nếu giá tới đó; gợi ý nên làm gì (đặt cắt lỗ ở đâu, cắt 1 phần, dời cắt lỗ về hoà vốn…). Gợi ý theo số liệu kỹ thuật – anh tự quyết.",
+     "de": "Opens a right-side panel: ready-made charts for many frames (seconds, 1 min, 15 min, 30 min, 1 hour, 4 hours, day, week) with entry, stop, target and liquidation; whether the trade is with or against the trend on each frame from very short to long; risk (stop, liquidation, volatility, funding, profit given back); support / resistance with P/L if price gets there; what to do (where to stop, cut part, move stop to breakeven…). Rule-based on technicals – your call.",
+     "f": "futures",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Đầu biểu đồ lệnh: nút cùng chiều cao, cùng kiểu bo",
