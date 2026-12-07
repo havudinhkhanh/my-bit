@@ -9,6 +9,17 @@
    "se": "Order chart header buttons now match in height and shape.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "hi": 1,
+     "t": "Phân tích lệnh: kết luận, bản đồ giá, kịch bản nếu – thì",
+     "te": "Trade analysis: verdict, price map, if-then playbook",
+     "d": "Đầu khung có kết luận to (Giữ – để lời chạy / Chốt dần / Giảm bớt / Cân nhắc thoát…) và dải 11 khung thuận / ngược lệnh. Bản đồ giá đặt cắt lỗ, giá vào, giá bây giờ, chốt ½, chốt hết, vùng vào thêm, thanh lý, vùng khớp nhiều nhất trên 1 trục. Kịch bản NẾU – THÌ có số cụ thể: giá chạm bao nhiêu thì chốt bao nhiêu và dời cắt lỗ tới đâu (kèm thời gian thường mất), nến 1 giờ đóng qua mức nào thì đóng hết, khi nào được / không được vào thêm, sau bao nhiêu giờ / 3 ngày mà giá chưa chạy thì giảm hay giữ tiếp, giữ qua kỳ funding có lợi không. Thêm lịch sử của chính coin: những lần trước ở trạng thái giống bây giờ thì giá đi tiếp ra sao.",
+     "de": "A big verdict up top (Hold – let it run / Scale out / Reduce / Consider exiting…) and an 11-frame with/against strip. A price map puts stop, entry, now, take-half, take-all, add zone, liquidation and the most-traded price on one axis. An IF – THEN playbook with concrete numbers: at which price to take how much and where to move the stop (with typical time), which hourly close means exit, when adding is or isn't allowed, what to do if price hasn't moved after some hours / 3 days, whether holding through funding pays. Plus the coin's own history: what price did after similar past moments.",
+     "f": "futures",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "Phân tích lệnh: nút Làm mới chỉ tải lại số liệu",
