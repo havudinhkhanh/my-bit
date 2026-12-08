@@ -15,6 +15,7 @@
 ## Quy ước giao diện (Jason 30/11/2026 – "nhớ lấy")
 - Nút luôn có CHỮ (không chỉ biểu tượng); nút phẳng – không bóng nổi, không gradient.
   · Ngoại lệ Jason duyệt (02/12/2026): nút thu gọn / mở tất cả ở tiêu đề bảng chỉ biểu tượng (chữ để trong title + trình đọc màn hình).
+  · Ngoại lệ Jason duyệt (08/12/2026): nút Làm mới trên thanh trên chỉ biểu tượng (thanh trên chật; chữ để trong title + aria-label).
 - Cột chứa nút trong bảng luôn có tiêu đề ("Thao tác", "Xem lại"…), không để trống.
 - Tên trang nằm trên thanh trên (điện thoại lẫn máy tính) → không lặp tiêu đề lớn trong trang.
 - Jason 04/12/2026: mọi cặp THẬT / THỬ (công tắc, nút đổi sàn, cột bảng, danh sách xếp dọc) → THẬT luôn bên trái (hoặc trên), THỬ bên phải (hoặc dưới). Tên tài khoản thống nhất: "Binance thật" / "Binance Demo" / "Sàn thử".

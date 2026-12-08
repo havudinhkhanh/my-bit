@@ -9,6 +9,14 @@
    "se": "Reload the current page's data without reopening the app.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Nút Làm mới gọn lại – chỉ biểu tượng",
+     "te": "Refresh button is now icon-only",
+     "d": "Nút Làm mới trên thanh trên chỉ còn biểu tượng mũi tên xoay, bằng cỡ các nút bên cạnh, cho thanh trên đỡ chật. Rê chuột vào vẫn hiện chữ \"Làm mới\".",
+     "de": "The top-bar Refresh button is now just the circular-arrow icon, the same size as its neighbours, to free up space. Hovering still shows \"Refresh\"."
+    },
+    {
      "c": "new",
      "a": "ui",
      "t": "Nút Làm mới trên thanh trên",

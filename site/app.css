@@ -8890,10 +8890,8 @@ body.pa-on{overscroll-behavior:none}
 .pa-vd b{font-size:1.3125rem;font-weight:650;letter-spacing:-.01em;line-height:1.25}
 @media (max-width:640px){.pa-vd b{font-size:1.1875rem}}
 .pa-if p>em{font-size:.75rem;font-weight:600;letter-spacing:0}
-/* 🔄 nút Làm mới trên thanh trên: biểu tượng + chữ, xoay khi đang tải, loé xanh khi xong */
-.top-in>.iconbtn.rfbtn.rfbtn{width:auto!important;min-width:0!important;height:34px!important;padding:0 10px!important;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.8125rem;font-weight:600;color:var(--ink-2);white-space:nowrap}
-.rfbtn svg{flex:none;transition:transform .2s ease}.rfbtn.busy svg{animation:rfspin .8s linear infinite}.rfbtn.busy{pointer-events:none;opacity:.75}
+/* 🔄 nút Làm mới trên thanh trên: CHỈ biểu tượng (Jason 08/12/2026 – thanh trên chật; chữ nằm ở title + trình đọc màn hình), xoay khi đang tải, loé xanh khi xong */
+.rfbtn svg{flex:none}.rfbtn.busy svg{animation:rfspin .8s linear infinite}.rfbtn.busy{pointer-events:none;opacity:.75}
 .rfbtn.done{color:var(--up)}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.rfbtn.busy svg{animation:none}}
-@media (max-width:420px){.top-in>.iconbtn.rfbtn.rfbtn{padding:0 8px!important;gap:4px;font-size:.75rem}}
