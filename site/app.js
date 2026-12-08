@@ -10125,31 +10125,17 @@ function tctMerge(on) { const R = document.documentElement, cr = on && !CRQ.matc
   const hz = mg && !!document.querySelector("#app .sc-hero.hz2"); if (R.classList.contains("hz-m") !== hz) { R.classList.toggle("hz-m", hz); if (!hz) R.classList.remove("hz-open"); }
   if (R.classList.contains("cr-mg") === mg) return; R.classList.toggle("cr-mg", mg); el?.setAttribute("aria-haspopup", mg ? "menu" : "false");
   try { stickH(); } catch (e) { /* bỏ qua */ } requestAnimationFrame(() => dispatchEvent(new Event("scroll"))); const lw = document.getElementById("lvw"); if (lw && MOB.matches) setTimeout(() => lvwPlace(lw), 30); }
-// ⏯ Bot Phản Xạ trên ĐIỆN THOẠI (Jason 08/12/2026: "nút pause, unpause ở điện thoại đâu?"): thẻ trạng thái bot ẩn khỏi trang (chỉ thả xuống khi chạm dòng trạng thái)
-//    → công tắc Bật/Tắt + ⏸ Tạm dừng / ▶ Chạy lại hiện LUÔN trên thanh trên, bấm = đúng nút trong thẻ trạng thái (cùng hỏi xác nhận, cùng bảng chọn giờ dừng)
-function tbBotSync() {
-  const el = document.getElementById("tbBot"); if (!el) return; const R = document.documentElement, hero = R.classList.contains("hz-m") ? document.querySelector("#app .sc-hero.hz2") : null;
-  const on = hero?.querySelector("#scOn"); if (!on) { if (!el.hidden) { el.hidden = true; el.innerHTML = ""; el.dataset.k = ""; R.classList.remove("has-tbz"); requestAnimationFrame(() => { try { tctW(); } catch (e) { /* bỏ qua */ } }); } return; }
-  const en = on.getAttribute("aria-checked") === "true", pz = !!hero.querySelector("#scPzOff") || !!hero.querySelector("#scPz.on"), canPz = !!hero.querySelector("#scPz");
-  const key = `${en}|${pz}|${canPz}`; if (el.dataset.k === key && !el.hidden) return; const fst = el.hidden; el.dataset.k = key; el.hidden = false; R.classList.add("has-tbz"); if (fst) requestAnimationFrame(() => { try { tctW(); } catch (e) { /* bỏ qua */ } });
-  el.innerHTML = `${en && pz ? `<button type="button" class="tbz-b pz" data-tbz="res" title="${bi("Bot đang tạm dừng – chạm để chạy lại", "Paused – tap to resume")}" aria-label="${bi("Chạy lại bot", "Resume the bot")}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>`
-    : en && canPz ? `<button type="button" class="tbz-b" data-tbz="pz" title="${bi("Tạm dừng mở lệnh mới vài giờ / tới hết ngày", "Pause new trades for a while")}" aria-label="${bi("Tạm dừng bot", "Pause the bot")}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>` : ""}
-    <button type="button" class="ios-sw sm" data-tbz="on" role="switch" aria-checked="${en}" aria-label="${en ? bi("Tắt bot", "Turn the bot off") : bi("Bật bot", "Turn the bot on")}" title="${en ? bi("Tắt bot", "Turn the bot off") : bi("Bật bot", "Turn the bot on")}"><i></i></button>`;
-}
-document.getElementById("tbBot")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tbz]"), hero = document.querySelector("#app .sc-hero.hz2"); if (!b || !hero) return; e.stopPropagation();
-  const t = b.dataset.tbz, x = t === "on" ? hero.querySelector("#scOn") : t === "pz" ? hero.querySelector("#scPz") : hero.querySelector("#scPzOff") || hero.querySelector("#scPz");
-  navigator.vibrate?.(5); x?.click(); setTimeout(tbBotSync, 400); });
 function tctSet(on) {
   const R = document.documentElement, el = document.getElementById("topCt"); if (!el) return;
   // 📱 trang có đường dẫn: tên trang LUÔN nằm trên thanh trên (như bản máy tính), cả khi chưa cuộn – hàng "Nhóm › Trang ‹ ›" bỏ hẳn (Jason 29/11: "như bản web, xoá Bot đi, chỉ hiện Bot Phản Xạ")
   if (!on && !CRQ.matches && TCT.h && document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)")) on = true;
   if (on) { const t = (TCT.h?.firstChild?.textContent || TCT.h?.textContent || "").trim(), sub = tctSub(); setT(el.querySelector(".tct-t"), t); if (sub !== TCT.sub) { TCT.sub = sub; el.querySelector(".tct-s").innerHTML = sub; } el.classList.toggle("has-s", !!sub); }
-  tctMerge(on); phEmpty(); tbBotSync();
+  tctMerge(on); phEmpty();
   if (on === TCT.on) return; TCT.on = on; R.classList.toggle("tct-on", on); el.setAttribute("aria-hidden", String(!on)); el.tabIndex = on ? 0 : -1;
 }
 // bề rộng tên trang trên thanh trên: không lấn lên nút tìm / chuông / ảnh / viên lệnh ghim (trước: cố định 100% − 170px → màn 360px có 5 nút bị đè)
 function tctW() { const ti = document.querySelector(".top-in"), el = document.getElementById("topCt"); if (!ti || !el) return; const L = ti.getBoundingClientRect().left + 12; let R = ti.getBoundingClientRect().right;
-  for (const b of ti.querySelectorAll(":scope > .iconbtn, :scope > .ticker, :scope > .search, :scope > .toplv, :scope > .tbz, :scope > button:not(.top-ct)")) { const r = b.getBoundingClientRect(); if (r.width && r.left > L + 40) R = Math.min(R, r.left); }
+  for (const b of ti.querySelectorAll(":scope > .iconbtn, :scope > .ticker, :scope > .search, :scope > .toplv, :scope > button:not(.top-ct)")) { const r = b.getBoundingClientRect(); if (r.width && r.left > L + 40) R = Math.min(R, r.left); }
   const v = Math.max(80, Math.round(R - L - 10)) + "px"; if (el.style.maxWidth !== v) el.style.maxWidth = v;
 }
 function tctBind() {
@@ -10205,6 +10191,24 @@ function lvwMode(m) {
   if (!el) return; lvsDraw(); el.classList.remove("lvw-pop"); void el.offsetWidth; el.classList.add("lvw-pop");
   if (m === "full") { lvwPx().then(() => lvsDraw()); lvsPull(); }
 }
+// ⏯ ĐIỀU KHIỂN BOT ngay trong thẻ "Lệnh bot · trực tiếp" (Jason 08/12/2026: "nút pause, unpause của ô live trên điện thoại đâu?") – dùng được ở MỌI trang,
+//    điện thoại lẫn máy tính: trạng thái bot · ⏸ Tạm dừng / ▶ Chạy lại · công tắc Bật/Tắt. Bấm = đúng thao tác của thẻ trạng thái trang Bot Phản Xạ (cùng hỏi xác nhận, cùng bảng chọn giờ)
+async function lvwCfg(force) { try { const r = await (force ? Store.net("scalp") : Store.get("scalp")); LVW.cfg = r?.data || {}; } catch (e) { /* giữ bản cũ */ } lvwBot(); }
+function lvwBot() {
+  const el = document.querySelector("#lvw .lvw-bot"), C = LVW.cfg; if (!el || !C) return; const en = !!C.enabled, pz = en && +C.pz_until > Date.now();
+  const key = `${en}|${pz ? C.pz_until : 0}|${I18N.lang}`; if (el.dataset.k === key && !el.hidden) return; el.dataset.k = key; el.hidden = false;
+  const until = pz ? new Date(+C.pz_until).toLocaleString(LOC, { hour: "2-digit", minute: "2-digit", ...(+C.pz_until - Date.now() > 20 * 36e5 ? { weekday: "short" } : {}) }) : "";
+  el.innerHTML = `<span class="lvw-bs ${!en ? "off" : pz ? "pz" : "on"}"><i></i>${!en ? bi("Bot đang tắt", "Bot is off") : pz ? bi(`Tạm dừng tới ${until}`, `Paused until ${until}`) : bi("Bot đang chạy", "Bot is running")}</span>
+    ${en ? (pz ? `<button type="button" class="btn sm primary" data-lvb="res">${bi("▶ Chạy lại", "▶ Resume")}</button>` : `<button type="button" class="btn sm" data-lvb="pz">${bi("⏸ Tạm dừng", "⏸ Pause")}</button>`) : ""}
+    <button type="button" class="ios-sw sm" data-lvb="on" role="switch" aria-checked="${en}" aria-label="${en ? bi("Tắt bot", "Turn the bot off") : bi("Bật bot", "Turn the bot on")}" title="${en ? bi("Tắt bot", "Turn the bot off") : bi("Bật bot", "Turn the bot on")}"><i></i></button>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("#lvw [data-lvb]"); if (!b) return; e.stopPropagation(); e.preventDefault(); if (b.disabled) return; b.disabled = true; navigator.vibrate?.(5);
+  try { await lazyJs("app-bot.js"); const C = await scCfgNow(), t = b.dataset.lvb;
+    const ok = t === "on" ? await scToggleOn(C) : t === "pz" ? await scPauseAsk(C) : await scResumeNow(C);
+    if (ok) { LVW.cfg = C; lvwBot(); if (location.hash.startsWith("#/bot/scalp")) softRender(() => viewScalp(), /^#\/bot\/scalp/).catch(() => {}); }
+  } catch (err) { toast(bi("Chưa lưu được – thử lại.", "Couldn't save – try again."), { type: "warn" }); } finally { b.disabled = false; }
+}, true);
 function lvsDraw() {
   document.querySelectorAll("#app .lvst, #app .crumb[data-lvs]").forEach((x) => x.remove());      // bỏ viên cũ trong hàng đường dẫn
   const D = LVS.d; let el = document.getElementById("lvw");
@@ -10214,7 +10218,7 @@ function lvsDraw() {
     first = true; LVW.h = {};
     el = document.createElement("div"); el.id = "lvw"; el.className = "lvw noanim"; document.body.appendChild(el);
     // khung cố định: chỉ thay phần nội dung đổi → không nháy, không chạy lại hiệu ứng mở
-    el.innerHTML = `<button type="button" class="lvw-pill" data-lvw-t data-lvw-drag></button><div class="lvw-card" role="dialog" aria-label="${bi("Lệnh bot trực tiếp", "Live bot trades")}"><div class="lvw-top" data-lvw-drag><span class="lvw-grip" aria-hidden="true"></span><b>${bi("Lệnh bot · trực tiếp", "Bot trades · live")}</b><small class="lvw-ago"></small><button type="button" class="lvw-pinb" data-lvw-pin title="${bi("Ghim lên thanh trên cùng / bỏ ghim", "Pin to the top bar / unpin")}" aria-label="${bi("Ghim lên thanh trên cùng", "Pin to the top bar")}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h4l-.6 4 2.1 2H4.5l2.1-2z"/><path d="M8 8.5V14"/></svg></button><button type="button" data-lvw-m="dot" title="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}" aria-label="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="currentColor"/></svg></button><button type="button" data-lvw-m="mini" title="${bi("Thu gọn", "Collapse")}" aria-label="${bi("Thu gọn", "Collapse")}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 8h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="lvw-segw"></div><div class="lvw-body"></div><div class="lvw-f"></div></div>`;
+    el.innerHTML = `<button type="button" class="lvw-pill" data-lvw-t data-lvw-drag></button><div class="lvw-card" role="dialog" aria-label="${bi("Lệnh bot trực tiếp", "Live bot trades")}"><div class="lvw-top" data-lvw-drag><span class="lvw-grip" aria-hidden="true"></span><b>${bi("Lệnh bot · trực tiếp", "Bot trades · live")}</b><small class="lvw-ago"></small><button type="button" class="lvw-pinb" data-lvw-pin title="${bi("Ghim lên thanh trên cùng / bỏ ghim", "Pin to the top bar / unpin")}" aria-label="${bi("Ghim lên thanh trên cùng", "Pin to the top bar")}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h4l-.6 4 2.1 2H4.5l2.1-2z"/><path d="M8 8.5V14"/></svg></button><button type="button" data-lvw-m="dot" title="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}" aria-label="${bi("Thu nhỏ thành chấm", "Shrink to a dot")}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="currentColor"/></svg></button><button type="button" data-lvw-m="mini" title="${bi("Thu gọn", "Collapse")}" aria-label="${bi("Thu gọn", "Collapse")}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 8h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="lvw-segw"></div><div class="lvw-body"></div><div class="lvw-bot" hidden></div><div class="lvw-f"></div></div>`;
     el.addEventListener("click", (e) => {
       if (el.__drag) { e.preventDefault(); e.stopPropagation(); el.__drag = false; return; }
       if (e.target.closest("[data-lvw-dot]")) { e.stopPropagation(); lvwMode("dot"); return; }
@@ -10389,7 +10393,7 @@ async function lvwPx() {
 }
 async function lvsPull() {
   if (document.hidden || LVS.busy || !ME || ME.legacy) return; LVS.busy = true;
-  try { const r = await fetch("api/scalpbrief", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) { LVS.d = await r.json(); LVS.t = Date.now(); lvsDraw(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
+  try { const r = await fetch("api/scalpbrief", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) { LVS.d = await r.json(); LVS.t = Date.now(); lvsDraw(); if (LVW.mode === "full" || !LVW.cfg) lvwCfg(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
   LVS.busy = false;
 }
 setTimeout(lvsPull, 1500); setInterval(() => { if (!LVW.open) lvsPull(); }, 30000); setInterval(() => { if (LVW.open) lvsPull(); }, 10000);      // mở rộng: 10 giây / lần

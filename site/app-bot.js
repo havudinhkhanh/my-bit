@@ -2322,21 +2322,8 @@ async function viewScalp() { const H0 = location.hash;
   }));
   if ($("#lvRes")) $("#lvRes").onclick = async () => { C.lv_resume_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Tài khoản thật chạy lại trong ≤ 5 phút"); viewScalp(); };
   // ⏸ tạm dừng do anh chọn: lưu mốc pz_until vào thiết lập – trang API gửi cho máy chủ riêng bản đã TẮT mở lệnh mới tới mốc đó, hết giờ tự chạy lại
-  if ($("#scPz")) $("#scPz").onclick = async () => {
-    const tomorrow = Date.parse(vnToday() + "T00:00:00+07:00") + 864e5, O = [["1", "1 giờ"], ["2", "2 giờ"], ["4", "4 giờ"], ["8", "8 giờ"], ["12", "12 giờ"], ["24", "24 giờ"], ["day", `Hết hôm nay (tới 0:00)`]];
-    const ok = await iosSheet({ title: bi("⏸️ Tạm dừng bot", "⏸️ Pause the bot"), sub: bi("ngày đánh không ăn – nghỉ một lúc rồi tự chạy lại", "take a break – resumes automatically"),
-      body: `<div class="pz-f"><div class="bseg pz-o" role="radiogroup">${O.map(([k, t], i) => `<button type="button" role="radio" data-pzh="${k}" class="${k === "day" ? "on" : ""}" aria-checked="${k === "day"}">${t}</button>`).join("")}</div>
-        <label class="field"><span>${bi("Hoặc số giờ khác", "Or another number of hours")}</span><input id="pzH" inputmode="decimal" placeholder="VD: 6"></label>
-        <label class="field"><span>${bi("Lý do (tuỳ chọn)", "Reason (optional)")}</span><input id="pzW" placeholder="${bi("VD: thị trường giật, đã lỗ 3 lệnh", "e.g. choppy market")}"></label>
-        <p class="faint">${bi(`Trong lúc dừng: không mở lệnh mới ở Bắt râu sập, Lướt giây, Định lượng, Short bơm – cả sàn thử và Binance ${C.lv_env === "live" ? "THẬT" : "Demo"}. Lệnh đang mở vẫn được quản lý và đóng theo luật; lệnh tay anh tự đặt vẫn chạy. Máy chủ áp dụng trong ≤ 30 giây, hết giờ tự chạy lại.`, "No new trades in any method (paper and Binance). Open trades are still managed. Resumes automatically.")}</p></div>`,
-      ok: bi("Tạm dừng", "Pause") });
-    if (!ok) return;
-    const h = numIn(document.querySelector("#pzH")?.value), k = document.querySelector(".pz-o button.on")?.dataset.pzh || "day";
-    const until = h > 0 ? Date.now() + Math.min(h, 24 * 14) * 3600e3 : k === "day" ? tomorrow : Date.now() + +k * 3600e3;
-    C.pz_until = Math.round(until); C.pz_at = new Date().toISOString(); C.pz_why = (document.querySelector("#pzW")?.value || "").trim().slice(0, 120); delete C.syms;
-    if (await Store.put("scalp", C)) { toast(bi(`⏸️ Đã tạm dừng bot tới ${new Date(until).toLocaleString(LOC, { weekday: "short", hour: "2-digit", minute: "2-digit" })} – máy chủ áp dụng trong ≤ 30 giây`, "Paused")); viewScalp(); }
-  };
-  if ($("#scPzOff")) $("#scPzOff").onclick = async () => { C.pz_until = 0; delete C.syms; if (await Store.put("scalp", C)) { toast(bi("▶ Bot chạy lại – máy chủ mở lệnh mới lại trong ≤ 30 giây", "Resumed")); viewScalp(); } };
+  if ($("#scPz")) $("#scPz").onclick = async () => { if (await scPauseAsk(C)) viewScalp(); };
+  if ($("#scPzOff")) $("#scPzOff").onclick = async () => { if (await scResumeNow(C)) viewScalp(); };
   if ($("#scRes")) $("#scRes").onclick = async () => { C.resume_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Bot sẽ chạy tiếp trong ≤ 30 giây"); viewScalp(); };
   $("#scAuto").onclick = () => { const off = !autoOff("scalp"); try { localStorage.setItem("mybit_auto_scalp", off ? "0" : "1"); } catch (e) { /* bỏ qua */ } toast(off ? "Đã dừng tự cập nhật – bấm lại để chạy tiếp" : "Trang tự cập nhật lại"); if (off) $("#scAuto").textContent = "▶ Tự cập nhật"; else softRender(() => viewScalp()); };
   lvEqBind(); cmpMark(); fdPlace();
@@ -2365,9 +2352,7 @@ async function viewScalp() { const H0 = location.hash;
     else { b.disabled = false; b.classList.remove("busy"); b.innerHTML = bi("❌ Đóng lệnh", "❌ Close"); }
   })); if (window.__hzInfo) { const d = $(".hz2 > .sc-i"); if (d) d.open = true; }
   hzTop();
-  $("#scOn").onclick = async () => {
-    if (C.enabled && !(await askOk(`Tắt Bot Phản Xạ?\n\nBot ngừng quét và không mở lệnh mới (cả sàn thử${C.lv_on ? " và Binance " + (C.lv_env === "live" ? "THẬT" : "Demo") : ""}).${C.lv_on ? " Lệnh đang mở trên Binance vẫn có cắt lỗ đặt sẵn trên sàn." : ""}`))) return;
-    C.enabled = !C.enabled; $("#scOn")?.setAttribute("aria-checked", String(C.enabled)); delete C.syms; await Store.put("scalp", C); toast(C.enabled ? "Đã bật – máy chủ khởi động bot trong ≤ 1 phút" : "Đã tắt – bot đóng kết nối trong ≤ 30 giây"); viewScalp(); };
+  $("#scOn").onclick = async () => { if (await scToggleOn(C)) viewScalp(); };
   $("#scReset").onclick = async () => { if (!(await askOk(`Làm lại tài khoản sàn thử với ${usd(C.capital)} (xoá lịch sử lệnh)? Bộ nhớ học được GIỮ nguyên.`))) return; C.reset_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Bot làm lại tài khoản trong ≤ 30 giây"); viewScalp(); };
   if ($("#scWipe")) $("#scWipe").onclick = async () => { if (!(await askOk("Xoá TOÀN BỘ bộ nhớ học (cả bản lưu dùng chung)? Bot sẽ học lại từ đầu và phải chờ thời gian học tối thiểu."))) return; C.wipe_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Bot xoá bộ nhớ học trong ≤ 30 giây"); viewScalp(); };
   if ($("#scDl")) $("#scDl").onclick = async () => { const r = await Store.get("scalpbrain"); if (!r.data) { toast("Chưa có bộ nhớ học được lưu"); return; } const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(r.data)], { type: "application/json" })); a.download = `mybit-scalp-brain-${String(r.data.at || "").slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
@@ -4059,3 +4044,24 @@ async function trClipAt(env, sym, ms, open) {
     if (!r) { toast(bi("Không còn dữ liệu lệnh này để dựng clip.", "No data for this trade.")); return; } trClip(r, env, sym); } catch (e) { toast(bi("Chưa tải được dữ liệu lệnh.", "Couldn't load the trade.")); }
 }
 window.trClipAt = trClipAt;
+// ⏯ thao tác bot dùng chung: thẻ trạng thái trang Bot Phản Xạ + thẻ "Lệnh bot · trực tiếp" (mọi trang) – trả true khi đã lưu
+async function scCfgNow() { const r = await Store.net("scalp"); return { ...SCALP_DEF, ...scMig(r?.data) }; }
+async function scPauseAsk(C) {
+    const tomorrow = Date.parse(vnToday() + "T00:00:00+07:00") + 864e5, O = [["1", "1 giờ"], ["2", "2 giờ"], ["4", "4 giờ"], ["8", "8 giờ"], ["12", "12 giờ"], ["24", "24 giờ"], ["day", `Hết hôm nay (tới 0:00)`]];
+    const ok = await iosSheet({ title: bi("⏸️ Tạm dừng bot", "⏸️ Pause the bot"), sub: bi("ngày đánh không ăn – nghỉ một lúc rồi tự chạy lại", "take a break – resumes automatically"),
+      body: `<div class="pz-f"><div class="bseg pz-o" role="radiogroup">${O.map(([k, t], i) => `<button type="button" role="radio" data-pzh="${k}" class="${k === "day" ? "on" : ""}" aria-checked="${k === "day"}">${t}</button>`).join("")}</div>
+        <label class="field"><span>${bi("Hoặc số giờ khác", "Or another number of hours")}</span><input id="pzH" inputmode="decimal" placeholder="VD: 6"></label>
+        <label class="field"><span>${bi("Lý do (tuỳ chọn)", "Reason (optional)")}</span><input id="pzW" placeholder="${bi("VD: thị trường giật, đã lỗ 3 lệnh", "e.g. choppy market")}"></label>
+        <p class="faint">${bi(`Trong lúc dừng: không mở lệnh mới ở Bắt râu sập, Lướt giây, Định lượng, Short bơm – cả sàn thử và Binance ${C.lv_env === "live" ? "THẬT" : "Demo"}. Lệnh đang mở vẫn được quản lý và đóng theo luật; lệnh tay anh tự đặt vẫn chạy. Máy chủ áp dụng trong ≤ 30 giây, hết giờ tự chạy lại.`, "No new trades in any method (paper and Binance). Open trades are still managed. Resumes automatically.")}</p></div>`,
+      ok: bi("Tạm dừng", "Pause") });
+    if (!ok) return false;
+    const h = numIn(document.querySelector("#pzH")?.value), k = document.querySelector(".pz-o button.on")?.dataset.pzh || "day";
+    const until = h > 0 ? Date.now() + Math.min(h, 24 * 14) * 3600e3 : k === "day" ? tomorrow : Date.now() + +k * 3600e3;
+    C.pz_until = Math.round(until); C.pz_at = new Date().toISOString(); C.pz_why = (document.querySelector("#pzW")?.value || "").trim().slice(0, 120); delete C.syms;
+    if (await Store.put("scalp", C)) { toast(bi(`⏸️ Đã tạm dừng bot tới ${new Date(until).toLocaleString(LOC, { weekday: "short", hour: "2-digit", minute: "2-digit" })} – máy chủ áp dụng trong ≤ 30 giây`, "Paused")); return true; } return false;
+}
+async function scResumeNow(C) { C.pz_until = 0; delete C.syms; if (await Store.put("scalp", C)) { toast(bi("▶ Bot chạy lại – máy chủ mở lệnh mới lại trong ≤ 30 giây", "Resumed")); return true; } return false; }
+async function scToggleOn(C) {
+  if (C.enabled && !(await askOk(`Tắt Bot Phản Xạ?\n\nBot ngừng quét và không mở lệnh mới (cả sàn thử${C.lv_on ? " và Binance " + (C.lv_env === "live" ? "THẬT" : "Demo") : ""}).${C.lv_on ? " Lệnh đang mở trên Binance vẫn có cắt lỗ đặt sẵn trên sàn." : ""}`))) return false;
+  C.enabled = !C.enabled; delete C.syms; await Store.put("scalp", C); toast(C.enabled ? "Đã bật – máy chủ khởi động bot trong ≤ 1 phút" : "Đã tắt – bot đóng kết nối trong ≤ 30 giây"); return true;
+}

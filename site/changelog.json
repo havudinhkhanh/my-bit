@@ -11,10 +11,10 @@
     {
      "c": "fix",
      "a": "bot",
-     "t": "Điện thoại: công tắc bot và nút tạm dừng / chạy lại hiện ngay trên thanh trên",
-     "te": "Phone: bot switch and pause / resume now sit in the top bar",
-     "d": "Ở trang Bot Phản Xạ trên điện thoại, công tắc Bật/Tắt bot và nút ⏸ Tạm dừng (đang tạm dừng thì thành ▶ Chạy lại, màu vàng) nằm luôn trên thanh trên – trước đây phải chạm dòng trạng thái mới thấy. Bấm vẫn hỏi xác nhận và chọn số giờ dừng như cũ.",
-     "de": "On the Reflex Bot page on phones, the bot On/Off switch and the ⏸ Pause button (▶ Resume, in amber, while paused) now live in the top bar – before you had to tap the status line to find them. They still ask for confirmation and how long to pause.",
+     "t": "Tạm dừng / chạy lại / bật tắt bot ngay trong thẻ Lệnh bot · trực tiếp",
+     "te": "Pause / resume / switch the bot right in the live trades card",
+     "d": "Mở thẻ \"Lệnh bot · trực tiếp\" (viên lệnh trực tiếp, kể cả khi ghim lên thanh trên) ở bất kỳ trang nào, trên điện thoại lẫn máy tính: có dòng trạng thái bot, nút ⏸ Tạm dừng (đang dừng thì hiện \"Tạm dừng tới …\" và nút ▶ Chạy lại) và công tắc Bật/Tắt. Bấm vẫn hỏi xác nhận và chọn số giờ dừng như ở trang Bot Phản Xạ. Thanh trên điện thoại không thêm nút nào để viên lệnh trực tiếp đã ghim không bị chật.",
+     "de": "Open the \"Bot trades · live\" card (the live pill, pinned to the top bar or floating) on any page, phone or desktop: it now shows the bot status, a ⏸ Pause button (while paused: \"Paused until …\" and ▶ Resume) and the On/Off switch. They still confirm and ask how long to pause, like on the Reflex Bot page. Nothing extra was added to the phone top bar, so a pinned live pill keeps its room.",
      "go": "#/bot/scalp"
     },
     {
