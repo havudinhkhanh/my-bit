@@ -9,6 +9,14 @@
    "se": "Reload the current page's data without reopening the app.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Phím tắt R cho nút Làm mới",
+     "te": "R shortcut for the Refresh button",
+     "d": "Trên máy tính bấm phím R (khi không gõ chữ trong ô nhập) là chạy đúng nút Làm mới trên thanh trên: biểu tượng xoay, tải lại số liệu trang đang xem tại chỗ. Rê chuột vào nút có ghi phím tắt; bảng phím tắt (?) cũng có.",
+     "de": "On desktop press R (when not typing in a field) to run the top-bar Refresh button: the icon spins and the current page's data reloads in place. The button's tooltip and the shortcut list (?) show it."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "Tạm dừng / chạy lại / bật tắt bot ngay trong thẻ Lệnh bot · trực tiếp",

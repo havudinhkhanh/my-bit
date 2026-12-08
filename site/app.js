@@ -10622,7 +10622,7 @@ const KS = [
     { sel: "[data-kshelp]", k: ["?"], t: ["Xem nhanh bảng phím tắt", "Show the shortcut list"], run: () => ksSheet() },
     { k: ["/"], t: ["Tìm coin · lọc trong trang (trang có bảng phụ)", "Search coins · filter the page (pages with a side panel)"], sel: "#q, #mq, #pnq" },
     { k: ["Esc"], t: ["Đóng hộp thoại, menu, biểu đồ toàn màn hình", "Close dialog, menu, full-screen chart"] },
-    { k: ["r"], t: ["Tải lại dữ liệu trang này (không tải lại cả web)", "Reload this page's data (not the whole site)"], run: ksReload, sel: "[data-ksr]" },
+    { k: ["r"], t: ["Tải lại dữ liệu trang này (không tải lại cả web)", "Reload this page's data (not the whole site)"], run: ksReload, sel: "#rfBtn, [data-ksr]" },
     { k: ["t"], t: ["Đổi giao diện: Sáng → Tối → Theo hệ thống", "Cycle theme: Light → Dark → System"], run: ksTheme, sel: "#theme" },
     { k: ["Shift+L"], t: ["Đổi ngôn ngữ", "Switch language"], run: () => { const i = LANGS.findIndex((l) => l[0] === I18N.lang); langSet(LANGS[(i + 1) % LANGS.length][0]); }, sel: "#lang" },
     { k: ["l"], t: ["Mở / đóng danh sách lệnh vừa đóng", "Open / close recently closed trades"], run: () => { if (!multiUser() || !ME || (typeof can === "function" && !can("bot"))) return false; clOpen(); return true; } },
