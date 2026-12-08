@@ -8895,3 +8895,11 @@ body.pa-on{overscroll-behavior:none}
 .rfbtn.done{color:var(--up)}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.rfbtn.busy svg{animation:none}}
+/* ⏯ điện thoại, trang Bot Phản Xạ: công tắc bật/tắt + ⏸ tạm dừng / ▶ chạy lại ngay trên thanh trên (thẻ trạng thái bot ẩn khỏi trang) */
+.tbz{display:none}
+@media (max-width:979px){
+  html.has-tbz .tbz:not([hidden]){display:flex;align-items:center;gap:6px;flex:none;margin-left:auto;padding:0 2px;position:relative;z-index:3}
+  .tbz-b{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--sunk);color:var(--ink-2);cursor:pointer;padding:0}
+  .tbz-b.pz{background:color-mix(in srgb,var(--brass,#d9a23a) 18%,var(--sunk));color:var(--brass,#d9a23a)}
+  .tbz .ios-sw{flex:none}
+}

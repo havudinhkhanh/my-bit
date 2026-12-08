@@ -10125,17 +10125,31 @@ function tctMerge(on) { const R = document.documentElement, cr = on && !CRQ.matc
   const hz = mg && !!document.querySelector("#app .sc-hero.hz2"); if (R.classList.contains("hz-m") !== hz) { R.classList.toggle("hz-m", hz); if (!hz) R.classList.remove("hz-open"); }
   if (R.classList.contains("cr-mg") === mg) return; R.classList.toggle("cr-mg", mg); el?.setAttribute("aria-haspopup", mg ? "menu" : "false");
   try { stickH(); } catch (e) { /* bỏ qua */ } requestAnimationFrame(() => dispatchEvent(new Event("scroll"))); const lw = document.getElementById("lvw"); if (lw && MOB.matches) setTimeout(() => lvwPlace(lw), 30); }
+// ⏯ Bot Phản Xạ trên ĐIỆN THOẠI (Jason 08/12/2026: "nút pause, unpause ở điện thoại đâu?"): thẻ trạng thái bot ẩn khỏi trang (chỉ thả xuống khi chạm dòng trạng thái)
+//    → công tắc Bật/Tắt + ⏸ Tạm dừng / ▶ Chạy lại hiện LUÔN trên thanh trên, bấm = đúng nút trong thẻ trạng thái (cùng hỏi xác nhận, cùng bảng chọn giờ dừng)
+function tbBotSync() {
+  const el = document.getElementById("tbBot"); if (!el) return; const R = document.documentElement, hero = R.classList.contains("hz-m") ? document.querySelector("#app .sc-hero.hz2") : null;
+  const on = hero?.querySelector("#scOn"); if (!on) { if (!el.hidden) { el.hidden = true; el.innerHTML = ""; el.dataset.k = ""; R.classList.remove("has-tbz"); requestAnimationFrame(() => { try { tctW(); } catch (e) { /* bỏ qua */ } }); } return; }
+  const en = on.getAttribute("aria-checked") === "true", pz = !!hero.querySelector("#scPzOff") || !!hero.querySelector("#scPz.on"), canPz = !!hero.querySelector("#scPz");
+  const key = `${en}|${pz}|${canPz}`; if (el.dataset.k === key && !el.hidden) return; const fst = el.hidden; el.dataset.k = key; el.hidden = false; R.classList.add("has-tbz"); if (fst) requestAnimationFrame(() => { try { tctW(); } catch (e) { /* bỏ qua */ } });
+  el.innerHTML = `${en && pz ? `<button type="button" class="tbz-b pz" data-tbz="res" title="${bi("Bot đang tạm dừng – chạm để chạy lại", "Paused – tap to resume")}" aria-label="${bi("Chạy lại bot", "Resume the bot")}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>`
+    : en && canPz ? `<button type="button" class="tbz-b" data-tbz="pz" title="${bi("Tạm dừng mở lệnh mới vài giờ / tới hết ngày", "Pause new trades for a while")}" aria-label="${bi("Tạm dừng bot", "Pause the bot")}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>` : ""}
+    <button type="button" class="ios-sw sm" data-tbz="on" role="switch" aria-checked="${en}" aria-label="${en ? bi("Tắt bot", "Turn the bot off") : bi("Bật bot", "Turn the bot on")}" title="${en ? bi("Tắt bot", "Turn the bot off") : bi("Bật bot", "Turn the bot on")}"><i></i></button>`;
+}
+document.getElementById("tbBot")?.addEventListener("click", (e) => { const b = e.target.closest("[data-tbz]"), hero = document.querySelector("#app .sc-hero.hz2"); if (!b || !hero) return; e.stopPropagation();
+  const t = b.dataset.tbz, x = t === "on" ? hero.querySelector("#scOn") : t === "pz" ? hero.querySelector("#scPz") : hero.querySelector("#scPzOff") || hero.querySelector("#scPz");
+  navigator.vibrate?.(5); x?.click(); setTimeout(tbBotSync, 400); });
 function tctSet(on) {
   const R = document.documentElement, el = document.getElementById("topCt"); if (!el) return;
   // 📱 trang có đường dẫn: tên trang LUÔN nằm trên thanh trên (như bản máy tính), cả khi chưa cuộn – hàng "Nhóm › Trang ‹ ›" bỏ hẳn (Jason 29/11: "như bản web, xoá Bot đi, chỉ hiện Bot Phản Xạ")
   if (!on && !CRQ.matches && TCT.h && document.querySelector("#app > .crumb[data-nd]:not(.crumb-ph)")) on = true;
   if (on) { const t = (TCT.h?.firstChild?.textContent || TCT.h?.textContent || "").trim(), sub = tctSub(); setT(el.querySelector(".tct-t"), t); if (sub !== TCT.sub) { TCT.sub = sub; el.querySelector(".tct-s").innerHTML = sub; } el.classList.toggle("has-s", !!sub); }
-  tctMerge(on); phEmpty();
+  tctMerge(on); phEmpty(); tbBotSync();
   if (on === TCT.on) return; TCT.on = on; R.classList.toggle("tct-on", on); el.setAttribute("aria-hidden", String(!on)); el.tabIndex = on ? 0 : -1;
 }
 // bề rộng tên trang trên thanh trên: không lấn lên nút tìm / chuông / ảnh / viên lệnh ghim (trước: cố định 100% − 170px → màn 360px có 5 nút bị đè)
 function tctW() { const ti = document.querySelector(".top-in"), el = document.getElementById("topCt"); if (!ti || !el) return; const L = ti.getBoundingClientRect().left + 12; let R = ti.getBoundingClientRect().right;
-  for (const b of ti.querySelectorAll(":scope > .iconbtn, :scope > .ticker, :scope > .search, :scope > .toplv, :scope > button:not(.top-ct)")) { const r = b.getBoundingClientRect(); if (r.width && r.left > L + 40) R = Math.min(R, r.left); }
+  for (const b of ti.querySelectorAll(":scope > .iconbtn, :scope > .ticker, :scope > .search, :scope > .toplv, :scope > .tbz, :scope > button:not(.top-ct)")) { const r = b.getBoundingClientRect(); if (r.width && r.left > L + 40) R = Math.min(R, r.left); }
   const v = Math.max(80, Math.round(R - L - 10)) + "px"; if (el.style.maxWidth !== v) el.style.maxWidth = v;
 }
 function tctBind() {
