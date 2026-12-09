@@ -11,6 +11,14 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Điện thoại: thanh tab dưới không còn treo giữa màn hình",
+     "te": "Phone: the bottom tab bar no longer gets stuck mid-screen",
+     "d": "iPhone (app ngoài màn hình chính) đôi lúc kẹt khung trang ngắn lại sau khi đóng bàn phím / quay lại app → thanh tab và dải mờ đáy nổi lên giữa màn hình. Giờ app đo thẳng vị trí thanh so với đáy màn hình và kéo về đúng chỗ trong ≤ 1,5 giây; bấm Làm mới (phím R) cũng kéo về ngay.",
+     "de": "On iPhone (home-screen app) the page frame sometimes stayed short after the keyboard closed or the app resumed, leaving the tab bar and bottom blur floating mid-screen. The app now measures the bar against the real screen bottom and snaps it back within 1.5 s; Refresh (R) snaps it back immediately."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Hàng chọn khoảng thời gian & So với BTC thẳng hàng, cao bằng nhau",
      "te": "Range picker and Compare with BTC now line up at the same height",
      "d": "Danh mục: thanh 24 giờ / 7 ngày / 30 ngày / Tất cả không còn bị đẩy lệch lên; nút So với BTC cao bằng thanh, cùng độ bo, căn giữa. Cơ hội hôm nay: ô tick \"Chỉ thiết lập có lợi thế\" cao bằng thanh Thẻ / Bảng bên cạnh.",

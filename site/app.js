@@ -9846,25 +9846,30 @@ function initAccountUI() {
   //   • app trên màn hình chính (PWA): vùng thấy = cả màn hình trừ thanh giờ/pin → khung trang ngắn hơn quá 100px mà không có bàn phím = khung kẹt → dời xuống đúng phần thiếu
   //   • trình duyệt / app nhúng: đáy vùng đang thấy thấp hơn đáy khung bố cục → dời xuống
   const SA = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  // 🩹 (09/12) đo TRỰC TIẾP vị trí thanh tab so với đáy màn hình thật – không "học" khoảng hở như trước:
+  //   iPhone (app màn hình chính) đôi lúc kẹt khung bố cục ngắn lại cỡ một bàn phím → thanh tab + dải mờ đáy treo giữa màn hình;
+  //   cách cũ đổi cỡ khung là quên khoảng hở chuẩn rồi đo lại ĐÚNG lúc đang kẹt → coi chỗ kẹt là bình thường, không bao giờ kéo xuống.
+  //   Giờ: đáy chuẩn = đáy màn hình (app màn hình chính trên iPhone) hoặc đáy vùng đang thấy; vị trí chuẩn của thanh = đáy chuẩn − khoảng "bottom" trong CSS.
+  //   Thanh nằm cao hơn chỗ chuẩn > 40px (không bàn phím, không phóng to) → dời xuống đúng phần lệch. CHỈ dời xuống, không bao giờ đẩy lên.
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const vvd = () => {
     let d = 0;
-    if (!document.body.classList.contains("kb-on") && !isTxt(document.activeElement) && Math.abs((vv?.scale || 1) - 1) < 0.01) {
-      if (SA && screen?.height) { const sh = innerWidth < innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), g = Math.round(sh - innerHeight); if (g > 100 && g < sh * 0.6) d = g; }
-      if (!d && vv) { const g = Math.round(vv.offsetTop + vv.height - innerHeight); if (g > 6 && g < innerHeight * 0.6) d = g; }
+    const ok = !document.body.classList.contains("kb-on") && !isTxt(document.activeElement) && Math.abs((vv?.scale || 1) - 1) < 0.01;
+    if (ok && tb && getComputedStyle(tb).position === "fixed") {
+      const r = tb.getBoundingClientRect();
+      if (r.height) {
+        const cur = parseFloat(root.style.getPropertyValue("--vvd")) || 0, base = r.bottom - cur, cssB = parseFloat(getComputedStyle(tb).bottom) || 0;
+        let vb = vv ? vv.offsetTop + vv.height : innerHeight;
+        if (SA && IOS && screen?.height) { const sh = innerWidth < innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height); if (sh > vb && sh - vb < sh * 0.6) vb = sh; }
+        const g = Math.round(vb - cssB - base);
+        if (g > 40 && g < vb * 0.6) d = g;
+      }
     }
-    d += NX.x; if (root.style.getPropertyValue("--vvd") !== d + "px") root.style.setProperty("--vvd", d + "px");
+    if (root.style.getPropertyValue("--vvd") !== d + "px") root.style.setProperty("--vvd", d + "px");
   };
-  // 🩹 đo THẬT vị trí thanh tab dưới (27/11): iPhone có lúc để lớp cố định trôi lên giữa màn hình khi cuộn (thanh "bị kéo lên").
-  //    Lúc bình thường ghi lại khoảng hở đáy (thanh nổi cách đáy bao nhiêu); cuộn xong mà hở nhiều hơn > 24px → ép tính lại vị trí; còn lệch thì dời xuống đúng phần lệch
-  const NX = { g0: null, x: 0, t: 0 };
-  const navGap = () => { if (!tb || getComputedStyle(tb).position !== "fixed") return null; const r = tb.getBoundingClientRect(); if (!r.height) return null; return Math.round((vv ? vv.offsetTop + vv.height : innerHeight) - r.bottom); };
-  const navOk = () => !document.body.classList.contains("kb-on") && !isTxt(document.activeElement) && Math.abs((vv?.scale || 1) - 1) < 0.01;
-  const navChk = () => { if (!navOk()) return; const g = navGap(); if (g == null) return;
-    if (NX.g0 == null || (NX.x === 0 && g < NX.g0)) { NX.g0 = Math.max(0, g); return; }
-    const off = g - NX.g0; if (off > 24 && off < innerHeight * 0.7) { reanchor(); requestAnimationFrame(() => { const g2 = navGap(); if (g2 != null && g2 - NX.g0 > 24) { NX.x += g2 - NX.g0; vvd(); } }); }
-    else if (NX.x && off < -4) { NX.x = Math.max(0, NX.x + off); vvd(); } };
-  addEventListener("scroll", () => { clearTimeout(NX.t); NX.t = setTimeout(navChk, 220); }, { passive: true });
-  setTimeout(navChk, 1200); addEventListener("resize", () => { NX.g0 = null; NX.x = 0; setTimeout(navChk, 400); });
+  let NT = 0; const navChk = () => vvd();
+  addEventListener("scroll", () => { clearTimeout(NT); NT = setTimeout(navChk, 220); }, { passive: true });
+  setTimeout(navChk, 1200); addEventListener("resize", () => setTimeout(navChk, 400));
   setInterval(() => { if (!document.hidden) vvd(); }, 1500);      // canh chừng: thanh tab lệch (do trình duyệt) tự về chỗ trong ≤ 1,5 giây
   const reanchor = () => {
     if (!tb || document.body.classList.contains("kb-on") || isTxt(document.activeElement)) return;
@@ -9873,6 +9878,7 @@ function initAccountUI() {
     if (max > 2 && Date.now() - lastMv > 350) { scrollTo(scrollX, y > 0 ? y - 1 : y + 1); requestAnimationFrame(() => { if (Date.now() - lastMv > 350 || Math.abs(scrollY - y) <= 1) scrollTo(scrollX, y); }); }
     vvd();
   };
+  window.__navFix = reanchor;      // nút Làm mới / phím R gọi luôn: thanh tab treo sai chỗ → bấm Làm mới là về
   const settle = () => { nt.forEach(clearTimeout); nt = [60, 420, 950].map((ms) => setTimeout(reanchor, ms)); };
   document.addEventListener("focusout", () => setTimeout(() => { if (!isTxt(document.activeElement)) { document.body.classList.remove("kb-on"); settle(); } }, 150));
   addEventListener("pageshow", () => setTimeout(reanchor, 250)); addEventListener("orientationchange", () => setTimeout(reanchor, 450));
@@ -10605,7 +10611,7 @@ async function appRefresh() {
   const b = document.getElementById("rfBtn"); b?.classList.add("busy"); b?.setAttribute("aria-busy", "true");
   for (const k of Object.keys(SCACHE)) delete SCACHE[k];
   window.__scCache = null; window.__scUseCache = false; window.__resumeAt = Date.now(); window.__scFast = Date.now() + 20e3; Store.fast = false;
-  try { lvsPull(); } catch (e) { /* bỏ qua */ } try { bellCount({ quiet: true }); } catch (e) { /* bỏ qua */ }
+  try { lvsPull(); } catch (e) { /* bỏ qua */ } try { bellCount({ quiet: true }); } catch (e) { /* bỏ qua */ } try { window.__navFix?.(); } catch (e) { /* bỏ qua */ }
   appRefresh.p = (async () => {
     for (let i = 0; i < 12 && SR_H; i++) await new Promise((r) => setTimeout(r, 300));      // trang đang tự vẽ lại dở → chờ xong rồi mới vẽ lượt của anh
     await softRender(() => route());
