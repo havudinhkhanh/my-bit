@@ -425,6 +425,28 @@ def hi28(D):
     return _hi(D, 28)      # khoảng cách tới đỉnh 4 tuần – biến thể bài nêu (2,60%/tuần gộp, t = 4,75)
 
 
+def _tsm(D, short):
+    """Đà chuỗi thời gian của THỊ TRƯỜNG (Han, Kang & Ryu – "Time-Series and Cross-Sectional Momentum in the Cryptocurrency Market", cặp (28, 5) bài chọn): lợi suất 28 ngày tính tới hết hôm trước
+    được xếp hạng phần trăm so với MỌI lợi suất 28 ngày đã có trước đó (cửa sổ nới dần); thuộc 1/3 cao nhất → Long thị trường, 1/3 thấp nhất → Short (chỉ bản Long + Short), còn lại cầm tiền; giữ 5 ngày –
+    vốn chia 5 phần, mỗi ngày 1 phần xét lại (bài: chạy độc lập từ từng ngày của kỳ giữ rồi lấy trung bình). Tham số đúng theo bài, không dò.
+    Giản lược: bài dùng danh mục toàn thị trường theo vốn hoá – máy chấm không có vốn hoá nên lấy BTC làm đại diện (chiếm phần lớn vốn hoá); lịch sử xếp hạng chỉ bắt đầu từ 01/2023 (bài: từ 2014)."""
+    b = D.ix["BTCUSDT"]; c = pd.Series(D.C[:, b].astype(float)); x = c.shift(1) / c.shift(29) - 1      # x[d]: lợi suất 28 ngày tới hết ngày d−1
+    pr = x.expanding(min_periods=60).rank(pct=True).values      # hạng của x[d] trong mọi x[≤ d] – chỉ dùng quá khứ
+    sig = np.where(pr > 2 / 3, 1.0, np.where((pr <= 1 / 3) & short, -1.0, 0.0)); sig[~np.isfinite(pr)] = 0.0
+    W = np.zeros((D.nd, D.S)); st = np.zeros(5)
+    for d in range(1, D.nd):
+        st[d % 5] = sig[d]; W[d, b] = st.mean() if np.isfinite(D.O[d, b]) else 0.0
+    return _out(D, W)
+
+
+def tsm28(D):
+    return _tsm(D, False)      # chỉ Long – kết quả chính của bài (Sharpe 1,51 sau phí 15 bps, 2014 → 08/2023)
+
+
+def tsm28ls(D):
+    return _tsm(D, True)      # Long + Short – biến thể bài nêu (Sharpe 1,07 sau phí; bài nhận xét chân Short chỉ làm giảm lời)
+
+
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
            coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
@@ -439,6 +461,7 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            ovn=dict(t="Quantpedia – How To Profitably Trade Bitcoin's Overnight Sessions?", u="https://quantpedia.com/how-to-profitably-trade-bitcoins-overnight-sessions/"),
            wk=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 23/11/2026", u="#/bot/scalp/cand"),
            wk2=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 30/11/2026", u="#/bot/scalp/cand"),
+           tsm=dict(t="Han, Kang & Ryu – Time-Series and Cross-Sectional Momentum in the Cryptocurrency Market: A Comprehensive Analysis under Realistic Assumptions", u="https://acfr.aut.ac.nz/__data/assets/pdf_file/0009/918729/Time_Series_and_Cross_Sectional_Momentum_in_the_Cryptocurrency_Market_with_IA.pdf"),
            hm=dict(t="Fičura – Impact of size and volume on cryptocurrency momentum and reversal (FFA Working Paper 3/2023)", u="https://wp.ffu.vse.cz/pdfs/wps/2023/01/03.pdf"),
            np_=dict(t="Schwenkler & Zheng – News-Driven Peer Co-Movement in Crypto Markets", u="https://cdar.berkeley.edu/sites/default/files/cryptopeers_latestversion.pdf"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"))
@@ -525,6 +548,12 @@ METHODS = [
     dict(id="hi28", fn=hi28, name="Mua coin sát đỉnh 4 tuần – bán coin xa đỉnh 4 tuần", name_en="Nearness to the 4-week high (long near, short far)", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
          desc="Cùng luật với bản đỉnh tuần nhưng đo khoảng cách tới mức cao nhất 28 ngày: mua 8 coin sát đỉnh 4 tuần nhất, bán khống 8 coin xa đỉnh nhất trong 40 coin lớn, giữ 1 tuần. Biến thể chính bài gốc nêu (~2,6%/tuần trước phí, 2017–2022).",
          desc_en="Same rule as the 1-week version but measured against the 28-day high: long the 8 coins nearest their 4-week high, short the 8 furthest below it among the top 40, held one week. A variant reported by the same source (~2.6%/week before costs, 2017–2022).", src=[SRC["hm"]]),
+    dict(id="tsm28", fn=tsm28, name="BTC: chỉ giữ khi đà 28 ngày thuộc nhóm mạnh", name_en="BTC time-series momentum (28-day look-back, 5-day hold)", hold="giữ 5 ngày, mỗi ngày xét lại 1/5 vốn · chỉ Long", hold_en="5-day hold, 1/5 re-checked daily · long only",
+         desc="Chỉ BTC. Mỗi ngày so mức tăng giảm 28 ngày vừa qua của BTC với mọi giai đoạn 28 ngày trước đó: nếu thuộc 1/3 mạnh nhất thì giữ BTC 5 ngày, không thì cầm tiền. Nghiên cứu gốc (toàn thị trường coin, 2014 → 08/2023, đã trừ phí 0,15% mỗi lệnh) cho Sharpe 1,51 so với 0,85 của mua rồi giữ – nhưng tác giả chọn cặp 28 / 5 sau khi thử nhiều cặp, và riêng 2022–2023 gần như hoà.",
+         desc_en="BTC only. Each day the last 28-day return of BTC is ranked against every earlier 28-day return: in the top third → hold BTC for 5 days, otherwise stay in cash. The source (whole coin market, 2014 → Aug 2023, after 0.15% per trade) reports Sharpe 1.51 versus 0.85 for buy-and-hold – but the 28 / 5 pair was picked after trying many, and 2022–2023 alone was about flat.", src=[SRC["tsm"]]),
+    dict(id="tsm28ls", fn=tsm28ls, name="BTC: mạnh thì Long, yếu thì Short (đà 28 ngày)", name_en="BTC time-series momentum, long + short (28-day look-back, 5-day hold)", hold="giữ 5 ngày, mỗi ngày xét lại 1/5 vốn · Long + Short", hold_en="5-day hold, 1/5 re-checked daily · long + short",
+         desc="Cùng luật với bản chỉ Long, thêm chiều ngược: mức tăng giảm 28 ngày của BTC thuộc 1/3 yếu nhất so với quá khứ thì bán khống BTC 5 ngày. Biến thể chính bài gốc nêu (Sharpe 1,07 sau phí, 2014 → 08/2023); tác giả nhận xét chân bán khống chỉ làm giảm lời chứ không giảm rủi ro.",
+         desc_en="Same rule as the long-only version plus the other side: when BTC's 28-day return sits in the bottom third of its own history, short BTC for 5 days. A variant reported by the same source (Sharpe 1.07 after costs, 2014 → Aug 2023); the authors note the short leg only erodes returns without reducing risk.", src=[SRC["tsm"]]),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
