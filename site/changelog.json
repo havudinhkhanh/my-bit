@@ -9,6 +9,15 @@
    "se": "Picker rows share one height, centred.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "t": "Thẻ lệnh 🧪 trên Binance: luôn có thang giá & giá hiện tại",
+     "te": "🧪 Binance trade cards: price ladder & live price always shown",
+     "d": "Lệnh phương pháp (vd Funding âm → Long) vừa mở trên Binance có lúc máy chủ chưa gửi giá → thẻ mất thang giá (cắt lỗ · vào · giá hiện tại · thanh lý) và giá góc phải. Giờ lấy giá trực tiếp trên trang hoặc giá mark của vị thế Binance; áp dụng cả thẻ Short coin vừa bơm.",
+     "de": "Method trades just opened on Binance sometimes arrived without a price, so the card lost its price ladder and top-right price. Now falls back to the live page price or the Binance mark price; also for pumped-coin shorts.",
+     "aud": "admin"
+    },
+    {
      "c": "new",
      "a": "live",
      "t": "Lệnh tay đóng nhiều lần: hiện từng lần cắt ngay trong dòng lệnh",

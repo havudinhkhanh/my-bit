@@ -1101,7 +1101,8 @@ async function viewScalp() { const H0 = location.hash;
   const whyRow = (w) => (w ? `<div class="r1w" title="${esc(viDec(w))}">${esc(viDec(w))}</div>` : "");
   // vị thế trên sàn của mã bot / phương pháp đang giữ (máy chủ đọc 20 giây/lần, cờ bot) → giá thanh lý, đòn bẩy, kiểu ký quỹ thật
   const botPos = (sym) => (LV?.man?.env === (LV?.env || "live") ? (LV.man.pos || []).find((x) => x.sym === sym) : null) || null;
-  const swOpenL0 = (LV?.swp?.open || []).map((p) => { const t0 = Date.parse(p.t0 + "Z"), ex = Date.parse(p.exp + "Z"), pc = p.N ? xNet(p, "live") / p.N * 100 : 0;
+  const swOpenL0 = (LV?.swp?.open || []).map((p) => { if (!(p.m > 0)) p = { ...p, m: SCL.px?.[String(p.sym).replace(/USDT$/, "") + ":F"] || +botPos(p.sym)?.mk || p.m };      // thiếu giá từ máy chủ → giá trực tiếp / mark (giữ thang giá)
+    const t0 = Date.parse(p.t0 + "Z"), ex = Date.parse(p.exp + "Z"), pc = p.N ? xNet(p, "live") / p.N * 100 : 0;
     const k1 = String(p.sym).replace(/USDT$/, "") + ":F", wipe = p.ap * 2, wd = p.m > 0 ? (wipe / p.m - 1) * 100 : null;
     // cùng kiểu thẻ với lệnh phương pháp khác (Jason 30/11): tên phương pháp đậm, thang giá có vệt mờ "giá đã quét qua" từ lúc vào, khoảng cách tới mức mất trắng
     const BP = botPos(p.sym);
@@ -1115,7 +1116,10 @@ async function viewScalp() { const H0 = location.hash;
   const XICO = { ou: "🔗", rsi2: "📉", fund: "💸", orb: "📦", vwap: "〰️", liq: "🌊", pump: "🧪", list: "🆕" };
   const XNM = { ou: "Cặp coin O-U", rsi2: "RSI(2) Connors", fund: "Funding âm → Long", orb: "ORB + NR7", vwap: "VWAP ± σ", liq: "Thác thanh lý", pump: "Short coin vừa bơm", list: "Short coin mới niêm yết" };
   const xLeft = (t) => { const s = (Date.parse(String(t) + "Z") - Date.now()) / 1000; return !isNum(s) ? "" : s <= 0 ? bi("sắp đóng", "closing") : s > 86400 ? `${Math.floor(s / 86400)} ${bi("ngày", "d")} ${Math.floor((s % 86400) / 3600)} ${bi("giờ", "h")}` : `${Math.floor(s / 3600)} ${bi("giờ", "h")} ${Math.floor((s % 3600) / 60)} ${bi("phút", "m")}`; };
-  const xCard = (o, acc, real, key, est) => { const L = o.legs, one = L.length === 1, upN = xNet(o, acc), pc = o.N && isNum(upN) ? upN / o.N * 100 : null, FR = xFr(o, acc), sd = one ? L[0].side : 0, BP = real && one ? botPos(L[0].sym) : null;
+  // giá hiện tại của chân lệnh: máy chủ có lúc chưa gửi (vd lệnh 🧪 trên Binance thật vừa mở, mã chưa vào luồng giá của máy chủ) → lấy giá trực tiếp trên trang / giá mark của vị thế Binance
+  //   (thiếu giá thì thẻ mất thang giá & giá góc phải – SAPIEN 09/12)
+  const xLegM = (x) => (isNum(x.m) && x.m > 0 ? x : { ...x, m: SCL.px?.[String(x.sym).replace(/USDT$/, "") + ":F"] || +botPos(x.sym)?.mk || x.m });
+  const xCard = (o, acc, real, key, est) => { const L = (o.legs || []).map(xLegM), one = L.length === 1, upN = xNet(o, acc), pc = o.N && isNum(upN) ? upN / o.N * 100 : null, FR = xFr(o, acc), sd = one ? L[0].side : 0, BP = real && one ? botPos(L[0].sym) : null;
     return withMx(`<div class="sc-oc ${real ? "lv " : ""}${sd > 0 ? "L" : sd < 0 ? "S" : ""}" data-omk="lab"><div class="r1"><span>🧪 ${L.map((x) => `<b>${scK(String(x.sym).replace(/USDT$/, "") + ":F")}</b> <span class="${x.side > 0 ? "up" : "down"}">${x.side > 0 ? "Long" : "Short"}</span>`).join(" · ")}</span>${one && isNum(L[0].m) ? `<b class="lpx" data-lpx="${esc(String(L[0].sym).replace(/USDT$/, "") + ":F")}">${px(L[0].m)}</b>` : ""}</div>
       <div class="r1s">${accT(acc)}${acc !== "paper" ? mgT(BP?.lev || o.lev || L[0]?.lev || C.lv_lev || 2, BP ? BP.mt === "iso" : true) : ""} <b class="oc-mth">${XICO[o.k] || "🧪"} ${esc(XNM[o.k] || o.name || o.k)}</b>${gC((one ? L[0].sym : ""))}</div>${whyRow(o.why)}
       ${one ? (() => { const g = L[0], e1 = g.e ?? g.ap, q1 = +g.q || (e1 > 0 && o.N ? o.N / e1 : 0), wipe = o.k === "pump" || o.k === "list";
