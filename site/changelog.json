@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "fix",
+     "a": "port",
+     "t": "Danh mục: nút \"So với BTC\" cùng kiểu với thanh khoảng thời gian",
+     "te": "Portfolio: \"vs BTC\" toggle matches the time-range bar",
+     "d": "Trước là nút đen đặc nên trông to hơn thanh 24 giờ / 7 ngày / 30 ngày / Tất cả bên cạnh. Giờ dùng cùng khung xám: bật thì có ô sáng bên trong giống mục đang chọn, tắt thì chỉ còn khung.",
+     "de": "It used to be a solid dark button that looked bigger than the range bar beside it. Now it uses the same grey frame: on shows the inner highlight like the selected range, off shows just the frame.",
+     "f": "pf_pro"
+    },
+    {
+     "c": "fix",
      "a": "bot",
      "t": "Thẻ lệnh 🧪 trên Binance: luôn có thang giá & giá hiện tại",
      "te": "🧪 Binance trade cards: price ladder & live price always shown",
