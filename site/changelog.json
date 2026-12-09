@@ -9,6 +9,16 @@
    "se": "Picker rows share one height, centred.",
    "it": [
     {
+     "c": "new",
+     "a": "live",
+     "t": "Lệnh tay đóng nhiều lần: hiện từng lần cắt ngay trong dòng lệnh",
+     "te": "Manual trades closed in several cuts: each cut shown inside the trade row",
+     "d": "Chốt 1/2 rồi đóng nốt vẫn là 1 dòng (lời/lỗ cả lệnh), nhưng có thêm từng lần: ✂️ Lần 1: 50% @ giá ra · lời/lỗ · lúc; ✂️ Lần 2… Cộng các lần = lời cả lệnh (trước funding). Cần cập nhật máy chủ riêng; các lệnh đóng trong 7 ngày qua sẽ tự có chi tiết.",
+     "de": "Taking half then closing the rest stays one row (whole-trade P/L) but now lists each cut: ✂️ Cut 1: 50% @ exit · P/L · time; ✂️ Cut 2… The cuts add up to the trade P/L (before funding). Needs the private-server update; trades closed in the last 7 days get the detail automatically.",
+     "aud": "admin",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Điện thoại: thanh tab dưới không còn treo giữa màn hình",

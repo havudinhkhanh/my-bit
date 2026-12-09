@@ -8906,3 +8906,5 @@ body.pa-on{overscroll-behavior:none}
 .pf-eqh>.chip,.pf-eqh>.pf-lk{align-self:center;display:inline-flex;align-items:center;height:39px;min-height:0;box-sizing:border-box;padding:0 14px!important;border-radius:9px!important;font-weight:600;line-height:1}
 /* Cơ hội hôm nay: ô tick "Chỉ thiết lập có lợi thế" cao bằng thanh Thẻ / Bảng cùng hàng (điện thoại lệch 3px) */
 .filters>.chk{min-height:40px;display:inline-flex;align-items:center;box-sizing:border-box}
+/* ✂️ lệnh đóng nhiều lần: dòng liệt kê từng lần cắt dưới lý do đóng */
+.lvt-xs{display:block;margin-top:3px;line-height:1.5;color:var(--muted)}.lvt-xs b{font-weight:600}.lvt-x1{display:block}

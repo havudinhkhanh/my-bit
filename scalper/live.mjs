@@ -914,10 +914,12 @@ export class LiveExec {
       let R = null; const W = win(sym);
       for (const t of T) {
         const q = sq(t), before = pos; pos = +(pos + q).toFixed(10);
-        if (before === 0 && pos !== 0) R = { sd: Math.sign(pos), t1: t.time, eq: 0, ev: 0, xq: 0, xv: 0, pnl: 0, fee: 0, maxQ: 0 };
+        if (before === 0 && pos !== 0) R = { sd: Math.sign(pos), t1: t.time, eq: 0, ev: 0, xq: 0, xv: 0, pnl: 0, fee: 0, maxQ: 0, fo: 0, xo: {} };
         if (!R) continue;
-        const open = Math.sign(q) === R.sd; if (open) { R.eq += Math.abs(q); R.ev += Math.abs(q) * +t.price; } else { R.xq += Math.abs(q); R.xv += Math.abs(q) * +t.price; }
-        R.pnl += +t.realizedPnl || 0; R.fee += /^(USDT|USDC|FDUSD)$/.test(t.commissionAsset) ? +t.commission : +t.commission * (this.pxm?.[t.commissionAsset] || 0); R.maxQ = Math.max(R.maxQ, Math.abs(pos));      // phí trả bằng BNB → quy USDT theo giá spot
+        const open = Math.sign(q) === R.sd, f$ = /^(USDT|USDC|FDUSD)$/.test(t.commissionAsset) ? +t.commission : +t.commission * (this.pxm?.[t.commissionAsset] || 0);
+        if (open) { R.eq += Math.abs(q); R.ev += Math.abs(q) * +t.price; R.fo += f$; }
+        else { R.xq += Math.abs(q); R.xv += Math.abs(q) * +t.price; const o = (R.xo[t.orderId] ||= { t: 0, q: 0, v: 0, rp: 0, fee: 0 }); o.t = Math.max(o.t, +t.time); o.q += Math.abs(q); o.v += Math.abs(q) * +t.price; o.rp += +t.realizedPnl || 0; o.fee += f$; }      // ✂️ từng lần đóng (gom theo lệnh đóng)
+        R.pnl += +t.realizedPnl || 0; R.fee += f$; R.maxQ = Math.max(R.maxQ, Math.abs(pos));      // phí trả bằng BNB → quy USDT theo giá spot
         if (pos === 0 || Math.sign(pos) !== R.sd) {
           // lệnh của bot: vòng mở → đóng này BẮT ĐẦU trước khi lệnh bot đóng (chừa 15 giây ghi sổ). Trước: chừa 60 giây → lệnh tay anh mở ngay sau
           // khi bot vừa đóng cùng mã (vd chép lại Short bơm BLESS 40 giây sau) bị coi là của bot → không hiện ở "Lệnh tay đã đóng"
@@ -925,10 +927,12 @@ export class LiveExec {
           if (!bot && R.eq > 0 && R.xq > 0) {
             const key = `${sym}|${R.t1}`, wy = this.S.mxWhy?.[sym], why = wy && Math.abs(wy.at - t2) < 180e3 ? wy.why : "EXCH", e = R.ev / R.eq, x = R.xv / R.xq;
             if (!H.L[key]) (this.mNew ||= new Set()).add(key);
+            // ✂️ đóng nhiều lần (chốt 1/2 rồi đóng nốt…) → ghi từng lần: lúc, số coin, giá ra, lời/lỗ sau phí đóng + phần phí mở theo tỉ lệ (cộng lại = lời cả lệnh trước funding) – Jason 09/12
+            const XO = Object.values(R.xo).sort((a, b) => a.t - b.t), xs = XO.length > 1 ? XO.slice(-12).map((o) => ({ t: iso(o.t), q: +o.q.toPrecision(10), x: +(o.v / o.q).toPrecision(8), pnl: +(o.rp - o.fee - (R.eq > 0 ? R.fo * o.q / R.eq : 0)).toFixed(4) })) : undefined;
             H.L[key] = { id: key, strat: "man", sym, side: R.sd, q: +R.maxQ.toPrecision(10), e: +e.toPrecision(8), x: +x.toPrecision(8), pnl: +(R.pnl - R.fee).toFixed(4), gross: +R.pnl.toFixed(4), fee: +R.fee.toFixed(4), t1: iso(R.t1), t2: iso(t2), why, env,
-              N: +(R.eq * e).toFixed(4), net: +((R.pnl - R.fee) / Math.max(1e-9, R.eq * e) * 1e4).toFixed(1) };
+              N: +(R.eq * e).toFixed(4), net: +((R.pnl - R.fee) / Math.max(1e-9, R.eq * e) * 1e4).toFixed(1), ...(xs ? { xs } : {}) };
           }
-          R = pos !== 0 ? { sd: Math.sign(pos), t1: t.time, eq: Math.abs(pos), ev: Math.abs(pos) * +t.price, xq: 0, xv: 0, pnl: 0, fee: 0, maxQ: Math.abs(pos) } : null;      // đảo chiều trong 1 lệnh khớp → mở lệnh mới
+          R = pos !== 0 ? { sd: Math.sign(pos), t1: t.time, eq: Math.abs(pos), ev: Math.abs(pos) * +t.price, xq: 0, xv: 0, pnl: 0, fee: 0, maxQ: Math.abs(pos), fo: 0, xo: {} } : null;      // đảo chiều trong 1 lệnh khớp → mở lệnh mới
         }
       }
     }
@@ -945,7 +949,7 @@ export class LiveExec {
       try { this.dayAdd({ env, sym: h.sym, side: h.side, pos: { q: h.q, ap: h.e, t1 }, t0: t1, lv: [{ fq: h.q }], fund: h.fund || 0, strat: "man" }, h.pnl, h.fee || 0, h.x, h.why, t2); } catch (e) { /* bỏ qua */ }
       // 🔔 lệnh tay vừa đóng → thông báo như lệnh bot (chỉ lệnh đóng trong 1 giờ qua – lần đầu đọc lại 30 ngày không bắn thông báo cũ)
       if (now - t2 < 3600e3) { const sg = (v) => (v >= 0 ? "+" : "") + (+v || 0).toFixed(2);
-        this.say(`🧾 Chốt sổ lệnh tay ${coin(h.sym)} ${h.side > 0 ? "Long" : "Short"} ${+h.e.toPrecision(6)} → ${+h.x.toPrecision(6)}: ${sg(h.pnl)} USDT (giá ${sg(h.gross)} · funding ${sg(h.fund)} · phí ${sg(-(h.fee || 0))}) – đúng số sổ lệnh`, h.pnl >= 0 ? "win" : "loss"); }
+        this.say(`🧾 Chốt sổ lệnh tay ${coin(h.sym)} ${h.side > 0 ? "Long" : "Short"} ${+h.e.toPrecision(6)} → ${+h.x.toPrecision(6)}: ${sg(h.pnl)} USDT (giá ${sg(h.gross)} · funding ${sg(h.fund)} · phí ${sg(-(h.fee || 0))})${h.xs?.length > 1 ? ` · đóng ${h.xs.length} lần: ${h.xs.map((o) => `${Math.round(o.q / h.xs.reduce((a2, y) => a2 + y.q, 0) * 100)}% @ ${o.x} ${sg(o.pnl)}`).join(" · ")}` : ""} – đúng số sổ lệnh`, h.pnl >= 0 ? "win" : "loss"); }
       if (now - t2 < 3600e3) { const tot0 = +this.S.wal?.[env]?.total || 0, mv = h.e > 0 ? h.side * (h.x / h.e - 1) * 100 : 0, hm = Math.max(0, (t2 - t1) / 60e3);
         this.note(`mclose:${key}`, 2, `${LTAG(env)} · ${h.pnl >= 0 ? "🟢" : "🔴"} ✋ ${coin(h.sym)} ${h.side > 0 ? "Long" : "Short"} ${h.pnl >= 0 ? "+" : ""}${h.pnl.toFixed(2)} USDT${tot0 > 0 ? ` (${h.pnl >= 0 ? "+" : ""}${(h.pnl / tot0 * 100).toFixed(2)}% tổng tài sản)` : ""}`,
           `Lệnh tay · ${{ MANUAL: "anh đóng trên MyBit", TIMER: "tới giờ hẹn đóng", FOLLOW: "theo lệnh sàn thử", EXCH: "đóng trên Binance (tay / cắt lỗ / chốt lời)", TP: "chốt lời", SL: "cắt lỗ" }[h.why] || h.why} · ${+h.e.toPrecision(6)} → ${+h.x.toPrecision(6)} (${mv >= 0 ? "+" : ""}${mv.toFixed(2)}%) · giá trị ${(h.N || 0).toFixed(2)} USDT · giữ ${hm < 120 ? Math.round(hm) + " phút" : (hm / 60).toFixed(1) + " giờ"} · phí ${(h.fee || 0).toFixed(3)}${h.fund ? ` · funding ${h.fund >= 0 ? "+" : ""}${h.fund.toFixed(3)}` : ""}`); } }
