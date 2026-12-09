@@ -1,0 +1,268 @@
+"""Vòng 30 – Short coin vừa bơm: bơm 2 ngày liền thì sao? (Jason 09/12/2026:
+"có coin tăng 2 cây 100% liên tiếp, hoặc ngày đầu 100%, ngày sau tăng rất cao → bắt Short ngày sau thì thua. Case vậy nhiều không,
+thường có mấy cây xanh như vậy, trung bình 2 không? Nếu 2 thì bắt Short coin bơm 2 ngày, vào ngày thứ 3 được không?")
+
+Dữ liệu: nến NGÀY (UTC) mọi hợp đồng USDT vĩnh cửu từng có trên data.binance.vision (kể cả mã đã huỷ niêm yết → không thiên lệch "chỉ mã còn sống"),
+01/2023 → hôm nay + funding thật (tệp tháng; tháng đang chạy chưa có → coi 0, ghi rõ tỉ lệ thiếu).
+Luật đang chạy (worker/swing.js): 00:00 UTC, coin tăng ≥ 100%/24 giờ & khối lượng ≥ 10 triệu USD → Short x1, không cắt lỗ, giữ 7 ngày, tối đa 5 lệnh × 5% tài sản.
+  24 giờ lúc 00:00 UTC ≈ nến ngày vừa đóng → ngày D tăng ≥ 100% → vào ở giá MỞ ngày D+1.
+x1 Short: giá chạm ≈ 1,96 × giá vào (mức thanh lý Binance thực tế, EDEN 0,0921 → 0,18119) → mất trắng (−100%).
+Phí: taker 5 + trượt 10 bps mỗi chiều. Funding: Short nhận khi funding dương, trả khi âm.
+
+Câu hỏi:
+ 1. Sau ngày bơm ≥ 100%: ngày 2 còn xanh bao nhiêu lần? ≥ +20 / +50 / +100%? Chuỗi nến xanh liền nhau dài mấy cây (trung bình, trung vị)?
+ 2. Lệnh đang chạy (vào ngày 2) thua bao nhiêu khi ngày 2 lại bơm tiếp?
+ 3. Các cách vào khác:
+    A  = đang chạy: vào mở cửa ngày 2
+    B  = chờ 1 ngày, vào ngày 3 nếu ngày 2 còn XANH (đúng ý Jason: bơm 2 ngày → Short ngày 3)
+    B20= như B nhưng ngày 2 tăng ≥ 20%
+    B2x= cộng 2 ngày ≥ 100% và cả 2 ngày xanh (bắt cả kiểu 2 cây ~50–60%), vào ngày 3
+    D  = luôn chờ 1 ngày: ngày D ≥ 100% → vào ngày 3 bất kể ngày 2 (so "vào trễ 1 ngày" thuần)
+    R  = chờ nến ĐỎ đầu tiên (tối đa 5 ngày): vào mở cửa ngày sau nến đỏ đầu tiên
+    H  = chia đôi: ½ vào ngày 2, ½ vào ngày 3 (bình quân giá)
+   Mỗi cách giữ 7 ngày (thêm 3 / 14 ngày để so) – từng lệnh: TB, trung vị, % thắng, % mất trắng, theo nửa năm; danh mục 5 lệnh × 5%.
+Chạy: python research/r30_pump_streak.py (qua research.yml)."""
+import concurrent.futures as cf
+import datetime as dt
+import io
+import os
+import sys
+import time
+import zipfile
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(__file__))
+os.environ.setdefault("RS_LOG", "round30.log")
+import events as E  # noqa: E402
+
+START = os.environ.get("R30_START", "2023-01")
+CHG, VOL, LIQ, COST = 1.00, 10e6, 1.96, 30.0        # ngưỡng bơm, khối lượng, thanh lý x1, bps khứ hồi
+TODAY = dt.date.today()
+CACHE = os.path.join(E.CACHE, "d1"); os.makedirs(CACHE, exist_ok=True)
+
+
+def months():
+    y, m = map(int, START.split("-")); out = []
+    while (y, m) < (TODAY.year, TODAY.month):
+        out.append(f"{y}-{m:02d}"); m += 1
+        if m > 12:
+            y, m = y + 1, 1
+    return out
+
+
+def parse_d(b):
+    z = zipfile.ZipFile(io.BytesIO(b)); raw = z.read(z.namelist()[0]).decode()
+    L = [ln.split(",")[:8] for ln in raw.splitlines() if ln and ln[0].isdigit()]
+    if not L:
+        return None
+    a = np.array(L, dtype=np.float64); ts = a[:, 0]
+    ts = np.where(ts > 1e14, ts / 1000, ts)
+    return pd.DataFrame({"d": pd.to_datetime(ts, unit="ms", utc=True).normalize(), "o": a[:, 1], "h": a[:, 2], "l": a[:, 3], "c": a[:, 4], "qv": a[:, 7]})
+
+
+def fetch_d(sym, kind, key):
+    p = os.path.join(CACHE, f"{sym}_{key}.pkl")
+    if os.path.exists(p):
+        return pd.read_pickle(p)
+    b = E.get(f"{E.BASE}/{kind}/klines/{sym}/1d/{sym}-1d-{key}.zip")
+    df = parse_d(b) if b else None
+    if df is not None and kind == "monthly":
+        df.to_pickle(p)
+    return df
+
+
+def fetch_f(sym, m):
+    p = os.path.join(CACHE, f"{sym}_F{m}.pkl")
+    if os.path.exists(p):
+        return pd.read_pickle(p)
+    b = E.get(f"{E.BASE}/monthly/fundingRate/{sym}/{sym}-fundingRate-{m}.zip")
+    if not b:
+        return None
+    z = zipfile.ZipFile(io.BytesIO(b)); raw = z.read(z.namelist()[0]).decode()
+    L = [ln.split(",") for ln in raw.splitlines() if ln and ln[0].isdigit()]
+    if not L:
+        return None
+    df = pd.DataFrame({"t": pd.to_datetime([int(x[0]) for x in L], unit="ms", utc=True), "r": [float(x[-1]) for x in L]})
+    df.to_pickle(p)
+    return df
+
+
+def load():
+    syms = E.list_symbols(); E.log(f"{len(syms)} mã USDT (kể cả đã huỷ niêm yết)")
+    M = months(); cur = TODAY.replace(day=1); DD = [(cur + dt.timedelta(days=i)).isoformat() for i in range((TODAY - cur).days)]
+    jobs = [(s, "monthly", m) for s in syms for m in M] + [(s, "daily", d) for s in syms for d in DD]
+    t0 = time.time(); by = {}
+    with cf.ThreadPoolExecutor(64) as ex:
+        for (s, _, _), df in zip(jobs, ex.map(lambda j: fetch_d(*j), jobs)):
+            if df is not None:
+                by.setdefault(s, []).append(df)
+    E.log(f"tải {len(jobs)} tệp nến ngày trong {time.time() - t0:.0f}s · {len(by)} mã có dữ liệu")
+    return {s: pd.concat(L).drop_duplicates("d").sort_values("d").reset_index(drop=True) for s, L in by.items()}
+
+
+def funding_for(trig):
+    need = sorted({(s, m) for s, d0, d1 in trig for m in pd.period_range(d0.tz_localize(None), d1.tz_localize(None), freq="M").strftime("%Y-%m") if m < TODAY.strftime("%Y-%m")})
+    with cf.ThreadPoolExecutor(48) as ex:
+        R = dict(zip(need, ex.map(lambda k: fetch_f(*k), need)))
+    F = {}
+    for (s, m), df in R.items():
+        if df is not None:
+            F.setdefault(s, []).append(df)
+    return {s: pd.concat(L).sort_values("t") for s, L in F.items()}
+
+
+def trade(df, i0, hold, F, s, frac=1.0):
+    """Short x1 vào giá mở ngày i0, giữ `hold` ngày → (lợi nhuận theo giá trị lệnh, mất trắng?, ngày thoát, đường giá trị theo ngày)"""
+    if i0 >= len(df):
+        return None
+    e = df.o[i0]; liq = e * LIQ; path = []; i1 = min(len(df), i0 + hold); wiped = False
+    for i in range(i0, i1):
+        if df.h[i] >= liq:
+            wiped = True; path.append(0.0); break
+        path.append(max(0.0, 1 - (df.c[i] / e - 1)))
+    if wiped:
+        r = -1.0; x_day = df.d[len(path) - 1 + i0]
+    else:
+        x = df.o[i1] if i1 < len(df) else df.c[i1 - 1]; r = -(x / e - 1); x_day = df.d[i1] if i1 < len(df) else df.d[i1 - 1]
+        fr = F.get(s)
+        if fr is not None:
+            m = (fr.t >= df.d[i0]) & (fr.t < x_day); r += fr.r[m].sum()
+    r -= COST / 1e4
+    return dict(r=max(r, -1.0), wiped=wiped, d0=df.d[i0], d1=x_day, path=path)
+
+
+def main():
+    data = load()
+    # ---------------------------------------------------------------- 1. ngày bơm & chuỗi nến xanh
+    rows = []
+    for s, df in data.items():
+        if s in ("BTCDOMUSDT", "USDCUSDT", "FDUSDUSDT"):
+            continue
+        g = (df.c / df.o - 1).values
+        for i in np.where((g >= CHG) & (df.qv.values >= VOL))[0]:
+            j = i
+            while j < len(df) and df.c[j] > df.o[j]:
+                j += 1
+            k = i
+            while k < len(df) and g[k] >= 0.20:
+                k += 1
+            rows.append(dict(s=s, i=int(i), d=df.d[i], g1=g[i], g2=g[i + 1] if i + 1 < len(df) else np.nan, g3=g[i + 2] if i + 2 < len(df) else np.nan,
+                             ng=j - i, n20=k - i, new=i < 3, qv=df.qv[i], run=(df.h[i + 1:i + 8].max() / df.c[i] - 1) if i + 1 < len(df) else np.nan))
+    T = pd.DataFrame(rows).sort_values("d").reset_index(drop=True)
+    T["half"] = T.d.dt.year.astype(str) + np.where(T.d.dt.month <= 6, "H1", "H2")
+    print(f"\n#### Vòng 30 – Short coin vừa bơm · {T.d.min():%d/%m/%Y} → {T.d.max():%d/%m/%Y} · {len(data)} mã có dữ liệu")
+    print(f"Ngày bơm ≥ {CHG * 100:.0f}% & khối lượng ≥ {VOL / 1e6:.0f} triệu USD: {len(T)} lần · {T.s.nunique()} mã · trong đó ngày niêm yết (< 3 ngày dữ liệu) {T.new.sum()}")
+    print("theo nửa năm: " + " · ".join(f"{k} {v}" for k, v in T.groupby("half").size().items()))
+    t2 = T.dropna(subset=["g2"])
+    print(f"\n== 1. Ngày 2 (ngày lệnh đang chạy vào) sau ngày bơm – {len(t2)} lần")
+    for th, nm in [(0, "còn xanh"), (0.2, "≥ +20%"), (0.5, "≥ +50%"), (1.0, "≥ +100% (2 cây 100% liên tiếp)")]:
+        print(f"  ngày 2 {nm:<32} {(t2.g2 > th if th == 0 else t2.g2 >= th).mean() * 100:5.1f}%  ({(t2.g2 > th if th == 0 else t2.g2 >= th).sum()} lần)")
+    print(f"  ngày 2 đỏ                              {(t2.g2 <= 0).mean() * 100:5.1f}%")
+    print(f"  ngày 2 TB {t2.g2.mean() * 100:+.1f}% · trung vị {t2.g2.median() * 100:+.1f}%")
+    print(f"  7 ngày sau giá CAO NHẤT vượt giá đóng ngày bơm: TB +{T.run.mean() * 100:.0f}% · trung vị +{T.run.median() * 100:.0f}% · ≥ +96% (đủ thanh lý x1) {(T.run >= 0.96).mean() * 100:.1f}%")
+    print("\n  Chuỗi nến XANH liền nhau tính cả ngày bơm (1 = chỉ ngày bơm, hôm sau đỏ luôn):")
+    vc = T.ng.clip(upper=6).value_counts().sort_index()
+    print("   " + " · ".join(f"{'≥6' if k == 6 else k} cây: {v} ({v / len(T) * 100:.0f}%)" for k, v in vc.items()))
+    print(f"   TB {T.ng.mean():.2f} cây · trung vị {T.ng.median():.0f} cây · ≥ 2 cây {(T.ng >= 2).mean() * 100:.0f}% · ≥ 3 cây {(T.ng >= 3).mean() * 100:.0f}%")
+    print("  Chuỗi ngày tăng ≥ 20% liền nhau:")
+    vc = T.n20.clip(upper=5).value_counts().sort_index()
+    print("   " + " · ".join(f"{'≥5' if k == 5 else k}: {v / len(T) * 100:.0f}%" for k, v in vc.items()) + f" · TB {T.n20.mean():.2f}")
+    print("  Đã xanh 2 cây → ngày 3 còn xanh? " + f"{(T[T.ng >= 2].ng >= 3).mean() * 100:.0f}% · đã xanh 3 cây → ngày 4 còn xanh? {(T[T.ng >= 3].ng >= 4).mean() * 100:.0f}%")
+    print("  theo nửa năm – TB số cây xanh: " + " · ".join(f"{k} {v:.2f}" for k, v in T.groupby("half").ng.mean().items()))
+
+    # ---------------------------------------------------------------- 2. các cách vào lệnh
+    def entries(rule):
+        out = []
+        for r in T.itertuples():
+            df = data[r.s]; i = r.i
+            if rule == "A":
+                out.append((r.s, i + 1, 1.0, r))
+            elif rule == "B" and r.g2 > 0:
+                out.append((r.s, i + 2, 1.0, r))
+            elif rule == "B20" and r.g2 >= 0.2:
+                out.append((r.s, i + 2, 1.0, r))
+            elif rule == "D" and not np.isnan(r.g2):
+                out.append((r.s, i + 2, 1.0, r))
+            elif rule == "R":
+                for j in range(i + 1, min(len(df), i + 6)):
+                    if df.c[j] < df.o[j]:
+                        out.append((r.s, j + 1, 1.0, r)); break
+            elif rule == "H":
+                out += [(r.s, i + 1, 0.5, r), (r.s, i + 2, 0.5, r)]
+        if rule == "B2x":      # cộng 2 ngày ≥ 100%, cả 2 xanh (không cần ngày 1 ≥ 100%)
+            for s, df in data.items():
+                g = (df.c / df.o - 1).values
+                for i in range(1, len(df)):
+                    if g[i - 1] > 0 and g[i] > 0 and df.c[i] / df.o[i - 1] - 1 >= CHG and df.qv[i] >= VOL:
+                        out.append((s, i + 1, 1.0, None))
+        return out
+
+    TRIG = []
+    for rule in ("A", "B", "B20", "B2x", "D", "R", "H"):
+        for s, i0, fr, _ in entries(rule):
+            df = data[s]
+            if i0 < len(df):
+                TRIG.append((s, df.d[i0], df.d[min(len(df) - 1, i0 + 14)]))
+    F = funding_for(TRIG); E.log(f"funding: {len(F)} mã")
+
+    res = {}
+    print("\n== 2. Từng lệnh (Short x1, đã trừ phí 30 bps + funding) – % theo giá trị lệnh")
+    hdr = f"{'cách vào':<36}{'giữ':>5}{'lệnh':>6}{'TB':>8}{'trung vị':>9}{'thắng':>7}{'mất trắng':>10}{'tệ nhất':>9}  theo nửa năm (TB)"
+    print(hdr)
+    NM = {"A": "A  đang chạy: vào ngày 2", "B": "B  ngày 2 còn xanh → vào ngày 3", "B20": "B20 ngày 2 ≥ +20% → vào ngày 3",
+          "B2x": "B2x 2 ngày xanh cộng ≥100% → ngày 3", "D": "D  luôn chờ, vào ngày 3", "R": "R  chờ nến đỏ đầu tiên", "H": "H  ½ ngày 2 + ½ ngày 3"}
+    for rule in ("A", "B", "B20", "B2x", "D", "R", "H"):
+        for hold in (3, 7, 14):
+            L = []
+            for s, i0, fr, src in entries(rule):
+                t = trade(data[s], i0, hold, F, s)
+                if t:
+                    t.update(s=s, w=fr, g2=getattr(src, "g2", np.nan)); L.append(t)
+            if not L:
+                continue
+            X = pd.DataFrame(L); X["half"] = X.d0.dt.year.astype(str) + np.where(X.d0.dt.month <= 6, "H1", "H2")
+            res[(rule, hold)] = X
+            w = X.w; rr = X.r
+            print(f"{NM[rule]:<36}{hold:>4}n{len(X):>6}{(rr * w).sum() / w.sum() * 100:+7.1f}%{rr.median() * 100:+8.1f}%{(rr > 0).mean() * 100:6.0f}%{X.wiped.mean() * 100:9.1f}%{rr.min() * 100:+8.0f}%  "
+                  + " ".join(f"{k}:{v * 100:+.0f}%" for k, v in X.groupby("half").r.mean().items()))
+    A = res[("A", 7)]
+    print("\n  Lệnh đang chạy (A, giữ 7 ngày) chia theo ngày 2:")
+    for nm, m in [("ngày 2 đỏ", A.g2 <= 0), ("ngày 2 xanh < +20%", (A.g2 > 0) & (A.g2 < 0.2)), ("ngày 2 +20…50%", (A.g2 >= 0.2) & (A.g2 < 0.5)), ("ngày 2 +50…100%", (A.g2 >= 0.5) & (A.g2 < 1)), ("ngày 2 ≥ +100%", A.g2 >= 1)]:
+        x = A[m]
+        if len(x):
+            print(f"   {nm:<22} {len(x):>4} lệnh ({len(x) / len(A) * 100:4.1f}%) · TB {x.r.mean() * 100:+6.1f}% · thắng {(x.r > 0).mean() * 100:3.0f}% · mất trắng {x.wiped.mean() * 100:4.1f}%")
+
+    # ---------------------------------------------------------------- 3. danh mục như bot (5 lệnh × 5%, x1, không cắt lỗ)
+    print("\n== 3. Danh mục như bot: tối đa 5 lệnh × 5% tài sản, cùng mã không vào trùng – theo ngày")
+    for rule in ("A", "B", "B20", "B2x", "D", "R", "H"):
+        X = res.get((rule, 7))
+        if X is None:
+            continue
+        X = X.sort_values(["d0", "r"]).reset_index(drop=True)
+        days = pd.date_range(X.d0.min(), X.d1.max(), freq="D", tz="UTC"); eq = 1.0; cash = 1.0; opn = []; curve = []; n = 0
+        byd = {d: g for d, g in X.groupby("d0")}
+        for d in days:
+            keep = []
+            for p in opn:
+                if p["d1"] <= d:
+                    cash += p["a"] * (1 + p["r"])
+                else:
+                    keep.append(p)
+            opn = keep
+            for t in (byd[d].itertuples() if d in byd else []):
+                if sum(p["w"] for p in opn) + t.w > 5 + 1e-9 or any(p["s"] == t.s and p["d0"] == t.d0 for p in opn) or (rule != "H" and any(p["s"] == t.s for p in opn)):
+                    continue
+                a = eq * 0.05 * t.w; cash -= a; n += t.w
+                opn.append(dict(s=t.s, d0=t.d0, d1=t.d1, a=a, r=t.r, path=t.path, w=t.w))
+            mv = sum(p["a"] * (p["path"][min(len(p["path"]) - 1, (d - p["d0"]).days)] if p["path"] else 1) for p in opn)
+            eq = cash + mv; curve.append(eq)
+        c = np.array(curve); dd = (1 - c / np.maximum.accumulate(c)).max()
+        yrs = len(c) / 365
+        print(f"  {NM[rule]:<36} {n:>6.0f} lệnh · TỔNG {(c[-1] - 1) * 100:+6.1f}% · /năm {(c[-1] ** (1 / yrs) - 1) * 100:+5.1f}% · sụt sâu nhất {dd * 100:4.1f}%")
+    print("\nGhi chú: funding tháng đang chạy chưa có trên kho dữ liệu → coi 0. Thanh lý x1 ≈ 1,96× giá vào (đo bằng giá cao nhất ngày).")
+
+
+if __name__ == "__main__":
+    main()
