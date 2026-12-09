@@ -111,6 +111,8 @@ def main():
         X = pd.DataFrame(rows)
         print(f"\n== {k}: {'Short coin vừa bơm' if k == 'pump' else 'Short coin mới niêm yết'} · {len(X)} lệnh đã đóng · giữ {cf['hold']} ngày · {cf['sz']}%/lệnh, tối đa {cf['mx']}")
         print(f"   biến động 24 giờ trước lúc vào (ln cao/thấp): trung vị {X.rng.median():.2f} · phân vị 90% {X.rng.quantile(0.9):.2f}")
+        if k == "pump":
+            print(f"   biến động 14 ngày trước bơm (độ lệch chuẩn lợi nhuận ngày): trung vị {X.pre.median():.3f} · phân vị 70% {X.pre.quantile(0.7):.3f} · 2026: phân vị 70% {X[X.d0 >= pd.Timestamp('2026-01-01', tz='UTC')].pre.quantile(0.7):.3f}")
         # liên hệ biến động ↔ kết quả
         X["rb"] = pd.qcut(X.rng, 3, labels=["êm", "vừa", "rung mạnh"])
         print("   kết quả theo biến động 24 giờ: " + " · ".join(f"{b}: TB {g.r.mean() * 100:+.1f}%, mất trắng {g.wiped.mean() * 100:.0f}% ({len(g)})" for b, g in X.groupby("rb", observed=True)))
