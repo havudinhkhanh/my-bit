@@ -113,24 +113,60 @@ def funding_for(trig):
     return {s: pd.concat(L).sort_values("t") for s, L in F.items()}
 
 
-def trade(df, i0, hold, F, s, frac=1.0):
+def trade(df, i0, hold, F, s, frac=1.0, stop=0.0):
     """Short x1 vào giá mở ngày i0, giữ `hold` ngày → (lợi nhuận theo giá trị lệnh, mất trắng?, ngày thoát, đường giá trị theo ngày)"""
     if i0 >= len(df):
         return None
     e = df.o[i0]; liq = e * LIQ; path = []; i1 = min(len(df), i0 + hold); wiped = False
+    cut = False
     for i in range(i0, i1):
+        if stop and df.h[i] >= e * (1 + stop):      # cắt lỗ cứng trên sàn: giá chạm +stop so với giá vào → đóng (trượt thêm 1%)
+            lv = max(stop, df.o[i] / e - 1) if i > i0 else stop      # mở cửa đã nhảy qua mức cắt → khớp ở giá mở (tệ hơn)
+            cut = True; path.append(max(0.0, 1 - lv - 0.01)); break
         if df.h[i] >= liq:
             wiped = True; path.append(0.0); break
         path.append(max(0.0, 1 - (df.c[i] / e - 1)))
-    if wiped:
+    if cut:
+        r = -(1 - path[-1]); x_day = df.d[len(path) - 1 + i0]
+    elif wiped:
         r = -1.0; x_day = df.d[len(path) - 1 + i0]
-    else:
+    if not (cut or wiped):
         x = df.o[i1] if i1 < len(df) else df.c[i1 - 1]; r = -(x / e - 1); x_day = df.d[i1] if i1 < len(df) else df.d[i1 - 1]
         fr = F.get(s)
         if fr is not None:
             m = (fr.t >= df.d[i0]) & (fr.t < x_day); r += fr.r[m].sum()
     r -= COST / 1e4
-    return dict(r=max(r, -1.0), wiped=wiped, d0=df.d[i0], d1=x_day, path=path)
+    return dict(r=max(r, -1.0), wiped=wiped, cut=cut, d0=df.d[i0], d1=x_day, path=path)
+
+
+def trade_add(df, i, hold, F, s, th):
+    """Vào ngày 2 (giá mở D+1); nếu ngày 2 tăng > th → vào THÊM cùng số tiền ở giá mở ngày 3 (gộp 1 vị thế x1 trên Binance:
+    giá vào bình quân, thanh lý ≈ 1,96 × giá bình quân). Đóng cả 2 cùng lúc sau `hold` ngày kể từ lần vào đầu.
+    → lợi nhuận trên TỔNG tiền đã bỏ ra, số phần (1 hoặc 2), mất trắng?, đường giá trị / tiền bỏ ra theo ngày"""
+    i0 = i + 1
+    if i0 >= len(df):
+        return None
+    e1 = df.o[i0]; i1 = min(len(df), i0 + hold); add = i0 + 1 < i1 and (df.c[i0] / df.o[i0] - 1) > th
+    q = 1 / e1; cap = 1.0; path = []; wiped = False; fr = F.get(s); fund = 0.0
+    for k in range(i0, i1):
+        if add and k == i0 + 1:
+            q += 1 / df.o[k]; cap = 2.0
+        avg = cap / q
+        if df.h[k] >= avg * LIQ:
+            wiped = True; path.append(0.0); break
+        path.append(max(0.0, (cap - q * (df.c[k] - avg)) / cap))
+    if wiped:
+        r = -1.0; x_day = df.d[i0 + len(path) - 1]
+    else:
+        x = df.o[i1] if i1 < len(df) else df.c[i1 - 1]; x_day = df.d[i1] if i1 < len(df) else df.d[i1 - 1]; avg = cap / q
+        r = -q * (x - avg) / cap
+        if fr is not None:
+            m1 = (fr.t >= df.d[i0]) & (fr.t < x_day); fund = fr.r[m1].sum()
+            if add:
+                m2 = (fr.t >= df.d[i0 + 1]) & (fr.t < x_day); fund = (fund + fr.r[m2].sum()) / 2
+        r += fund
+    r -= COST / 1e4
+    return dict(r=max(r, -1.0), w=cap, wiped=wiped, d0=df.d[i0], d1=x_day, path=path, add=add)
 
 
 def main():
@@ -227,6 +263,35 @@ def main():
             w = X.w; rr = X.r
             print(f"{NM[rule]:<36}{hold:>4}n{len(X):>6}{(rr * w).sum() / w.sum() * 100:+7.1f}%{rr.median() * 100:+8.1f}%{(rr > 0).mean() * 100:6.0f}%{X.wiped.mean() * 100:9.1f}%{rr.min() * 100:+8.0f}%  "
                   + " ".join(f"{k}:{v * 100:+.0f}%" for k, v in X.groupby("half").r.mean().items()))
+
+    # ---------------------------------------------------------------- 2b. vào ngày 2, ngày 2 còn tăng thì VÀO THÊM ngày 3 (trung bình giá)
+    print("\n== 2b. Vào ngày 2 như đang chạy; ngày 2 còn tăng → VÀO THÊM cùng số tiền ở ngày 3 (gộp, giá bình quân) – lời / TỔNG tiền bỏ ra")
+    ADD = {}
+    for th, nm in [(0.0, "AD  ngày 2 xanh → vào thêm"), (0.2, "AD20 ngày 2 ≥ +20% → vào thêm"), (0.5, "AD50 ngày 2 ≥ +50% → vào thêm")]:
+        L = []
+        for r in T.itertuples():
+            t = trade_add(data[r.s], r.i, 7, F, r.s, th)
+            if t:
+                t.update(s=r.s, g2=r.g2); L.append(t)
+        X = pd.DataFrame(L); X["half"] = X.d0.dt.year.astype(str) + np.where(X.d0.dt.month <= 6, "H1", "H2"); ADD[nm] = X
+        xa = X[X["add"]]
+        print(f"  {nm:<34} {len(X)} lần · vào thêm {X["add"].sum()} lần · TB/tiền bỏ ra {(X.r * X.w).sum() / X.w.sum() * 100:+6.1f}% · thắng {(X.r > 0).mean() * 100:3.0f}% · mất trắng {X.wiped.mean() * 100:4.1f}%"
+              f" · riêng lần CÓ vào thêm: TB {xa.r.mean() * 100:+6.1f}%, mất trắng {xa.wiped.mean() * 100:4.1f}% · " + " ".join(f"{k}:{v * 100:+.0f}%" for k, v in X.groupby("half").r.mean().items()))
+        NM[nm] = nm; res[(nm, 7)] = X
+
+    # ---------------------------------------------------------------- 2c. thêm CẮT LỖ CỨNG (hiện không có – x1 để chạy tới thanh lý)
+    print("\n== 2c. Thêm cắt lỗ cứng khi giá lên +X% so với giá vào (hiện: không cắt, x1 → tới ~+96% là mất trắng) – giữ 7 ngày")
+    for rule in ("A", "D", "R"):
+        for st in (0.3, 0.5, 0.7):
+            L = []
+            for s_, i0, fr, src in entries(rule):
+                t = trade(data[s_], i0, 7, F, s_, stop=st)
+                if t:
+                    t.update(s=s_, w=fr); L.append(t)
+            X = pd.DataFrame(L); X["half"] = X.d0.dt.year.astype(str) + np.where(X.d0.dt.month <= 6, "H1", "H2")
+            nm = f"{rule}+cắt{int(st * 100)}"; NM[nm] = f"{NM[rule][:3].strip()} + cắt lỗ +{int(st * 100)}%"; res[(nm, 7)] = X; ADD[nm] = X
+            print(f"  {NM[nm]:<34} {len(X)} lệnh · TB {X.r.mean() * 100:+6.1f}% · trung vị {X.r.median() * 100:+5.1f}% · thắng {(X.r > 0).mean() * 100:3.0f}% · bị cắt {X.cut.mean() * 100:4.1f}% · mất trắng {X.wiped.mean() * 100:4.1f}% · "
+                  + " ".join(f"{k}:{v * 100:+.0f}%" for k, v in X.groupby("half").r.mean().items()))
     A = res[("A", 7)]
     print("\n  Lệnh đang chạy (A, giữ 7 ngày) chia theo ngày 2:")
     for nm, m in [("ngày 2 đỏ", A.g2 <= 0), ("ngày 2 xanh < +20%", (A.g2 > 0) & (A.g2 < 0.2)), ("ngày 2 +20…50%", (A.g2 >= 0.2) & (A.g2 < 0.5)), ("ngày 2 +50…100%", (A.g2 >= 0.5) & (A.g2 < 1)), ("ngày 2 ≥ +100%", A.g2 >= 1)]:
@@ -236,7 +301,7 @@ def main():
 
     # ---------------------------------------------------------------- 3. danh mục như bot (5 lệnh × 5%, x1, không cắt lỗ)
     print("\n== 3. Danh mục như bot: tối đa 5 lệnh × 5% tài sản, cùng mã không vào trùng – theo ngày")
-    for rule in ("A", "B", "B20", "B2x", "D", "R", "H"):
+    for rule in ("A", "B", "B20", "B2x", "D", "R", "H", *ADD):
         X = res.get((rule, 7))
         if X is None:
             continue
