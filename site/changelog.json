@@ -2,6 +2,23 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.09",
+   "t": "Giao diện thẳng hàng hơn",
+   "te": "Tidier alignment",
+   "s": "Các hàng nút chọn cao bằng nhau, căn giữa.",
+   "se": "Picker rows share one height, centred.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Hàng chọn khoảng thời gian & So với BTC thẳng hàng, cao bằng nhau",
+     "te": "Range picker and Compare with BTC now line up at the same height",
+     "d": "Danh mục: thanh 24 giờ / 7 ngày / 30 ngày / Tất cả không còn bị đẩy lệch lên; nút So với BTC cao bằng thanh, cùng độ bo, căn giữa. Cơ hội hôm nay: ô tick \"Chỉ thiết lập có lợi thế\" cao bằng thanh Thẻ / Bảng bên cạnh.",
+     "de": "Portfolio: the 24h / 7d / 30d / All picker is no longer pushed up; Compare with BTC matches its height and corner shape and is centred. Today's ideas: the \"edge setups only\" checkbox matches the Cards / Table switch beside it."
+    }
+   ]
+  },
+  {
    "v": "2026.12.08",
    "t": "Nút Làm mới",
    "te": "Refresh button",

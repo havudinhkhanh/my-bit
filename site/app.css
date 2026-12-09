@@ -8901,3 +8901,8 @@ body.pa-on{overscroll-behavior:none}
 .lvw-bs{display:inline-flex;align-items:center;gap:6px;margin-right:auto;font-weight:600;color:var(--ink-2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lvw-bs i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--ink-3)}.lvw-bs.on i{background:var(--up)}.lvw-bs.pz{color:var(--brass,#d9a23a)}.lvw-bs.pz i{background:var(--brass,#d9a23a)}
 .lvw.lvw-mfull .lvw-bot{order:4;border-top:0}
+/* hàng "24 giờ · 7 ngày · 30 ngày · Tất cả | So với BTC" (Danh mục): thanh chọn bỏ lề dưới 6px (bị đẩy lệch lên) và nút bật/tắt cao bằng thanh chọn, cùng độ bo (Jason 09/12/2026) */
+.pf-eqh>.bseg{margin:0!important}
+.pf-eqh>.chip,.pf-eqh>.pf-lk{align-self:center;display:inline-flex;align-items:center;height:39px;min-height:0;box-sizing:border-box;padding:0 14px!important;border-radius:9px!important;font-weight:600;line-height:1}
+/* Cơ hội hôm nay: ô tick "Chỉ thiết lập có lợi thế" cao bằng thanh Thẻ / Bảng cùng hàng (điện thoại lệch 3px) */
+.filters>.chk{min-height:40px;display:inline-flex;align-items:center;box-sizing:border-box}
