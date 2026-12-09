@@ -895,7 +895,8 @@ export class LiveExec {
   async mHist() {
     const env = this.env(); if (!this.keys(env) || Date.now() - (this.mhAt || 0) < 300e3) return; this.mhAt = Date.now();
     const H = ((this.S.mh ||= {})[env] ||= { last: Date.now() - 30 * 864e5, L: {} }), now = Date.now(), syms = new Set();
-    if ((H.v || 0) < 2) { H.v = 2; H.last = Math.min(H.last, now - 3 * 864e5); }      // bản sửa cách nhận lệnh bot (11/2026): đọc lại 3 ngày để thêm lệnh tay bị bỏ sót
+    if ((H.v || 0) < 2) { H.v = 2; H.last = Math.min(H.last, now - 3 * 864e5); }
+    if ((H.v || 0) < 3) { H.v = 3; H.last = Math.min(H.last, now - 7 * 864e5); }      // ✂️ (09/12) đọc lại 7 ngày → lệnh tay đóng nhiều lần gần đây có chi tiết từng lần cắt (xs); lệnh đã có trong sổ không báo lại      // bản sửa cách nhận lệnh bot (11/2026): đọc lại 3 ngày để thêm lệnh tay bị bỏ sót
     for (let a = H.last - 2 * 3600e3; a < now; a += 7 * 864e5) {
       const I = await this.req("GET", "/fapi/v1/income", { incomeType: "REALIZED_PNL", startTime: String(a), endTime: String(Math.min(now, a + 7 * 864e5 - 1)), limit: "1000" });
       for (const x of I || []) syms.add(x.symbol);
