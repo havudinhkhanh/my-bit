@@ -8977,3 +8977,8 @@ body.pa-on{overscroll-behavior:none}
   html.xm-on #toasts:not(#_t):not(#_u):not(#_x){top:max(calc(var(--top-h,calc(56px + env(safe-area-inset-top,0px))) + 30px),var(--nbb,0px))!important}}
 @media (min-width:980px){html.xm-on .nb:not(#_x){top:calc(var(--toph,51px) + 32px)}}
 html.pls.xm-on .nb:not(#_x){top:8px!important}
+/* 🚫 không gradient (quy ước giao diện): kính mờ của banner thông báo giữ nền PHẲNG – bỏ lớp loang sáng phía trên (Jason 10/12/2026: "lại bị gradient") */
+.nb.gl .nb-c:not(#_x):not(#_y){background:color-mix(in srgb,var(--surface) 90%,transparent)!important}
+.nb.gl.nb-real .nb-c:not(#_x):not(#_y){background:color-mix(in srgb,#E8B931 9%,color-mix(in srgb,var(--surface) 90%,transparent))!important}
+.nb.gl.sev3 .nb-c:not(#_x):not(#_y),.nb.gl.nb-crit .nb-c:not(#_x):not(#_y){background:color-mix(in srgb,var(--down) 10%,color-mix(in srgb,var(--surface) 90%,transparent))!important}
+.nb-pg b{background:var(--down)!important}
