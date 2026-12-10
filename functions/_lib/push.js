@@ -102,6 +102,6 @@ export async function notifyNow(env, uid, kind, items, opt = {}) {
   const res = await env.DB.batch(items.map((x) => env.DB.prepare("INSERT OR IGNORE INTO notifications(user_id, key, kind, sev, title, body, url, sym, created_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(Number(uid), String(x.key).slice(0, 200), kind, x.sev || 0, String(x.title).slice(0, 200), String(x.body || "").slice(0, 1500), x.url || "#/", x.sym || null, now)));
   const fresh = items.filter((x, i) => res[i]?.meta?.changes > 0).map((x) => ({ ...x, kind }));
-  try { await pushNotify(env, uid, fresh, opt); } catch (e) { console.log("push", e.message); }
+  try { const P = fresh.filter((x) => !x.np); if (P.length || opt.badge != null) await pushNotify(env, uid, P, opt); } catch (e) { console.log("push", e.message); }      // np: anh vừa tự bấm trên trang → chỉ ghi chuông
   return fresh.length;
 }

@@ -106,7 +106,7 @@ function scCmdName(k) {
     kp: bi("Gia hạn lệnh", "Extend trade"), kz: bi("Hoãn nhắc", "Snooze"), lv: bi("Đóng lệnh bot", "Close bot trade"), swp: bi("Đóng Short bơm", "Close pump Short"), lq: bi("Đóng lệnh định lượng", "Close quant trade") }[t] || bi("Lệnh", "Order");
 }
 function scCmdShow(R, k) {
-  if (R.seen) return; R.seen = 1;
+  if (R.seen) return; R.seen = 1; window.__cmdT = Date.now();      // mốc: banner chuông của bot trong 90 giây tới là trùng kết quả này → không hiện
   if (R.ok !== 1 && /^(mst|mtp):/.test(k)) { mCondDrop(k); mCondRedraw(k); }      // máy chủ không đặt được → mốc trên trang trả về đúng như trên sàn
   const M = (R.m || []).filter((x) => x?.m), by = (kd) => M.filter((x) => x.k === kd).map((x) => x.m).pop() || "", last = M[M.length - 1]?.m || "";
   const cut = (x) => { const i = x.indexOf(": "); return i > 0 && i < 70 ? [x.slice(0, i).replace(/^⚠️\s*/u, ""), x.slice(i + 2)] : ["", x]; };

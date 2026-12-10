@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "fix",
+     "a": "notif",
+     "t": "Không còn 2 thông báo đè nhau khi anh tự bấm lệnh trên trang",
+     "te": "No more two stacked notifications when you act on a trade yourself",
+     "d": "Bấm Đóng / Vào thêm / Gia hạn… trên trang: trang hiện kết quả ngay, máy chủ không đẩy thêm thông báo điện thoại cho cùng việc đó (iPhone trước hiện banner hệ thống đè lên banner kết quả) và chuông không bật thêm banner trùng trong 90 giây – vẫn ghi vào chuông. Phần đẩy điện thoại cần máy chủ riêng bản mới.",
+     "de": "When you close / add / extend from the page, the page shows the result and the server no longer pushes a second phone notification for the same action (on iPhone the system banner used to cover the in-app one); the bell doesn't pop a duplicate banner for 90 s but still records it. The push part needs the private-server update.",
+     "aud": "admin"
+    },
+    {
+     "c": "fix",
      "a": "bot",
      "t": "Lệnh bot trên Binance: ghi đúng giá khớp thật khi vào / ra",
      "te": "Bot trades on Binance: record the real fill price on entry / exit",

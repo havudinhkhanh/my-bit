@@ -134,7 +134,7 @@ async function scalpRunner({ request, env }, sub) {
   if (sub === "notify") {    // thông báo từ bot Phản Xạ: ghi chuông + đẩy ngay tới điện thoại
     if (request.method !== "POST") return err("Phương thức không hỗ trợ", 405);
     let j; try { j = await request.json(); } catch (e) { return err("Dữ liệu không hợp lệ"); }
-    const items = (j.items || []).filter((x) => x && x.key && x.title).slice(0, 20).map((x) => ({ key: "sc:" + String(x.key).slice(0, 180), sev: Math.max(0, Math.min(3, +x.sev || 0)), title: x.title, body: x.body, url: x.url || "#/bot/scalp", sym: x.sym || null, ...(x.grp ? { grp: String(x.grp).slice(0, 80) } : {}) }));
+    const items = (j.items || []).filter((x) => x && x.key && x.title).slice(0, 20).map((x) => ({ key: "sc:" + String(x.key).slice(0, 180), sev: Math.max(0, Math.min(3, +x.sev || 0)), title: x.title, body: x.body, url: x.url || "#/bot/scalp", sym: x.sym || null, ...(x.np ? { np: 1 } : {}), ...(x.grp ? { grp: String(x.grp).slice(0, 80) } : {}) }));
     const items2 = can({ r: u.role, p }, "notify_push") ? items : items.map((x) => ({ ...x, sev: Math.min(x.sev, 0) }));
     const n = Number(j.act?.n);      // số lệnh đang chờ + đang mở → số trên biểu tượng app
     return json({ ok: true, n: await notifyNow(env, u.id, "scalp", items2, Number.isFinite(n) && n >= 0 ? { badge: Math.min(99, Math.round(n)) } : {}) });
