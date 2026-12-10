@@ -11,6 +11,15 @@
     {
      "c": "fix",
      "a": "bot",
+     "t": "Lệnh bot trên Binance: ghi đúng giá khớp thật khi vào / ra",
+     "te": "Bot trades on Binance: record the real fill price on entry / exit",
+     "d": "Binance hay trả lời lệnh thị trường trước khi khớp xong (chưa có giá trung bình) → bot từng ghi giá giữa sổ lệnh thay giá khớp thật (SAPIEN: ghi vào 0,03369 / ra 0,03371 trong khi sàn khớp 0,03392 / 0,03368). Giờ bot hỏi lại lệnh để lấy giá khớp thật – áp dụng cho Bắt râu sập, phương pháp 📐 và Short 🧪. Lời/lỗ vẫn luôn lấy theo sổ Binance nên trước giờ vẫn đúng. Cần máy chủ riêng bản mới.",
+     "de": "Binance often answers market orders before they finish filling (no average price yet), so the bot sometimes recorded the mid price instead of the real fill (SAPIEN: 0.03369 / 0.03371 recorded vs 0.03392 / 0.03368 filled). The bot now re-queries the order for the real fill – Wick Catcher, 📐 methods and 🧪 shorts. P/L always came from Binance's books, so it was already correct. Needs the private-server update.",
+     "aud": "admin"
+    },
+    {
+     "c": "fix",
+     "a": "bot",
      "t": "Lệnh bot trên Binance: tách lời/lỗ = giá · phí · funding, chỉ đóng đúng phần của bot",
      "te": "Bot trades on Binance: P/L split into price · fees · funding, closes only the bot's part",
      "d": "Dòng lệnh đã đóng ghi rõ phần giá, phí và funding; nhật ký báo ⚠️ khi sổ Binance lệch với (giá ra − giá vào) × số coin. Nếu vị thế trên sàn lớn hơn phần của bot (anh vào thêm ngoài app), bot chỉ đóng phần của mình, không đóng lẫn phần của anh. Cần máy chủ riêng bản mới.",

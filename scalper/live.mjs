@@ -578,7 +578,7 @@ export class LiveExec {
     if (q >= have) return this.close(ev, "TRAIL");
     const m = this.mark(ev.k) || ev.pos.ap;
     const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "SELL" : "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" });
-    const px = +o.avgPrice > 0 ? +o.avgPrice : m, c = this.cfg();
+    const px = (await this.fillOf(ev.sym, o, m)).px, c = this.cfg();
     ev.prp = (ev.prp || 0) + ev.side * q * (px - ev.pos.ap); ev.pqty = (ev.pqty || 0) + q; ev.ppx = px; ev.fees += q * px * c.fee_t / 100; ev.pos.q = Math.max(0, ev.pos.q - q); ev.ichk = 0; delete ev.feeA;      // phí thật đọc lại ngay (không giữ số cũ thiếu phí phần vừa đóng)
     ev.dxm = m; ev.dxp = ev.side * (m / ev.pos.ap - 1) * 1e4; ev.dxt = Date.now();
     this.say(`🪝 ${coin(ev.sym)}: cắt lỗ đuổi – đã đóng phần lệnh chờ ${+q.toFixed(8)} @ ${+px.toPrecision(8)} (${ev.side * (px / ev.pos.ap - 1) >= 0 ? "+" : ""}${(ev.side * (px / ev.pos.ap - 1) * 100).toFixed(2)}%); phần mua ngay ${+ev.pos.q.toFixed(8)} giữ tới hết giờ`, "info");
@@ -653,7 +653,7 @@ export class LiveExec {
     let px = this.mark(ev.k) || ev.pos.ap;
     if (q > 0) {
       const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "SELL" : "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" });
-      if (+o.avgPrice > 0) px = +o.avgPrice;
+      px = (await this.fillOf(ev.sym, o, px)).px;
     }
     await this.cancelStop(ev);
     await this.finish(ev, why, px, q > 0 ? "" : "vị thế đã đóng trước đó");
@@ -1221,7 +1221,7 @@ export class LiveExec {
     const px0 = s.px > 0 ? s.px : (await this.req("GET", "/fapi/v1/premiumIndex", { symbol: s.sym }, false)).markPrice;
     const q = Math.max(fl(N / px0, F.step), ce(F.minN * 1.02 / px0, F.step));
     const o = await this.req("POST", "/fapi/v1/order", { symbol: s.sym, side: "SELL", type: "MARKET", quantity: q.toFixed(F.sd), newOrderRespType: "RESULT" });
-    const ap = +o.avgPrice > 0 ? +o.avgPrice : +px0, fq = +o.executedQty > 0 ? +o.executedQty : q, now = Date.now(), id = `sw${this.S.seq++}`;
+    const FO = await this.fillOf(s.sym, o, +px0), ap = FO.px, fq = FO.q > 0 ? FO.q : q, now = Date.now(), id = `sw${this.S.seq++}`;
     (this.S.swp ||= {})[id] = { id, k: LST ? "list" : "pump", sym: s.sym, env, side: -1, q: fq, ap, N: +(fq * ap).toFixed(4), t0: now, exp: now + HOLD * 3600e3, why: s.why + (vm < 1 ? ` · 📏 cỡ ×${vm} (biến động 24 giờ ${s.rng})` : ""), chg: s.chg, vm, done: false, fees: fq * ap * c.fee_t / 100, chk: 0 };
     this.S.errs = 0; this.save();
     this.say(`🧪 ${NM} ${base} (${s.why}) → BÁN ${fq} @ ${+ap.toPrecision(8)} (${(fq * ap).toFixed(2)} USDT, ký quỹ cô lập x1, không cắt lỗ) – tự đóng ${iso(now + HOLD * 3600e3).replace("T", " ")} UTC`, "win");
@@ -1307,7 +1307,7 @@ export class LiveExec {
         await this.req("POST", "/fapi/v1/leverage", { symbol: L.sym, leverage: lev }); this.lev[L.sym] = lev;
         const ref = this.qmid(L.sym) || L.px, q = Math.max(fl(N * L.w / ref, F.step), ce(F.minN * 1.02 / ref, F.step));
         const o = await this.req("POST", "/fapi/v1/order", { symbol: L.sym, side: L.side > 0 ? "BUY" : "SELL", type: "MARKET", quantity: q.toFixed(F.sd), newOrderRespType: "RESULT" });
-        legs.push({ sym: L.sym, side: L.side, q: +o.executedQty > 0 ? +o.executedQty : q, ap: +o.avgPrice > 0 ? +o.avgPrice : ref, stop: null });
+        const FO = await this.fillOf(L.sym, o, ref); legs.push({ sym: L.sym, side: L.side, q: FO.q > 0 ? FO.q : q, ap: FO.px, stop: null });
       } catch (e) {
         this.err(`${nm} mở ${L.sym}`, e);
         for (const D of legs) { try { const F2 = await this.filters(D.sym); await this.req("POST", "/fapi/v1/order", { symbol: D.sym, side: D.side > 0 ? "SELL" : "BUY", type: "MARKET", quantity: D.q.toFixed(F2.sd), reduceOnly: "true" }); } catch (e2) { this.err(`${nm} huỷ chân đã mở ${D.sym}`, e2); } }
@@ -1347,7 +1347,7 @@ export class LiveExec {
       if (L.stop?.id) { if (L.stop.kind === "algo") await this.req("DELETE", "/fapi/v1/algoOrder", { algoId: L.stop.id }).catch(() => {}); else await this.req("DELETE", "/fapi/v1/order", { symbol: L.sym, orderId: L.stop.id }).catch(() => {}); }
       const pr = await this.pos(L.sym), q0 = Math.abs(pr.amt), mix = q0 > L.q * 1.02, q = mix ? L.q : q0; let px = null;      // vị thế trên sàn lớn hơn phần của bot (anh vào thêm tay) → chỉ đóng phần của bot, phần của anh để nguyên
       if (mix) this.say(`⚠️ 📐 ${coin(L.sym)}: vị thế trên Binance ${q0} coin > phần của bot ${L.q} – chỉ đóng phần của bot, lời/lỗ tính theo giá vào/ra của bot`, "info");
-      if (q > 0 && Math.sign(pr.amt) === L.side) { const F = await this.filters(L.sym), o = await this.req("POST", "/fapi/v1/order", { symbol: L.sym, side: L.side > 0 ? "SELL" : "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" }); if (+o.avgPrice > 0) px = +o.avgPrice; }
+      if (q > 0 && Math.sign(pr.amt) === L.side) { const F = await this.filters(L.sym), o = await this.req("POST", "/fapi/v1/order", { symbol: L.sym, side: L.side > 0 ? "SELL" : "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" }); px = (await this.fillOf(L.sym, o, 0)).px || null; }
       if (!px) px = this.qmid(L.sym) || L.stop?.px || L.ap;
       L.x = px;
       const I = mix ? null : await this.income({ sym: L.sym, t0: p.t0 });      // lẫn phần của anh → sổ Binance không tách được, dùng ước tính
@@ -1404,7 +1404,7 @@ export class LiveExec {
     if (this.st.avail != null && q * mk > this.st.avail * 0.9) { this.say(`${tag}: số dư khả dụng ${this.st.avail} USDT không đủ cho ${(q * mk).toFixed(2)} USDT ký quỹ x1`, "no"); return; }
     { const why = this.riskOk(q * mk, 1, 1); if (why) { this.say(`${tag}: 🛡️ giới hạn an toàn chung: ${why}`, "no"); return; } }
     const o = await this.req("POST", "/fapi/v1/order", { symbol: p.sym, side: "SELL", type: "MARKET", quantity: q.toFixed(F.sd), newOrderRespType: "RESULT" });
-    const ap = +o.avgPrice > 0 ? +o.avgPrice : mk, fq = +o.executedQty > 0 ? +o.executedQty : q, q0 = p.q, e0 = p.ap;
+    const FO = await this.fillOf(p.sym, o, mk), ap = FO.px, fq = FO.q > 0 ? FO.q : q, q0 = p.q, e0 = p.ap;
     p.q = +(q0 + fq).toFixed(10); p.ap = (q0 * e0 + fq * ap) / p.q; p.N = +(p.q * p.ap).toFixed(4); p.fees = (p.fees || 0) + fq * ap * c.fee_t / 100; p.ichk = 0; delete p.feeA; p.adds = [...(p.adds || []), { t: Date.now(), q: fq, px: ap }];
     this.save();
     this.say(`${tag}: BÁN thêm ${fq} @ ${+ap.toPrecision(8)} (~${(fq * ap).toFixed(2)} USDT) · khối lượng ${+q0.toFixed(F.sd)} → ${+p.q.toFixed(F.sd)} · giá vào ${+e0.toPrecision(6)} → ${+p.ap.toPrecision(6)} · mất trắng khi giá ≥ ${+(p.ap * 2).toPrecision(6)}`, "win");
@@ -1414,7 +1414,7 @@ export class LiveExec {
     const c = this.cfg(), pr = await this.pos(p.sym), q0 = Math.abs(pr.amt), mix = q0 > p.q * 1.02, q = mix ? p.q : q0;      // trên sàn nhiều hơn phần của bot (anh vào thêm tay ngoài app) → chỉ đóng phần của bot
     if (mix) this.say(`⚠️ 🧪 ${coin(p.sym)}: vị thế trên Binance ${q0} coin > phần của bot ${p.q} – chỉ đóng phần của bot, lời/lỗ tính theo giá vào/ra của bot`, "info");
     let px = null;
-    if (q > 0 && pr.amt < 0) { const F = await this.filters(p.sym), o = await this.req("POST", "/fapi/v1/order", { symbol: p.sym, side: "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" }); if (+o.avgPrice > 0) px = +o.avgPrice; }
+    if (q > 0 && pr.amt < 0) { const F = await this.filters(p.sym), o = await this.req("POST", "/fapi/v1/order", { symbol: p.sym, side: "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" }); px = (await this.fillOf(p.sym, o, 0)).px || null; }
     if (!px) { try { px = +(await this.req("GET", "/fapi/v1/premiumIndex", { symbol: p.sym }, false)).markPrice; } catch (e) { px = p.ap; } }
     const I = mix ? null : await this.income({ sym: p.sym, t0: p.t0 });
     let gp = -p.q * (px - p.ap), fee = p.fees + p.q * px * c.fee_t / 100, fund = 0, liq = false;
@@ -1464,6 +1464,17 @@ export class LiveExec {
     if (fired == null && o.px && sp) fired = Math.abs(o.px / sp - 1) < 0.006;      // không đọc được lệnh cắt lỗ → giá ra sát giá cắt lỗ thì coi là cắt lỗ chạy
     o.manual = fired === false;
     return o;
+  }
+  // 🎯 giá & số lượng khớp THẬT của lệnh thị trường. Binance hay trả phản hồi lệnh thị trường khi CHƯA khớp xong (status NEW, avgPrice "0", executedQty 0)
+  //   → hỏi lại lệnh theo orderId (tối đa 3 lần). Trước: rơi về giá giữa sổ lệnh – SAPIEN 10/12: bot ghi vào 0,03369 / ra 0,03371 (lời) trong khi sàn khớp
+  //   vào ~0,03392 / ra 0,03368 (sổ Binance lỗ −0,0552) → thẻ ghi giá ra > giá vào mà kết quả âm.
+  async fillOf(sym, o, fb) {
+    let px = fillPx(o, 0), q = +o?.executedQty || 0;
+    for (let i = 0; !(px > 0) && o?.orderId && i < 3; i++) {
+      await new Promise((r) => setTimeout(r, 350 * (i + 1)));
+      try { const r = await this.req("GET", "/fapi/v1/order", { symbol: sym, orderId: String(o.orderId) }); px = fillPx(r, 0); q = +r.executedQty || q; } catch (e) { /* hỏi lại */ }
+    }
+    return { px: px > 0 ? px : fb, q, real: px > 0 };
   }
   async income(ev) {
     try {
