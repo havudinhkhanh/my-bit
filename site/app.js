@@ -4297,6 +4297,13 @@ async function swAddSheet(id) {
   await scCmd("close", `swa:${id}:${+usd.toFixed(2)}`, new Date().toISOString());
   toast(bi(`Đã gửi – máy chủ bán thêm ~${usd2(usd)} ${c0} trong vài giây`, `Sent – the server adds ~${usd2(usd)} within seconds`));
 }
+// 🎯 Lựa chọn sẵn dùng chung cho mọi bảng đặt lệnh tay (vào ngay / lệnh chờ / vào lại):
+//    cắt lỗ = % giá đi ngược · chốt lời = "đóng khi lời x%" (giá đi có lợi x%) hoặc theo R:R so với cắt lỗ
+const SL_CH = () => [[1, "1%"], [1.5, "1,5%"], [2, "2%"], [3, "3%"], [5, "5%"], [8, "8%"], [10, "10%"], [0, bi("Không", "None")]];
+const TP_CH = () => [["0", bi("Không", "None")], ["p1", "+1%"], ["p2", "+2%"], ["p3", "+3%"], ["p5", "+5%"], ["p10", "+10%"], ["p20", "+20%"], ["r2", "R:R 2"], ["r3", "R:R 3"]];
+const tpInit = () => { const s = lsGet("pxoTp", null); if (s != null && /^(0|[pr][\d.]+)$/.test(String(s))) return String(s); const r = +lsGet("pxoRr", 0); return r > 0 ? "r" + r : "0"; };
+const tpPx = (e, sd, slp, k, ref) => { k = String(k || "0"); const v = parseFloat(k.slice(1)) || 0; if (!(e > 0) || !(v > 0)) return 0; if (k[0] === "p") return pxRound(e * (1 + sd * v / 100), ref || e); if (k[0] === "r" && slp > 0) return pxRound(e * (1 + sd * slp * v / 100), ref || e); return 0; };
+const pctMg = (v, mg) => (mg > 0 ? ` · ${v >= 0 ? "+" : "−"}${nf(Math.abs(v / mg * 100), 1)}% ${bi("ký quỹ", "margin")}` : "");
 async function pxOrderSheet({ base, sd, px: P, cur, fromPos }) {
   const sym = base + "USDT", c0 = base, fq = (q) => nf(q, q >= 100 ? 0 : q >= 1 ? 2 : 4);
   if (BYK && BYK[base] && !BYK[base].bf) { toast(bi(`${c0} không có hợp đồng futures trên Binance`, `${c0} has no Binance futures`), { type: "warn" }); return; }
@@ -4315,30 +4322,30 @@ async function pxOrderSheet({ base, sd, px: P, cur, fromPos }) {
   const oPx = (re) => ORD.filter((o) => re.test(o.type || "")).sort((a, b) => (sd > 0 ? b.px - a.px : a.px - b.px))[0]?.px || 0;
   const SL0 = oPx(/^STOP/), TP0 = oPx(/^TAKE_PROFIT/), q0 = P0 ? Math.abs(P0.amt) : 0, e0 = P0 ? P0.ep : 0, N0 = q0 * e0, lev0 = P0 ? Math.round(P0.lev || 1) : 0;
   const lim = cur == null ? true : sd > 0 ? P <= cur : P >= cur, d = cur ? (P / cur - 1) * 100 : null;
-  const st = { avg: avgOK && (fromPos !== false), usd: +lsGet("pxoUsd", 10) || 10, lev: +lsGet("pxoLev", 3) || 3, slp: +lsGet("pxoSl", 3), tpr: +lsGet("pxoRr", 0), vd: +lsGet("pxoVd", 24), eh: 0, keep: 1, mul: 1 };
+  const st = { avg: avgOK && (fromPos !== false), usd: +lsGet("pxoUsd", 10) || 10, lev: +lsGet("pxoLev", 3) || 3, slp: +lsGet("pxoSl", 3), tp: tpInit(), vd: +lsGet("pxoVd", 24), eh: 0, keep: 1, mul: 1 };
   if (st.avg) st.usd = +(N0 * st.mul).toFixed(2);
   const usd = () => (st.avg ? +(N0 * st.mul).toFixed(2) : st.usd), lev = () => (avgOK ? lev0 : st.lev);      // đang có vị thế cùng mã → Binance giữ đòn bẩy của vị thế
   const eNew = () => { const q1 = usd() / P; return st.avg ? (q0 * e0 + q1 * P) / (q0 + q1) : P; };
   const slOf = () => (st.avg && st.keep ? 0 : st.slp > 0 ? pxRound(eNew() * (1 - sd * st.slp / 100), P) : 0);
-  const tpOf = () => (st.avg && st.keep ? 0 : st.tpr > 0 && st.slp > 0 ? pxRound(eNew() * (1 + sd * st.slp * st.tpr / 100), P) : 0);
-  const chips = (key, L, v) => `<div class="pxo-ch">${L.map(([x, t]) => `<button type="button" data-pxc="${key}" data-v="${x}" class="${+x === +v ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  const tpOf = () => (st.avg && st.keep ? 0 : tpPx(eNew(), sd, st.slp, st.tp, P));
+  const chips = (key, L, v) => `<div class="pxo-ch">${L.map(([x, t]) => `<button type="button" data-pxc="${key}" data-v="${x}" class="${String(x) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
   const sum = () => { const q1 = usd() / P, qT = (st.avg ? q0 : 0) + q1, eT = eNew(), sl = st.avg && st.keep ? SL0 : slOf(), tp = st.avg && st.keep ? TP0 : tpOf();
     const loss = sl ? qT * Math.abs(eT - sl) + usd() * 0.001 : null, win = tp ? qT * Math.abs(tp - eT) - usd() * 0.001 : null;
     return `<tr><td>${bi("Kiểu lệnh", "Type")}<small>${lim ? bi("giới hạn GTC – khớp đúng giá hoặc tốt hơn", "limit GTC – this price or better") : bi("dừng – vào lệnh thị trường khi giá chạm", "stop – market order when touched")}</small></td><td><b>${lim ? (sd > 0 ? bi("Chờ giảm về", "Buy the dip") : bi("Chờ hồi lên", "Sell the bounce")) : (sd > 0 ? bi("Vượt lên thì vào", "Breakout") : bi("Thủng xuống thì vào", "Breakdown"))}</b></td></tr>
       <tr><td>${bi("Lệnh mới", "New order")}<small>${bi("ký quỹ cô lập", "isolated")} x${lev()}</small></td><td>~${fq(q1)} ${esc(c0)} · <b>${usd2(usd())}</b> · ${bi("ký quỹ", "margin")} ${usd2(usd() / lev())}</td></tr>
       ${st.avg ? `<tr><td>${bi("Sau khi gộp", "After merging")}<small>${bi("1 vị thế trên Binance", "one Binance position")}</small></td><td>${fq(q0)} → <b>${fq(qT)}</b> ${esc(c0)}<br>${bi("giá vào", "entry")} ${px(e0)} → <b>~${px(eT)}</b></td></tr>` : ""}
-      <tr><td>${bi("Cắt lỗ", "Stop")}${st.avg ? `<small>${bi("cho cả vị thế", "whole position")}</small>` : ""}</td><td>${sl ? `<b class="down">${px(sl)}</b> <small>−${usd2(loss)}</small>` : `<span class="warn">${bi("không đặt", "none")}</span>`}</td></tr>
-      <tr><td>${bi("Chốt lời", "Target")}${st.avg ? `<small>${bi("cho cả vị thế", "whole position")}</small>` : ""}</td><td>${tp ? `<b class="up">${px(tp)}</b> <small>+${usd2(win)}</small>` : `<span class="faint">${bi("không", "none")}</span>`}</td></tr>
+      <tr><td>${bi("Cắt lỗ", "Stop")}${st.avg ? `<small>${bi("cho cả vị thế", "whole position")}</small>` : ""}</td><td>${sl ? `<b class="down">${px(sl)}</b> <small>−${usd2(loss)}${pctMg(-loss, usd() / lev())}</small>` : `<span class="warn">${bi("không đặt", "none")}</span>`}</td></tr>
+      <tr><td>${bi("Chốt lời", "Target")}${st.avg ? `<small>${bi("cho cả vị thế", "whole position")}</small>` : ""}</td><td>${tp ? `<b class="up">${px(tp)}</b> <small>+${usd2(win)}${pctMg(win, usd() / lev())}</small>` : `<span class="faint">${bi("không", "none")}</span>`}</td></tr>
       ${st.avg ? `<tr><td>${bi("Tự đóng", "Auto-close")}</td><td>${LK ? `${LK.exp ? `${bi("lúc", "at")} ${new Date(LK.exp).toLocaleString(LOC, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""}${LK.pk ? ` ${bi("theo lệnh sàn thử", "with the paper trade")}` : ""} · ${bi("giữ như lệnh cũ", "kept")}` : `<span class="faint">${bi("không (như lệnh cũ)", "none (same as before)")}</span>`}</td></tr>` : ""}`; };
   const modeSeg = avgOK ? `<div class="pxo-mode seg" role="group"><button type="button" data-pxm="1" class="${st.avg ? "on" : ""}">➕ ${bi("Bình quân vào lệnh đang có", "Average into the open trade")}</button><button type="button" data-pxm="0" class="${st.avg ? "" : "on"}">🆕 ${bi("Cấu hình riêng", "Own settings")}</button></div>` : "";
   const cfgAvg = () => `<div class="pxo-old"><small>${bi("Lệnh đang có", "Open trade")}</small> <b class="${sd > 0 ? "up" : "down"}">${sd > 0 ? "Long" : "Short"}</b> ${fq(q0)} ${esc(c0)} · ${bi("vào", "entry")} <b>${px(e0)}</b> · ${usd2(N0)} · x${lev0} ${P0?.mt === "iso" ? bi("cô lập", "isolated") : "cross"}${SL0 ? ` · ${bi("cắt lỗ", "stop")} <b class="down">${px(SL0)}</b>` : ""}${TP0 ? ` · ${bi("chốt", "target")} <b class="up">${px(TP0)}</b>` : ""}</div>
       <p class="ext-g">${bi("Cỡ lệnh mới so với lệnh cũ", "New size vs the open trade")}</p>${chips("mul", [[0.5, "½×"], [1, bi("1× (bằng lệnh cũ)", "1× (same)")], [1.5, "1,5×"], [2, "2×"]], st.mul)}
       <p class="ext-g">${bi("Cắt lỗ / chốt lời", "Stop / target")}</p>${chips("keep", [[1, bi("Giữ như lệnh cũ", "Keep current")], [0, bi("Đặt lại theo giá bình quân mới", "Reset from the new average")]], st.keep)}
-      <div data-pxkeep ${st.keep ? "hidden" : ""}>${chips("slp", [[1.5, "1,5%"], [2, "2%"], [3, "3%"], [5, "5%"], [8, "8%"], [0, bi("Không", "None")]], st.slp)}${chips("tpr", [[0, bi("Không chốt", "No target")], [1.5, "R:R 1,5"], [2, "R:R 2"], [3, "R:R 3"]], st.tpr)}</div>`;
+      <div data-pxkeep ${st.keep ? "hidden" : ""}><p class="ext-g">${bi("Cắt lỗ cách giá vào", "Stop distance")}</p>${chips("slp", SL_CH(), st.slp)}<p class="ext-g">${bi("Đóng khi lời (giá đi có lợi)", "Take profit at")}</p>${chips("tp", TP_CH(), st.tp)}</div>`;
   const cfgOwn = () => `${avgOK ? `<div class="mxw" style="margin:0 0 8px">ℹ️ ${bi(`Binance gộp lệnh cùng mã cùng chiều thành 1 vị thế: lệnh này vẫn cộng vào ${c0} đang có, đòn bẩy giữ x${lev0}; cắt lỗ / chốt lời chọn dưới đây sẽ THAY cho cả vị thế.`, `Binance merges same-side orders: this adds to your ${c0} position at x${lev0}; the stop/target below replaces the whole position's.`)}</div>` : ""}<div class="cp-g"><label>${bi("Số tiền (USDT, giá trị lệnh)", "Amount (USDT notional)")}<input type="number" id="pxoUsd" min="6" step="1" value="${st.usd}" inputmode="decimal"></label><label>${bi("Đòn bẩy", "Leverage")}<input type="number" id="pxoLev" min="1" max="20" step="1" value="${avgOK ? lev0 : st.lev}" inputmode="numeric"${avgOK ? " disabled" : ""}></label></div>
-      <p class="ext-g">${bi("Cắt lỗ cách giá vào", "Stop distance")}</p>${chips("slp", [[1.5, "1,5%"], [2, "2%"], [3, "3%"], [5, "5%"], [8, "8%"], [0, bi("Không", "None")]], st.slp)}
-      <p class="ext-g">${bi("Chốt lời", "Target")}</p>${chips("tpr", [[0, bi("Không", "None")], [1.5, "R:R 1,5"], [2, "R:R 2"], [3, "R:R 3"]], st.tpr)}
-      <p class="ext-g">${bi("Sau khi khớp, tự đóng sau", "After fill, auto-close in")}</p>${chips("eh", [[0, bi("Không", "No")], [1, "1 giờ"], [4, "4 giờ"], [24, "1 ngày"], [72, "3 ngày"]], st.eh)}`;
+      <p class="ext-g">${bi("Cắt lỗ cách giá vào", "Stop distance")}</p>${chips("slp", SL_CH(), st.slp)}
+      <p class="ext-g">${bi("Đóng khi lời (giá đi có lợi)", "Take profit at")}</p>${chips("tp", TP_CH(), st.tp)}
+      <p class="ext-g">${bi("Sau khi khớp, tự đóng sau", "After fill, auto-close in")}</p>${chips("eh", [[0, bi("Không", "No")], [1, "1 giờ"], [4, "4 giờ"], [24, "1 ngày"], [72, "3 ngày"], [168, "7 ngày"]], st.eh)}`;
   const body = () => `<p class="pxo-h"><b>${esc(c0)}</b> <b class="${sd > 0 ? "up" : "down"}">${sd > 0 ? "Long" : "Short"}</b> ${bi("khi giá về", "at")} <b>${px(P)}</b>${isNum(d) ? ` <small class="faint">(${d >= 0 ? "+" : ""}${nf(d, 2)}% ${bi("so với", "vs")} ${px(cur)})</small>` : ""}</p>
       ${modeSeg}<div id="pxoCfg">${st.avg ? cfgAvg() : cfgOwn()}</div>
       <p class="ext-g">${bi("Lệnh chờ hiệu lực", "Valid for")}</p>${chips("vd", [[4, bi("4 giờ", "4 h")], [24, bi("1 ngày", "1 day")], [72, bi("3 ngày", "3 days")], [168, bi("7 ngày", "7 days")]], st.vd)}
@@ -4352,7 +4359,7 @@ async function pxOrderSheet({ base, sd, px: P, cur, fromPos }) {
     upd(); if (!FX) bnFx(sym, LV).then((f) => { FX = f; if (document.getElementById("iosSheet") === sh) upd(); });
     sh.querySelector("#pxoUsd")?.addEventListener("input", (e) => { st.usd = +e.target.value || 0; upd(); });
     sh.querySelector("#pxoLev")?.addEventListener("input", (e) => { st.lev = Math.max(1, Math.min(20, Math.round(+e.target.value || 1))); upd(); });
-    sh.querySelectorAll("[data-pxc]").forEach((b) => (b.onclick = () => { st[b.dataset.pxc] = +b.dataset.v; sh.querySelectorAll(`[data-pxc="${b.dataset.pxc}"]`).forEach((x) => x.classList.toggle("on", x === b)); if (b.dataset.pxc === "keep") { const k = sh.querySelector("[data-pxkeep]"); if (k) k.hidden = !!st.keep; } upd(); }));
+    sh.querySelectorAll("[data-pxc]").forEach((b) => (b.onclick = () => { st[b.dataset.pxc] = b.dataset.pxc === "tp" ? b.dataset.v : +b.dataset.v; sh.querySelectorAll(`[data-pxc="${b.dataset.pxc}"]`).forEach((x) => x.classList.toggle("on", x === b)); if (b.dataset.pxc === "keep") { const k = sh.querySelector("[data-pxkeep]"); if (k) k.hidden = !!st.keep; } upd(); }));
   };
   setTimeout(() => { const sh = document.getElementById("iosSheet"); if (!sh) return; bind(sh);
     sh.querySelectorAll("[data-pxm]").forEach((b) => (b.onclick = () => { st.avg = b.dataset.pxm === "1"; sh.querySelectorAll("[data-pxm]").forEach((x) => x.classList.toggle("on", x === b));
@@ -4363,7 +4370,7 @@ async function pxOrderSheet({ base, sd, px: P, cur, fromPos }) {
   if (!(usd() >= 5)) { toast(bi("Số tiền tối thiểu khoảng 5–6 USDT (mức nhỏ nhất của sàn)", "Minimum about 5–6 USDT"), { type: "warn" }); return; }
   { const r = fxChk(FX, usd(), P); if (r) { toast(bi(`Chưa đủ 1 lệnh: cần ít nhất ${usd2(r.need)} – chưa gửi`, `Below the exchange minimum: at least ${usd2(r.need)} – not sent`), { type: "warn", ms: 8000 }); return; } }
   if (!st.avg) { lsSet("pxoUsd", st.usd); lsSet("pxoLev", st.lev); }
-  if (!(st.avg && st.keep)) { lsSet("pxoSl", st.slp); lsSet("pxoRr", st.tpr); }
+  if (!(st.avg && st.keep)) { lsSet("pxoSl", st.slp); lsSet("pxoTp", st.tp); }
   lsSet("pxoVd", st.vd);
   const vd = Date.now() + st.vd * 3600e3;
   await lazyJs("app-bot.js"); await scCmd("close", `mlo:${sym}:${sd}:${P}:${usd()}:${lev()}:${slOf()}:${tpOf()}:${Math.round(vd)}:${st.avg ? 0 : st.eh}:${st.avg ? 1 : 0}`, new Date().toISOString());

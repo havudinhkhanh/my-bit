@@ -725,7 +725,8 @@ export class LiveExec {
     else if (k.startsWith("mco:")) { const [, sym, id, al] = k.split(":"); await this.mCancelOne(sym, id, al === "1"); }
     else if (k.startsWith("mw:")) { this.mAt = 0; await this.mSync(true); }
     else if (k.startsWith("mcp:")) { const [, sym, sd, usd, lev, sl, tp, ex, ...rest] = k.split(":"); const pk = rest.join(":"), add = !pk && !+sl && !+tp && !+ex;      // ➕ "Vào thêm ngay" từ thẻ lệnh tay / biểu đồ: không cắt lỗ / chốt / hẹn mới
-      await this.mCopy(sym, +sd > 0 ? 1 : -1, +usd || 0, Math.max(1, Math.min(20, Math.round(+lev || 1))), +sl || 0, +tp || 0, +ex || 0, pk, add ? `➕ Vào thêm ${coin(sym)} ${+sd > 0 ? "Long" : "Short"}` : ""); }
+      const re = pk === "re";      // 🔁 vào lại từ trang chi tiết lệnh (không gắn lệnh sàn thử)
+      await this.mCopy(sym, +sd > 0 ? 1 : -1, +usd || 0, Math.max(1, Math.min(20, Math.round(+lev || 1))), +sl || 0, +tp || 0, +ex || 0, re ? "" : pk, re ? `🔁 Vào lại ${coin(sym)} ${+sd > 0 ? "Long" : "Short"}` : add ? `➕ Vào thêm ${coin(sym)} ${+sd > 0 ? "Long" : "Short"}` : ""); }
     else if (k.startsWith("mlo:")) { const [, sym, sd, pxs, usd, lev, sl, tp, vd, eh, av] = k.split(":"); await this.mLimit(sym, +sd > 0 ? 1 : -1, +pxs || 0, +usd || 0, Math.max(1, Math.min(20, Math.round(+lev || 1))), +sl || 0, +tp || 0, +vd || 0, +eh || 0, av === "1"); }
     else if (k.startsWith("mlc:")) { await this.mPendCancel(k.slice(4), "anh huỷ trên trang"); }
     else if (k.startsWith("mln:")) { await this.mPendNow(k.slice(4)); }

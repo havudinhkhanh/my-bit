@@ -10,6 +10,16 @@
    "it": [
     {
      "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "f": "bot",
+     "t": "Trang chi tiết lệnh làm mới: biểu đồ trực tiếp, vào lại ngay trên trang",
+     "te": "Trade page revamp: live chart and re-entry on the page",
+     "d": "Đầu trang: lời/lỗ lớn + ô giá vào, giá ra, giá bây giờ (so với lúc ra, nếu còn giữ thì lời/lỗ bao nhiêu), sau khi ra giá đã đi tiếp bao xa. Biểu đồ nối tiếp từ lệnh cũ tới hiện tại, nến cập nhật vài giây/lần mà không nhảy khỏi chỗ anh đang xem (có nút Về lúc vào lệnh / Tới hiện tại). Khối 🔁 Vào lại: Long/Short ngay, hoặc lệnh chờ chọn sẵn giá giảm / tăng 1–10% so với bây giờ, ở mốc giá vào / giá ra cũ, hoặc tự nhập %. Mọi bảng đặt lệnh có thêm lựa chọn sẵn: cắt lỗ 1–10%, đóng khi lời +1% → +20% (kèm % trên ký quỹ), tự đóng sau 1 giờ → 7 ngày; lệnh tay đang mở có thêm nút % và hẹn đóng nhanh.",
+     "de": "Hero with big P/L and price tiles (now vs exit, if-still-held P/L, move after exit). The chart continues from the trade to now, updating every few seconds without jumping away from your view. 🔁 Re-enter: Long/Short now, or pending orders preset at −/+1–10% from now, old entry/exit, or a custom %. Order sheets gain presets: stop 1–10%, take profit +1% → +20% (with % of margin), auto-close 1 h → 7 days; open manual trades get more quick % and timer buttons."
+    },
+    {
+     "c": "new",
      "a": "notif",
      "hi": 1,
      "t": "Thông báo làm mới hoàn toàn: nhìn là biết chuyện gì, bấm là làm ngay",
