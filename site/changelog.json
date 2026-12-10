@@ -11,6 +11,14 @@
     {
      "c": "imp",
      "a": "ui",
+     "t": "Trang chi tiết lệnh: nút \"Trang coin\" rõ ràng, tên \"Lệnh tay\", nến dự phòng",
+     "te": "Trade detail: clear \"Coin page\" button, \"Manual trade\" label, candle fallback",
+     "d": "Dòng chữ \"Trang coin →\" thành nút có biểu tượng. Lệnh tay không còn hiện mã \"man\". Biểu đồ không lấy được nến futures thì thử lại theo cách khác rồi sang spot trước khi báo lỗi.",
+     "de": "The \"Coin page →\" text is now a button with an icon. Manual trades no longer show the raw \"man\" code. The chart retries futures another way, then spot, before giving up."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
      "t": "Khung phân tích lệnh: Biểu đồ lớn · Làm mới · Đóng chuyển xuống thanh dưới",
      "te": "Trade analysis panel: Full chart · Refresh · Close moved to the bottom bar",
      "d": "Nằm cùng thanh với Vào thêm / Đóng ½ / Đóng lệnh – máy tính ở bên phải, điện thoại thành hàng riêng dễ bấm bằng ngón cái; đầu khung gọn hơn.",

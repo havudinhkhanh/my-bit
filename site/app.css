@@ -8911,3 +8911,5 @@ body.pa-on{overscroll-behavior:none}
 /* 📌 khung phân tích lệnh: Biểu đồ lớn · Làm mới · Đóng nằm ở thanh dưới cùng hàng thao tác lệnh (Jason 10/12/2026) */
 .pa-ft>.pa-hb{margin-left:auto;flex:0 0 auto}
 @media (max-width:640px){.pa-ft{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}.pa-ft>.pa-act{flex-basis:100%}.pa-ft>.pa-hb{margin-left:0;width:100%}.pa-ft>.pa-hb .btn{flex:1;justify-content:center}}
+/* trang chi tiết lệnh: nút "Trang coin" thay link chữ + mũi tên (Jason 10/12/2026) */
+.ph .tr-cb{margin-left:auto;display:inline-flex;align-items:center;gap:6px}

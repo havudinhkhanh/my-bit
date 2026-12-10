@@ -3429,6 +3429,14 @@ function tRecs(X, LG, C, env, sym) {
   for (const a of LG?.rows || []) if (a[0] === env && same(a[2]) && !R.some((r) => r.status === "closed" && Math.abs((r.tX || 0) - T(a[8])) < 90e3)) R.push({ src: "led", strat: a[1], status: "closed", side: a[3], q: a[4], e: a[5], x: a[6], tF: T(a[7]), tX: T(a[8]), fee: a[9], fund: a[10], pnl: a[11], why: a[12], nl: a[13], R: a[14], tot: a[15] });
   return R.map((r) => ({ ...r, t0: r.tS ?? r.tF ?? r.tX, t1: r.tX ?? r.tXe ?? (r.tF && r.hold ? r.tF + r.hold * 60e3 : null) ?? r.tW ?? r.tS }));
 }
+// nến quanh 1 lệnh: futures (khoảng thời gian) → futures (chỉ mốc cuối – khoảng quá dài / mã đổi giờ niêm yết) → spot. Trước: chỉ 1 lần futures, hỏng là "Không lấy được nến"
+async function trKl(env, sym, tf, st, en, lim) {
+  const U = [];
+  for (const b of env === "demo" ? ["https://demo-fapi.binance.com", "https://fapi.binance.com"] : ["https://fapi.binance.com"]) U.push(`${b}/fapi/v1/klines?symbol=${sym}USDT&interval=${tf}&startTime=${Math.floor(st)}&endTime=${Math.floor(en)}&limit=${lim}`);
+  U.push(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}USDT&interval=${tf}&endTime=${Math.floor(en)}&limit=${Math.min(lim, 1000)}`, `https://api.binance.com/api/v3/klines?symbol=${sym}USDT&interval=${tf}&startTime=${Math.floor(st)}&endTime=${Math.floor(en)}&limit=${Math.min(lim, 1000)}`);
+  for (const u of U) { try { const q = await fetch(u); if (!q.ok) continue; const J = await q.json(); if (Array.isArray(J) && J.length) return J; } catch (e) { /* thử nguồn kế */ } }
+  return null;
+}
 function tPick(R, ms) {      // lệnh gần mốc nhất: mốc nằm trong [bắt đầu − 3 phút, kết thúc + 15 phút] → khoảng cách 0
   // mốc TRÙNG một thời điểm của lệnh (giờ đóng / khớp / sốc, lệch ≤ 3 giây) → chọn đúng lệnh đó. Trước: nhiều lệnh cùng coin gần nhau thì lấy nhầm lệnh trước
   //   (vd bấm ▶ lệnh AKE lỗ lại mở clip lệnh AKE lời đóng vài phút trước đó)
@@ -3443,9 +3451,9 @@ async function viewTrade(env, sym, ms) { const H0 = location.hash;
   const X = rs.data || {}, C = { ...SCALP_DEF, ...scMig(rq.data) }, LG = rl.data || null;
   const ALLR = tRecs(X, LG, C, env, sym), r = tPick(ALLR, ms), E = TENV[env];
   const back = `<a href="#/bot/scalp" data-sctab-go="ord" class="btn sm">← ${bi("Lệnh của bot", "Bot trades")}</a>`;
-  const head = (st) => `<div class="ph"><h1>${esc(sym)} ${r ? `<span class="${r.side > 0 ? "up" : "down"}">${r.side > 0 ? "Long" : "Short"}</span>` : ""}</h1><span class="meta"><span class="sc-acc ${env}">${E[0]} ${E[1]}</span> ${grpTag(sym)} ${st || ""} · <a href="#/c/${enc(sym)}">${bi("Trang coin", "Coin page")} →</a></span></div>`;
+  const head = (st) => `<div class="ph"><h1>${esc(sym)} ${r ? `<span class="${r.side > 0 ? "up" : "down"}">${r.side > 0 ? "Long" : "Short"}</span>` : ""}</h1><span class="meta"><span class="sc-acc ${env}">${E[0]} ${E[1]}</span> ${grpTag(sym)} ${st || ""}</span><a class="btn sm tr-cb" href="#/c/${enc(sym)}">${miH("coins", "mi")}<span>${bi(`Trang coin ${esc(sym)}`, `${esc(sym)} coin page`)}</span></a></div>`;
   if (!r) { { if (rStale(H0)) return; } app().innerHTML = head("") + panel(bi("Không tìm thấy lệnh", "Trade not found"), `<p class="muted">${bi(`Không còn dữ liệu lệnh ${esc(sym)} quanh ${dt(new Date(ms).toISOString())} trên ${E[1]} (lệnh cũ có thể đã ra khỏi bộ nhớ trực tiếp).`, "No trade data around that time.")}</p><p>${back} <a class="btn sm" href="#/bot/journal/${env}">${bi("Sổ lệnh →", "Trade book →")}</a></p>`); return; }
-  const NM = { hook: bi("Bắt râu sập", "Wick Catcher"), sec: bi("Lướt giây", "Scalp"), pump: bi("Short coin vừa bơm", "Pumped-coin short"), list: bi("Short coin mới niêm yết", "New-listing short"), ou: "Cặp coin O-U", rsi2: "RSI(2) Connors", fund: "Funding âm → Long", orb: "ORB + NR7", vwap: "VWAP ± σ", liq: "Thác thanh lý" };
+  const NM = { man: bi("Lệnh tay", "Manual trade"), hook: bi("Bắt râu sập", "Wick Catcher"), sec: bi("Lướt giây", "Scalp"), pump: bi("Short coin vừa bơm", "Pumped-coin short"), list: bi("Short coin mới niêm yết", "New-listing short"), ou: "Cặp coin O-U", rsi2: "RSI(2) Connors", fund: "Funding âm → Long", orb: "ORB + NR7", vwap: "VWAP ± σ", liq: "Thác thanh lý" };
   const ST = { wait: ["⏳ " + bi("Chờ khớp", "Waiting to fill"), "warn"], open: ["● " + bi("Đang giữ", "Open"), "buy"], closed: [(r.pnl ?? 0) >= 0 ? bi("Đã đóng · lời", "Closed · win") : bi("Đã đóng · lỗ", "Closed · loss"), (r.pnl ?? 0) >= 0 ? "buy" : "sell"], miss: ["✕ " + bi("Hụt – giá không tới", "Missed"), ""] }[r.status];
   const now = Date.now(), tm = (t) => (t ? new Date(t).toLocaleString(LOC, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—");
   const fillsAvg = r.e || null, entLv = (r.lv || []).filter((l) => !l.mk), expX = r.tX ? null : r.tXe ?? (r.tF && r.hold ? r.tF + r.hold * 60e3 : null);
@@ -3455,7 +3463,8 @@ async function viewTrade(env, sym, ms) { const H0 = location.hash;
   const sd = r.side > 0, shk = r.R ? `${sd ? bi("sập", "dropped") : bi("vọt", "spiked")} ${nf(Math.abs(r.R) / 100, 1)}% ${bi("trong 1 phút", "in 1 minute")}${r.z ? ` · z ${nf(r.z, 1)}` : ""}` : "";
   const why = r.strat === "hook" ? bi(`${esc(sym)} ${shk} (thường là quét thanh lý). Bắt râu sập: đặt lệnh chờ ${sd ? "MUA" : "BÁN"} ngược chiều, sâu thêm so với giá sau cú sốc, đón giá hồi lại.`, `${esc(sym)} ${shk}. Wick Catcher: resting ${sd ? "buy" : "sell"} orders against the move, catching the snap-back.`)
     : r.strat === "pump" || r.strat === "list" ? `${NM[r.strat]}${r.why0 ? ` · ${esc(r.why0)}` : ""} – ${bi("bán khống x1, không cắt lỗ, giữ tối đa 7 ngày (coin vừa bơm thường xả lại).", "short x1, no stop, hold up to 7 days.")}`
-    : r.strat === "sec" ? bi("Lướt giây: tín hiệu sổ lệnh / dòng tiền giây, vào khi lợi thế kỳ vọng lớn hơn phí.", "Order-book scalp.") : `${esc(r.name || NM[r.strat] || r.strat)}${r.why0 ? ` · ${esc(r.why0)}` : ""}`;
+    : r.strat === "sec" ? bi("Lướt giây: tín hiệu sổ lệnh / dòng tiền giây, vào khi lợi thế kỳ vọng lớn hơn phí.", "Order-book scalp.")
+    : r.strat === "man" ? bi("Lệnh tay – anh tự vào lệnh trên Binance (hoặc chép từ bot), bot chỉ theo dõi và ghi sổ.", "Manual trade – opened by you; the bot tracks and books it.") : `${esc(r.name || NM[r.strat] || r.strat)}${r.why0 ? ` · ${esc(r.why0)}` : ""}`;
   const lvTxt = entLv.length ? entLv.map((l, i) => `<li><span>${bi("Mức", "Level")} ${i + 1}${l.d ? ` · ${nf(l.d, 2)}×` : ""}</span><b>${px(l.px)}</b><small class="${l.st === "f" ? "up" : l.st === "x" ? "faint" : "warn"}">${{ f: bi("đã khớp", "filled"), x: bi("đã huỷ / không tới", "cancelled"), w: bi("đang chờ", "waiting"), m: "" }[l.st] || ""}</small></li>`).join("") : "";
   const holdTxt = r.hold ? `${bi("giữ", "hold")} ${nf(r.hold, 0)} ${bi("phút", "min")}${r.strat === "hook" && C.hk_tra ? bi(` · lời ≥ ${nf(C.hk_tra, 0)} bps thì cắt lỗ đuổi (trả lại ${nf(C.hk_trg, 0)} bps là đóng)`, ` · trailing stop after +${nf(C.hk_tra, 0)} bps`) : ""}` : "";
   const res = r.status === "closed" ? `<li><span>${bi("Giá ra", "Exit")}</span><b>${px(r.x)}</b><small>${tm(r.tX)} · ${esc(JWHY[r.why] || r.why || "")}</small></li><li><span>${bi("Lời/lỗ", "P/L")}</span><b class="${cls(r.pnl)}">${j$(r.pnl || 0)}</b><small>${isNum(r.net) ? pctB(r.net) : ""}${r.tot > 0 ? ` · ${nf(r.pnl / r.tot * 100, 2)}% ${bi("tổng tài sản", "of assets")}` : ""}${r.fee ? ` · ${bi("phí", "fee")} ${usd2(r.fee)}` : ""}</small></li>`
@@ -3488,10 +3497,9 @@ async function viewTrade(env, sym, ms) { const H0 = location.hash;
     const tf = window.__tTf && TFS.some(([k]) => k === window.__tTf) ? window.__tTf : tf0, sec = TFS.find(([k]) => k === tf)[1], el = $("#trChart"); if (!el) return;
     const tA = r.t0 || ms, tB = Math.max(r.t1 || 0, expX || 0, r.tW || 0, tA), pre = 40 * sec * 1000, post = 15 * sec * 1000;
     let st = tA - pre, en = Math.min(now, tB + post); if ((en - st) / (sec * 1000) > 1400) st = en - 1400 * sec * 1000;
-    let K = null; const bases = env === "demo" ? ["https://demo-fapi.binance.com", "https://fapi.binance.com"] : ["https://fapi.binance.com"];
-    for (const b of bases) { try { const q = await fetch(`${b}/fapi/v1/klines?symbol=${sym}USDT&interval=${tf}&startTime=${Math.floor(st)}&endTime=${Math.floor(en)}&limit=1500`); if (!q.ok) continue; const J = await q.json(); if (Array.isArray(J) && J.length) { K = J; break; } } catch (e) { /* thử sàn khác */ } }
+    const K = await trKl(env, sym, tf, st, en, 1500);
     if (!$("#trChart")) return;
-    if (!K) { el.innerHTML = `<p class="faint" style="padding:12px">${bi("Không lấy được nến từ Binance.", "Couldn't load candles.")}</p>`; return; }
+    if (!K) { el.innerHTML = `<p class="faint" style="padding:12px">${bi(`Không lấy được nến ${esc(sym)} từ Binance (futures lẫn spot) – mã có thể đã đổi tên hoặc bị huỷ niêm yết.`, "Couldn't load candles.")}</p>`; return; }
     el.innerHTML = ""; const off = -new Date().getTimezoneOffset() * 60, tt = (msv) => Math.floor(msv / 1000 / sec) * sec + off;
     chartDrop(window.__trC);
     const c = mkChart(el, { height: el.clientHeight || 360 }); window.__trC = c; const dec = pdec(+K[K.length - 1][4]);
@@ -3549,7 +3557,7 @@ async function tPeek(env, sym, ms, box) {
   // nến 1 phút (Bắt râu / lướt giây) hoặc 1 giờ (giữ nhiều ngày), quanh lệnh
   const sec = r.strat === "pump" || r.strat === "list" ? 3600 : (r.t1 || now) - (r.t0 || ms) > 6 * 3600e3 ? 900 : 60, tf = { 60: "1m", 900: "15m", 3600: "1h" }[sec];
   const tA = r.t0 || ms, tB = Math.max(r.t1 || 0, expX || 0, tA); let st = tA - 25 * sec * 1000, en = Math.min(now, tB + 10 * sec * 1000); if ((en - st) / (sec * 1000) > 600) st = en - 600 * sec * 1000;
-  let K = null; for (const b of env === "demo" ? ["https://demo-fapi.binance.com", "https://fapi.binance.com"] : ["https://fapi.binance.com"]) { try { const q = await fetch(`${b}/fapi/v1/klines?symbol=${sym}USDT&interval=${tf}&startTime=${Math.floor(st)}&endTime=${Math.floor(en)}&limit=1000`); if (!q.ok) continue; const J = await q.json(); if (Array.isArray(J) && J.length) { K = J; break; } } catch (e) { /* thử sàn khác */ } }
+  const K = await trKl(env, sym, tf, st, en, 1000);
   const el = box.querySelector("#tpkC"); if (!el || !el.isConnected) return r;
   if (!K || typeof LightweightCharts === "undefined") { el.innerHTML = `<p class="faint">${bi("Không lấy được nến từ Binance.", "Couldn't load candles.")}</p>`; return r; }
   chartDrop(box.__c); el.innerHTML = ""; const off = -new Date().getTimezoneOffset() * 60, tt = (v) => Math.floor(v / 1000 / sec) * sec + off;
