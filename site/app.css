@@ -8810,7 +8810,7 @@ body.pa-on{overscroll-behavior:none}
 .pa-cc{height:260px;position:relative}.pa-cbig .pa-cc{height:clamp(380px,52vh,600px)}
 .pa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
 .pa-no{padding:24px 8px;margin:0}
-.pa-act{border-top:1px solid var(--line-2);padding:8px 20px}.pa-act:empty{display:none}.pa-act .occ-act{display:flex;flex-wrap:wrap;gap:6px}
+.pa-ft{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-top:1px solid var(--line-2);padding:8px 20px calc(8px + env(safe-area-inset-bottom,0px))}.pa-act{flex:1 1 auto;min-width:0}.pa-act:empty{display:none}.pa-act .occ-act{display:flex;flex-wrap:wrap;gap:6px}
 .pa-sum{background:var(--sunk);border-radius:12px;padding:12px 14px;scroll-margin-top:56px}.pa-sum p{margin:8px 0 4px;line-height:1.5}
 .pa-score{display:flex;align-items:center;gap:14px}.pa-score>div:last-child{display:grid;gap:4px}.pa-score>div:last-child>span{font-size:.8125rem;color:var(--ink-2)}
 .pa-g{--v:50;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-content:center;text-align:center;line-height:1;
@@ -8849,7 +8849,7 @@ body.pa-on{overscroll-behavior:none}
 @media (max-width:1100px){.pa-p{width:100vw}.pa-b{display:block;overflow:auto;overscroll-behavior:contain}.pa-an{overflow:visible;border-left:0}.pa-nav{top:0}.pa-ch{overflow:visible;padding:0 20px 20px}}
 @media (max-width:640px){.pa-h{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px}.pa-hb{margin-left:0;width:100%}.pa-hb .btn{flex:1;justify-content:center}
   .pa-an{padding:0 12px 14px}.pa-ch{padding:0 12px 16px}.pa-grid{grid-template-columns:minmax(0,1fr)}.pa-cc{height:230px}.pa-cbig .pa-cc{height:340px}
-  .pa-plan{gap:6px}.pa-pl{padding:7px 8px}.pa-pl>b{font-size:.875rem}.pa-dims>div{grid-template-columns:84px minmax(0,1fr) 70px}.pa-what{margin:6px 12px 0}.pa-act{padding:8px 12px}}
+  .pa-plan{gap:6px}.pa-pl{padding:7px 8px}.pa-pl>b{font-size:.875rem}.pa-dims>div{grid-template-columns:84px minmax(0,1fr) 70px}.pa-what{margin:6px 12px 0}.pa-act{padding:0}}
 .pa-btf{display:flex!important;flex-wrap:nowrap!important;max-width:100%}.pa-btf>button{flex:none;white-space:nowrap}
 .pa-kv.w{grid-column:1/-1}.pa-an .pa-tb thead th{background:var(--sunk)!important}
 /* 🧭 kết luận + 🌡 dải khung + 🗺 bản đồ giá + 📜 kịch bản nếu – thì (Jason 07/12/2026: "creative hơn, đẹp hơn, nhiều chiều hơn, có câu: đánh xx thì nên ra, sau xx ngày thì vào thêm") */
@@ -8908,3 +8908,6 @@ body.pa-on{overscroll-behavior:none}
 .filters>.chk{min-height:40px;display:inline-flex;align-items:center;box-sizing:border-box}
 /* ✂️ lệnh đóng nhiều lần: dòng liệt kê từng lần cắt dưới lý do đóng */
 .lvt-xs{display:block;margin-top:3px;line-height:1.5;color:var(--muted)}.lvt-xs b{font-weight:600}.lvt-x1{display:block}
+/* 📌 khung phân tích lệnh: Biểu đồ lớn · Làm mới · Đóng nằm ở thanh dưới cùng hàng thao tác lệnh (Jason 10/12/2026) */
+.pa-ft>.pa-hb{margin-left:auto;flex:0 0 auto}
+@media (max-width:640px){.pa-ft{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}.pa-ft>.pa-act{flex-basis:100%}.pa-ft>.pa-hb{margin-left:0;width:100%}.pa-ft>.pa-hb .btn{flex:1;justify-content:center}}

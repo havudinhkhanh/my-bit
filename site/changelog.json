@@ -9,6 +9,14 @@
    "se": "Volatility sizing & skip-hot-coins for multi-day shorts – off by default.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Khung phân tích lệnh: Biểu đồ lớn · Làm mới · Đóng chuyển xuống thanh dưới",
+     "te": "Trade analysis panel: Full chart · Refresh · Close moved to the bottom bar",
+     "d": "Nằm cùng thanh với Vào thêm / Đóng ½ / Đóng lệnh – máy tính ở bên phải, điện thoại thành hàng riêng dễ bấm bằng ngón cái; đầu khung gọn hơn.",
+     "de": "Now on the same bar as Add / Close ½ / Close – right side on desktop, its own thumb-friendly row on phones; the header is cleaner."
+    },
+    {
      "c": "new",
      "a": "bot",
      "t": "Short coin bơm / mới niêm yết: 2 tuỳ chọn theo biến động (mặc định tắt)",

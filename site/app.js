@@ -11218,13 +11218,13 @@ function paOpen(card) {
     <header class="pa-h"><div class="pa-t"><b>${esc(I.base)}</b> <span class="sc-t ${I.fut ? "f" : "s"}">${I.fut ? "Futures" : "Spot"}</span> <span class="${side ? "up" : "down"}">${side ? "Long" : "Short"}</span>
       <small class="pa-env">${EIC[I.env === "paper" ? "paper" : "live"]}${esc(EN)}</small></div>
       <div class="pa-now"><b id="paPx">—</b><span id="paPl"></span></div>
-      <div class="pa-hb"><button type="button" class="btn" data-pabig>${miH("chart-candlestick", "mi")}<span>${bi("Biểu đồ lớn", "Full chart")}</span></button><button type="button" class="btn" data-parf><span>${bi("Làm mới", "Refresh")}</span></button><button type="button" class="btn" data-pax><span>${bi("Đóng", "Close")}</span></button></div></header>
+      </header>
     ${I.what ? `<p class="pa-what faint">${esc(I.what)}</p>` : ""}
     <div class="pa-b"><section class="pa-an" id="paAnW"><nav class="pa-nav" aria-label="${bi("Các phần phân tích", "Analysis sections")}">${NAV.map(([id, t]) => `<button type="button" data-pago="${id}">${t}</button>`).join("")}</nav><div id="paAn" aria-live="polite">${sk("100%", "150px")}${sk("100%", "320px")}</div></section>
       <section class="pa-ch" id="paCh" aria-label="${bi("Biểu đồ nhiều khung", "Multi-timeframe charts")}">
         <figure class="pa-c pa-cbig"><figcaption><span class="seg tfseg pa-btf">${PA_BIG.map((k) => `<button type="button" data-pabtf="${k}" class="${k === btf ? "on" : ""}">${paTfN(k)}</button>`).join("")}</span><i class="pa-cb" id="paBigB"></i></figcaption><div class="pa-cc" id="paBig">${skChart(420)}</div></figure>
         <div class="pa-grid">${PA_CH.map((tf) => `<figure class="pa-c" data-patf="${tf}"><figcaption><b>${paTfN(tf)}</b><i class="pa-cb"></i><button type="button" class="btn sm" data-paopen="${tf}"><span>${bi("Xem lớn", "Enlarge")}</span></button></figcaption><div class="pa-cc">${skChart(250)}</div></figure>`).join("")}</div></section></div>
-    <div class="pa-act">${ocActsHtml(I)}</div></aside>`;
+    <footer class="pa-ft"><div class="pa-act">${ocActsHtml(I)}</div><div class="pa-hb"><button type="button" class="btn" data-pabig>${miH("chart-candlestick", "mi")}<span>${bi("Biểu đồ lớn", "Full chart")}</span></button><button type="button" class="btn" data-parf><span>${bi("Làm mới", "Refresh")}</span></button><button type="button" class="btn" data-pax><span>${bi("Đóng", "Close")}</span></button></div></footer></aside>`;
   document.body.appendChild(m); void m.offsetWidth; requestAnimationFrame(() => m.classList.add("on"));
   m.querySelectorAll("[data-pax]").forEach((x) => (x.onclick = paClose));
   m.querySelector("[data-parf]").onclick = paRefresh;
