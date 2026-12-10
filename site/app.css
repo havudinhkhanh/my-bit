@@ -8972,3 +8972,8 @@ body.pa-on{overscroll-behavior:none}
 .nb.tn-warn .nb-c{box-shadow:inset 0 3px 0 var(--brass,#d9a23a),0 0 0 .5px color-mix(in srgb,var(--ink) 10%,transparent),0 14px 34px -14px rgba(0,0,0,.45)!important}
 @media (prefers-reduced-motion:reduce){.nh-bd.t-crit,.nb.nb-crit .nb-c{animation:none!important}}
 @media (max-width:420px){.nb-a0:not(#_v),.nb-pg{padding-left:12px!important;margin-left:12px}.nb-pg{margin-left:12px}.nb-a0:not(#_v){padding-left:12px!important}.nt-sum{gap:6px}.nt-sum>div{padding:8px 9px}}
+/* 🎄 có dây trang trí Giáng sinh dưới thanh trên → banner thông báo & thẻ nhắn nhanh hạ xuống dưới dây (trước đè lên ruy băng – Jason 10/12/2026) */
+@media (max-width:979px){html.xm-on .nb:not(#_t):not(#_x){top:calc(var(--top-h,calc(56px + env(safe-area-inset-top,0px))) + 30px)!important}
+  html.xm-on #toasts:not(#_t):not(#_u):not(#_x){top:max(calc(var(--top-h,calc(56px + env(safe-area-inset-top,0px))) + 30px),var(--nbb,0px))!important}}
+@media (min-width:980px){html.xm-on .nb:not(#_x){top:calc(var(--toph,51px) + 32px)}}
+html.pls.xm-on .nb:not(#_x){top:8px!important}

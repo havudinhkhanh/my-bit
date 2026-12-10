@@ -21,6 +21,14 @@
     {
      "c": "fix",
      "a": "notif",
+     "t": "Banner thông báo không còn đè lên dây trang trí Giáng sinh",
+     "te": "Notification banner no longer covers the Christmas garland",
+     "d": "Khi bật Không khí Giáng sinh, banner thông báo và thẻ nhắn nhanh hạ xuống ngay dưới dây đèn (điện thoại lẫn máy tính).",
+     "de": "With the Christmas mood on, banners and toasts now sit just below the garland (phone and desktop)."
+    },
+    {
+     "c": "fix",
+     "a": "notif",
      "t": "Không còn 2 thông báo đè nhau khi anh tự bấm lệnh trên trang",
      "te": "No more two stacked notifications when you act on a trade yourself",
      "d": "Bấm Đóng / Vào thêm / Gia hạn… trên trang: trang hiện kết quả ngay, máy chủ không đẩy thêm thông báo điện thoại cho cùng việc đó (iPhone trước hiện banner hệ thống đè lên banner kết quả) và chuông không bật thêm banner trùng trong 90 giây – vẫn ghi vào chuông. Phần đẩy điện thoại cần máy chủ riêng bản mới.",
