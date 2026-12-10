@@ -8982,3 +8982,6 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
 .nb.gl.nb-real .nb-c:not(#_x):not(#_y){background:color-mix(in srgb,#E8B931 9%,color-mix(in srgb,var(--surface) 90%,transparent))!important}
 .nb.gl.sev3 .nb-c:not(#_x):not(#_y),.nb.gl.nb-crit .nb-c:not(#_x):not(#_y){background:color-mix(in srgb,var(--down) 10%,color-mix(in srgb,var(--surface) 90%,transparent))!important}
 .nb-pg b{background:var(--down)!important}
+/* nút làm ngay trong danh sách thông báo: rộng VỪA chữ, xếp từ PHẢI sang (trước: 1 nút kéo tràn hết hàng – Jason 10/12/2026) */
+.nt-i .nt-acts:not(#_x){display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.nt-i .nt-acts:not(#_x) .nt-ab{flex:0 0 auto;width:auto;min-width:0;padding:0 14px!important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
