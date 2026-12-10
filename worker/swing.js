@@ -25,7 +25,7 @@ export const SWLIM = { sz: [1, 25], max: [1, 10], days: [1, 30], chg: [30, 500],
 //   hot – (chỉ Short bơm) bỏ coin ĐÃ NÓNG SẴN: độ lệch chuẩn lợi nhuận ngày 14 ngày trước bơm > phân vị 70% các lần trước.
 //         Kiểm chứng: lời/lệnh không tốt hơn (−3,9%), ít lệnh hơn (85/148) → danh mục −35 → −19%, sụt 44 → 32%.
 //   Thị trường quá nóng (nhiều coin bơm / BTC rung mạnh) KHÔNG làm công tắc: kiểm chứng cho thấy lúc đó Short bơm lại LỜI HƠN – lọc bỏ là thiệt.
-export const SWVOL = { ref: { pump: 1.08, list: 0.2 }, hot: 0.12, min: 0.25 };
+export const SWVOL = { ref: { pump: 1.08, list: 0.2 }, hot: 0.164, min: 0.25 };      // mốc ban đầu = trung vị / phân vị 70% kiểm chứng (vòng 33); sau 10 lần tự cập nhật theo các lần thật
 const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
 const qtl = (a, q) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(q * b.length))] : NaN; };
 const pickN = (v, [a, b], d) => { if (v == null || v === "") return d; const n = +v; return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : d; };
