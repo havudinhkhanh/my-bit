@@ -8987,3 +8987,5 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
 .nt-i .nt-acts:not(#_x) .nt-ab{flex:0 0 auto;width:auto;min-width:0;padding:0 14px!important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 /* máy tính: nút thẳng mép chữ bên TRÁI (để phải thì quá xa mắt – Jason 10/12/2026); điện thoại vẫn xếp từ phải sang (gần ngón cái) */
 @media (min-width:980px){.nt-i .nt-acts:not(#_x):not(#_y){justify-content:flex-start}}
+/* hàng nút làm ngay: mép trái VIỀN nút thẳng mép trái chữ phía trên (chấm chưa đọc + ô coin + khoảng cách = 70px) */
+.nt-i .nt-acts:not(#_x):not(#_y){padding-left:70px!important}
