@@ -9,6 +9,15 @@
    "se": "Volatility sizing & skip-hot-coins for multi-day shorts – off by default.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "t": "Lệnh bot trên Binance: tách lời/lỗ = giá · phí · funding, chỉ đóng đúng phần của bot",
+     "te": "Bot trades on Binance: P/L split into price · fees · funding, closes only the bot's part",
+     "d": "Dòng lệnh đã đóng ghi rõ phần giá, phí và funding; nhật ký báo ⚠️ khi sổ Binance lệch với (giá ra − giá vào) × số coin. Nếu vị thế trên sàn lớn hơn phần của bot (anh vào thêm ngoài app), bot chỉ đóng phần của mình, không đóng lẫn phần của anh. Cần máy chủ riêng bản mới.",
+     "de": "Closed rows show the price, fee and funding parts; the log flags ⚠️ when Binance's books differ from (exit − entry) × qty. If the exchange position is bigger than the bot's part, the bot only closes its own part. Needs the private-server update.",
+     "aud": "admin"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Trang chi tiết lệnh: nút \"Trang coin\" rõ ràng, tên \"Lệnh tay\", nến dự phòng",

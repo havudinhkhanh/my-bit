@@ -1345,27 +1345,30 @@ export class LiveExec {
     const c = this.cfg(); let gp = 0, fee = p.fees, fund = 0, src = true;
     for (const L of p.legs) {
       if (L.stop?.id) { if (L.stop.kind === "algo") await this.req("DELETE", "/fapi/v1/algoOrder", { algoId: L.stop.id }).catch(() => {}); else await this.req("DELETE", "/fapi/v1/order", { symbol: L.sym, orderId: L.stop.id }).catch(() => {}); }
-      const pr = await this.pos(L.sym), q = Math.abs(pr.amt); let px = null;
+      const pr = await this.pos(L.sym), q0 = Math.abs(pr.amt), mix = q0 > L.q * 1.02, q = mix ? L.q : q0; let px = null;      // vị thế trên sàn lớn hơn phần của bot (anh vào thêm tay) → chỉ đóng phần của bot, phần của anh để nguyên
+      if (mix) this.say(`⚠️ 📐 ${coin(L.sym)}: vị thế trên Binance ${q0} coin > phần của bot ${L.q} – chỉ đóng phần của bot, lời/lỗ tính theo giá vào/ra của bot`, "info");
       if (q > 0 && Math.sign(pr.amt) === L.side) { const F = await this.filters(L.sym), o = await this.req("POST", "/fapi/v1/order", { symbol: L.sym, side: L.side > 0 ? "SELL" : "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" }); if (+o.avgPrice > 0) px = +o.avgPrice; }
       if (!px) px = this.qmid(L.sym) || L.stop?.px || L.ap;
       L.x = px;
-      const I = await this.income({ sym: L.sym, t0: p.t0 });
+      const I = mix ? null : await this.income({ sym: L.sym, t0: p.t0 });      // lẫn phần của anh → sổ Binance không tách được, dùng ước tính
       let g = L.side * L.q * (px - L.ap), f = L.q * px * c.fee_t / 100;
       if (I) { fund += I.fund; if (I.rp) g = I.rp; if (I.com && !I.other) { f = -I.com; fee -= L.q * L.ap * c.fee_t / 100; } } else src = false;
       gp += g; fee += f;
     }
-    const pnl = gp - fee + fund, pct = pnl / p.N * 100;
-    Object.assign(p, { done: true, pnl: +pnl.toFixed(4), fund: +fund.toFixed(4), why, t2: Date.now() });
+    const pnl = gp - fee + fund, pct = pnl / p.N * 100, gE = p.legs.reduce((a, L) => a + L.side * L.q * (L.x - L.ap), 0);
+    Object.assign(p, { done: true, pnl: +pnl.toFixed(4), fund: +fund.toFixed(4), gross: +gp.toFixed(4), why, t2: Date.now() });
     this.S.day.pnl += pnl; this.S.tot.n++; this.S.tot.pnl += pnl; this.S.tot.fees += fee; if (pnl > 0) this.S.tot.win++;
     { const T = ((this.S.totE ||= {})[p.env] ||= { n: 0, pnl: 0, win: 0, fees: 0 }); T.n++; T.pnl += pnl; T.fees += fee; if (pnl > 0) T.win++;
       const d = vnDay(Date.now()), DE = ((this.S.dayE ||= {})[p.env] ||= { d, pnl: 0 }); if (DE.d !== d) { DE.d = d; DE.pnl = 0; } DE.pnl += pnl; }
     const L0 = p.legs[0], sym = p.legs.map((L) => L.sym).join("/");
     this.dayAdd({ env: p.env, sym, side: L0.side, pos: { q: L0.q, ap: L0.ap, t1: p.t0 }, t0: p.t0, lv: [{ fq: L0.q }], fund, strat: "q_" + p.k }, pnl, fee, L0.x, why);
     const tot0 = +this.S.wal?.[p.env]?.total || 0;
-    this.S.hist = [...this.S.hist.slice(-199), { id: p.id, strat: "q_" + p.k, sym: L0.sym, side: L0.side, q: L0.q, e: L0.ap, x: L0.x, pnl: p.pnl, fee: +fee.toFixed(4), fund: p.fund || undefined, k: p.legs.map((L) => coin(L.sym)).join("/") + ":F", ts: iso(p.t0), nl: p.legs.length, net: +(pnl / p.N * 1e4).toFixed(1), why, t1: iso(p.t0), t2: iso(p.t2), env: p.env, tot: tot0 > 0 ? tot0 : undefined, note: p.why, legs: p.legs.map((L) => ({ sym: L.sym, side: L.side, q: L.q, e: L.ap, x: L.x })) }];
+    this.S.hist = [...this.S.hist.slice(-199), { id: p.id, strat: "q_" + p.k, sym: L0.sym, side: L0.side, q: L0.q, e: L0.ap, x: L0.x, pnl: p.pnl, fee: +fee.toFixed(4), fund: p.fund || undefined, gross: +gp.toFixed(4), gE: +gE.toFixed(4), k: p.legs.map((L) => coin(L.sym)).join("/") + ":F", ts: iso(p.t0), nl: p.legs.length, net: +(pnl / p.N * 1e4).toFixed(1), why, t1: iso(p.t0), t2: iso(p.t2), env: p.env, tot: tot0 > 0 ? tot0 : undefined, note: p.why, legs: p.legs.map((L) => ({ sym: L.sym, side: L.side, q: L.q, e: L.ap, x: L.x })) }];
     this.led(this.S.hist[this.S.hist.length - 1]);
     const wl = { TIME: "hết giờ giữ", SL: "chạm cắt lỗ", TP: "chạm chốt lời", X: "tín hiệu thoát", MANUAL: "anh đóng tay", OFF: "anh tắt phương pháp", GONE: "vị thế đã đóng trên Binance", LEG: "1 chân đã đóng trên Binance", EOD: "hết ngày", EOM: "hết tháng" }[why] || why;
-    this.say(`${pnl >= 0 ? "💰" : "🔻"} 📐 Đóng ${p.name} ${sym.replace(/USDT/g, "")} – ${wl}: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%${src ? "" : ", ước tính"})`, pnl >= 0 ? "win" : "loss");
+    // 🧾 tách lời/lỗ: giá (theo sổ Binance) · phí · funding – lệch nhiều so với (giá ra − giá vào) × số coin thì ghi rõ để kiểm tra (SAPIEN 10/12: giá ra > giá vào mà vẫn lỗ)
+    const sg = (v) => `${v >= 0 ? "+" : ""}${v.toFixed(3)}`, off = Math.abs(gp - gE) > Math.max(0.01, p.N * 0.002);
+    this.say(`${pnl >= 0 ? "💰" : "🔻"} 📐 Đóng ${p.name} ${sym.replace(/USDT/g, "")} – ${wl}: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%${src ? "" : ", ước tính"}) = giá ${sg(gp)} · phí ${sg(-fee)} · funding ${sg(fund)}${off ? ` ⚠️ sổ Binance khác tính theo giá vào/ra (${sg(gE)}) – có thể vị thế trên sàn khác số coin bot ghi` : ""}`, pnl >= 0 ? "win" : "loss");
     this.note(`qc:${p.id}`, 2, `${LTAG(p.env)} · ${pnl >= 0 ? "🟢" : "🔴"} 📐 ${p.legs.map((L) => coin(L.sym)).join("/")} ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT${tot0 > 0 ? ` (${pnl >= 0 ? "+" : ""}${(pnl / tot0 * 100).toFixed(2)}% tổng tài sản)` : ""}`, `${p.name} · ${wl} · ${pct >= 0 ? "+" : ""}${pct.toFixed(2)}% phần lệnh`, `lv:${p.id}`);
     for (const [k, v] of Object.entries(this.S.qp)) if (v.done && Date.now() - v.t2 > 30 * 864e5) delete this.S.qp[k];
     if (this.dayLoss(c) && !this.S.halt) { this.S.halt = `lỗ ${this.S.day.pnl.toFixed(2)} USDT hôm nay – ngừng mở mới tới hết ngày`; this.say(`⛔ ${this.S.halt}`, "stop"); }
@@ -1408,11 +1411,12 @@ export class LiveExec {
     this.note(`swa:${id}:${p.adds.length}`, 2, `${LTAG(p.env)} · ➕ 🧪 ${base} vào thêm ${(fq * ap).toFixed(2)} USDT`, `Short coin vừa bơm · bán thêm ${fq} @ ${+ap.toPrecision(8)} · giá vào bình quân ${+e0.toPrecision(6)} → ${+p.ap.toPrecision(6)} · giá trị ${p.N.toFixed(2)} USDT · giờ đóng giữ nguyên.`, `lv:${id}`);
   }
   async swClose(p, why) {
-    const c = this.cfg(), pr = await this.pos(p.sym), q = Math.abs(pr.amt);
+    const c = this.cfg(), pr = await this.pos(p.sym), q0 = Math.abs(pr.amt), mix = q0 > p.q * 1.02, q = mix ? p.q : q0;      // trên sàn nhiều hơn phần của bot (anh vào thêm tay ngoài app) → chỉ đóng phần của bot
+    if (mix) this.say(`⚠️ 🧪 ${coin(p.sym)}: vị thế trên Binance ${q0} coin > phần của bot ${p.q} – chỉ đóng phần của bot, lời/lỗ tính theo giá vào/ra của bot`, "info");
     let px = null;
-    if (q > 0) { const F = await this.filters(p.sym), o = await this.req("POST", "/fapi/v1/order", { symbol: p.sym, side: "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" }); if (+o.avgPrice > 0) px = +o.avgPrice; }
+    if (q > 0 && pr.amt < 0) { const F = await this.filters(p.sym), o = await this.req("POST", "/fapi/v1/order", { symbol: p.sym, side: "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" }); if (+o.avgPrice > 0) px = +o.avgPrice; }
     if (!px) { try { px = +(await this.req("GET", "/fapi/v1/premiumIndex", { symbol: p.sym }, false)).markPrice; } catch (e) { px = p.ap; } }
-    const I = await this.income({ sym: p.sym, t0: p.t0 });
+    const I = mix ? null : await this.income({ sym: p.sym, t0: p.t0 });
     let gp = -p.q * (px - p.ap), fee = p.fees + p.q * px * c.fee_t / 100, fund = 0, liq = false;
     if (I) { fund = I.fund; if (I.rp) gp = I.rp; if (I.com && !I.other) fee = -I.com; }
     if (why === "GONE" && gp <= -0.8 * p.N) { liq = true; why = "LIQ"; }
