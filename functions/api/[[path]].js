@@ -231,7 +231,10 @@ export async function onRequest(ctx) {
           // kèm số lệnh bot đang chờ + đang mở (cho số trên biểu tượng app); máy chủ bot im > 15 phút → coi như không có
           const a = await env.DB.prepare("SELECT value, updated_at FROM user_data WHERE user_id = ? AND key = 'scalpact'").bind(uid).first();
           let act = null; try { if (a && Date.now() - Date.parse(a.updated_at) < 900e3) act = JSON.parse(a.value); } catch (e) { /* bỏ qua */ }
-          return json({ unread, act });
+          // ⚡ ?after=<id>: kèm thông báo MỚI sau mốc trang đã thấy (tối đa 6) → banner hiện ngay, không cần gọi thêm danh sách
+          const af = Number(new URL(request.url).searchParams.get("after") || 0);
+          const items = af > 0 ? (await env.DB.prepare("SELECT id, key, kind, sev, title, body, url, sym, created_at, read_at FROM notifications WHERE user_id = ? AND id > ? ORDER BY id DESC LIMIT 6").bind(uid, af).all()).results || [] : undefined;
+          return json({ unread, act, ...(items ? { items } : {}) });
         }
         const { results } = await env.DB.prepare("SELECT id, key, kind, sev, title, body, url, sym, created_at, read_at FROM notifications WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT ?")
           .bind(uid, before, limit).all();

@@ -9,6 +9,16 @@
    "se": "Volatility sizing & skip-hot-coins for multi-day shorts – off by default.",
    "it": [
     {
+     "c": "new",
+     "a": "notif",
+     "hi": 1,
+     "t": "Thông báo làm mới hoàn toàn: nhìn là biết chuyện gì, bấm là làm ngay",
+     "te": "Notifications revamped: see what happened at a glance, act right away",
+     "d": "Mỗi thông báo có ô coin + huy hiệu loại việc, dòng COIN · Long/Short · tài khoản · phương pháp và câu tóm tắt có màu (Đã đóng · lời/lỗ · lý do, Đã khớp, Gần giá thanh lý…), lời/lỗ to bên phải. Banner hiện sẵn nút làm ngay (Xem lại lệnh, Sổ lệnh, Gia hạn…, Đóng…, Nạp thêm ký quỹ…), việc khẩn cấp viền đỏ có thanh tiến độ tới giá thanh lý và không tự ẩn. Chuông & trang Thông báo có dải tóm tắt hôm nay (số lệnh đóng, lời/lỗ thật, việc cần quyết) và mục ⚡ Cần anh quyết ghim trên cùng. Cập nhật 10 giây/lần thay vì 60 giây; thông báo điện thoại đưa tên coin & kết quả lên đầu.",
+     "de": "Each notification shows a coin tile with an event badge, COIN · Long/Short · account · method and a coloured one-line summary (Closed · profit/loss · reason, Filled, Near liquidation…), with P/L on the right. Banners show action buttons up front (Review, Trade book, Extend…, Close…, Add margin…); urgent ones get a red frame, a progress bar to liquidation and stay until handled. The bell & Notifications page get a today strip (trades closed, live P/L, decisions pending) and a pinned ⚡ Needs you section. Updates every 10 s instead of 60 s; phone notifications lead with the coin and result.",
+     "go": "#/notifications"
+    },
+    {
      "c": "fix",
      "a": "notif",
      "t": "Không còn 2 thông báo đè nhau khi anh tự bấm lệnh trên trang",

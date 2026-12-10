@@ -8608,13 +8608,71 @@ function ntPL(t) {
   return isFinite(v) ? { v, p } : null;
 }
 function ntActsHtml(n) {
+  { const M = ntModel(n), un = !n.read_at || n._un;      // revamp: nút theo loại việc (gần thanh lý → nạp ký quỹ, đóng → xem lại / sổ lệnh, cảnh báo giá → mở coin)
+    if (!(n._ref && n._st !== "closed") && (ntNeedsMe(n) || (un && ["close", "alert", "idea", "stop"].includes(M.type)))) { const A = ntActsM(M, n);
+      return A.length ? `<div class="nt-acts">${A.map(([h, t, c]) => `<a class="nt-ab${c === "dn" ? " dn" : c === "pr" ? " pr" : ""}" data-ntdo href="${esc(h)}">${t}</a>`).join("")}</div>` : ""; } }
   if (!n._ref || n._st === "closed") return "";
   const A = n._st === "open" ? [["show", bi("Xem lệnh", "View")], ["close", bi("Huỷ lệnh chờ…", "Cancel…")]]
     : n._st === "keep" ? [["snz", bi("🔕 Nhắc sau 1 giờ", "🔕 Snooze 1 h")], ["ext", bi("Gia hạn…", "Extend…")], ["close", bi("Đóng…", "Close…")]]
     : n._st === "ask" ? [["ext", bi("⏱ Gia hạn…", "⏱ Extend…")], ["close", bi("Đóng ngay…", "Close now…")], ["show", bi("Để bot đóng", "Let it close")]]
     : [["show", bi("Xem lệnh", "View")], ["ext", bi("Gia hạn…", "Extend…")], ["close", bi("Đóng…", "Close…")]];
-  return `<div class="nt-acts">${A.map(([d, t]) => `<a class="nt-ab${d === "close" ? " dn" : ""}" data-ntdo href="#/bot/scalp?do=${d}&k=${encodeURIComponent(n._ref)}">${t}</a>`).join("")}</div>`;
+  return `<div class="nt-acts">${A.map(([d, t], i) => `<a class="nt-ab${d === "close" ? " dn" : i === 0 ? " pr" : ""}" data-ntdo href="#/bot/scalp?do=${d}&k=${encodeURIComponent(n._ref)}">${t}</a>`).join("")}</div>`;
 }
+// 🧩 MÔ HÌNH THÔNG BÁO (revamp 10/12/2026): đọc tiêu đề / khoá / nội dung → biết NGAY chuyện gì: coin · Long/Short · tài khoản · phương pháp ·
+//    loại việc (khớp / đóng lời-lỗ / sắp hết giờ / gần thanh lý / cắt lỗ / cảnh báo giá…) · câu tóm tắt · màu · nút làm ngay. Dùng chung chuông, trang Thông báo, banner.
+const NT_STRAT = [["🪝", "Bắt râu sập", "Wick Catcher"], ["⚡", "Lướt giây", "Scalp"], ["📐", "Phương pháp", "Method"], ["🧪", "Short coin bơm", "Pump short"], ["✋", "Lệnh tay", "Manual"], ["🔬", "Phòng thử nghiệm", "Lab"], ["🎯", "Cơ hội", "Idea"]];
+const NT_WHY = /anh đóng tay|hết giờ giữ|chạm cắt lỗ|chạm chốt lời|cắt lỗ đuổi[^·]*|tín hiệu thoát|bị thanh lý|vị thế đã đóng trên Binance|đóng trên Binance|ra ở đỉnh nhịp[^·]*|hoà vốn/i;
+function ntModel(n) {
+  if (n._M) return n._M;
+  const T = String(n.title || ""), B = String(n.body || ""), r = ntRefC(n.key), pl = ntPL(T), K = String(n.key || "");
+  const acc = /^💰 TIỀN THẬT|LỆNH THẬT/.test(T) ? "real" : /^🟡 DEMO|^💵 Demo/.test(T) ? "demo" : /^🧪 SÀN THỬ/.test(T) || (/^scalp/.test(n.kind || "") && /^[🪝⚡]/u.test(T)) ? "paper" : "";
+  const tu = ntTradeUrl(n), sym = (n.sym ? String(n.sym).replace(/USDT$/, "") : null) || decodeURIComponent((String(tu || "").match(/#\/t\/[a-z]+\/([^/]+)/) || [])[1] || "") || null;
+  const sd = /\bLong\b|\bMUA\b/.test(T + " " + B) ? 1 : /\bShort\b|\bBÁN\b/.test(T + " " + B) ? -1 : 0, st = NT_STRAT.find(([e]) => T.includes(e));
+  const type = r?.st === "closed" ? "close" : r?.st === "fill" ? "fill" : r?.st === "open" ? "wait" : r?.st === "ask" ? "ask" : r?.st === "keep" ? "keep"
+    : /(^|:)lqw?:/.test(K) || /thanh lý/i.test(T) ? "liq" : /sắp hết giờ|sắp tự đóng/i.test(T) ? "ask" : /cắt lỗ|🛑/.test(T) ? "stop" : pl && /Đóng|đóng|🟢|🔴|🏁/u.test(T) ? "close" : /Khớp|khớp/.test(T) ? "fill"
+    : n.kind === "alert" ? "alert" : ["idea", "carry"].includes(n.kind) ? "idea" : ["system", "admin"].includes(n.kind) ? "sys" : "info";
+  const why = (B.match(NT_WHY) || T.match(NT_WHY) || [])[0] || "", pct = +((T + " " + B).match(/(?:đã )?đi\s*(\d{1,3})\s*%/) || [])[1] || null;
+  const V = { close: pl ? (pl.v >= 0 ? bi("Đã đóng · lời", "Closed · profit") : bi("Đã đóng · lỗ", "Closed · loss")) : bi("Đã đóng lệnh", "Closed"), fill: bi("Đã khớp – bot đang giữ lệnh", "Filled – holding"),
+    wait: bi("Đã đặt lệnh chờ khớp", "Order placed"), ask: bi("Sắp tự đóng mà đang lỗ – anh quyết?", "Closing soon in the red – your call"), keep: bi("Lệnh anh giữ đã quá hạn – nhắc anh", "Held past its time"),
+    liq: bi("Gần giá thanh lý", "Near liquidation"), stop: bi("Chạm cắt lỗ", "Stop hit"), alert: bi("Cảnh báo giá", "Price alert"), idea: bi("Cơ hội mới", "New idea"), sys: "", info: "" }[type];
+  const tone = (n.sev || 0) >= 3 || type === "liq" ? "crit" : type === "close" ? (pl ? (pl.v >= 0 ? "up" : "down") : "info") : type === "stop" ? "down" : type === "ask" || type === "keep" ? "warn" : type === "fill" ? "go" : type === "alert" || type === "idea" ? "info" : "mute";
+  // tiêu đề gọn: bỏ nhãn tài khoản, biểu tượng lẻ, số lời/lỗ (đã có nhãn riêng)
+  let title = T.replace(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍|\p{Extended_Pictographic}|\p{Regional_Indicator})*)\s*/u, "");
+  if (pl) title = title.replace(/\s*[+\-−]\s?[\d.,]+\s*USDT(?:\s*\([^)]*\))?/, "");
+  if (acc) title = title.replace(/^\s*(?:TIỀN THẬT|LỆNH THẬT|DEMO|Demo|SÀN THỬ)\s*[·:–-]?\s*/u, "").replace(/(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍|\p{Extended_Pictographic})*/gu, "").replace(/\s{2,}/g, " ").replace(/^\s*[·:–-]\s*/, "").trim() || title;
+  const trade = !!(sym && (acc || r || /^scalp|^bot/.test(n.kind || "") || type === "liq"));
+  return (n._M = { acc, sym, sd, st, type, why, pct, verb: V, tone, pl, title, r, trade, url: tu || n.url || "" });
+}
+// ô đại diện coin: chữ cái + màu riêng theo mã (như danh bạ) + huy hiệu loại việc ở góc
+const NT_BADGE = { close: "$", fill: "✓", wait: "•••", ask: "!", keep: "!", liq: "!", stop: "✕", alert: "↗", idea: "★" };
+const ntHue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+function ntAv(M, ic) {
+  const bd = NT_BADGE[M.type] ? `<em class="nh-bd t-${M.tone}" aria-hidden="true">${NT_BADGE[M.type]}</em>` : "";
+  return M.sym ? `<span class="nh-av" style="--h:${ntHue(M.sym)}" aria-hidden="true"><b>${esc(M.sym.replace(/^1000+/, "").slice(0, M.sym.length > 4 ? 3 : 4))}</b>${bd}</span>` : `<span class="nh-av nh-ic" aria-hidden="true"><i>${ic}</i>${bd}</span>`;
+}
+// đầu thẻ: dòng 1 = COIN · Long/Short · tài khoản · phương pháp, dòng 2 = chuyện gì vừa xảy ra (+ lý do)
+function ntHeadH(M, fallback) {
+  if (!M.trade) return `<span class="nh-l1"><b>${esc(viDec(fallback))}</b></span>`;
+  const accB = M.acc ? `<span class="nt-acc a-${M.acc}">${{ real: bi("Binance thật", "Binance live"), demo: "Binance Demo", paper: bi("Sàn thử", "Paper") }[M.acc]}</span>` : "";
+  return `<span class="nh-l1"><b class="nh-sym">${esc(M.sym)}</b>${M.sd ? `<span class="nh-sd ${M.sd > 0 ? "up" : "down"}">${M.sd > 0 ? "Long" : "Short"}</span>` : ""}${accB}${M.st ? `<span class="nh-st">${M.st[0]} ${bi(M.st[1], M.st[2])}</span>` : ""}</span>
+    <span class="nh-l2 t-${M.tone}">${esc(M.verb || viDec(M.title))}${M.why && M.type === "close" ? ` <span class="nh-why">· ${esc(M.why)}</span>` : ""}</span>`;
+}
+// nút làm ngay theo LOẠI việc – mọi nút đổi tiền thật chỉ MỞ bảng xác nhận (không làm thẳng)
+function ntActsM(M, n) {
+  const u = (d) => `#/bot/scalp?do=${d}&k=${encodeURIComponent(M.r.ref)}`, A = [];
+  if (M.r && M.r.st !== "closed") {
+    if (M.r.st === "open") A.push([u("show"), bi("Xem lệnh", "View")], [u("close"), bi("Huỷ lệnh chờ…", "Cancel…"), "dn"]);
+    else if (M.r.st === "keep") A.push([u("ext"), bi("Gia hạn…", "Extend…"), "pr"], [u("close"), bi("Đóng…", "Close…"), "dn"], [u("snz"), bi("🔕 Nhắc sau 1 giờ", "🔕 Snooze 1 h")]);
+    else if (M.r.st === "ask") A.push([u("ext"), bi("⏱ Gia hạn…", "⏱ Extend…"), "pr"], [u("close"), bi("Đóng ngay…", "Close now…"), "dn"], [u("show"), bi("Để bot đóng", "Let it close")]);
+    else A.push([u("show"), bi("Xem lệnh", "View"), "pr"], [u("ext"), bi("Gia hạn…", "Extend…")], [u("close"), bi("Đóng…", "Close…"), "dn"]);
+  } else if (M.type === "liq") { const tp = /do=topup/.test(n.url || "") ? n.url.replace(/^.*?(#\/)/, "#/") : M.sym ? `#/bot/scalp?do=topup&k=${encodeURIComponent(M.sym)}` : "#/bot/scalp";
+    A.push([tp, bi("Nạp thêm ký quỹ…", "Add margin…"), "pr"], ["#/bot/scalp", bi("Xem lệnh", "View"), ""]); }
+  else if (M.type === "close" && M.url) A.push([M.url.replace(/^.*?(#\/)/, "#/"), bi("Xem lại lệnh", "Review"), "pr"], [`#/bot/journal/${M.acc === "real" ? "live" : M.acc === "demo" ? "demo" : "paper"}`, bi("Sổ lệnh", "Trade book")]);
+  else if ((M.type === "alert" || M.type === "idea" || M.type === "stop") && M.sym) A.push([`#/c/${encodeURIComponent(M.sym)}`, bi(`Mở ${M.sym}`, `Open ${M.sym}`), "pr"], [`#/plan/${encodeURIComponent(M.sym)}`, bi("Lên kế hoạch", "Plan a trade")]);
+  if (!A.length && M.trade && M.type !== "sys") A.push([M.url && /#\/t\//.test(M.url) ? M.url.replace(/^.*?(#\/)/, "#/") : "#/bot/scalp", bi("Xem lệnh", "View"), "pr"]);
+  return A;
+}
+const ntNeedsMe = (n) => { const M = ntModel(n); return (M.type === "ask" || M.type === "keep" || M.type === "liq") && (!n.read_at || n._un); };
 // 🧠 THÔNG BÁO HỌC THEO ANH: đếm mỗi loại (nhóm) anh được thấy bao nhiêu / mở bao nhiêu (chỉ trên máy) → loại anh hầu như không mở thì hiện nhạt hơn,
 //    mục "✨ Anh hay xem" gom các loại anh mở nhiều. Lệnh TIỀN THẬT & mức quan trọng cao không bao giờ bị làm nhạt.
 const NTE = { d: (() => { const v = lsGet("nte", null); return v && typeof v === "object" ? v : {}; })(), seen: new Set(), t: 0 };
@@ -8631,7 +8689,7 @@ function ntfRow(n) {
   const ic = em ? em[1] : ntfIcon(n.kind); let title = em ? n.title.slice(em[0].length) : n.title;
   // lệnh bot: TIỀN THẬT (viền vàng + nhãn) / DEMO / SÀN THỬ (mờ hơn) – nhìn là biết lệnh nào là tiền thật
   const T = n.title || "", acc = /^💰 TIỀN THẬT|LỆNH THẬT/.test(T) ? "real" : /^🟡 DEMO|^💵 Demo/.test(T) ? "demo" : /^🧪 SÀN THỬ/.test(T) || (/^scalp/.test(n.kind || "") && /^[🪝⚡]/u.test(T)) ? "paper" : "";
-  const unr = !n.read_at || n._un, pl = ntPL(title), hm = (iso) => new Date(iso).toLocaleTimeString(NLOC, { hour: "2-digit", minute: "2-digit" });
+  const M = ntModel(n), unr = !n.read_at || n._un, pl = ntPL(title), hm = (iso) => new Date(iso).toLocaleTimeString(NLOC, { hour: "2-digit", minute: "2-digit" });
   if (pl) title = String(title).replace(/\s*[+\-−]\s?[\d.,]+\s*USDT(?:\s*\([^)]*\))?/, "");      // số lời/lỗ đã có nhãn màu bên phải → bỏ khỏi tiêu đề cho gọn
   // lệnh bot: bỏ tiền tố "TIỀN THẬT ·" (đã có nhãn riêng) và biểu tượng lẻ giữa tiêu đề (🟢 📈 ⏳ – đã có nhãn lời/lỗ & trạng thái) → tiêu đề chỉ còn chữ
   if (acc) title = String(title).replace(/^\s*(?:TIỀN THẬT|LỆNH THẬT|DEMO|Demo|SÀN THỬ)\s*[·:–-]?\s*/u, "").replace(/(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D|\p{Extended_Pictographic})*/gu, "").replace(/\s{2,}/g, " ").replace(/^\s*[·:–-]\s*/, "").trim() || title;
@@ -8640,8 +8698,8 @@ function ntfRow(n) {
   // dòng thời gian của lệnh: các mốc trước → mốc hiện tại
   const tl = n._steps?.length ? `<span class="nt-tl">${[...n._steps].reverse().concat([{ n, st: n._st }]).map((s, i, A) => `<span class="nt-st${i === A.length - 1 ? " cur" : ""}">${bi(NT_ST[s.st]?.[1] || "", NT_ST[s.st]?.[2] || "")} ${hm(s.n.created_at)}</span>`).join('<span class="nt-ar" aria-hidden="true">→</span>')}</span>` : "";
   const stb = n._ref && !n._steps?.length ? `<span class="nt-tl"><span class="nt-st cur s-${n._st}">${bi(NT_ST[n._st]?.[1] || "", NT_ST[n._st]?.[2] || "")}</span></span>` : "";
-  return `<div class="nt-i ${unr ? "new" : "rd"}${nteLow(n) ? " nt-low" : ""} sev${n.sev || 0}${acc ? " nt-" + acc : ""}${n._ref ? " nt-th" : ""}" data-nid="${n.id}"><a class="nt-a" href="${esc(url || "#/notifications")}"${unr ? ` aria-label="${bi("Chưa đọc", "Unread")}: ${esc(viDec(title))}"` : ""}><span class="nt-dot" aria-hidden="true"></span><span class="nt-ic" aria-hidden="true">${ic}</span>
-    <span class="nt-b"><span class="nt-h1"><b>${esc(viDec(title))}</b></span>${plc}${n.body ? `<span class="nt-t">${esc(viDec(n.body))}</span>` : ""}<small class="nt-m">${accB}${tl || stb}${acc ? "" : `<span>${esc(g[1])}</span>${n.sym ? `<span class="nt-s">${esc(n.sym)}</span>` : ""}`}<span class="nt-ago">${tl ? "" : `${tm} · `}${agoShort(n.created_at)}</span></small></span></a>
+  return `<div class="nt-i ${unr ? "new" : "rd"}${nteLow(n) ? " nt-low" : ""} sev${n.sev || 0} tn-${M.tone}${acc ? " nt-" + acc : ""}${n._ref ? " nt-th" : ""}${M.trade ? " nt-tr" : ""}" data-nid="${n.id}"><a class="nt-a" href="${esc(url || "#/notifications")}"${unr ? ` aria-label="${bi("Chưa đọc", "Unread")}: ${esc(viDec(title))}"` : ""}><span class="nt-dot" aria-hidden="true"></span>${ntAv(M, ic)}
+    <span class="nt-b"><span class="nt-h1">${ntHeadH(M, title)}</span>${plc}${n.body ? `<span class="nt-t">${esc(viDec(n.body))}</span>` : ""}<small class="nt-m">${M.trade ? "" : accB}${tl || (M.trade ? "" : stb)}${acc ? "" : `<span>${esc(g[1])}</span>${n.sym ? `<span class="nt-s">${esc(n.sym)}</span>` : ""}`}<span class="nt-ago">${tl ? "" : `${tm} · `}${agoShort(n.created_at)}</span></small></span></a>
     ${!unr ? `<button type="button" class="nt-rd nt-ur" data-ur="${n.id}" title="${bi("Đánh dấu chưa đọc", "Mark unread")}" aria-label="${bi("Đánh dấu chưa đọc", "Mark unread")}"><i></i></button>` : `<button type="button" class="nt-rd" data-rd="${n.id}" title="${bi("Đánh dấu đã đọc", "Mark read")}" aria-label="${bi("Đánh dấu đã đọc", "Mark read")}">✓</button>`}${ntActsHtml(n)}</div>`;
 }
 // danh sách gom theo ngày + thanh lọc; f = "all" | "new" | mã nhóm
@@ -8650,10 +8708,23 @@ function ntfList(items, f) {
   const L = ntThread(items.filter((n) => f === "all" || (f === "new" ? !n.read_at : f === "mine" ? nteMine(n) : ntfGrp(n.kind)[0] === f)));
   if (!L.length) return `<p class="nt-empty">${items.length ? "Không có thông báo nào trong mục này." : NEMPTY}</p>`;
   // kiểu iOS / Android mới: CHƯA ĐỌC gom lên đầu (mục "Mới"), ĐÃ ĐỌC xếp dưới theo ngày, nhạt hơn → nhìn là biết
-  const U = L.filter((n) => !n.read_at || n._un), Rd = L.filter((n) => !(!n.read_at || n._un));
+  // ⚡ CẦN ANH QUYẾT (gần thanh lý · sắp tự đóng mà lỗ · lệnh giữ quá hạn – chưa xử lý) ghim trên cùng, rồi Mới, rồi Đã xem theo ngày
+  const Dm = L.filter(ntNeedsMe), U = L.filter((n) => (!n.read_at || n._un) && !Dm.includes(n)), Rd = L.filter((n) => !(!n.read_at || n._un));
   const by = []; for (const n of Rd) { const d = ntfDay(n.created_at); if (!by.length || by[by.length - 1][0] !== d) by.push([d, []]); by[by.length - 1][1].push(n); }
-  return (U.length ? `<h4 class="nt-d nt-dn"><span>${bi("Mới", "New")}</span><em>${U.length}</em></h4>${U.map(ntfRow).join("")}` : "")
+  return ntSum(items, f) + (Dm.length ? `<h4 class="nt-d nt-dq"><span>⚡ ${bi("Cần anh quyết", "Needs you")}</span><em>${Dm.length}</em></h4>${Dm.map(ntfRow).join("")}` : "")
+    + (U.length ? `<h4 class="nt-d nt-dn"><span>${bi("Mới", "New")}</span><em>${U.length}</em></h4>${U.map(ntfRow).join("")}` : "")
     + by.map(([d, X], i) => `<h4 class="nt-d${U.length && i === 0 ? " nt-do" : ""}">${U.length && i === 0 ? `${bi("Đã xem", "Earlier")} · ` : ""}${esc(d)}</h4>${X.map(ntfRow).join("")}`).join("");
+}
+// 📊 dải tóm tắt hôm nay (đầu chuông / trang Thông báo): bao nhiêu lệnh đã đóng, lời/lỗ cộng lại (tiền thật riêng), thắng/thua, việc cần quyết
+function ntSum(items, f) {
+  if (f !== "all" && f !== "bot") return "";
+  const td = new Date().toDateString(), T = items.filter((n) => new Date(n.created_at).toDateString() === td), C = T.map((n) => [n, ntModel(n)]).filter(([, M]) => M.type === "close" && M.pl);
+  const need = items.filter(ntNeedsMe).length; if (!C.length && !need) return "";
+  const R = C.filter(([, M]) => M.acc === "real"), sum = (A) => A.reduce((a, [, M]) => a + M.pl.v, 0), w = C.filter(([, M]) => M.pl.v > 0).length, sr = sum(R), sa = sum(C);
+  const m$ = (v) => `${v >= 0 ? "+" : "−"}$${nf(Math.abs(v), 2)}`;
+  return `<div class="nt-sum" role="group" aria-label="${bi("Tóm tắt hôm nay", "Today")}"><div><small>${bi("Đóng hôm nay", "Closed today")}</small><b>${C.length} ${bi("lệnh", "trades")}</b><em>${w} ${bi("lời", "won")} · ${C.length - w} ${bi("lỗ", "lost")}</em></div>
+    <div><small>${R.length ? bi("Lời/lỗ thật", "Live P/L") : bi("Lời/lỗ", "P/L")}</small><b class="${(R.length ? sr : sa) >= 0 ? "up" : "down"}">${m$(R.length ? sr : sa)}</b>${R.length && R.length < C.length ? `<em>${bi("tất cả", "all")} ${m$(sa)}</em>` : ""}</div>
+    <div class="${need ? "q" : ""}"><small>${bi("Cần anh quyết", "Needs you")}</small><b>${need || "0"}</b><em>${need ? bi("xem bên dưới", "see below") : bi("không có", "none")}</em></div></div>`;
 }
 function ntfChips(items, f) {
   const cnt = {}; for (const n of items) { const g = ntfGrp(n.kind)[0]; cnt[g] = (cnt[g] || 0) + 1; }
@@ -9125,12 +9196,12 @@ async function bellCount(o = {}) {      // o.quiet: thông báo hệ thống đ�
   if (__bellBusy) { if (o.quiet) __bellBusy.quiet = true; return __bellBusy.p; }      // nhiều nguồn gọi cùng lúc (đẩy + đổi tab + 60 giây) → 1 lượt, không 2 banner
   const run = { quiet: !!o.quiet }; __bellBusy = run;
   run.p = (async () => { try {
-    const j = await api("notifications/count"), n0 = __bellN; __bellN = j.unread || 0; const b = $("#bellN"); if (b) { b.textContent = __bellN > 99 ? "99+" : __bellN; b.hidden = !__bellN; }
+    const j = await api(`notifications/count${__bellTop != null ? `?after=${__bellTop}` : ""}`), n0 = __bellN;      // ⚡ kèm luôn thông báo MỚI (sau mốc đã thấy) → 1 lượt gọi, không cần tải danh sách __bellN = j.unread || 0; const b = $("#bellN"); if (b) { b.textContent = __bellN > 99 ? "99+" : __bellN; b.hidden = !__bellN; }
     // số trên biểu tượng app = số lệnh bot đang chờ khớp + đang mở (bot không chạy → xoá số)
     if (navigator.setAppBadge && "act" in j) { const n = j.act?.n || 0; (n > 0 ? navigator.setAppBadge(Math.min(99, n)) : navigator.clearAppBadge()).catch(() => {}); }
     // có thông báo mới trong lúc đang mở trang → banner kiểu iPhone (chạm để mở đúng chỗ)
-    if (__bellN > n0 || __bellTop == null) {
-      const L = (await api("notifications?limit=6").catch(() => ({ items: [] }))).items || [];
+    if (__bellN > n0 || __bellTop == null || j.items?.length) {
+      const L = Array.isArray(j.items) && __bellTop != null ? j.items : (await api("notifications?limit=6").catch(() => ({ items: [] }))).items || [];
       const top = Math.max(0, ...L.map((x) => x.id));
       if (__bellTop != null) { const nw = L.filter((x) => x.id > __bellTop && !x.read_at && !__bellSeen.has(x.id)); nw.forEach((x) => __bellSeen.add(x.id)); const nb = (nw.length && !run.quiet ? await ntSysFilter(nw) : []).filter((x) => !(x.kind === "scalp" && Date.now() - (window.__cmdT || 0) < 90e3)); if (nb.length) ntBanner(nb);      /* anh vừa bấm lệnh trên trang & đã thấy kết quả → không hiện thêm banner bot trùng việc (2 thông báo đè nhau – 10/12) */ if (nw.length) try { window.MUN?.onBell?.(nw); } catch (e) { /* bỏ qua */ } }
       __bellTop = Math.max(__bellTop || 0, top);
@@ -9144,18 +9215,22 @@ async function bellCount(o = {}) {      // o.quiet: thông báo hệ thống đ�
 function ntBanner(list) {
   const n = list[0], more = list.slice(1, 4), r = ntRefC(n.key);
   document.querySelectorAll(".nb").forEach((x) => x.__out?.());
-  const em = String(n.title || "").match(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍|\p{Extended_Pictographic}|\p{Regional_Indicator})*)\s*/u);
-  let title = em ? n.title.slice(em[0].length) : n.title || ""; const ic = em ? em[1] : ntfIcon(n.kind), pl = ntPL(title);
-  if (pl) title = title.replace(/\s*[+\-−]\s?[\d.,]+\s*USDT(?:\s*\([^)]*\))?/, "");
-  const real = /TIỀN THẬT|LỆNH THẬT/.test(n.title || ""), go = r && r.st !== "closed" ? `#/bot/scalp?do=show&k=${encodeURIComponent(r.ref)}` : ntTradeUrl(n) || n.url || "#/notifications";
-  const A = r && r.st !== "closed" ? (r.st === "open" ? [["show", bi("Xem lệnh", "View")], ["close", bi("Huỷ lệnh chờ…", "Cancel…")]] : r.st === "keep" ? [["snz", bi("🔕 Nhắc sau 1 giờ", "🔕 Snooze 1 h")], ["ext", bi("Gia hạn…", "Extend…")], ["close", bi("Đóng…", "Close…")]] : r.st === "ask" ? [["ext", bi("⏱ Gia hạn / cách ra…", "⏱ Extend / exit plan…")], ["close", bi("Đóng ngay…", "Close now…")], ["show", bi("Để bot đóng · xem lệnh", "Let it close · view")]] : [["show", bi("Xem lệnh", "View")], ["ext", bi("Gia hạn…", "Extend…")], ["close", bi("Đóng lệnh…", "Close…")]]).map(([d, t]) => `<a class="nt-ab${d === "close" ? " dn" : ""}" href="#/bot/scalp?do=${d}&k=${encodeURIComponent(r.ref)}">${t}</a>`)
-    : [`<a class="nt-ab" href="${esc(go)}">${bi(r ? "Xem lệnh" : "Mở", r ? "View trade" : "Open")}</a>`, ...(r ? [`<a class="nt-ab" href="#/bot/journal/${real ? "live" : "paper"}">${bi("Sổ lệnh", "Trade book")}</a>`] : [])];
-  A.push(`<button type="button" class="nt-ab" data-nbrd>✓ ${bi("Đã đọc", "Read")}</button>`);
-  const box = document.createElement("div"); box.className = `nb${real ? " nb-real" : ""} sev${n.sev || 0}`; box.setAttribute("role", "status");
-  box.innerHTML = `<div class="nb-c"><a class="nb-h" href="${esc(go)}"><span class="nb-ic" aria-hidden="true">${ic}</span><span class="nb-b"><span class="nb-t1"><b>${esc(viDec(title))}</b>${pl ? `<span class="nt-pl ${pl.v >= 0 ? "up" : "down"}"><b>${pl.v >= 0 ? "+" : "−"}$${nf(Math.abs(pl.v), 2)}</b>${pl.p != null ? `<small>${pl.p >= 0 ? "+" : "−"}${nf(Math.abs(pl.p), 2)}%</small>` : ""}</span>` : ""}</span>${n.body ? `<span class="nb-tx">${esc(viDec(n.body))}</span>` : ""}</span><time>${bi("bây giờ", "now")}</time></a>
-    <button type="button" class="nb-ex" aria-label="${bi("Mở rộng", "Expand")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="nb-x"><div class="nb-xi"><div class="nt-acts nb-acts">${A.join("")}</div>${more.length ? `<div class="nb-more">${more.map((x) => `<a href="${esc(ntTradeUrl(x) || x.url || "#/notifications")}" class="nb-mi"><b>${esc(viDec(String(x.title).slice(0, 90)))}</b><small>${esc(viDec(String(x.body || "").slice(0, 110)))}</small></a>`).join("")}<a class="nb-all" href="#/notifications">${bi("Tất cả thông báo", "All notifications")} →</a></div>` : ""}</div></div>
-    <i class="nb-g" aria-hidden="true"></i><button type="button" class="nb-cl" aria-label="${bi("Đóng", "Close")}" title="${bi("Đóng (Esc)", "Close (Esc)")}">✕</button></div>${more.length ? `<div class="nb-stk" aria-hidden="true"><span>+${list.length - 1}</span></div>` : ""}`;
+  // 🔔 BANNER mới (revamp 10/12/2026): nhìn là biết – ô coin + huy hiệu loại việc · COIN Long/Short · tài khoản · phương pháp · câu "chuyện gì vừa xảy ra"
+  //   · lời/lỗ to bên phải · thanh tiến độ (gần thanh lý) · nút LÀM NGAY hiện sẵn (không phải mở rộng) · việc khẩn cấp không tự ẩn
+  const em = String(n.title || "").match(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D|\p{Extended_Pictographic}|\p{Regional_Indicator})*)\s*/u);
+  const M = ntModel(n), ic = em ? em[1] : ntfIcon(n.kind), title = M.title || n.title || "", pl = M.pl, crit = M.tone === "crit";
+  const real = M.acc === "real", go = r && r.st !== "closed" ? `#/bot/scalp?do=show&k=${encodeURIComponent(r.ref)}` : M.type === "liq" && /do=topup/.test(n.url || "") ? n.url.replace(/^.*?(#\/)/, "#/") : ntTradeUrl(n) || n.url || "#/notifications";
+  const AA = ntActsM(M, n), A = (AA.length ? AA : [[go, r ? bi("Xem lệnh", "View trade") : bi("Mở", "Open"), "pr"]]).slice(0, 2).map(([h, t, c]) => `<a class="nt-ab${c === "dn" ? " dn" : c === "pr" ? " pr" : ""}" href="${esc(h)}">${t}</a>`);
+  A.push(`<button type="button" class="nt-ab nb-rdb" data-nbrd>✓ ${bi("Đã đọc", "Read")}</button>`);
+  const box = document.createElement("div"); box.className = `nb${real ? " nb-real" : ""} sev${n.sev || 0} tn-${M.tone}${crit ? " nb-crit" : ""}`; box.setAttribute("role", crit ? "alert" : "status");
+  const plH = pl ? `<span class="nt-pl ${pl.v >= 0 ? "up" : "down"}"><b>${pl.v >= 0 ? "+" : "−"}$${nf(Math.abs(pl.v), 2)}</b>${pl.p != null ? `<small>${pl.p >= 0 ? "+" : "−"}${nf(Math.abs(pl.p), 2)}%</small>` : ""}</span>` : "";
+  const pg = M.type === "liq" && M.pct ? `<i class="nb-pg" role="img" aria-label="${bi(`đã đi ${M.pct}% tới giá thanh lý`, `${M.pct}% of the way to liquidation`)}"><b style="width:${Math.min(100, M.pct)}%"></b></i>` : "";
+  box.innerHTML = `<div class="nb-c"><a class="nb-h" href="${esc(go)}">${ntAv(M, ic)}<span class="nb-b">${ntHeadH(M, title)}${n.body ? `<span class="nb-tx">${esc(viDec(n.body))}</span>` : ""}</span><span class="nb-r">${plH}<time>${bi("bây giờ", "now")}</time></span></a>
+    ${pg}<div class="nt-acts nb-a0">${A.join("")}<button type="button" class="nb-ex" title="${bi("Xem thêm thông báo", "More notifications")}" aria-label="${bi(`Xem thêm ${more.length} thông báo`, `${more.length} more`)}"${more.length ? "" : " hidden"}><span>+${more.length}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    <div class="nb-x"><div class="nb-xi">${more.length ? `<div class="nb-more">${more.map((x) => { const Mx = ntModel(x), p2 = Mx.pl;
+      return `<a href="${esc(ntTradeUrl(x) || x.url || "#/notifications")}" class="nb-mi">${ntAv(Mx, ntfIcon(x.kind))}<span class="nb-mb">${Mx.trade ? `<b>${esc(Mx.sym)}${Mx.sd ? ` <span class="nh-sd ${Mx.sd > 0 ? "up" : "down"}">${Mx.sd > 0 ? "Long" : "Short"}</span>` : ""}</b><small class="t-${Mx.tone}">${esc(Mx.verb || viDec(Mx.title))}</small>` : `<b>${esc(viDec(String(Mx.title).slice(0, 90)))}</b><small>${esc(viDec(String(x.body || "").slice(0, 110)))}</small>`}</span>${p2 ? `<span class="nt-pl ${p2.v >= 0 ? "up" : "down"}"><b>${p2.v >= 0 ? "+" : "−"}$${nf(Math.abs(p2.v), 2)}</b></span>` : ""}</a>`; }).join("")}</div>` : ""}<a class="nb-all" href="#/notifications">${bi("Tất cả thông báo", "All notifications")} →</a></div></div>
+    <i class="nb-g" aria-hidden="true"></i><button type="button" class="nb-cl" aria-label="${bi("Đóng", "Close")}" title="${bi("Đóng (Esc)", "Close (Esc)")}">✕</button></div>${more.length ? `<div class="nb-stk" aria-hidden="true"></div>` : ""}`;
+  if (crit || M.type === "close") navigator.vibrate?.(crit ? [60, 40, 60, 40, 120] : 25);
   document.body.appendChild(box);
   const card = box.querySelector(".nb-c"), mob = matchMedia("(max-width:979px)").matches;
   let gone = false, tm = 0, open = false;
@@ -9166,7 +9241,7 @@ function ntBanner(list) {
   // 🫧 kính mờ kiểu iOS CHỈ khi thẻ đứng yên (sau khi bay vào xong) – bay vào / bay ra / đang kéo thì tắt mờ → mượt
   setTimeout(() => { if (!gone) box.classList.add("gl"); }, 640);
   box.__out = out;
-  const arm = (ms = 7000) => { clearTimeout(tm); if (!open) tm = setTimeout(out, ms); };
+  const arm = (ms = 7000) => { clearTimeout(tm); if (!open && !crit) tm = setTimeout(out, ms); };      // gần thanh lý / lỗi nặng: ở lại tới khi anh xử lý
   const read = () => { api("notifications/read", "POST", { ids: [n.id, ...more.map((x) => x.id)] }).then(bellCount).catch(() => {}); };
   // mở / thu gọn MƯỢT: đo chiều cao thẻ trước & sau (FLIP) rồi chạy 1 hiệu ứng chiều cao trên GPU-friendly timeline; tắt kính mờ trong lúc chạy (kính mờ + đổi kích thước = giật)
   const setOpen = (v) => { if (open === v) return; open = v;
@@ -9184,7 +9259,7 @@ function ntBanner(list) {
   box.querySelector(".nb-cl").onclick = (e) => { e.preventDefault(); e.stopPropagation(); out(); };
   const esc0 = (e) => { if (e.key !== "Escape" || gone || document.querySelector(".msheet:not([hidden]), .menu.open, .occ, dialog[open]")) return; out(); };
   addEventListener("keydown", esc0); setTimeout(() => removeEventListener("keydown", esc0), 60e3);
-  box.querySelectorAll(".nb-h, .nb-x a").forEach((x) => x.addEventListener("click", () => { read(); out(); bellClose(); }));
+  box.querySelectorAll(".nb-h, .nb-x a, .nb-a0 a").forEach((x) => x.addEventListener("click", () => { read(); out(); bellClose(); }));
   box.addEventListener("mouseenter", () => clearTimeout(tm)); box.addEventListener("mouseleave", () => arm(3500));
   // vuốt: xuống = mở rộng (thẻ giãn theo ngón tay), lên = ẩn
   let y0 = null, dy = 0, moved = false;
@@ -9768,7 +9843,7 @@ function initAccountUI() {
   const tabF = { backtest: "backtest" };
   $$("#tabs a").forEach((a) => { const f = tabF[a.dataset.r]; if (f && !can(f)) a.classList.add("locked"); });
   if (!can("pdf")) $("#pdfBtn")?.remove();
-  bellCount(); setInterval(() => { if (!document.hidden) bellCount(); }, 60000);      // 60 giây & chỉ khi đang xem trang (chuông còn cập nhật ngay khi có thông báo đẩy / mở lại app)
+  bellCount(); setInterval(() => { if (!document.hidden) bellCount(); }, 10000);      // ⚡ gần thời gian thực: 10 giây / lần khi đang xem trang (1 lượt gọi nhẹ – chỉ đếm + thông báo mới) + đẩy tới là cập nhật ngay      // 60 giây & chỉ khi đang xem trang (chuông còn cập nhật ngay khi có thông báo đẩy / mở lại app)
   navigator.serviceWorker?.addEventListener?.("message", (e) => {
     if (e.data?.t === "push") bellCount({ quiet: !!e.data.shown });      // thông báo đẩy tới → chuông cập nhật ngay
     if (e.data?.t === "go" && e.data.url) { try { const u = new URL(e.data.url, location.href); if (u.origin === location.origin) { if (location.hash === u.hash) route(); else location.hash = u.hash; setTimeout(bellCount, 800); } } catch (x) { /* bỏ qua */ } }      // bấm thông báo khi app đang mở → tới đúng chỗ

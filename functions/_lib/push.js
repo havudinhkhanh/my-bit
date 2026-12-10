@@ -50,6 +50,14 @@ export function ntActs(r) {
   if (r.st === "ask") return [{ a: "ext", t: "⏱ Gia hạn / cách ra…", u: u("ext") }, { a: "close", t: "Đóng ngay…", u: u("close") }];
   return [];
 }
+// 📲 tiêu đề thông báo điện thoại: COIN & kết quả lên đầu (màn khoá iPhone chỉ thấy ~40 ký tự) – nhãn tài khoản chuyển xuống cuối nội dung
+//    "💰 TIỀN THẬT · 🔴 📐 SAPIEN -0.05 USDT (-0.02% tổng tài sản)" → tiêu đề "🔴 📐 SAPIEN -0.05 USDT (-0.02% tổng tài sản)", nội dung "… \n💰 Binance thật"
+const ACC_RX = /^\s*(💰\s*TIỀN THẬT|🟡\s*DEMO|🧪\s*SÀN THỬ)\s*[·:–-]\s*/u;
+export function pushFmt(title, body) {
+  const m = String(title || "").match(ACC_RX); if (!m) return { title, body };
+  const lb = /TIỀN THẬT/.test(m[1]) ? "💰 Binance thật" : /DEMO/.test(m[1]) ? "🟡 Binance Demo" : "🧪 Sàn thử";
+  return { title: String(title).slice(m[0].length), body: `${body ? body + "\n" : ""}${lb}` };
+}
 const SEV_MIN = { all: 0, normal: 1, important: 2, off: 99 };
 // items: [{ key, sev, title, body, url, kind }] – đã được ghi vào bảng thông báo; hàm này chỉ ĐẨY tới điện thoại theo tuỳ chọn của người dùng
 export async function pushNotify(env, uid, items, opt = {}) {
@@ -72,11 +80,12 @@ export async function pushNotify(env, uid, items, opt = {}) {
   for (const x of want) { if (x.grp) { if (!G.has(x.grp)) G.set(x.grp, []); G.get(x.grp).push(x); } else loose.push(x); }
   // mốc MỚI NHẤT của lệnh quyết định nút (chờ → khớp → đóng); bấm vào thông báo = mở đúng lệnh trên tab Lệnh
   const rich = (t, L) => { const r = ntRef(t.key); return { ref: r?.ref || null, st: r?.st || null, acts: ntActs(r), keys: L.map((x) => x.key), url: r && r.st !== "closed" ? `#/bot/scalp?do=show&k=${encodeURIComponent(r.ref)}` : t.url || "#/" }; };
-  const msgs = [...G.entries()].slice(0, 4).map(([g, L]) => { const t = L[L.length - 1], top = bySev(L)[0], R = rich(t, L); return { sev: top.sev || 0, title: t.title, body: t.body || "", tag: "mybit-o-" + String(g).slice(0, 60), ...R }; });
+  const msgs = [...G.entries()].slice(0, 4).map(([g, L]) => { const t = L[L.length - 1], top = bySev(L)[0], R = rich(t, L), F = pushFmt(t.title, t.body || ""); return { sev: top.sev || 0, title: F.title, body: F.body || "", tag: "mybit-o-" + String(g).slice(0, 60), ...R }; });
   if (loose.length) {
     const top = bySev(loose), one = top.length === 1;
     const R1 = one ? rich(top[0], top) : { keys: top.map((x) => x.key), acts: [] };
-    msgs.push({ sev: top[0].sev || 0, title: one ? top[0].title : `MyBit: ${top.length} việc mới`, body: one ? top[0].body || "" : top.slice(0, 5).map((x) => "• " + x.title).join("\n"),
+    const F1 = one ? pushFmt(top[0].title, top[0].body || "") : null;
+    msgs.push({ sev: top[0].sev || 0, title: one ? F1.title : `MyBit: ${top.length} việc mới`, body: one ? F1.body : top.slice(0, 5).map((x) => "• " + pushFmt(x.title, "").title).join("\n"),
       tag: "mybit-" + String(top[0].key).slice(0, 40), ...R1, url: one ? R1.url : "#/notifications" });
   }
   const badge = Number.isFinite(opt.badge) ? { badge: opt.badge } : {};
