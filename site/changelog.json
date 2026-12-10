@@ -2,6 +2,26 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.10",
+   "t": "Tuỳ chọn theo biến động",
+   "te": "Volatility options",
+   "s": "Cỡ lệnh theo biến động & bỏ coin đã nóng sẵn cho Short nhiều ngày – mặc định tắt.",
+   "se": "Volatility sizing & skip-hot-coins for multi-day shorts – off by default.",
+   "it": [
+    {
+     "c": "new",
+     "a": "bot",
+     "t": "Short coin bơm / mới niêm yết: 2 tuỳ chọn theo biến động (mặc định tắt)",
+     "te": "Pumped / new-listing shorts: 2 volatility options (off by default)",
+     "d": "⚙️ Thông số → 📏 Theo biến động: \"Cỡ lệnh theo biến động\" (coin rung mạnh 24 giờ qua → vào nhỏ hơn, tối thiểu ¼) và \"Bỏ coin đã nóng sẵn\" (chỉ Short bơm). Mỗi dòng ghi kết quả kiểm chứng: không làm lời/lệnh tốt hơn, chủ yếu giảm sụt. Áp dụng cả sàn thử & tiền thật khi bật; cần máy chủ riêng bản mới.",
+     "de": "⚙️ Settings → 📏 Volatility: \"Size by volatility\" (coins that swung hard in the last 24h get a smaller position, min ¼) and \"Skip already-hot coins\" (pump shorts only). Each row shows the backtest: no better P/L per trade, mainly smaller drawdowns. Applies to paper & real money when on; needs the private-server update.",
+     "f": "bot",
+     "aud": "admin",
+     "go": "#/bot/scalp/pm/lab"
+    }
+   ]
+  },
+  {
    "v": "2026.12.09",
    "t": "Giao diện thẳng hàng hơn",
    "te": "Tidier alignment",

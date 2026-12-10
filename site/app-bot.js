@@ -1748,6 +1748,11 @@ async function viewScalp() { const H0 = location.hash;
         { g: "Vào & thoát lệnh", f: "vol", type: "n", label: "Khối lượng 24 giờ tối thiểu", unit: "triệu USD", dp: 0, def: D.vol, desc: "bỏ coin quá ít thanh khoản", tip: "dưới 10 triệu USD dễ bị trượt giá" },
         { g: "💰 Binance", top: true, f: "sw_lv_sz", type: "n", label: "Mỗi lệnh thật dùng", unit: "% vốn", dp: 0, def: SCALP_DEF.sw_lv_sz, desc: "tối thiểu ~5,5 USDT mỗi lệnh", tip: "không nên quá 5% – lệnh có thể mất trắng" },
         { g: "💰 Binance", top: true, f: "sw_lv_max", type: "n", label: "Tối đa lệnh thật cùng lúc", dp: 0, def: SCALP_DEF.sw_lv_max, desc: "", tip: "2 lệnh × 5% = tối đa 10% vốn đang rủi ro" });
+      // 📏 / 🔥 tuỳ chọn theo biến động (vòng 33, Jason 10/12/2026): MẶC ĐỊNH TẮT, áp dụng cả sàn thử & tiền thật khi bật – cần máy chủ riêng bản mới
+      P.push({ g: "📏 Theo biến động · thử nghiệm", f: "vs", type: "b", label: "Cỡ lệnh theo biến động", def: false, desc: "coin rung mạnh trong 24 giờ qua → vào nhỏ hơn (tối thiểu ¼ cỡ), áp dụng cả sàn thử & tiền thật",
+        tip: k === "pump" ? "kiểm chứng: lời/lệnh không đổi (−2,8 → −3,3%), sụt sâu nhất 44 → 40%" : "kiểm chứng: lời/lệnh không đổi (+2,1%), sụt 45 → 38% nhưng tổng lời +180 → +112%" });
+      if (k === "pump") P.push({ g: "📏 Theo biến động · thử nghiệm", f: "hot", type: "b", label: "Bỏ coin đã nóng sẵn", def: false, desc: "14 ngày trước khi bơm coin đã rung mạnh (hơn 70% các lần trước) → không Short",
+        tip: "kiểm chứng: lời/lệnh không tốt hơn (−3,9%), ít lệnh hơn → danh mục −35 → −19%, sụt 44 → 32%" });
       P.forEach((p) => (p.sc = "swx", p.k = k));
       const tot = st.pnl + open;
       return { sc: "swx", k, ico: k === "list" ? "🆕" : "🧪", name: B.name || (k === "list" ? "Short coin mới niêm yết" : "Short coin vừa bơm ≥ 100%"), kind: "🗓️ Giữ nhiều ngày", grp: "sw",

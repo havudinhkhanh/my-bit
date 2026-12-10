@@ -1200,6 +1200,9 @@ export class LiveExec {
     const c = this.cfg(), env = this.env(), base = coin(s.sym), skip = (w) => { this.say(`🧪 ${NM} ${base} (${s.why}): bỏ qua – ${w}`, "skip"); };
     if (!(LST ? c.sw_lv_list : c.sw_lv_pump)) return;
     if (!this.enabled()) return skip("tài khoản Binance của bot đang tắt");
+    // 📏 / 🔥 tuỳ chọn theo biến động (worker/swing.js SWVOL) – dùng chung công tắc với sàn thử, MẶC ĐỊNH TẮT
+    const XO = c.swx?.[LST ? "list" : "pump"] || {}, vm = XO.vs === true && s.vm > 0 && s.vm < 1 ? +s.vm : 1;
+    if (!LST && XO.hot === true && s.hot) return skip(`🔥 coin đã nóng sẵn 14 ngày trước khi bơm (biến động ${s.pre}) – tuỳ chọn đang bật`);
     if (!this.st.ok) return skip(`tài khoản chưa sẵn sàng – ${this.st.why}`);
     if (this.S.halt) return skip(`đang ngừng mở mới – ${this.S.halt}`);
     const O = this.swOpen(), max = Math.max(1, Math.min(5, +c.sw_lv_max || 2));
@@ -1208,7 +1211,7 @@ export class LiveExec {
     const F = await this.filters(s.sym); if (!F) return skip(`${s.sym} không giao dịch được trên ${env === "live" ? "Binance" : "Binance Demo"}`);
     const pr = await this.pos(s.sym); if (Math.abs(pr.amt) > 0) return skip(`anh đang có vị thế ${s.sym} – bot không đụng vào`);
     if (this.mPendSyms().has(s.sym)) return skip(`anh đang có 📍 lệnh chờ giá ${s.sym} – bot không đụng vào`);
-    const B = this.base(), minN = F.minN * 1.1; let N = Math.max(B * Math.max(1, Math.min(25, +c.sw_lv_sz || 5)) / 100, minN);
+    const B = this.base(), minN = F.minN * 1.1; let N = Math.max(B * Math.max(1, Math.min(25, +c.sw_lv_sz || 5)) / 100 * vm, minN);
     if (N > B * 0.25) return skip(`lệnh nhỏ nhất của sàn ${minN.toFixed(2)} USDT lớn hơn 25% vốn ${B.toFixed(2)} USDT`);
     const usedSw = O.reduce((a, p) => a + p.N, 0); if (usedSw + N > B * 0.6) return skip(`tổng Short nhiều ngày đang mở ${usedSw.toFixed(2)} USDT – thêm lệnh này vượt 60% vốn`);
     if (this.st.avail != null && N > this.st.avail * 0.9) return skip(`số dư khả dụng ${this.st.avail} USDT không đủ cho ${N.toFixed(2)} USDT ký quỹ x1`);
@@ -1219,7 +1222,7 @@ export class LiveExec {
     const q = Math.max(fl(N / px0, F.step), ce(F.minN * 1.02 / px0, F.step));
     const o = await this.req("POST", "/fapi/v1/order", { symbol: s.sym, side: "SELL", type: "MARKET", quantity: q.toFixed(F.sd), newOrderRespType: "RESULT" });
     const ap = +o.avgPrice > 0 ? +o.avgPrice : +px0, fq = +o.executedQty > 0 ? +o.executedQty : q, now = Date.now(), id = `sw${this.S.seq++}`;
-    (this.S.swp ||= {})[id] = { id, k: LST ? "list" : "pump", sym: s.sym, env, side: -1, q: fq, ap, N: +(fq * ap).toFixed(4), t0: now, exp: now + HOLD * 3600e3, why: s.why, chg: s.chg, done: false, fees: fq * ap * c.fee_t / 100, chk: 0 };
+    (this.S.swp ||= {})[id] = { id, k: LST ? "list" : "pump", sym: s.sym, env, side: -1, q: fq, ap, N: +(fq * ap).toFixed(4), t0: now, exp: now + HOLD * 3600e3, why: s.why + (vm < 1 ? ` · 📏 cỡ ×${vm} (biến động 24 giờ ${s.rng})` : ""), chg: s.chg, vm, done: false, fees: fq * ap * c.fee_t / 100, chk: 0 };
     this.S.errs = 0; this.save();
     this.say(`🧪 ${NM} ${base} (${s.why}) → BÁN ${fq} @ ${+ap.toPrecision(8)} (${(fq * ap).toFixed(2)} USDT, ký quỹ cô lập x1, không cắt lỗ) – tự đóng ${iso(now + HOLD * 3600e3).replace("T", " ")} UTC`, "win");
     this.note(`swo:${id}`, 2, `${LTAG(env)} · 🧪 Short ${base} (${LST ? "coin mới niêm yết" : "coin vừa bơm"})`, `${s.why} · bán ${fq} @ ${+ap.toPrecision(8)} = ${(fq * ap).toFixed(2)} USDT, x1 cô lập, giữ ${Math.round(HOLD / 24)} ngày, không cắt lỗ (giá ×2 sàn thanh lý – mất tối đa ${(fq * ap).toFixed(2)} USDT).`, `lv:${id}`);
