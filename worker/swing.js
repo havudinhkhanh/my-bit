@@ -25,6 +25,12 @@ export const SWLIM = { sz: [1, 25], max: [1, 10], days: [1, 30], chg: [30, 500],
 //   hot – (chỉ Short bơm) bỏ coin ĐÃ NÓNG SẴN: độ lệch chuẩn lợi nhuận ngày 14 ngày trước bơm > phân vị 70% các lần trước.
 //         Kiểm chứng: lời/lệnh không tốt hơn (−3,9%), ít lệnh hơn (85/148) → danh mục −35 → −19%, sụt 44 → 32%.
 //   Thị trường quá nóng (nhiều coin bơm / BTC rung mạnh) KHÔNG làm công tắc: kiểm chứng cho thấy lúc đó Short bơm lại LỜI HƠN – lọc bỏ là thiệt.
+// ⏳ gb – (chỉ Short bơm) CHỜ GIÁ TRẢ LẠI rồi mới vào (Jason 11/12/2026 – công tắc, MẶC ĐỊNH TẮT, áp dụng CẢ sàn thử lẫn tiền thật khi bật) – research/r35_pump_grid.py, r36_pump_robust.py:
+//   ngày bơm: mức = đỉnh − (đỉnh − giá mở ngày bơm) × 1/3. Giá đóng ngày (00:00 UTC) ≤ mức → Short ngay sáng đó; chưa tới → chờ, mỗi 00:00 UTC xét nến ngày vừa đóng, tối đa 7 ngày nữa.
+//   Vì sao: vào ngay hôm sau (như cũ) thì 1/4–1/3 số lệnh bị quét do coin bơm tiếp; chờ giá trả lại thì hiếm bị quét hơn.
+//   Kiểm chứng 12/2024–11/2026 (thanh lý có trừ funding vào ký quỹ, gồm cả mã bị huỷ niêm yết): bơm ≥ 150% + chờ 1/3, giữ 7–14 ngày → +27–28%/lệnh, mất trắng ~10%, 41 lệnh;
+//   cùng ngưỡng mà vào ngay hôm sau: +9%/lệnh, mất trắng 28%; ngưỡng 100–120% + vào ngay (cũ): −9%/lệnh. Ít lệnh (~20/năm) – kỳ vọng thực tế thấp hơn.
+export const SWGB = { frac: 1 / 3, days: 7 };
 export const SWVOL = { ref: { pump: 1.08, list: 0.2 }, hot: 0.164, min: 0.25 };      // mốc ban đầu = trung vị / phân vị 70% kiểm chứng (vòng 33); sau 10 lần tự cập nhật theo các lần thật
 const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
 const qtl = (a, q) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(q * b.length))] : NaN; };
@@ -32,9 +38,9 @@ const pickN = (v, [a, b], d) => { if (v == null || v === "") return d; const n =
 export function swR(cfg, k) {
   const x = cfg?.swx?.[k] || {}, D = SW[k], o = { ...D, on: x.on !== false, sz: pickN(x.sz, SWLIM.sz, D.sz), max: Math.round(pickN(x.max, SWLIM.max, D.max)), hold: Math.round(pickN(x.days, SWLIM.days, D.hold / 24)) * 24 };
   if (k === "pump") { o.chg = pickN(x.chg, SWLIM.chg, D.chg); o.vol = pickN(x.vol, SWLIM.vol, D.vol); o.name = `Short coin vừa bơm ≥ ${o.chg}%`; }
-  o.vs = x.vs === true; o.hot = k === "pump" && x.hot === true;      // mặc định TẮT
+  o.vs = x.vs === true; o.hot = k === "pump" && x.hot === true; o.gb = k === "pump" && x.gb === true;      // mặc định TẮT
   o.rule = k === "list" ? `24 giờ sau khi niêm yết futures → Short, giữ ${o.hold / 24} ngày, không cắt lỗ, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`
-    : `7:00 sáng (00:00 UTC) coin tăng ≥ ${o.chg}%/24h, khối lượng ≥ ${o.vol} triệu USD → Short, giữ ${o.hold / 24} ngày, không cắt lỗ, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`;
+    : `7:00 sáng (00:00 UTC) coin tăng ≥ ${o.chg}%/24h, khối lượng ≥ ${o.vol} triệu USD → ${o.gb ? `⏳ chờ ngày đầu tiên giá đóng (7:00 sáng) đã trả lại ≥ 1/3 cú bơm (tối đa ${SWGB.days} ngày) rồi mới Short` : "Short"}, giữ ${o.hold / 24} ngày, không cắt lỗ, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`;
   return o;
 }
 
@@ -44,6 +50,7 @@ export class SwingLab {
     const S = this.core.S; S.sw ||= { v: 2 };
     if (S.sw.v !== 2) { for (const k of Object.keys(SW)) if (S.sw[k]) { delete S.sw[k].cash; S.sw[k].pos = {}; } S.sw.v = 2; }     // bản cũ (sổ riêng) → dùng chung tài sản sàn thử
     for (const k of Object.keys(SW)) S.sw[k] ||= { pos: {}, hist: [], st: { n: 0, win: 0, pnl: 0, fee: 0, fund: 0, skip: 0 }, seen: {} };
+    S.sw.pump.wait ||= {};
     return S.sw;
   }
   R(k) { return swR(this.core.cfg, k); }
@@ -101,19 +108,43 @@ export class SwingLab {
       if (d.getUTCHours() === 0 && d.getUTCMinutes() < 10 && W.pump.day !== day) {
         W.pump.day = day;
         const T = await this.get(`${FAPI}/ticker/24hr`);
-        const RP = this.R("pump");
+        const RP = this.R("pump"), WT = W.pump.wait;
+        // ⏳ coin đang chờ trả lại: xét nến ngày vừa đóng (tắt tuỳ chọn → bỏ danh sách chờ)
+        if (!RP.gb && Object.keys(WT).length) { this.say(`Short coin vừa bơm: tắt ⏳ chờ trả lại → bỏ ${Object.keys(WT).length} coin đang chờ`); for (const s of Object.keys(WT)) delete WT[s]; }
+        for (const [sym, w] of Object.entries(WT)) {
+          if (w.d0 === day) continue;
+          let c = NaN; try { const K = await this.get(`${FAPI}/klines?symbol=${sym}&interval=1d&limit=3`); const z = (K || []).filter((x) => +x[6] < now); c = z.length ? +z[z.length - 1][4] : NaN; } catch (e) { /* thử lại hôm sau */ }
+          w.n = (w.n || 0) + 1;
+          if (c > 0 && c <= w.lv) { delete WT[sym]; (W.pump.gbs ||= {})[sym] = iso(now); this.pumpGo(W, RP, sym, now, `${w.why} · ⏳ giá đóng ${+c.toPrecision(6)} đã trả lại ≥ 1/3 cú bơm (mức ${+w.lv.toPrecision(6)}) sau ${w.n} ngày chờ`, w.chg, w.V); }
+          else if (!this.px[sym] || w.n >= SWGB.days) { delete WT[sym]; this.say(`Short coin vừa bơm: ${sym.replace(/USDT$/, "")} – ${!this.px[sym] ? "hợp đồng ngừng giao dịch" : `${SWGB.days} ngày giá chưa trả lại 1/3 cú bơm (đóng ${c > 0 ? +c.toPrecision(6) : "?"} > mức ${+w.lv.toPrecision(6)})`} – thôi chờ, không vào`, "skip"); }
+          else w.last = c > 0 ? +c.toPrecision(6) : null;
+        }
         const C = (T || []).filter((x) => x.symbol.endsWith("USDT") && this.ob[x.symbol] && +x.priceChangePercent >= RP.chg && +x.quoteVolume >= RP.vol * 1e6).sort((a, b) => +b.priceChangePercent - +a.priceChangePercent);
         if (!C.length) this.say(`Short coin vừa bơm: ${day} không có coin nào tăng ≥ ${RP.chg}%/24h – không vào lệnh`);
         for (const x of C) {
           const why = `24h +${(+x.priceChangePercent).toFixed(0)}% · khối lượng ${(+x.quoteVolume / 1e6).toFixed(0)} triệu USD`;
           const V = { ...this.volM("pump", W.pump, +x.highPrice, +x.lowPrice), ...(await this.preHot(W.pump, x.symbol)) };
-          if (RP.on) this.open("pump", W.pump, x.symbol, now, why, V);      // sàn thử tắt → vẫn báo tiền thật (công tắc riêng)
-          try { this.core.io.onSwing?.({ k: "pump", sym: x.symbol, px: this.px[x.symbol]?.m || +x.lastPrice, hold: RP.hold, why, chg: +x.priceChangePercent, vm: V.vm, rng: V.rng, hot: V.hot, pre: V.pre }); } catch (e) { this.core.err("thử nghiệm → tiền thật: " + e.message); }
+          if (RP.gb) {      // ⏳ chờ giá trả lại ≥ 1/3 cú bơm (tính cả ngay ngày bơm)
+            const SN = (W.pump.gbs ||= {}); if (WT[x.symbol] || (SN[x.symbol] && now - Date.parse(SN[x.symbol] + "Z") < 14 * 864e5)) continue;      // đang chờ / vừa vào trong 14 ngày → không chờ lại
+            const hi = +x.highPrice, op = +x.openPrice, c0 = +x.lastPrice, lv = hi - (hi - op) * SWGB.frac;
+            if (!(hi > op && op > 0)) continue;
+            if (c0 > 0 && c0 <= lv) { SN[x.symbol] = iso(now); this.pumpGo(W, RP, x.symbol, now, `${why} · ⏳ giá đã trả lại ≥ 1/3 cú bơm ngay ngày bơm`, +x.priceChangePercent, V); continue; }
+            WT[x.symbol] = { sym: x.symbol, d0: day, t0: iso(now), hi, op, lv, why, chg: +x.priceChangePercent, V, n: 0, last: c0 };
+            this.say(`Short coin vừa bơm: ${x.symbol.replace(/USDT$/, "")} (${why}) – ⏳ chờ giá đóng ngày ≤ ${+lv.toPrecision(6)} (trả lại 1/3 cú bơm, đỉnh ${+hi.toPrecision(6)}) rồi mới Short, tối đa ${SWGB.days} ngày`);
+            continue;
+          }
+          this.pumpGo(W, RP, x.symbol, now, why, +x.priceChangePercent, V);
         }
       }
       // seen: chỉ giữ 60 ngày
+      for (const [s, t] of Object.entries(W.pump.gbs || {})) if (now - Date.parse(t + "Z") > 30 * 864e5) delete W.pump.gbs[s];
       for (const [s, t] of Object.entries(W.list.seen)) if (now - Date.parse(t + "Z") > 60 * 864e5) delete W.list.seen[s];
     } catch (e) { this.core.err("thử nghiệm: " + e.message); } finally { this.busy = false; }
+  }
+  // Short bơm: vào sàn thử (nếu bật) + báo tiền thật (công tắc riêng) – dùng chung cho vào ngay & vào sau khi chờ trả lại
+  pumpGo(W, RP, sym, now, why, chg, V) {
+    if (RP.on) this.open("pump", W.pump, sym, now, why, V);      // sàn thử tắt → vẫn báo tiền thật (công tắc riêng)
+    try { this.core.io.onSwing?.({ k: "pump", sym, px: this.px[sym]?.m || 0, hold: RP.hold, why, chg, vm: V?.vm, rng: V?.rng, hot: V?.hot, pre: V?.pre }); } catch (e) { this.core.err("thử nghiệm → tiền thật: " + e.message); }
   }
   open(k, B, sym, now, why, V = {}) {
     const R = this.R(k), p = this.px[sym]?.m, base = sym.replace(/USDT$/, "");
@@ -166,7 +197,7 @@ export class SwingLab {
       const B = W[k]; if (!B) continue;
       o[k] = { ...this.R(k), def: SW[k], st: { ...B.st, pnl: r2(B.st.pnl, 2), fee: r2(B.st.fee, 2), fund: r2(B.st.fund, 2) },
         pos: Object.values(B.pos).map((P) => { const m = this.px[P.sym]?.m || P.e, u = P.side * P.q * (m - P.e); return { ...P, m, upnl: r2(u + P.fund - P.fee, 3), pct: r2((u + P.fund - P.fee) / P.N * 100, 2) }; }),
-        hist: B.hist.slice(-60), day: B.day || null };
+        hist: B.hist.slice(-60), day: B.day || null, ...(k === "pump" ? { wait: Object.values(B.wait || {}).map((w) => ({ sym: w.sym, t0: w.t0, hi: w.hi, lv: w.lv, n: w.n || 0, last: w.last ?? null, m: this.px[w.sym]?.m || null, chg: w.chg })), gbd: SWGB.days } : {}) };
     }
     return o;
   }

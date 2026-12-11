@@ -1730,13 +1730,16 @@ async function viewScalp() { const H0 = location.hash;
     const sg = (v, d = 2) => `${v >= 0 ? "+" : ""}${nf(v, d)}`;
     const LVN = C.lv_env === "live" ? "Binance thật" : "Binance Demo";
     // ---------- 🗓️ giữ nhiều ngày
-    const BTS = { list: { n: 718, win: 65, mean: "+5,7%", yr: "≈ +41%/năm", dd: "49%", bad: "7% lệnh lỗ > 50%", mx: "+78%" }, pump: { n: 111, win: 74, mean: "+15%", yr: "≈ +38%/năm", dd: "16%", bad: "13% lệnh lỗ > 50%", mx: "+89%" } };
+    const BTS = { list: { n: 718, win: 65, mean: "+5,7%", yr: "≈ +41%/năm", dd: "49%", bad: "7% lệnh lỗ > 50%", mx: "+78%" }, pump: { n: 148, win: 61, mean: "−2,8%", yr: "danh mục 5 lệnh × 5% −35%", dd: "44%", bad: "25% lệnh mất trắng", mx: "+89%", per: "01/2024–11/2026", how: "nến ngày Binance futures, kể cả mã đã huỷ niêm yết, funding thật (vòng 30–36, 12/2026 – thay số cũ +15%/lệnh của vòng 10)" },
+      pgb: { n: 42, win: 79, mean: "+27%", yr: "danh mục 5 lệnh × 5% ≈ +72% trong 2 năm", dd: "10%", bad: "~10% lệnh mất trắng", mx: "+90%", per: "12/2024–11/2026", how: "⏳ chờ trả lại 1/3 + bơm ≥ 150%, giữ 7 ngày – nến ngày, thanh lý có trừ funding vào ký quỹ, kể cả mã đã huỷ niêm yết (vòng 36); ít lệnh nên kỳ vọng thực tế thấp hơn" },
+      pgb1: { n: 67, win: 73, mean: "+14%", yr: "≈ 30 lệnh/năm", dd: "13%", bad: "~15% lệnh mất trắng", mx: "+90%", per: "12/2024–11/2026", how: "⏳ chờ trả lại 1/3 + bơm ≥ 120%, giữ 7 ngày (vòng 36) – ngưỡng 150% tốt hơn rõ" } };      // vòng 34: luật cũ (≥ 100%, vào ngay) lỗ – xem tuỳ chọn ⏳ gb
     const SD = { list: { sz: 10, max: 5, days: 14 }, pump: { sz: 5, max: 5, days: 7, chg: 100, vol: 10 } };
     const WS = { list: ["Coin mới lên sàn futures thường được đẩy giá lúc đầu rồi <b>giảm dần trong 1–2 tuần</b>. Bot Short coin đó 24 giờ sau khi niêm yết và giữ cố định, không cắt lỗ.", "Short coin mới niêm yết, giữ 14 ngày"],
       pump: ["Coin vừa <b>tăng gấp đôi trong 24 giờ</b> thường xì hơi trong tuần sau. Mỗi sáng 7:00 bot lọc các coin như vậy, Short và giữ cố định, không cắt lỗ.", "Short coin vừa tăng gấp đôi, giữ 7 ngày"] };
     const swLv = LV?.swp?.open || [];
     const swM = (k) => {
-      const B = SWX?.[k] || {}, st = B.st || { n: 0, pnl: 0 }, pos = B.pos || [], open = pos.reduce((a, p) => a + (xNet({ ...p, k }, "paper") || 0), 0), T = BTS[k], D = SD[k];
+      const B = SWX?.[k] || {}, st = B.st || { n: 0, pnl: 0 }, pos = B.pos || [], open = pos.reduce((a, p) => a + (xNet({ ...p, k }, "paper") || 0), 0), D = SD[k],
+        T = k === "pump" && C.swx?.pump?.gb === true ? BTS[+(C.swx.pump.chg ?? D.chg) >= 150 ? "pgb" : "pgb1"] : BTS[k];      // ⏳ bật chờ trả lại → số kiểm chứng của chính luật đó
       const paperOn = C.swx?.[k]?.on !== false, lvOn = !!C[k === "pump" ? "sw_lv_pump" : "sw_lv_list"], nlv = swLv.filter((p) => (p.k || "pump") === k).length;
       const srvOld = k === "list" && LV?.swp && LV.swp.onl === undefined;      // máy chủ riêng chưa cập nhật bản có Short niêm yết bằng tiền thật
       const P = [{ g: "Cỡ lệnh (sàn thử)", f: "sz", type: "n", label: "Mỗi lệnh dùng", unit: "% tài sản", dp: 1, def: D.sz, desc: "phần tài sản sàn thử cho 1 lệnh", tip: k === "list" ? "lệnh có thể mất trắng (x1, không cắt lỗ) – đừng quá 10%" : "kiểm chứng dùng 5%/lệnh" },
@@ -1745,7 +1748,7 @@ async function viewScalp() { const H0 = location.hash;
       const PLV = [{ g: "💰 Binance", top: true, f: "sw_lv_sz", type: "n", label: "Mỗi lệnh thật dùng", unit: "% vốn", dp: 0, def: SCALP_DEF.sw_lv_sz, desc: "tối thiểu ~5,5 USDT mỗi lệnh · dùng chung cho 2 kiểu Short nhiều ngày", tip: "không nên quá 5% – lệnh có thể mất trắng" },
         { g: "💰 Binance", top: true, f: "sw_lv_max", type: "n", label: "Tối đa lệnh thật cùng lúc", dp: 0, def: SCALP_DEF.sw_lv_max, desc: "tính chung 2 kiểu Short nhiều ngày", tip: "2 lệnh × 5% = tối đa 10% vốn đang rủi ro" }];
       if (k === "list") P.push(...PLV);
-      if (k === "pump") P.push({ g: "Vào & thoát lệnh", f: "chg", type: "n", label: "Tăng tối thiểu trong 24 giờ", unit: "%", dp: 0, def: D.chg, desc: "áp dụng cho cả sàn thử và tiền thật", tip: "thấp hơn = nhiều lệnh hơn nhưng chưa kiểm chứng" },
+      if (k === "pump") P.push({ g: "Vào & thoát lệnh", f: "chg", type: "n", label: "Tăng tối thiểu trong 24 giờ", unit: "%", dp: 0, def: D.chg, desc: "áp dụng cho cả sàn thử và tiền thật", tip: "kiểm chứng 12/2024–11/2026: 150% tốt hơn rõ 100–120% (vào ngay: −9% → +9%/lệnh; có ⏳ chờ trả lại: +14% → +27%/lệnh)" },
         { g: "Vào & thoát lệnh", f: "vol", type: "n", label: "Khối lượng 24 giờ tối thiểu", unit: "triệu USD", dp: 0, def: D.vol, desc: "bỏ coin quá ít thanh khoản", tip: "dưới 10 triệu USD dễ bị trượt giá" },
         { g: "💰 Binance", top: true, f: "sw_lv_sz", type: "n", label: "Mỗi lệnh thật dùng", unit: "% vốn", dp: 0, def: SCALP_DEF.sw_lv_sz, desc: "tối thiểu ~5,5 USDT mỗi lệnh", tip: "không nên quá 5% – lệnh có thể mất trắng" },
         { g: "💰 Binance", top: true, f: "sw_lv_max", type: "n", label: "Tối đa lệnh thật cùng lúc", dp: 0, def: SCALP_DEF.sw_lv_max, desc: "", tip: "2 lệnh × 5% = tối đa 10% vốn đang rủi ro" });
@@ -1754,22 +1757,27 @@ async function viewScalp() { const H0 = location.hash;
         tip: k === "pump" ? "kiểm chứng: lời/lệnh không đổi (−2,8 → −3,3%), sụt sâu nhất 44 → 40%" : "kiểm chứng: lời/lệnh không đổi (+2,1%), sụt 45 → 38% nhưng tổng lời +180 → +112%" });
       if (k === "pump") P.push({ g: "📏 Theo biến động · thử nghiệm", f: "hot", type: "b", label: "Bỏ coin đã nóng sẵn", def: false, desc: "14 ngày trước khi bơm coin đã rung mạnh (hơn 70% các lần trước) → không Short",
         tip: "kiểm chứng: lời/lệnh không tốt hơn (−3,9%), ít lệnh hơn → danh mục −35 → −19%, sụt 44 → 32%" });
+      // ⏳ chờ giá trả lại 1/3 rồi mới vào (vòng 35–36, Jason 11/12/2026): MẶC ĐỊNH TẮT, áp dụng cả sàn thử & tiền thật khi bật – cần máy chủ riêng bản mới
+      if (k === "pump") P.splice(P.findIndex((p) => p.f === "vol") + 1, 0, { g: "Vào & thoát lệnh", f: "gb", type: "b", label: "⏳ Chờ giá trả lại 1/3 rồi mới Short", def: false,
+        desc: `không vào ngay sáng hôm sau: chờ ngày đầu tiên giá đóng đã rơi ≥ 1/3 từ đỉnh về giá mở ngày bơm (tối đa ${SWX?.pump?.gbd || 7} ngày), áp dụng cả sàn thử & tiền thật · cần cập nhật máy chủ riêng`,
+        tip: "kiểm chứng 12/2024–11/2026: bơm ≥ 150% + chờ → +27%/lệnh, mất trắng ~10% (vào ngay: +9%, mất trắng 28%) · nên đặt Tăng tối thiểu = 150%" });
       P.forEach((p) => (p.sc = "swx", p.k = k));
       const tot = st.pnl + open;
       return { sc: "swx", k, ico: k === "list" ? "🆕" : "🧪", name: B.name || (k === "list" ? "Short coin mới niêm yết" : "Short coin vừa bơm ≥ 100%"), kind: "🗓️ Giữ nhiều ngày", grp: "sw",
-        verdict: k === "list" ? `<span class="pill warn">lời quá khứ · sụt sâu</span>` : `<span class="pill buy">lời quá khứ · ít lệnh</span>`, what: WS[k][0], short: WS[k][1],
+        verdict: k === "list" ? `<span class="pill warn">lời quá khứ · sụt sâu</span>` : C.swx?.pump?.gb === true ? `<span class="pill buy">⏳ chờ trả lại · ít lệnh</span>` : `<span class="pill warn">vào ngay: lỗ · xem ⏳ chờ trả lại</span>`, what: k === "pump" && C.swx?.pump?.gb === true ? "Coin vừa <b>bơm mạnh trong 24 giờ</b> thường xì hơi sau đó. Mỗi sáng 7:00 bot lọc các coin như vậy nhưng <b>chưa Short ngay</b>: ⏳ chờ tới ngày giá đóng đã trả lại ít nhất 1/3 cú bơm rồi mới Short, giữ cố định, không cắt lỗ." : WS[k][0], short: k === "pump" && C.swx?.pump?.gb === true ? "Short coin vừa bơm sau khi giá trả lại 1/3" : WS[k][1],
         paper: { on: paperOn, attr: `data-lbt="paper|${k}"`, note: "tiền ảo · chung tài sản sàn thử · mặc định bật" },
         live: { on: lvOn, attr: `data-lbt="live|${k}"`, risk: k === "list" ? `${T.bad}, sụt tối đa ${T.dd} trong kiểm chứng` : "", srvOld,
           note: srvOld && lvOn ? "chờ máy chủ riêng cập nhật bản mới" : lvOn ? `${C.sw_lv_sz}% vốn/lệnh · tối đa ${C.sw_lv_max} lệnh · chạy riêng, không cần sàn thử` : "Short lệnh thị trường, x1, không cắt lỗ" },
         mech: `Tiền thật chạy <b>riêng</b> với sàn thử: cùng tín hiệu, không cần bật sàn thử. Cần bật tài khoản Binance ở tab 💵 trước.${k === "list" ? " Lệnh có thể <b>mất trắng phần tiền của lệnh</b> (giá ×2) – bật tiền thật luôn phải xác nhận 2 bước." : ""}`,
-        ver: `<b class="up">${T.mean}</b>/lệnh <small class="faint">· ${T.n} lệnh</small>`, vs: [k === "list" ? "warn" : "ok", `${T.mean}`, `Kiểm chứng 2022–26: ${T.n} lệnh · thắng ${T.win}% · TB ${T.mean}/lệnh · sụt tối đa ${T.dd}`], tot, nOpen: pos.length, nlv,
-        stats: [["Kiểm chứng 2022–26", `${T.mean}/lệnh`, `${T.n} lệnh · thắng ${T.win}% · ${T.yr} · sụt tối đa ${T.dd}`],
+        ver: `<b class="${/^[−-]/.test(T.mean) ? "down" : "up"}">${T.mean}</b>/lệnh <small class="faint">· ${T.n} lệnh</small>`, vs: [k === "list" || /^[−-]/.test(T.mean) ? "warn" : "ok", `${T.mean}`, `Kiểm chứng ${T.per || "2022–26"}: ${T.n} lệnh · thắng ${T.win}% · TB ${T.mean}/lệnh · sụt tối đa ${T.dd}`], tot, nOpen: pos.length, nlv,
+        stats: [[`Kiểm chứng ${T.per || "2022–26"}`, `${T.mean}/lệnh`, `${T.n} lệnh · thắng ${T.win}% · ${T.yr} · sụt tối đa ${T.dd}`],
+          ...(k === "pump" && (C.swx?.pump?.gb === true || B.wait?.length) ? [["⏳ Đang chờ trả lại", B.wait?.length ? `${B.wait.length} coin` : "chưa có", (B.wait || []).map((w) => `${esc(w.sym.replace(/USDT$/, ""))} chờ ≤ ${px(w.lv)}${w.m ? ` · giờ ${px(w.m)}` : ""} · ngày ${w.n + 1}/${(B.gbd || 7) + 1}`).join(" · ")]] : []),
           [LVN, k === "list" ? "—" : lvOn ? `${nlv} lệnh mở` : "tắt", k === "list" ? "không hỗ trợ" : ""],
           ["Sàn thử – đã đóng", st.n ? `<span class="${cls(st.pnl)}">${usd2s(st.pnl)}</span>` : "chưa có", st.n ? `${st.n} lệnh · thắng ${nf(st.win / st.n * 100, 0)}% · phí ${usd2(st.fee || 0)} · funding ${usd2s(st.fund || 0)}` : "chờ tín hiệu"],
           ["Sàn thử – đang mở", `${pos.length} lệnh`, pos.length ? `<span class="${cls(open)}">${usd2s(open)}</span>` : ""]],
         pp: { n: st.n || 0, pnl: st.pnl || 0 },
         res: st.n || pos.length ? `<b class="${cls(tot)}">${sg(tot)}</b> <small class="faint">USDT · ${st.n} đóng · ${pos.length} mở</small>` : `<span class="faint">chưa có lệnh</span>`,
-        params: P, rule: `<p><b>Luật đang chạy:</b> ${esc(B.rule || "")}.</p><p>Kiểm chứng 01/2022–10/2026 trên nến 1 giờ Binance futures (918 mã, kể cả mã đã huỷ niêm yết): ${T.n} lệnh · thắng ${T.win}% · TB ${T.mean}/lệnh · lời lớn nhất ${T.mx} · lỗ lớn nhất −100% (${T.bad}) · ${T.yr}, sụt tối đa ${T.dd}.</p><p>Không cắt lỗ là theo kết quả kiểm chứng: cắt lỗ +15/+30/+50% đều làm phương pháp kém đi hoặc thành lỗ. Phí 0,30% khứ hồi + funding thật mỗi kỳ chốt đã trừ.</p>` };
+        params: P, rule: `<p><b>Luật đang chạy:</b> ${esc(B.rule || "")}.</p><p>Kiểm chứng ${T.per ? `${T.per} – ${T.how}` : "01/2022–10/2026 trên nến 1 giờ Binance futures (918 mã, kể cả mã đã huỷ niêm yết)"}: ${T.n} lệnh · thắng ${T.win}% · TB ${T.mean}/lệnh · lời lớn nhất ${T.mx} · lỗ lớn nhất −100% (${T.bad}) · ${T.yr}, sụt tối đa ${T.dd}.</p><p>Không cắt lỗ là theo kết quả kiểm chứng: cắt lỗ +15/+30/+50% đều làm phương pháp kém đi hoặc thành lỗ. Phí 0,30% khứ hồi + funding thật mỗi kỳ chốt đã trừ.</p>` };
     };
     // ---------- 📐 định lượng
     const RULE = {
