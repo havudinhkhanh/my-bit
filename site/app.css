@@ -8325,7 +8325,7 @@ html.oc-ic .sc-oc .sc-mxr>button.sc-keep.on:not(#_i){width:auto;padding:0 8px!im
 .sc-oc .sc-mxr>[data-s].busy::after{content:"…"!important}
 /* 🎛 chế độ thanh nút (chuột phải chọn): chỉ chữ / chỉ biểu tượng cho thẻ lệnh, nút chọn sàn, thanh thông báo */
 html.tb-oc-t .sc-oc .sc-mxr>* svg,html.tb-env-t .sc-env>button .ei,html.tb-nt-t .nt-bar>.nt-tb svg{display:none!important}
-html.tb-env-i .sc-env>button .et{display:none!important}
+html.tb-env-i .sc-env>button .et,html.tb-env-i .sc-env>button .es{display:none!important}      /* "Chỉ biểu tượng": ẩn cả nhãn ngắn Thật / Thử trên điện thoại (trước chỉ ẩn nhãn dài → điện thoại vẫn còn chữ) */
 html.tb-env-i .sc-env>button .ei{margin:0!important}
 html.tb-nt-i .nt-bar>.nt-tb>span{display:none}
 html.tb-nt-i .nt-bar>.nt-tb{width:32px;padding:0;justify-content:center;font-size:0}

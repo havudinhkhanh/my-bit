@@ -2,6 +2,23 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.11",
+   "t": "Sửa nhỏ giao diện",
+   "te": "Small UI fixes",
+   "s": "Nút Binance thật / Sàn thử trên điện thoại theo đúng kiểu hiển thị anh chọn.",
+   "se": "Real / Paper switch on phones follows the display style you pick.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Nút Thật / Thử trên điện thoại: chọn \"Chỉ biểu tượng\" là ẩn hết chữ",
+     "te": "Real / Paper switch on phones: \"Icons only\" now hides the labels",
+     "d": "Giữ lâu vào nút Binance thật / Sàn thử → Chỉ biểu tượng: trước đây điện thoại vẫn còn chữ ngắn Thật / Thử, giờ chỉ còn biểu tượng (và số lệnh).",
+     "de": "Long-press the Real / Paper switch → Icons only: phones kept the short Real / Paper label, now only the icons (and the trade count) remain."
+    }
+   ]
+  },
+  {
    "v": "2026.12.10",
    "t": "Tuỳ chọn theo biến động",
    "te": "Volatility options",
