@@ -447,6 +447,49 @@ def tsm28ls(D):
     return _tsm(D, True)      # Long + Short – biến thể bài nêu (Sharpe 1,07 sau phí; bài nhận xét chân Short chỉ làm giảm lời)
 
 
+def _pumpx(D, how, pmin=1.5, hold=7, slot=0.2, nmax=5, vol=10e6):
+    """Short coin vừa bơm – bản CHỜ (research/r35_pump_grid.py, Jason 11/12/2026: "làm gì để trung bình lợi nhuận không lỗ tới lời tốt").
+    Ngày bơm d: giá đóng / giá mở − 1 ≥ pmin, khối lượng ngày ≥ 10 triệu USD, mã đã niêm yết ≥ 3 ngày (bỏ hợp đồng cổ phiếu / hàng hoá).
+    how = "red": chờ nến ĐỎ đầu tiên trong 5 ngày sau ngày bơm → bán khống từ giá mở hôm sau · "give": chờ ngày đầu tiên (kể cả ngày bơm, tối đa 8 ngày) giá đóng đã trả lại
+    ≥ 1/3 biên độ ngày bơm (đỉnh − (đỉnh − giá mở ngày bơm)/3) → bán khống từ giá mở hôm sau. Giữ `hold` ngày, không cắt lỗ, mỗi lệnh `slot` vốn, tối đa `nmax` lệnh
+    (cùng ngày ưu tiên coin bơm mạnh hơn), cùng mã không vào trùng. Mọi quyết định chỉ dùng giá đóng đã có (tới hết hôm trước)."""
+    tf = _tradfi(D); O, H, C, Q = D.O, D.H, D.C, np.nan_to_num(D.Q); nd = D.nd
+    with np.errstate(all="ignore"): g = C / O - 1
+    old = np.vstack([np.zeros((3, D.S), bool), np.isfinite(C[:-3])])
+    pump = np.isfinite(g) & (g >= pmin) & (Q >= vol) & old & ~tf[None, :]
+    start = {}      # ngày bắt đầu giữ → [(độ bơm, mã)]
+    for d, j in zip(*np.nonzero(pump)):
+        e = None
+        if how == "red":
+            e = next((k + 1 for k in range(d + 1, min(nd - 1, d + 6)) if np.isfinite(C[k, j]) and C[k, j] < O[k, j]), None)
+        else:
+            lv = H[d, j] - (H[d, j] - O[d, j]) / 3
+            e = next((k + 1 for k in range(d, min(nd - 1, d + 9)) if np.isfinite(C[k, j]) and C[k, j] <= lv), None)
+        if e is not None and e < nd:
+            start.setdefault(e, []).append((g[d, j], j))
+    W = np.zeros((nd, D.S)); act = {}      # mã → ngày giữ cuối
+    for d in range(nd):
+        act = {j: t for j, t in act.items() if t >= d}
+        for _, j in sorted(start.get(d, []), reverse=True):
+            if j in act or len(act) >= nmax:
+                continue
+            act[j] = d + hold - 1
+        for j in act:
+            if np.isfinite(O[d, j]):
+                W[d, j] = -slot
+    return W
+
+
+def pumpred(D):
+    return _out(D, _pumpx(D, "red"), note="Không cắt lỗ trong ngày: coin bơm tiếp gấp đôi thì phần vốn ở coin đó có thể mất trắng (≈ 7–12% số lệnh trong kiểm chứng).",
+                note_en="No intraday stop: if a coin doubles again, the capital in that coin can be wiped (≈ 7–12% of trades in the check).")
+
+
+def pumpgb(D):
+    return _out(D, _pumpx(D, "give", hold=14), note="Không cắt lỗ trong ngày: coin bơm tiếp gấp đôi thì phần vốn ở coin đó có thể mất trắng (≈ 13% số lệnh trong kiểm chứng).",
+                note_en="No intraday stop: if a coin doubles again, the capital in that coin can be wiped (≈ 13% of trades in the check).")
+
+
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
            coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
@@ -464,7 +507,8 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            tsm=dict(t="Han, Kang & Ryu – Time-Series and Cross-Sectional Momentum in the Cryptocurrency Market: A Comprehensive Analysis under Realistic Assumptions", u="https://acfr.aut.ac.nz/__data/assets/pdf_file/0009/918729/Time_Series_and_Cross_Sectional_Momentum_in_the_Cryptocurrency_Market_with_IA.pdf"),
            hm=dict(t="Fičura – Impact of size and volume on cryptocurrency momentum and reversal (FFA Working Paper 3/2023)", u="https://wp.ffu.vse.cz/pdfs/wps/2023/01/03.pdf"),
            np_=dict(t="Schwenkler & Zheng – News-Driven Peer Co-Movement in Crypto Markets", u="https://cdar.berkeley.edu/sites/default/files/cryptopeers_latestversion.pdf"),
-           kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"))
+           kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"),
+           r35=dict(t="MyBit – Vòng 35: Short coin vừa bơm, lưới vào / cắt / ra / lọc (research/r35_pump_grid.py)", u="#/bot/scalp/cand"))
 
 METHODS = [
     dict(id="trend6h", fn=trend6h, name="Bám xu hướng nến 6 giờ (tự chọn tham số mỗi tháng)", name_en="6-hour trend following (monthly re-tuned)", hold="giữ vài ngày · chỉ Long", hold_en="holds days · long only",
@@ -554,6 +598,16 @@ METHODS = [
     dict(id="tsm28ls", fn=tsm28ls, name="BTC: mạnh thì Long, yếu thì Short (đà 28 ngày)", name_en="BTC time-series momentum, long + short (28-day look-back, 5-day hold)", hold="giữ 5 ngày, mỗi ngày xét lại 1/5 vốn · Long + Short", hold_en="5-day hold, 1/5 re-checked daily · long + short",
          desc="Cùng luật với bản chỉ Long, thêm chiều ngược: mức tăng giảm 28 ngày của BTC thuộc 1/3 yếu nhất so với quá khứ thì bán khống BTC 5 ngày. Biến thể chính bài gốc nêu (Sharpe 1,07 sau phí, 2014 → 08/2023); tác giả nhận xét chân bán khống chỉ làm giảm lời chứ không giảm rủi ro.",
          desc_en="Same rule as the long-only version plus the other side: when BTC's 28-day return sits in the bottom third of its own history, short BTC for 5 days. A variant reported by the same source (Sharpe 1.07 after costs, 2014 → Aug 2023); the authors note the short leg only erodes returns without reducing risk.", src=[SRC["tsm"]]),
+    dict(id="pumpred", fn=pumpred, name="Short coin bơm ≥ 150% – chờ nến đỏ đầu tiên", name_en="Short ≥150% pumps after the first red day", hold="giữ 7 ngày · chỉ Short", hold_en="holds 7 days · short only",
+         desc="Bản sửa của bot Short coin vừa bơm (vào ngay hôm sau thì lỗ vì 1/4 số lệnh bị quét). Chỉ coin tăng từ 150% trong 1 ngày, khối lượng ≥ 10 triệu USD; không vào ngay mà chờ ngày đầu tiên giá đóng ĐỎ (trong 5 ngày), sáng hôm sau mới bán khống, giữ 7 ngày. Mỗi lệnh 20% vốn, tối đa 5 lệnh. Không cắt lỗ trong ngày.",
+         desc_en="A fix of the pump-short bot (entering the next morning loses because 1 in 4 trades gets liquidated). Only coins up 150%+ in a day with ≥ $10M volume; instead of entering at once, wait for the first RED daily close (within 5 days), short at the next open, hold 7 days. 20% of capital per trade, max 5. No intraday stop.", src=[SRC["r35"]],
+         warn="Chọn từ 655 tổ hợp thử (vòng 35) – tổ hợp đứng đầu thường đẹp hơn thật. Chọn trên 2024–25 và vẫn lời ở 2026 nhưng mỗi giai đoạn chỉ ~25–30 lệnh; theo dõi tiếp trên giấy mới là số liệu chưa thấy.",
+         warn_en="Picked from 655 tested combinations (round 35) – the top pick usually looks better than reality. Chosen on 2024–25 and still profitable in 2026, but only ~25–30 trades per period; paper-tracking is the unseen data."),
+    dict(id="pumpgb", fn=pumpgb, name="Short coin bơm ≥ 150% – chờ giá trả lại 1/3", name_en="Short ≥150% pumps after a 1/3 give-back", hold="giữ 14 ngày · chỉ Short", hold_en="holds 14 days · short only",
+         desc="Như trên nhưng điểm vào khác: chờ ngày đầu tiên giá đóng đã trả lại ít nhất 1/3 cú bơm (tính từ đỉnh về giá mở ngày bơm), sáng hôm sau bán khống, giữ 14 ngày. Mỗi lệnh 20% vốn, tối đa 5 lệnh. Không cắt lỗ trong ngày.",
+         desc_en="Like above with a different entry: wait for the first daily close that has given back at least 1/3 of the pump (from the peak toward the pump-day open), short at the next open, hold 14 days. 20% of capital per trade, max 5. No intraday stop.", src=[SRC["r35"]],
+         warn="Chọn từ 655 tổ hợp thử (vòng 35) – tổ hợp đứng đầu thường đẹp hơn thật. Mỗi giai đoạn chỉ ~23–28 lệnh; theo dõi tiếp trên giấy mới là số liệu chưa thấy.",
+         warn_en="Picked from 655 tested combinations (round 35) – the top pick usually looks better than reality. Only ~23–28 trades per period; paper-tracking is the unseen data."),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
