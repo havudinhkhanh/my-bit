@@ -13,8 +13,8 @@
      "a": "ui",
      "t": "Tên nút chỉ biểu tượng: hết ghép chữ \"Binance thậtThật 4\"",
      "te": "Icon-only button labels no longer read \"Binance thậtThật 4\"",
-     "d": "Chạm vào nút Binance thật / Sàn thử khi đang để Chỉ biểu tượng giờ hiện đúng tên \"Binance thật · 4 lệnh đang mở\", và trên điện thoại ô tên tự ẩn sau 1,6 giây thay vì đứng mãi.",
-     "de": "Tapping the Real / Paper switch in icon-only mode now shows \"Binance thật · 4 open\", and on phones the label hides itself after 1.6 s instead of staying."
+     "d": "Chạm vào nút Binance thật / Sàn thử khi đang để Chỉ biểu tượng giờ hiện đúng tên \"Binance thật · 4 lệnh đang mở\", và trên điện thoại ô tên tự ẩn sau 1,6 giây thay vì đứng mãi. Ô tên cũng không còn tràn ra ngoài màn hình khi nút nằm sát mép (tự dồn vào trong, thiếu chỗ phía trên thì hiện phía dưới).",
+     "de": "Tapping the Real / Paper switch in icon-only mode now shows \"Binance thật · 4 open\", and on phones the label hides itself after 1.6 s instead of staying. The label also stays on screen when the button sits at the edge (shifts inward, shows below if there's no room above)."
     },
     {
      "c": "new",

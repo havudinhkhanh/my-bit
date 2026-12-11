@@ -8282,7 +8282,7 @@ html.oc-ic .sc-oc .sc-mxr>button:not([data-mclose]):not(.sc-mcm):not([hidden]):n
 html.oc-ic .sc-oc .sc-mxr>button:not([data-mclose]):not(.sc-mcm)>:not(svg),html.oc-ic .sc-oc .sc-mxr>.oc-ab>:not(svg){display:none!important}
 html.oc-ic .sc-oc .sc-mxr>button:not([data-mclose]):not(.sc-mcm) svg,html.oc-ic .sc-oc .sc-mxr>.oc-ab svg{width:15px!important;height:15px!important;margin:0!important}
 html.oc-ic .sc-oc .sc-mxr>button.sc-keep.on:not(#_i){width:auto;padding:0 8px!important}
-.oc-tip{position:fixed;z-index:80;transform:translate(-50%,-100%);padding:4px 8px;border-radius:7px;background:var(--ink);color:var(--surface);font-size:.6875rem;font-weight:600;white-space:nowrap;pointer-events:none}
+.oc-tip{position:fixed;z-index:80;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis;padding:4px 8px;border-radius:7px;background:var(--ink);color:var(--surface);font-size:.6875rem;font-weight:600;white-space:nowrap;pointer-events:none}
 .oc-tip[hidden]{display:none}
 .oc-icm>hr{border:0;border-top:1px solid var(--bd-2);margin:4px 8px}
 /* 🔔 trang Thông báo: thao tác gọn trên cùng hàng lọc (máy tính); điện thoại = thanh nổi ở đáy, ngón cái với tới (Jason 30/11) */
