@@ -953,7 +953,18 @@ async function viewScalp() { const H0 = location.hash;
     return ["list", "pump"].filter((k) => SWX[k]).map((k) => { const B = SWX[k], H = B.hist || [], st = B.st || {}, op = (B.pos || []).length, up = (B.pos || []).reduce((a, x) => a + (xNet({ ...x, k }, "paper") || 0), 0);
       return `${sRow(`🧪 ${k === "list" ? bi("Short niêm yết", "Short listings") : bi("Short bơm", "Short pumps")}`, { n: st.n || 0, win: st.win || 0, net: st.pnl || 0, bps: H.reduce((a, x) => a + (x.pct || 0) * 100, 0) * ((st.n || 0) / Math.max(1, H.length)) })}${op ? `<tr><td class="l faint" colspan="5"><small>↳ ${op} ${bi("lệnh đang mở", "open")} · ${bi("tạm tính", "unrealized")} <b class="${cls(up)}">${nz(up, 2) > 0 ? "+" : ""}${usd2(up)}</b></small></td></tr>` : ""}`; }).join("");
   };
-  const stTable = `<div class="tw"><table class="rs"><thead><tr><th class="l">Phương pháp</th><th>Lệnh</th><th>Thắng</th><th>Ròng (USDT)</th><th>TB / lệnh (%)</th></tr></thead><tbody>${sRow("🪝 Bắt râu sập", bh)}${sRow("⚡ Lướt giây", bsec)}${swRows()}</tbody></table></div>`;
+  // 🧪 phương pháp phòng thử nghiệm anh đã bật sàn thử (worker/labx.js giữ danh mục bằng tiền ảo) – trước không có dòng nào nên bật lên mà bảng không thấy (Jason 12/12)
+  const lxRows = () => {
+    // TỪNG bật là hiện (Jason 12/12: "không từng bật là phải lên rồi"): đang bật · đã có cấu hình lx (bật rồi tắt) · máy chủ đã từng giữ danh mục (có vốn / lệnh / lịch sử)
+    const LM = X.lx?.m || {}, ever = (k) => { const B = LM[k]; return !!(B && (B.st?.n || B.n || B.cap || B.id || B.hist?.length)); };
+    const on = Object.keys(C.lx || {}).filter((k) => C.lx[k]?.paper), ks = [...new Set([...on, ...Object.keys(C.lx || {}).filter((k) => k !== "DEF"), ...Object.keys(LM).filter(ever)])];
+    if (!ks.length) return "";
+    if (!X.lx) return `<tr><td class="l">🧪 ${bi("Phòng thử nghiệm", "Lab")} · ${on.length} ${bi("phương pháp đã bật", "enabled")}<br><small class="faint">${bi("chưa chạy – máy chủ riêng cần cập nhật bản mới", "not running – update your server")}</small></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+    return ks.map((k) => { const B = LM[k] || {}, st = B.st || {}, H = B.hist || [], op = B.n || 0, up = B.upnl || 0, nm = B.name || (LABD?.methods || []).find((L) => L.id === k)?.name || k;
+      const wait = !op && !st.n ? `<tr><td class="l faint" colspan="5"><small>↳ ${!C.lx?.[k]?.paper ? bi("đã tắt sàn thử · chưa có lệnh nào đóng", "paper off · no closed trades") : C.lx?.[k]?.paper ? (B.tg && !B.tg.nl ? bi("đã bật · hôm nay danh mục mục tiêu trống – chờ tín hiệu", "on · today's target is empty – waiting for a signal") : bi("đã bật · chờ lượt đồng bộ 10 phút tới", "on · waiting for the next 10-minute sync")) : ""}</small></td></tr>` : "";
+      return `${sRow(`🧪 ${esc(nm)}`, { n: st.n || 0, win: st.win || 0, net: st.pnl || 0, bps: H.reduce((a, x) => a + (x.pct || 0) * 100, 0) * ((st.n || 0) / Math.max(1, H.length)) })}${op ? `<tr><td class="l faint" colspan="5"><small>↳ ${op} ${bi("lệnh đang mở", "open")} · ${bi("tạm tính", "unrealized")} <b class="${cls(up)}">${nz(up, 2) > 0 ? "+" : ""}${usd2(up)}</b></small></td></tr>` : wait}`; }).join("");
+  };
+  const stTable = `<div class="tw"><table class="rs"><thead><tr><th class="l">Phương pháp</th><th>Lệnh</th><th>Thắng</th><th>Ròng (USDT)</th><th>TB / lệnh (%)</th></tr></thead><tbody>${sRow("🪝 Bắt râu sập", bh)}${sRow("⚡ Lướt giây", bsec)}${swRows()}${lxRows()}</tbody></table></div>`;
   // ---------------------------------------------------------------- (C) dòng sự kiện trực tiếp, phân loại & lọc
   // 3 chiều lọc độc lập: NGUỒN (phương pháp) · LOẠI (lệnh / bộ lọc / funding / lỗi…) · TÀI KHOẢN (sàn thử / Binance) – trước "Binance" nằm lẫn trong LOẠI
   //   → lệnh đặt / khớp trên Binance không vào "Lệnh", còn "Hệ thống" trùng tên ở 2 hàng (Jason 02/12 "còn gì không consistent")

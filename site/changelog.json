@@ -9,6 +9,15 @@
    "se": "Two new lab methods for coins with extreme negative funding.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "go": "#/bot/scalp",
+     "t": "Lời/lỗ theo phương pháp: hiện cả phương pháp phòng thử nghiệm anh từng bật",
+     "te": "P/L by method now lists lab methods you've turned on",
+     "d": "Bảng Lời/lỗ theo phương pháp ở Tổng quan trước chỉ có Bắt râu sập, Lướt giây, Short niêm yết, Short bơm – bật 🧪 sàn thử cho phương pháp phòng thử nghiệm mà không thấy dòng nào. Giờ mọi phương pháp từng bật (kể cả đã tắt) đều có dòng: số lệnh, thắng, ròng, TB/lệnh, lệnh đang mở + tạm tính, hoặc ghi rõ đang chờ tín hiệu / đã tắt.",
+     "de": "The P/L by method table on Overview only listed the 4 built-in methods – turning on 🧪 paper for a lab method added no row. Every lab method you've ever turned on (even if now off) now has a row: trades, win rate, net, average per trade, open trades + unrealized, or a note that it's waiting for a signal / switched off."
+    },
+    {
      "c": "res",
      "a": "res",
      "aud": "admin",
