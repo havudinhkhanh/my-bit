@@ -490,6 +490,47 @@ def pumpgb(D):
                 note_en="No intraday stop: if a coin doubles again, the capital in that coin can be wiped (≈ 13% of trades in the check).")
 
 
+def _negf(D, side, hold, thr=-0.01, pmin=None, slot=0.1, nmax=10, gap=7, qmin=1e6):
+    """Coin có funding CỰC ÂM (research/r37_negfund_tight.py, Jason 11–12/12/2026): ngày d tổng funding ≤ thr (Short đã trả ≥ 1% trong ngày ≈ ≥ 0,04%/giờ trung bình cả ngày),
+    mã niêm yết ≥ 3 ngày, khối lượng ngày ≥ 1 triệu USD, bỏ hợp đồng cổ phiếu / hàng hoá; cùng mã cách ≥ `gap` ngày. pmin: chỉ coin đã tăng ≥ pmin trong 3 ngày.
+    Vào từ giá mở hôm sau (r37 vào ngay giờ chốt – ở đây trễ tới 1 ngày vì phòng thử nghiệm chạy theo ngày), giữ `hold` ngày, không cắt lỗ.
+    Tỉ trọng mỗi lệnh = min(slot, 1/số lệnh đang giữ), tối đa nmax lệnh (cùng ngày ưu tiên funding âm hơn)."""
+    tf = _tradfi(D); F = D.F; C, O, Q = D.C, D.O, np.nan_to_num(D.Q); nd = D.nd
+    old = np.vstack([np.zeros((3, D.S), bool), np.isfinite(C[:-3])])
+    with np.errstate(all="ignore"):
+        sig = np.isfinite(F) & (F <= thr) & old & (Q >= qmin) & ~tf[None, :]
+        if pmin is not None:
+            r3 = np.vstack([np.full((3, D.S), np.nan), C[3:] / C[:-3] - 1]); sig &= np.nan_to_num(r3, nan=-1) >= pmin
+    start = {}; last = {}
+    for d, j in sorted(zip(*np.nonzero(sig))):
+        if j in last and d - last[j] < gap:
+            continue
+        last[j] = d
+        if d + 1 < nd:
+            start.setdefault(d + 1, []).append((F[d, j], j))
+    W = np.zeros((nd, D.S)); act = {}
+    for d in range(nd):
+        act = {j: t for j, t in act.items() if t >= d}
+        for _, j in sorted(start.get(d, [])):
+            if j in act or len(act) >= nmax:
+                continue
+            act[j] = d + hold - 1
+        live = [j for j in act if np.isfinite(O[d, j])]
+        for j in live:
+            W[d, j] = side * min(slot, 1.0 / len(live))
+    return W
+
+
+def negfs(D):
+    return _out(D, _negf(D, -1, 7), note="Funding cực âm hay rơi vào coin nhỏ: dữ liệu funding tháng đang chạy lấy bù từ OKX, mã OKX không có thì phòng thử nghiệm không thấy tín hiệu.",
+                note_en="Extreme negative funding is mostly in small coins: current-month funding is filled from OKX, so coins OKX doesn't list give no signal.")
+
+
+def negfl(D):
+    return _out(D, _negf(D, 1, 3, pmin=0.5, slot=0.2, nmax=5), note="Ăn vài cú ép Short cực mạnh: phần lớn lệnh lỗ (kiểm chứng: thắng ~29%, trung vị −13%) – kiểu xổ số.",
+                note_en="Rides a few extreme short squeezes: most trades lose (check: ~29% wins, median −13%) – lottery-like.")
+
+
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
            coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
@@ -508,7 +549,8 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            hm=dict(t="Fičura – Impact of size and volume on cryptocurrency momentum and reversal (FFA Working Paper 3/2023)", u="https://wp.ffu.vse.cz/pdfs/wps/2023/01/03.pdf"),
            np_=dict(t="Schwenkler & Zheng – News-Driven Peer Co-Movement in Crypto Markets", u="https://cdar.berkeley.edu/sites/default/files/cryptopeers_latestversion.pdf"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"),
-           r35=dict(t="MyBit – Vòng 35: Short coin vừa bơm, lưới vào / cắt / ra / lọc (research/r35_pump_grid.py)", u="#/bot/scalp/cand"))
+           r35=dict(t="MyBit – Vòng 35: Short coin vừa bơm, lưới vào / cắt / ra / lọc (research/r35_pump_grid.py)", u="#/bot/scalp/cand"),
+           r37=dict(t="MyBit – Vòng 37: funding cực âm, Long / Short cắt sát vs giữ cố định (research/r37_negfund_tight.py)", u="#/bot/scalp/cand"))
 
 METHODS = [
     dict(id="trend6h", fn=trend6h, name="Bám xu hướng nến 6 giờ (tự chọn tham số mỗi tháng)", name_en="6-hour trend following (monthly re-tuned)", hold="giữ vài ngày · chỉ Long", hold_en="holds days · long only",
@@ -608,6 +650,14 @@ METHODS = [
          desc_en="Like above with a different entry: wait for the first daily close that has given back at least 1/3 of the pump (from the peak toward the pump-day open), short at the next open, hold 14 days. 20% of capital per trade, max 5. No intraday stop.", src=[SRC["r35"]],
          warn="Chọn từ 655 tổ hợp thử (vòng 35) – tổ hợp đứng đầu thường đẹp hơn thật. Mỗi giai đoạn chỉ ~23–28 lệnh; theo dõi tiếp trên giấy mới là số liệu chưa thấy.",
          warn_en="Picked from 655 tested combinations (round 35) – the top pick usually looks better than reality. Only ~23–28 trades per period; paper-tracking is the unseen data."),
+    dict(id="negfs", fn=negfs, name="Short coin funding cực âm – giữ 7 ngày", name_en="Short extreme negative funding – hold 7 days", hold="giữ 7 ngày · chỉ Short", hold_en="holds 7 days · short only",
+         desc="Coin nào trong ngày Short phải trả funding từ 1% trở lên (đám đông Short quá đông, giá hợp đồng thấp hơn spot) → sáng hôm sau bán khống, giữ đúng 7 ngày, không cắt lỗ. Mỗi lệnh tối đa 10% vốn, tối đa 10 lệnh. Kiểm chứng vòng 37: giữ cố định lời nhẹ ~+1,6%/lệnh (2024–25 +0,3%, 2026 +2,7%) dù đã trả funding; cắt sát khi giá lú lên thì lỗ.",
+         desc_en="When shorts pay ≥ 1% funding in a day on a coin (crowded shorts, perp below spot) → short at the next open, hold exactly 7 days, no stop. Max 10% of capital per trade, max 10. Round 37: a fixed hold earned a thin ~+1.6% per trade (2024–25 +0.3%, 2026 +2.7%) after funding; tight stops lost.", src=[SRC["r37"]],
+         warn="Lời mỏng, 2024–25 gần như hoà; phải trả funding suốt lúc giữ – coin bị ép tiếp thì lỗ lớn (không cắt lỗ).", warn_en="Thin edge, 2024–25 roughly flat; pays funding while held – big losses if the squeeze continues (no stop)."),
+    dict(id="negfl", fn=negfl, name="Long coin vừa bơm có funding cực âm – giữ 3 ngày", name_en="Long pumped coins with extreme negative funding – hold 3 days", hold="giữ 3 ngày · chỉ Long", hold_en="holds 3 days · long only",
+         desc="Ngược lại với Short bơm: coin đã tăng ≥ 50% trong 3 ngày mà Short vẫn phải trả funding ≥ 1%/ngày → Long sáng hôm sau, NHẬN funding và chờ đám Short bị ép phải mua lại, giữ 3 ngày. Mỗi lệnh 20% vốn, tối đa 5 lệnh. Kiểm chứng vòng 37: TB +8,7%/lệnh (2024–25 +12%, 2026 +5%) nhưng chỉ 29% lệnh thắng.",
+         desc_en="The flip side of pump shorts: a coin up ≥ 50% in 3 days while shorts still pay ≥ 1%/day funding → long at the next open, COLLECT funding and wait for shorts to be squeezed, hold 3 days. 20% of capital per trade, max 5. Round 37: mean +8.7% per trade (2024–25 +12%, 2026 +5%) but only 29% winners.", src=[SRC["r37"]],
+         warn="Kiểu xổ số: lời đến từ vài cú ép cực mạnh – giới hạn lời mỗi lệnh ở +10% là thành lỗ. Rà soát độc lập vòng 37 đánh giá CHƯA đáng tin.", warn_en="Lottery-like: profit comes from a few extreme squeezes – capping each trade at +10% turns it negative. The independent review of round 37 rated it NOT credible."),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên

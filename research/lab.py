@@ -177,7 +177,10 @@ def fill_funding(D, top=60):
     có số liệu tới hôm qua, công bố được danh mục mục tiêu hằng ngày. Chỉ bù ô đang trống; mã OKX không có thì để trống như cũ."""
     NR = getattr(D, "nreal", D.nd); a = D.fund_until + 1
     if a >= NR: return 0
-    js = sorted({int(j) for d in range(a, NR + 1) for j in np.nonzero(D.rank[min(d, D.nd - 1)] < top)[0]})
+    js = {int(j) for d in range(a, NR + 1) for j in np.nonzero(D.rank[min(d, D.nd - 1)] < top)[0]}
+    # + coin biến động mạnh (|1 ngày| ≥ 20%) – nơi funding cực âm hay xảy ra (phương pháp negfs / negfl, Jason 12/12/2026); coin nhỏ ngoài top vẫn có funding nếu OKX có mã
+    with np.errstate(all="ignore"): big = np.abs(D.C[a:NR] / D.O[a:NR] - 1) >= 0.2
+    js = sorted(js | {int(j) for j in np.nonzero(np.nan_to_num(big).any(0))[0]})
     with cf.ThreadPoolExecutor(16) as ex: got = dict(zip(js, ex.map(lambda j: _okx_fund(D.syms[j]), js)))
     ok = 0
     for j, L in got.items():

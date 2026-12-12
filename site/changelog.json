@@ -2,6 +2,25 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.12",
+   "t": "Phòng thử nghiệm: funding cực âm",
+   "te": "Lab: extreme negative funding",
+   "s": "Thêm 2 phương pháp theo dõi coin có funding cực âm.",
+   "se": "Two new lab methods for coins with extreme negative funding.",
+   "it": [
+    {
+     "c": "res",
+     "a": "res",
+     "aud": "admin",
+     "go": "#/bot/scalp/cand",
+     "t": "Phòng thử nghiệm: Short coin funding cực âm (giữ 7 ngày) & Long coin vừa bơm có funding cực âm (giữ 3 ngày)",
+     "te": "Lab: short extreme negative funding (7 days) & long pumped coins with extreme negative funding (3 days)",
+     "d": "Theo kiểm chứng vòng 37: giữ cố định có lời ở cả 2024–25 lẫn 2026 (Short lời mỏng ~+1,6%/lệnh; Long kiểu xổ số, chỉ ~29% lệnh thắng). Cắt sát khi giá lú lên thì lỗ nên không thêm. Công tắc sàn thử / tiền thật mặc định tắt; số liệu funding tháng đang chạy bù thêm cho cả coin biến động mạnh.",
+     "de": "From round 37: fixed holds were profitable in both 2024–25 and 2026 (short: thin ~+1.6% per trade; long: lottery-like, ~29% winners). Tight stops lost, so they weren't added. Paper / real switches default off; current-month funding is now also filled for big movers."
+    }
+   ]
+  },
+  {
    "v": "2026.12.11",
    "t": "Sửa nhỏ giao diện",
    "te": "Small UI fixes",
