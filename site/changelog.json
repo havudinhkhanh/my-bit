@@ -9,6 +9,23 @@
    "se": "The cat no longer sinks behind the bottom bar.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Cửa sổ vừa (980–1179px): thanh bên thu gọn + nút ☰ Menu thay cho dải menu ngang",
+     "te": "Medium windows (980–1179px): collapsed sidebar + ☰ Menu instead of the horizontal strip",
+     "d": "Thu nhỏ cửa sổ máy tính trước đây làm thanh bên biến thành 1 dải menu ngang dài phải cuộn ngang, không thấy hết các trang. Giờ vẫn là thanh bên dạng cột biểu tượng; rê chuột vào là mở đủ tên trang, hoặc bấm nút ☰ Menu ở góc trái thanh trên (dùng được cả trên máy tính bảng). Cửa sổ hẹp hơn nữa (có chuột): nút ☰ mở bảng Tất cả các trang.",
+     "de": "Shrinking the desktop window used to turn the sidebar into a long horizontal strip that had to be scrolled sideways. It now stays a sidebar as an icon column; hover to see page names, or click the ☰ Menu button at the top-left (works on tablets too). Even narrower windows (with a mouse): ☰ opens All pages."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thanh trên khổ hẹp: hết chồng chữ",
+     "te": "Narrow top bar: no more overlapping",
+     "d": "Viên lệnh bot ghim (vd ME Long −11,5%) không còn chui dưới tên trang; băng giá có nền che nên giá chạy không đè lên chữ Thị trường.",
+     "de": "The pinned bot pill (e.g. ME Long −11.5%) no longer slides under the page title; the price ticker's market lamp now has a backdrop so scrolling prices don't overlap it."
+    },
+    {
      "c": "fix",
      "a": "mascot",
      "t": "Mèo không còn tụt xuống sau thanh điều hướng",

@@ -9991,10 +9991,10 @@ addEventListener("resize", () => document.querySelectorAll("details[open]").forE
 // ---- thanh bên máy tính: 📌 ghim (luôn mở) / tự thu gọn (chỉ hiện biểu tượng; rê chuột ~0,3 giây thì mở đè lên trang). Phím [ để đổi.
 (function railInit() {
   const nav = document.getElementById("tabs"), btn = document.getElementById("railPin"); if (!nav || !btn) return;
-  const wide = matchMedia("(min-width:1180px)"), lbl = btn.querySelector(".nav-t");
+  const wide = matchMedia("(min-width:980px)"), full = matchMedia("(min-width:1180px)"), lbl = btn.querySelector(".nav-t");      // 980–1179px: luôn thu gọn (không đủ chỗ ghim), ≥ 1180px theo lựa chọn của anh
   let t = 0, u = 0;
   const set = (auto, save) => { document.body.classList.toggle("rail-auto", auto); nav.classList.remove("open"); btn.setAttribute("aria-pressed", String(!auto)); lbl.textContent = auto ? "Ghim thanh bên" : "Thu gọn thanh bên"; btn.title = auto ? "Ghim thanh bên – luôn mở (phím [ )" : "Thu gọn thanh bên – rê chuột vào để mở (phím [ )"; if (save) lsSet("rail", auto ? "auto" : "pin"); };
-  set(lsGet("rail", "pin") === "auto", false);
+  const fit = () => set(!full.matches || lsGet("rail", "pin") === "auto", false); fit(); full.addEventListener?.("change", fit);
   const open = () => { clearTimeout(u); if (!document.body.classList.contains("rail-auto") || !wide.matches) return; clearTimeout(t); t = setTimeout(() => nav.classList.add("open"), 280); };
   const shut = (now) => { clearTimeout(t); clearTimeout(u); if (now) nav.classList.remove("open"); else u = setTimeout(() => nav.classList.remove("open"), 180); };
   nav.addEventListener("mouseenter", open); nav.addEventListener("mouseleave", () => shut(false));
@@ -10002,7 +10002,17 @@ addEventListener("resize", () => document.querySelectorAll("details[open]").forE
   nav.addEventListener("focusout", (e) => { if (!nav.contains(e.relatedTarget)) shut(true); });
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) shut(true); });
   btn.addEventListener("click", (e) => { e.preventDefault(); const auto = !document.body.classList.contains("rail-auto"); set(auto, true); if (!auto) return; nav.classList.add("open"); });
-  addEventListener("keydown", (e) => { if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey || !wide.matches || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable) return; e.preventDefault(); set(!document.body.classList.contains("rail-auto"), true); });
+  addEventListener("keydown", (e) => { if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey || !full.matches || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable) return; e.preventDefault(); set(!document.body.classList.contains("rail-auto"), true); });
+})();
+
+// ---- ☰ nút Menu (màn không có thanh bên ghim, Jason 13/12): 980–1179px mở / đóng thanh bên đè lên trang · hẹp hơn (cửa sổ máy tính có chuột) mở bảng "Tất cả các trang"
+(function burgerInit() {
+  const b = document.getElementById("navBurger"), nav = document.getElementById("tabs"); if (!b || !nav) return;
+  const mid = matchMedia("(min-width:980px) and (max-width:1179px)"), sync = () => b.setAttribute("aria-expanded", String(mid.matches ? nav.classList.contains("open") : !$("#msheet")?.hidden));
+  b.addEventListener("click", (e) => { e.stopPropagation(); if (mid.matches) { nav.classList.toggle("open"); if (nav.classList.contains("open")) nav.querySelector("a.on, a")?.focus({ preventScroll: true }); } else mSheet($("#msheet")?.hidden); sync(); });
+  document.addEventListener("click", (e) => { if (mid.matches && nav.classList.contains("open") && !nav.contains(e.target) && !b.contains(e.target)) { nav.classList.remove("open"); sync(); } });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && mid.matches && nav.classList.contains("open")) { nav.classList.remove("open"); b.focus(); sync(); } });
+  new MutationObserver(sync).observe(nav, { attributes: true, attributeFilter: ["class"] }); const ms = $("#msheet"); if (ms) new MutationObserver(sync).observe(ms, { attributes: true, attributeFilter: ["hidden"] });
 })();
 
 // ---- 💵 dải trạng thái Bot Phản Xạ ở góc phải hàng đường dẫn – mọi trang: lệnh đang chờ / đang mở trên Binance, lời/lỗ hôm nay.
@@ -10226,7 +10236,7 @@ function tctSet(on) {
   if (on === TCT.on) return; TCT.on = on; R.classList.toggle("tct-on", on); el.setAttribute("aria-hidden", String(!on)); el.tabIndex = on ? 0 : -1;
 }
 // bề rộng tên trang trên thanh trên: không lấn lên nút tìm / chuông / ảnh / viên lệnh ghim (trước: cố định 100% − 170px → màn 360px có 5 nút bị đè)
-function tctW() { const ti = document.querySelector(".top-in"), el = document.getElementById("topCt"); if (!ti || !el) return; const L = ti.getBoundingClientRect().left + 12; let R = ti.getBoundingClientRect().right;
+function tctW() { const ti = document.querySelector(".top-in"), el = document.getElementById("topCt"); if (!ti || !el) return; const bg = ti.querySelector(":scope > .nav-burger")?.getBoundingClientRect(), L = bg?.width ? bg.right + 10 : ti.getBoundingClientRect().left + 12; let R = ti.getBoundingClientRect().right;
   for (const b of ti.querySelectorAll(":scope > .iconbtn, :scope > .ticker, :scope > .search, :scope > .toplv, :scope > button:not(.top-ct)")) { const r = b.getBoundingClientRect(); if (r.width && r.left > L + 40) R = Math.min(R, r.left); }
   const v = Math.max(80, Math.round(R - L - 10)) + "px"; if (el.style.maxWidth !== v) el.style.maxWidth = v;
 }
@@ -10510,7 +10520,7 @@ const PIN_FN = [
 const pinList = () => { const L = lsGet("navpins", null); return (Array.isArray(L) ? L : [lsGet("navcus", "#/portfolio")]).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 12); };
 const pinSave = (L) => { lsSet("navpins", L.slice(0, 12)); try { UIP = { ...UIP, pins: L.slice(0, 12) }; uiSave(); } catch (e) { /* bỏ qua */ } pinDraw(); };      // lưu cả lên tài khoản → máy khác cũng thấy
 function pinOpt(k) { if (k.startsWith("fn:")) return PIN_FN.find((f) => f.k === k) || null; return cusOpts().find((o) => cusKey(o) === k) || (typeof navOpt === "function" ? navOpt(k) : null); }
-const RAILQ = matchMedia("(min-width:1180px)");
+const RAILQ = matchMedia("(min-width:980px)");      // thanh bên từ 980px (980–1179px luôn thu gọn)
 function pinDraw() {
   const nav = $("#tabs"); if (!nav) return;
   let box = $("#navPins");
