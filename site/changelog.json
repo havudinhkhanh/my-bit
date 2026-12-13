@@ -3,11 +3,21 @@
  "rel": [
   {
    "v": "2026.12.13",
-   "t": "Sửa nhỏ",
-   "te": "Small fixes",
-   "s": "Mèo không còn tụt xuống sau thanh điều hướng.",
-   "se": "The cat no longer sinks behind the bottom bar.",
+   "t": "Thời tiết ngoài trời, menu gọn, sửa nhỏ",
+   "te": "Outdoor weather, tidier menu, small fixes",
+   "s": "Màn hình thời tiết theo trời thật (dông, mưa đá, gió giật…), chọn vị trí trong Cài đặt; mèo không còn tụt sau thanh điều hướng.",
+   "se": "A weather screen that follows the real sky (storms, hail, gusts…), location in Settings; the cat no longer sinks behind the bar.",
    "it": [
+    {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "go": "#/settings",
+     "t": "Màn hình thời tiết: thêm dông sấm chớp, mưa đá, mưa to / mưa nhỏ, gió giật, sương mù",
+     "te": "Weather screen: thunderstorms, hail, heavy / light rain, gusts and fog",
+     "d": "Mưa nặng hạt hay nhỏ lại, gió giật mạnh lên cũng báo. Trong Cài đặt › Trang trí & mùa: bật/tắt tự hiện, nút Xem ngay, chọn vị trí theo máy hoặc gõ tên nơi khác (chỉ lưu trên máy này)",
+     "de": "Also tells you when rain gets heavier or lighter, or gusts pick up. In Settings › Decor & seasons: auto-show toggle, Show now, and location from your device or a typed place (stored only on this device)"
+    },
     {
      "c": "new",
      "a": "ui",

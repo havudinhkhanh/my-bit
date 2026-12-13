@@ -9382,6 +9382,7 @@ function acPage(o) {
     ${TR[2]}${TR[3]}
     <h3 class="acp-sub">Mùa & thời tiết</h3>
     ${TR[4]}${TR[5]}${TR[6]}
+    ${wxPlHtml()}
   </section>
   <section class="acp-card st-card" id="st-mun" data-hl="st-mun"><h2><span class="st-ic" aria-hidden="true">🐈‍⬛</span>${bi("Mèo na", "na the cat")}</h2><p class="acp-d">Trợ lý mèo ở góc màn hình. Cài đặt của na chỉ áp dụng cho máy đang dùng – máy khác giữ lựa chọn riêng.</p>
     ${munPrefHtml()}
@@ -9413,7 +9414,7 @@ async function viewAccount(tab) {
   const N = { push: np?.push || "normal", email: np?.email || "important", email_to: np?.email_to || "", kinds: np?.kinds || {} };
   const lv = (k, v) => `<select id="${k}">${[["all", "Tất cả"], ["normal", "Bình thường (bỏ tin nhỏ)"], ["important", "Chỉ việc quan trọng"], ["off", "Tắt"]].map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${b}</option>`).join("")}</select>`;
   app().innerHTML = acPage({ N, ps, subs, extra: acTradeHtml() + '<section class="panel" id="pvBx"></section>', pushWhen: "gửi ngay sau mỗi lượt cập nhật", levels: "“Quan trọng” = vị thế gần thanh lý, chạm cắt lỗ, xu hướng coin đang giữ đảo chiều, cảnh báo giá. “Bình thường” thêm đám đông futures cực đoan, mở khoá token lớn, đèn thị trường." });
-  thSegBind(app()); uiPrefBind(); thPrefBind(); munPrefBind(); acBx();
+  thSegBind(app()); uiPrefBind(); thPrefBind(); munPrefBind(); wxPlBind(); acBx();
   if ($("#acEmEdit")) { const F = $("#acEmF");
     $("#acEmEdit").onclick = () => { F.hidden = false; $("#acEm").value = ""; $("#acEmPw").value = ""; $("#acEm").focus(); };
     $("#acEmX").onclick = () => { F.hidden = true; };
@@ -9733,6 +9734,38 @@ async function wxDecide(s, mode, gesture) {
       if (await askOk(`❄️ ${s.city || "Nơi anh đang ở"}: ${isNum(s.t) ? nf(s.t, 0) + "°C" : ""}${WX_CODE[s.code] ? ", " + WX_CODE[s.code] : ""}\n\nĐổi sang giao diện tuyết? Tuyết rơi dày hơn, nền ánh băng giá – trời ấm lên thì tự trả lại như cũ.`)) wxSet(true, s); }
   } else if (on) { wxSet(false); toast(`🌤 ${s.city || "Nơi anh ở"} đã ấm hơn – trả lại giao diện thường`, { type: "info" }); }
   else if (gesture) toast(`🌤 ${s.city || "Nơi anh ở"}: ${isNum(s.t) ? nf(s.t, 0) + "°C" : ""}${WX_CODE[s.code] ? ", " + WX_CODE[s.code] : ""} – chưa cần giao diện tuyết`, { type: "info" });
+}
+// ☁️ NGOÀI TRỜI (wx.js) – cài đặt: tự hiện màn hình thời tiết + VỊ TRÍ (Jason 13/12: "cho option định vị theo vị trí, không thì key input location vào, ở trong settings")
+//   wx_place = { mode: "gps" | "city", lat, lon, nm } – chỉ lưu trên máy này (làm tròn 2 số lẻ ≈ 1 km). Chưa chọn → TP.HCM. Tìm địa điểm: Open-Meteo geocoding (không cần khoá)
+function wxPlHtml() {
+  const p = lsGet("wx_place", null), mode = p?.mode || "city", off = !!lsGet("wx_off", 0);
+  const cur = p ? (p.mode === "gps" ? `📍 ${bi("Theo vị trí máy", "Device location")} (${nf(p.lat, 2)}, ${nf(p.lon, 2)})` : `📍 ${esc(p.nm || "")}`) : `📍 ${bi("TP.HCM (mặc định)", "Ho Chi Minh City (default)")}`;
+  return acRow("☁️ Màn hình thời tiết ngoài trời", "Hiện 1 màn hình minh hoạ đúng thời tiết ngoài trời (mưa nhỏ / mưa to, dông, mưa đá, gió giật, nắng, sương mù…) khi trời đổi và lần mở app đầu tiên trong ngày – tự đóng sau 12 giây",
+      `<div class="wxp-c"><input type="checkbox" class="acp-sw" id="wxAuto" ${off ? "" : "checked"} aria-label="Tự hiện màn hình thời tiết"><button type="button" class="btn sm" id="wxNow">${bi("Xem ngay", "Show now")}</button></div>`, "th-row")
+    + acRow("Vị trí thời tiết", "Theo vị trí của máy (trình duyệt hỏi quyền một lần) hoặc gõ tên nơi khác. Chỉ lưu trên máy này, không gửi lên máy chủ MyBit",
+      `<div class="wxp"><div class="bseg" id="wxMode">${[["gps", bi("Theo vị trí máy", "Device location")], ["city", bi("Nhập địa điểm", "Enter a place")]].map(([k, t]) => `<button type="button" data-wxm="${k}" class="${mode === k ? "on" : ""}">${t}</button>`).join("")}</div>
+        <div class="wxp-q"${mode === "city" ? "" : " hidden"}><input type="search" id="wxQ" placeholder="${bi("vd Hà Nội, Đà Lạt, Cáp Nhĩ Tân…", "e.g. Hanoi, Da Lat, Harbin…")}" autocomplete="off" aria-label="${bi("Tìm địa điểm", "Search a place")}"><div class="wxp-r" id="wxR" role="listbox"></div></div>
+        <small class="wxp-cur" id="wxCur">${bi("Đang dùng", "Using")}: ${cur}</small></div>`, "th-row wxp-row");
+}
+function wxPlBind() {
+  const set = (v, msg) => { if (v) lsSet("wx_place", v); else lsSet("wx_place", null); window.WX?.refresh?.(); const c = $("#wxCur"); if (c) { const tmp = document.createElement("div"); tmp.innerHTML = wxPlHtml(); c.innerHTML = tmp.querySelector("#wxCur").innerHTML; } if (msg) toast(msg); };
+  const au = $("#wxAuto"); if (au) au.onchange = () => { lsSet("wx_off", au.checked ? 0 : 1); toast(au.checked ? "Đã bật tự hiện màn hình thời tiết" : "Đã tắt tự hiện – vẫn mở được bằng nút Xem ngay hoặc lối tắt Thời tiết ngoài trời"); };
+  const nw = $("#wxNow"); if (nw) nw.onclick = () => lazyJs("wx.js").then(() => window.WX?.show()).catch(() => toast("Chưa tải được – thử lại sau", { type: "warn" }));
+  $$("[data-wxm]").forEach((b) => (b.onclick = () => {
+    $$("[data-wxm]").forEach((x) => x.classList.toggle("on", x === b)); const q = $(".wxp-q"); if (q) q.hidden = b.dataset.wxm !== "city";
+    if (b.dataset.wxm === "gps") {
+      if (!navigator.geolocation) { toast("Máy / trình duyệt này không cho lấy vị trí", { type: "warn" }); return; }
+      navigator.geolocation.getCurrentPosition((g) => set({ mode: "gps", lat: +g.coords.latitude.toFixed(2), lon: +g.coords.longitude.toFixed(2) }, "Đã dùng vị trí của máy cho thời tiết"),
+        (e) => toast(e?.code === 1 ? "Anh chưa cho phép vị trí – bật lại trong cài đặt trình duyệt / iPhone (Quyền riêng tư › Dịch vụ định vị)" : "Chưa lấy được vị trí – thử lại sau", { type: "warn" }), { maximumAge: 30 * 60e3, timeout: 15000 });
+    } else $("#wxQ")?.focus();
+  }));
+  const q = $("#wxQ"), R = $("#wxR"); if (!q || !R) return; let tm = 0, seq = 0;
+  q.oninput = () => { clearTimeout(tm); const v = q.value.trim(); if (v.length < 2) { R.innerHTML = ""; return; }
+    tm = setTimeout(async () => { const my = ++seq; let j = null; try { j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=6&language=${LANG === "en" ? "en" : "vi"}&format=json`).then((r) => (r.ok ? r.json() : null)); } catch (e) { /* mạng lỗi */ }
+      if (my !== seq) return; const A = j?.results || [];
+      R.innerHTML = A.length ? A.map((r, i) => `<button type="button" role="option" data-wxi="${i}"><b>${esc(r.name)}</b><small>${esc([r.admin1, r.country].filter(Boolean).join(", "))}</small></button>`).join("") : `<small class="faint">${bi("Không thấy địa điểm này", "No match")}</small>`;
+      R.querySelectorAll("[data-wxi]").forEach((b) => (b.onclick = () => { const r = A[+b.dataset.wxi]; set({ mode: "city", lat: +(+r.latitude).toFixed(2), lon: +(+r.longitude).toFixed(2), nm: r.name }, `Thời tiết theo ${r.name}`); R.innerHTML = ""; q.value = ""; }));
+    }, 320); };
 }
 const xmasOn = () => { const v = UIP.xmas || "auto"; return v === "on" || (v === "auto" && new Date(Date.now() + 7 * 3600e3).getUTCMonth() === 11); };
 const BELL_N = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';

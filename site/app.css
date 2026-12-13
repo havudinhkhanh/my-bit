@@ -9071,3 +9071,15 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
   .ticker .tk-lamp[data-l="green"] i{background:var(--l-green,var(--up))}.ticker .tk-lamp[data-l="yellow"] i{background:var(--l-yellow,#d9a21b)}.ticker .tk-lamp[data-l="red"] i{background:var(--l-red,var(--down))}
 }
 @media (max-width:979px) and (hover:hover) and (pointer:fine){.top-ct{left:54px!important}}      /* tên trang nằm sau nút ☰ (trước: đè lên nút) */
+
+/* ☁️ Cài đặt › Vị trí thời tiết */
+.wxp-c{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wxp{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0;width:min(360px,100%)}
+.wxp-q{position:relative;width:100%}.wxp-q input{width:100%;height:36px;padding:0 12px;border-radius:10px}
+.wxp-r{display:flex;flex-direction:column;margin-top:4px;border-radius:10px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--bd)}
+.wxp-r:empty{display:none}.wxp-r>small{padding:8px 12px}
+.wxp-r button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.wxp-r button+button{border-top:1px solid var(--bd-2)}.wxp-r button:hover{background:var(--sunk)}.wxp-r button small{color:var(--ink-3);font-size:.75rem}
+.wxp-cur{color:var(--ink-3);font-size:.78rem}
+.acp-row.wxp-row{align-items:flex-start}.wxp-row .acp-l{padding-top:6px}
+@media (max-width:640px){.wxp{align-items:stretch;width:100%}}
