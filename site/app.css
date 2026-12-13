@@ -5491,8 +5491,8 @@ background:linear-gradient(180deg,color-mix(in srgb,#E8B931 30%,var(--surface)),
    → iPhone không còn lộ chữ tab cuộn qua dưới nút, chạm luôn trúng nút */
 .sc-tbar{position:sticky;top:calc(var(--stick,51px) + 6px);z-index:20;margin:14px 0 16px;padding:2px;display:flex;align-items:center;gap:4px;background:var(--surface);border-radius:12px;
   box-shadow:0 8px 24px -6px rgba(15,23,42,.16),0 0 0 .5px color-mix(in srgb,var(--ink) 7%,transparent),inset 0 1px 0 rgba(255,255,255,.04)}
-@media (max-width:760px){.sc-tbar{top:var(--stick,47px);margin:10px -4px 16px}}
-@media (max-width:720px){.sc-tbar{top:calc(var(--stick,47px) + 4px)}}
+@media (max-width:760px){.sc-tbar{top:calc(var(--stick,47px) + var(--tbx,0px));margin:10px -4px 16px}}
+@media (max-width:720px){.sc-tbar{top:calc(var(--stick,47px) + var(--tbx,4px))}}
 .sc-tbar>.sc-tabs:not(#_t){position:relative!important;top:auto!important;z-index:auto!important;flex:1 1 auto;min-width:0;margin:0!important;padding:3px!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:10px!important}
 .sc-tbar>.sc-env.sc-env-t.gseg:not(#_g){position:relative!important;right:auto!important;flex:none;margin:0 3px 0 0!important;box-shadow:none!important}
 .sc-tbar>.sc-env.sc-env-t::before{display:none!important}
@@ -7171,7 +7171,7 @@ body.cz-lock #app,body.app-pop #app{isolation:auto}
   .top-in>.upd{margin-left:-2px}
 }
 /* thanh tab Bot Phản Xạ khi dính (máy tính): cách thanh trên 10px – trước dính sát 6px, bóng 2 thanh chồng nhau trông như tràn vào nhau */
-@media (min-width:761px){.sc-tbar{top:calc(var(--stick,57px) + 14px)!important}}      /* = lề trên 14px của thanh → dính ĐÚNG chỗ nó đang đứng, cuộn không nhích 1px nào (trước dính ở +10 → thanh trượt lên 4px rồi mới đứng) */
+@media (min-width:761px){.sc-tbar{top:calc(var(--stick,57px) + var(--tbx,14px))!important}}      /* = lề trên 14px của thanh → dính ĐÚNG chỗ nó đang đứng, cuộn không nhích 1px nào (trước dính ở +10 → thanh trượt lên 4px rồi mới đứng) */
 /* 🎯 băng giá cá nhân: chấm nhỏ trước mã cho biết vì sao mã đó có mặt (đang có lệnh · đang theo dõi · hay xem) – rê chuột xem chú thích */
 .ticker [data-tk][data-w] b::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 5px 2px 0;vertical-align:middle;background:var(--ink-3)}
 .ticker [data-tk][data-w="own"] b::before{background:var(--brass,var(--brand));box-shadow:0 0 0 2px color-mix(in srgb,var(--brass,var(--brand)) 25%,transparent)}
@@ -7651,7 +7651,7 @@ select.tap-on,input.tap-on{transform:scale(.97);background-color:var(--fill-h,va
     border-bottom:1px solid transparent;box-shadow:0 8px 24px -6px rgba(15,23,42,.16),0 0 0 .5px color-mix(in srgb,var(--ink) 7%,transparent);
     transition:top .34s cubic-bezier(.2,.8,.2,1),bottom .34s cubic-bezier(.2,.8,.2,1),left .34s cubic-bezier(.2,.8,.2,1),right .34s cubic-bezier(.2,.8,.2,1),
       border-radius .34s ease,box-shadow .34s ease,border-color .34s ease}
-  .sc-tbar.stuck::before{top:-16px;bottom:-6px;left:calc(-1 * var(--sbL,0px));right:calc(-1 * var(--sbR,0px));border-radius:0;
+  .sc-tbar.stuck::before{top:calc(-2px - var(--tbx,14px));bottom:-6px;left:calc(-1 * var(--sbL,0px));right:calc(-1 * var(--sbR,0px));border-radius:0;
     border-bottom-color:var(--bd);box-shadow:0 8px 20px -14px rgba(15,23,42,.35),0 0 0 0 transparent}
   html.pls #app .sc-tbar::before{display:none}
 }
@@ -7851,7 +7851,9 @@ body.pn-sheet .pn-coll{visibility:hidden}      /* tấm trượt (điện thoạ
 #app>.sc-tbar+.sc-body{min-height:calc(100vh - var(--oflt,130px));min-height:calc(100dvh - var(--oflt,130px));align-content:start}      /* align-content:start: lưới không giãn hàng cho đủ chiều cao (lỗi: tab Hoạt động hiện 1 khối xám to) */
 /* 📄 phân trang Lệnh đã đóng: trang đang xem hiện đủ (không cuộn trong khung), dưới bảng có ‹ 1 2 … › · khoảng lệnh · số lệnh / trang */
 .lvt-tw.clp-on:not(#_f),.sc-hl.lvt.clp-on:not(#_f){max-height:none!important;overflow:visible}
-.lvt-tw.clp-on{overflow-x:auto}
+.lvt-tw.clp-on:not(#_f){overflow-x:auto}      /* Jason 13/12 "bị che bảng": trước dòng trên (overflow:visible, độ ưu tiên cao hơn) đè mất → bảng tràn khỏi thẻ, cột Xem lại bị cắt, cả trang bị đẩy lệch sang trái không kéo lại được. Giờ bảng tự cuộn ngang trong thẻ */
+.lvt-tw .lvt-t thead th:last-child,.lvt-tw .lvt-t tr[data-omk]>td:last-child{position:sticky;right:0;background:var(--surface);box-shadow:inset 1px 0 0 var(--line-2)}      /* cột Xem lại (clip / biểu đồ) luôn ở mép phải dù bảng rộng hơn khung */
+.lvt-tw .lvt-t thead th:last-child{z-index:2}
 .clp{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:10px 0 4px}
 .clp-n{display:inline-flex;align-items:center;gap:3px}
 .clp-b{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--ink-2);font:600 .8125rem/1 "Be Vietnam Pro",system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .15s,color .15s}

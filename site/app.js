@@ -10060,6 +10060,9 @@ addEventListener("resize", () => document.querySelectorAll("details[open]").forE
 setTimeout(() => { try { if (!/login/.test(location.pathname)) lazyJs("wx.js").catch(() => {}); } catch (e) { /* bỏ qua */ } }, 3500);
 
 // ---- ☰ nút Menu (màn không có thanh bên ghim, Jason 13/12): 980–1179px mở / đóng thanh bên đè lên trang · hẹp hơn (cửa sổ máy tính có chuột) mở bảng "Tất cả các trang"
+// ↔️ trang KHÔNG BAO GIỜ bị cuộn ngang: body overflow-x:clip lan lên khung nhìn thành "hidden" – người dùng không kéo được nhưng focus() / scrollIntoView() vẫn đẩy được
+//   → 1 phần tử tràn phải (bảng rộng…) có thể làm cả trang lệch sang trái và kẹt luôn (Jason 13/12: thanh trên mất tên trang, bên phải trống đen). Lệch là kéo về 0 ngay
+addEventListener("scroll", () => { if (scrollX) scrollTo(0, scrollY); }, { passive: true });
 (function burgerInit() {
   const b = document.getElementById("navBurger"), nav = document.getElementById("tabs"); if (!b || !nav) return;
   const wd = matchMedia("(min-width:980px)"), mid = { get matches() { return wd.matches && document.body.classList.contains("rail-auto"); } }, sync = () => b.setAttribute("aria-expanded", String(mid.matches ? nav.classList.contains("open") : !$("#msheet")?.hidden));
@@ -10221,7 +10224,13 @@ const RAILQ0 = () => matchMedia("(min-width:980px)").matches;
 // viên lệnh đang ghim? máy tính: nút ghim / thả lên thanh trên · điện thoại: thêm trường hợp viên đậu ở mép trên (trước nằm đè hàng đường dẫn)
 const lvwPinned = () => !!LVW.pin || (MOB.matches && LVW.pos?.e === "t");
 // thanh tab dính (Bot Phản Xạ…) khi ĐANG DÍNH → lớp .stuck: nền che kín khoảng hở phía trên & 2 bên (nội dung cuộn qua không lộ ra) – chỉ đổi lớp khi đổi trạng thái
-{ let q = 0; const chk = () => { q = 0; let any = false; for (const b of document.querySelectorAll("#app .sc-tbar")) { const top = parseFloat(getComputedStyle(b).top) || 0, r = b.getBoundingClientRect(), st = r.top <= top + 0.5 && scrollY > 0;
+{ let q = 0; const chk = () => { q = 0; let any = false; for (const b of document.querySelectorAll("#app .sc-tbar")) {
+    // dính ĐÚNG chỗ thanh đang đứng ở đầu trang (Jason 13/12 "tổng quan / lệnh / phương pháp có cảm giác bị trượt lên xuống vài px"): phía trên chỉ là khoảng trống
+    //   (khung trạng thái đã gộp lên thanh trên, lề vùng nội dung…) mà thanh vẫn nằm thấp hơn chỗ dính vài px → cuộn 1 chút thanh trượt lên rồi mới đứng. Đo 1 lần mỗi lần vẽ / đổi chiều cao thanh trên
+    { const sk = getComputedStyle(document.documentElement).getPropertyValue("--stick"), nk = sk + "|" + innerWidth + "|" + (b.previousElementSibling?.offsetHeight || 0); if (b.__nt !== nk) { b.__nt = nk; b.style.removeProperty("--tbx"); const p0 = b.style.position; b.style.position = "static";
+      const nat = b.getBoundingClientRect().top + scrollY; b.style.position = p0; const st0 = parseFloat(sk) || 0, base = (parseFloat(getComputedStyle(b).top) || 0) - st0, d = Math.round(nat - st0);
+      if (d > base + 0.5 && d - base <= 18) b.style.setProperty("--tbx", d + "px"); } }
+    const top = parseFloat(getComputedStyle(b).top) || 0, r = b.getBoundingClientRect(), st = r.top <= top + 0.5 && scrollY > 0;
     if (!b.__seen) { b.__seen = 1; if (st) { b.classList.add("stk-now"); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("stk-now"))); } }      // thanh vừa vẽ lại (đổi tab con) mà đang dính → dính ngay, không diễn hoạt cảnh "thẻ giãn ra" (trông như thanh bị rời)
     if (b.classList.contains("stuck") !== st) b.classList.toggle("stuck", st);
     if (st) { const a = document.getElementById("app")?.getBoundingClientRect(), L = Math.max(0, Math.round(r.left - (a?.left || 0))) + "px", R = Math.max(0, Math.round(document.documentElement.clientWidth - r.right)) + "px";      // tràn hết bề ngang vùng nội dung → như thanh trên thứ 2

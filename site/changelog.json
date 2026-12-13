@@ -20,6 +20,20 @@
     },
     {
      "c": "fix",
+     "a": "bot",
+     "t": "Bảng lệnh đã đóng không còn bị cắt / đẩy lệch trang khi cửa sổ hẹp",
+     "te": "Closed-trades table no longer gets cut off or shifts the page on narrow windows",
+     "d": "Bảng rộng hơn khung thì tự cuộn ngang trong thẻ; cột Xem lại (Biểu đồ / Clip) luôn dính mép phải. Trang không còn bị đẩy lệch sang trái làm mất tên trang trên thanh trên",
+     "de": "A table wider than its card now scrolls sideways inside the card; the Replay column (Chart / Clip) stays pinned on the right. The page no longer gets stuck shifted left"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thanh tab Tổng quan / Lệnh / Phương pháp không còn nhích lên xuống khi cuộn",
+     "te": "The Overview / Trades / Methods tab bar no longer nudges up and down when scrolling"
+    },
+    {
+     "c": "fix",
      "a": "ui",
      "t": "Cài đặt giao diện bấm là đổi ngay",
      "te": "Appearance settings switch instantly",
