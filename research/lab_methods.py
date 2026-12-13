@@ -531,6 +531,60 @@ def negfl(D):
                 note_en="Rides a few extreme short squeezes: most trades lose (check: ~29% wins, median −13%) – lottery-like.")
 
 
+def _coin_rank(D):
+    """Thứ hạng khối lượng 30 ngày (tới hôm trước) chỉ trong các mã LÀ coin – bỏ hợp đồng cổ phiếu / hàng hoá (cùng cách với `_hi`)."""
+    tf = _tradfi(D); q = pd.DataFrame(D.Q).where(np.isfinite(D.C)); v30 = q.rolling(30, min_periods=20).mean().shift(1).values
+    el = D.elig & ~tf; rk = np.argsort(np.argsort(-np.where(el, v30, -1), 1), 1).astype(float); rk[~el] = np.inf; return rk
+
+
+def _ptv(X):
+    """Giá trị "lý thuyết triển vọng" (Tversky & Kahneman 1992; công thức 1–4 của Chen, Lepori, Tai & Sung 2022) của từng cột trong X[tuần, mã] = lợi suất tuần vượt thị trường.
+    Xếp lợi suất tăng dần; mỗi quan sát xác suất 1/N; lỗ nặng gấp λ = 2,25 lần lãi (α = β = 0,88); xác suất nhỏ ở hai đuôi được phóng đại (γ = 0,61 phía lãi, δ = 0,69 phía lỗ).
+    Cột có dưới 9 quan sát → NaN (đúng như bài)."""
+    a, lam, ga, de = 0.88, 2.25, 0.61, 0.69
+    ok = np.isfinite(X); N = ok.sum(0); Xs = np.sort(np.where(ok, X, np.inf), 0); T = X.shape[0]      # NaN dồn về cuối
+    j = np.arange(1, T + 1)[:, None]; val = j <= N[None, :]; Nn = np.maximum(N, 1)[None, :].astype(float)
+    r = np.where(val, Xs, 0.0); neg = val & (r < 0)
+    wp = lambda p: p ** ga / (p ** ga + (1 - p) ** ga) ** (1 / ga)  # noqa: E731
+    wm = lambda p: p ** de / (p ** de + (1 - p) ** de) ** (1 / de)  # noqa: E731
+    cl = lambda x: np.clip(x, 0.0, 1.0)  # noqa: E731
+    pin = wm(cl(j / Nn)) - wm(cl((j - 1) / Nn))      # phía lỗ: vị trí j tính từ lỗ nặng nhất
+    pip = wp(cl((Nn - j + 1) / Nn)) - wp(cl((Nn - j) / Nn))      # phía lãi: vị trí tính từ lãi lớn nhất
+    v = np.where(r >= 0, np.abs(r) ** a, -lam * np.abs(r) ** a); pi = np.where(neg, pin, pip)
+    out = np.where(val, pi * v, 0.0).sum(0); return np.where(N >= 9, out, np.nan)
+
+
+def ptv52(D):
+    """"Coin trông hấp dẫn thì đã bị mua đắt" (Chen, Lepori, Tai & Sung 2022 – "Explaining cryptocurrency returns: A prospect theory perspective"): với mỗi coin lấy 52 lợi suất TUẦN gần nhất
+    (log, vượt thị trường) tính tới hết hôm trước, chấm điểm theo lý thuyết triển vọng (`_ptv`). Điểm THẤP (lịch sử trông xấu: hay lỗ, không có cú tăng vọt) → mua; điểm CAO (trông hấp dẫn, kiểu vé số) → bán khống;
+    giữ 1 tuần. Cửa sổ 52 tuần, tối thiểu 9 quan sát, tham số Tversky–Kahneman – đúng theo bài, không dò.
+    Giản lược: bài xếp 10 nhóm trên 1.573 coin giao ngay, theo tuần lịch (thứ Sáu → thứ Sáu); ở đây 40 coin khối lượng lớn nhất (bỏ hợp đồng cổ phiếu / hàng hoá) nên xếp 5 nhóm (8 coin mỗi bên, chia đều),
+    vốn chia 7 phần đổi vào 7 thứ khác nhau (bài học từ xmom14); "thị trường" = BTC vì máy chấm không có vốn hoá (bài: chỉ số theo vốn hoá; phụ lục A11 của bài: đổi mốc so sánh không đổi kết quả)."""
+    rk = _coin_rank(D); b = D.ix["BTCUSDT"]; lc = np.log(np.where(D.C > 0, D.C, np.nan).astype(float)); nd, S = D.nd, D.S
+    W = np.zeros((nd, S)); w7 = np.zeros((7, S))
+    for d in range(1, nd):
+        k = D.wd[d]
+        if d >= 9 * 7 + 2:
+            e = d - 1 - 7 * np.arange(52); e = e[e - 7 >= 0]      # ngày kết thúc từng tuần: d−1, d−8, … (mọi số liệu tới hết ngày d−1)
+            X = lc[e] - lc[e - 7]; X = X - X[:, [b]]; sig = np.where(rk[d] < 40, _ptv(X), np.nan); ok = np.nonzero(np.isfinite(sig))[0]
+            if len(ok) >= 10:
+                n = max(1, len(ok) // 5); o = ok[np.argsort(sig[ok], kind="stable")]; w = np.zeros(S); w[o[:n]] = 0.5 / n; w[o[-n:]] = -0.5 / n; w7[k] = w      # điểm thấp → mua, điểm cao → bán
+        w7 = np.where(np.isfinite(D.O[d])[None, :], w7, 0.0); W[d] = w7.sum(0) / 7
+    return _out(D, W)
+
+
+def seas20(D):
+    """Mùa vụ theo THỨ giữa các coin (Long, Zaremba, Demir, Szczygielski & Vasenin 2020 – "Seasonality in the cross-section of cryptocurrency returns"): điểm của coin cho ngày d = lợi suất trung bình (log, giá đóng)
+    của chính coin đó vào CÙNG THỨ trong 20 tuần trước (các ngày d−7, d−14, … d−140). Mỗi ngày mua 1/5 coin điểm cao nhất, bán khống 1/5 thấp nhất, chia đều, giữ 1 ngày – đúng như bài (5 nhóm, 20 tuần, đổi mỗi ngày).
+    Giản lược: 40 coin khối lượng lớn nhất (bỏ hợp đồng cổ phiếu / hàng hoá; bài: ~68 coin lớn nhất mỗi ngày, giao ngay); cần đủ cả 20 quan sát. Mọi số liệu dùng đều ≤ ngày d−7."""
+    rk = _coin_rank(D); lr = np.diff(np.log(np.where(D.C > 0, D.C, np.nan).astype(float)), axis=0, prepend=np.nan); nd, S = D.nd, D.S; W = np.zeros((nd, S))
+    for d in range(141, nd):
+        x = lr[d - 7 * np.arange(1, 21)]; sig = np.where((rk[d] < 40) & np.isfinite(x).all(0) & np.isfinite(D.O[d]), x.mean(0), np.nan); ok = np.nonzero(np.isfinite(sig))[0]
+        if len(ok) >= 10:
+            n = max(1, len(ok) // 5); o = ok[np.argsort(sig[ok], kind="stable")]; W[d, o[-n:]] = 0.5 / n; W[d, o[:n]] = -0.5 / n
+    return _out(D, W)
+
+
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
            coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
@@ -550,7 +604,9 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            np_=dict(t="Schwenkler & Zheng – News-Driven Peer Co-Movement in Crypto Markets", u="https://cdar.berkeley.edu/sites/default/files/cryptopeers_latestversion.pdf"),
            kr=dict(t="Keyrock – What 16,000+ Token Unlocks Teach Us", u="https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"),
            r35=dict(t="MyBit – Vòng 35: Short coin vừa bơm, lưới vào / cắt / ra / lọc (research/r35_pump_grid.py)", u="#/bot/scalp/cand"),
-           r37=dict(t="MyBit – Vòng 37: funding cực âm, Long / Short cắt sát vs giữ cố định (research/r37_negfund_tight.py)", u="#/bot/scalp/cand"))
+           r37=dict(t="MyBit – Vòng 37: funding cực âm, Long / Short cắt sát vs giữ cố định (research/r37_negfund_tight.py)", u="#/bot/scalp/cand"),
+           ptv=dict(t="Chen, Lepori, Tai & Sung – Explaining cryptocurrency returns: A prospect theory perspective (J. Int. Financial Markets, Institutions & Money 79, 2022)", u="https://eprints.soton.ac.uk/458065/1/AcceptedManuscript.pdf"),
+           seas=dict(t="Long, Zaremba, Demir, Szczygielski & Vasenin – Seasonality in the cross-section of cryptocurrency returns (Finance Research Letters 35, 2020)", u="https://core.ac.uk/download/326516059.pdf"))
 
 METHODS = [
     dict(id="trend6h", fn=trend6h, name="Bám xu hướng nến 6 giờ (tự chọn tham số mỗi tháng)", name_en="6-hour trend following (monthly re-tuned)", hold="giữ vài ngày · chỉ Long", hold_en="holds days · long only",
@@ -658,6 +714,14 @@ METHODS = [
          desc="Ngược lại với Short bơm: coin đã tăng ≥ 50% trong 3 ngày mà Short vẫn phải trả funding ≥ 1%/ngày → Long sáng hôm sau, NHẬN funding và chờ đám Short bị ép phải mua lại, giữ 3 ngày. Mỗi lệnh 20% vốn, tối đa 5 lệnh. Kiểm chứng vòng 37: TB +8,7%/lệnh (2024–25 +12%, 2026 +5%) nhưng chỉ 29% lệnh thắng.",
          desc_en="The flip side of pump shorts: a coin up ≥ 50% in 3 days while shorts still pay ≥ 1%/day funding → long at the next open, COLLECT funding and wait for shorts to be squeezed, hold 3 days. 20% of capital per trade, max 5. Round 37: mean +8.7% per trade (2024–25 +12%, 2026 +5%) but only 29% winners.", src=[SRC["r37"]],
          warn="Kiểu xổ số: lời đến từ vài cú ép cực mạnh – giới hạn lời mỗi lệnh ở +10% là thành lỗ. Rà soát độc lập vòng 37 đánh giá CHƯA đáng tin.", warn_en="Lottery-like: profit comes from a few extreme squeezes – capping each trade at +10% turns it negative. The independent review of round 37 rated it NOT credible."),
+    dict(id="ptv52", fn=ptv52, name="Mua coin trông xấu – bán coin trông hấp dẫn (lý thuyết triển vọng, 52 tuần)", name_en="Prospect-theory value (long unattractive, short attractive; 52 weeks)", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
+         desc="Người chơi nhỏ lẻ hay nhìn lịch sử giá 1 năm của coin để chọn: coin từng có vài cú tăng vọt, ít tuần lỗ nặng trông hấp dẫn nên bị mua đắt. Trong 40 coin lớn (bỏ hợp đồng cổ phiếu, vàng, dầu): mua 8 coin có lịch sử 52 tuần trông XẤU nhất, bán khống 8 coin trông HẤP DẪN nhất (chấm theo công thức tâm lý học \"lý thuyết triển vọng\"), giữ 1 tuần. Nghiên cứu gốc (1.573 coin giao ngay, 2015–2020): nhóm trông xấu hơn nhóm hấp dẫn ~5,9%/tuần (theo vốn hoá), còn ~3,9% sau phí 2% – ở đây trừ đủ phí, trượt và funding.",
+         desc_en="Retail traders pick coins from their one-year price history: coins with a few big jumps and few heavy losing weeks look attractive and get overpriced. Among the top 40 coins (stock, gold and oil contracts excluded): long the 8 whose 52-week history looks WORST, short the 8 that look MOST attractive (scored with the prospect-theory formula from psychology), held one week. The source (1,573 spot coins, 2015–2020) found the unattractive group beat the attractive one by ~5.9%/week (value-weighted), ~3.9% after a 2% cost – here full fees, slippage and funding are charged.", src=[SRC["ptv"]],
+         warn="Hiệu ứng gốc mạnh nhất ở coin nhỏ, khó bán khống; trên 40 coin lớn có thể yếu hơn nhiều. Chân bán khống là các coin vừa tăng mạnh – dễ dính ép giá.", warn_en="The original effect is strongest in small, hard-to-short coins and may be much weaker in the top 40. The short leg holds recent big winners – squeeze-prone."),
+    dict(id="seas20", fn=seas20, name="Coin hay tăng vào thứ này thì mua đúng thứ này (mùa vụ theo thứ, 20 tuần)", name_en="Same-weekday seasonality across coins (20 weeks)", hold="đổi danh mục mỗi ngày · Long + Short", hold_en="rebalanced daily · long + short",
+         desc="Mỗi ngày, trong 40 coin lớn (bỏ hợp đồng cổ phiếu, vàng, dầu): xem 20 tuần qua từng coin lời lỗ trung bình bao nhiêu vào đúng THỨ hôm nay; mua 8 coin có trung bình cao nhất, bán khống 8 coin thấp nhất, giữ 1 ngày. Nghiên cứu gốc (151 coin giao ngay, 2016–2019, CHƯA trừ phí) thấy nhóm cao hơn nhóm thấp ~0,31%/ngày – nhưng danh mục đổi gần hết mỗi ngày nên phí ăn phần lớn; ở đây trừ đủ phí, trượt và funding.",
+         desc_en="Each day, among the top 40 coins (stock, gold and oil contracts excluded): look at each coin's average return on this same weekday over the past 20 weeks; long the 8 highest, short the 8 lowest, held one day. The source (151 spot coins, 2016–2019, BEFORE costs) found the high group beat the low one by ~0.31%/day – but the book turns over almost fully every day, so costs eat most of it; here full fees, slippage and funding are charged.", src=[SRC["seas"]],
+         warn="Bằng chứng gốc yếu (t ≈ 2), mẫu dừng 2019, chưa trừ phí; phí đổi danh mục mỗi ngày rất lớn.", warn_en="Weak original evidence (t ≈ 2), sample ends 2019, before costs; daily turnover is very costly."),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
