@@ -19,6 +19,29 @@
      "de": "Also tells you when rain gets heavier or lighter, or gusts pick up. In Settings › Decor & seasons: auto-show toggle, Show now, and location from your device or a typed place (stored only on this device)"
     },
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Cài đặt giao diện bấm là đổi ngay",
+     "te": "Appearance settings switch instantly",
+     "d": "Tuyết rơi, Giáng sinh, màu nhấn… trước phải đợi máy chủ trả lời mới sáng nút – giờ đổi ngay, lưu lên tài khoản ở nền. Máy bật Giảm chuyển động thì báo vì sao tuyết không rơi",
+     "de": "Snow, Christmas, accent colour… used to wait for the server before the button lit up – now instant, saved in the background. Tells you when Reduce Motion stops the snow"
+    },
+    {
+     "c": "new",
+     "a": "ui",
+     "go": "#/settings",
+     "t": "Giao diện tuyết: thêm Luôn bật, và dùng nơi anh gõ cố định",
+     "te": "Snow look: Always on, and use a fixed place",
+     "d": "Ở nơi ấm như TP.HCM vẫn bật được giao diện tuyết. Hỏi trước / Tự đổi giờ xem thời tiết theo Vị trí thời tiết – theo vị trí máy hoặc nơi anh gõ, không cần cho quyền vị trí",
+     "de": "Turn the snow look on even somewhere warm. Ask / Auto now follow your Weather location – device location or a place you type, no location permission needed"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Nút ☰ Menu hiện cả trên màn rộng khi thanh bên đang thu gọn",
+     "te": "☰ Menu also shows on wide screens when the sidebar is collapsed"
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,

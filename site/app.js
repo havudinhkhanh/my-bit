@@ -9614,7 +9614,12 @@ function munPrefBind() {
 }
 uiApply();
 async function uiLoad() { try { const r = await Store.get("ui"); if (r?.data && typeof r.data === "object") { UIP = { ...r.data }; lsSet("ui_cache", UIP); uiApply(); if (Array.isArray(UIP.pins)) { lsSet("navpins", UIP.pins); if (typeof pinDraw === "function") pinDraw(); } } } catch (e) { /* bỏ qua */ } }
-async function uiSave() { lsSet("ui_cache", UIP); uiApply(); try { await Store.put("ui", UIP); } catch (e) { /* bỏ qua */ } }
+// lưu cài đặt giao diện: đổi NGAY trên máy (lưu tạm + áp dụng), gửi lên tài khoản ở NỀN – trước chờ máy chủ trả lời rồi mới vẽ lại nút
+//   → bấm Tuyết / Giáng sinh… phải đợi 0,5–2 giây mới thấy nút sáng (Jason 13/12: "bấm có cảm giác máy không nhận, rất chậm"). Bấm liên tục: chỉ 1 lần gửi đang chạy, gửi lại bản mới nhất khi xong
+let uiSv = null, uiDirty = false;
+function uiSave() { lsSet("ui_cache", UIP); uiApply();
+  const go = () => { uiDirty = false; uiSv = Store.put("ui", UIP).catch(() => {}).finally(() => { uiSv = null; if (uiDirty) go(); }); };
+  if (uiSv) uiDirty = true; else go(); return Promise.resolve(); }
 // các dòng Giao diện có lớp th-row (vẽ lại bằng VÁ theo THỨ TỰ – giữ đúng thứ tự này trong trang): 0 OLED · 1 Màu nhấn · 2 Hoạ tiết · 3 Nền theo nhịp · 4 Giáng sinh · 5 Tuyết · 6 Thời tiết
 function thPrefRows() {
   const pro = uiPro(), cur = UIP.acc || "brass";
@@ -9624,8 +9629,8 @@ function thPrefRows() {
     acRow("Nền theo nhịp thị trường", "Phía sau trang ngả xanh khi đèn thị trường xanh, vàng khi lưỡng lự, đỏ khi xấu – rất nhạt, đổi từ từ. Chỉ là màu nền, không phải tín hiệu mua / bán", `<input type="checkbox" class="acp-sw" id="uiMood" ${UIP.mood === false ? "" : "checked"} aria-label="Nền theo nhịp thị trường">`, "th-row"),
     acRow("Không khí Giáng sinh", "Dây kim tuyến treo quả châu dưới thanh trên, cây thông cạnh chuông, chuông Noel, nón ông già Noel trên ảnh đại diện và mèo na, tuyết rơi nhẹ", `<div class="bseg" id="uiXm">${[["auto", "Tự động tháng 12"], ["on", "Bật"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-uixm="${k}" class="${(UIP.xmas || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>
       <div class="xm-pick" role="group" aria-label="Chọn món trang trí"${xmasOn() ? "" : ' data-off="1"'}><small>${xmasOn() ? "Chọn món muốn hiện:" : "Đang tắt – chọn sẵn món sẽ hiện khi bật:"}</small>${XMD.map(([k, t]) => `<button type="button" class="chip sm${xmd(k) ? " on" : ""}" data-uixd="${k}" aria-pressed="${xmd(k)}">${xmd(k) ? "✓ " : ""}${t}</button>`).join("")}</div>`, "th-row"),
-    acRow("Tuyết rơi", "Bông tuyết nhỏ bay chậm trên toàn trang – không che nút, tự dừng khi ẩn tab hoặc máy bật giảm chuyển động", `<div class="bseg" id="uiSn">${[["auto", "Tự động"], ["off", "Tắt"], ["light", "Nhẹ"], ["mid", "Vừa"], ["more", "Nhiều"]].map(([k, t]) => `<button type="button" data-uisn="${k}" class="${(UIP.snow || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "th-row"),
-    acRow("Theo thời tiết nơi anh ở", "Dùng vị trí của máy này (làm tròn ~1 km, chỉ trên máy, không lưu lên máy chủ) để xem thời tiết qua Open-Meteo. Nơi có tuyết hoặc dưới −2°C (vd Cáp Nhĩ Tân) → đề nghị / tự đổi sang giao diện tuyết: tuyết rơi dày, nền ánh băng giá; ấm lên thì tự trả lại", `<div class="bseg" id="uiWx">${[["off", "Tắt"], ["ask", "Hỏi trước"], ["auto", "Tự đổi"]].map(([k, t]) => `<button type="button" data-uiwx="${k}" class="${(UIP.wx || "off") === k ? "on" : ""}">${t}</button>`).join("")}</div>${wxLine()}`, "th-row")];
+    acRow("Tuyết rơi", "Bông tuyết nhỏ bay chậm trên toàn trang – không che nút, tự dừng khi ẩn tab hoặc máy bật giảm chuyển động", `<div class="bseg" id="uiSn">${[["auto", "Tự động"], ["off", "Tắt"], ["light", "Nhẹ"], ["mid", "Vừa"], ["more", "Nhiều"]].map(([k, t]) => `<button type="button" data-uisn="${k}" class="${(UIP.snow || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>${snowRm() ? `<small class="sn-rm">⚠️ Máy đang bật Giảm chuyển động nên tuyết không rơi – tắt trong Cài đặt máy › Trợ năng</small>` : ""}`, "th-row"),
+    acRow("Giao diện tuyết", "Tuyết rơi dày, nền ánh băng giá. Hỏi trước / Tự đổi: xem thời tiết (Open-Meteo) ở nơi chọn trong Vị trí thời tiết bên dưới – theo vị trí máy hoặc nơi anh gõ – nơi có tuyết hoặc dưới −2°C (vd Cáp Nhĩ Tân) thì đổi, ấm lên tự trả lại. Luôn bật: bật dù đang ở nơi ấm (vd TP.HCM)", `<div class="bseg" id="uiWx">${[["off", "Tắt"], ["ask", "Hỏi trước"], ["auto", "Tự đổi"], ["on", "Luôn bật"]].map(([k, t]) => `<button type="button" data-uiwx="${k}" class="${(UIP.wx || "off") === k ? "on" : ""}">${t}</button>`).join("")}</div>${wxLine()}`, "th-row")];
 }
 function thPrefHtml() { return thPrefRows().join(""); }
 function thPrefBind() {
@@ -9635,6 +9640,7 @@ function thPrefBind() {
     if (N.length === R.length) R.forEach((x, i) => { if (x.className !== N[i].className) x.className = N[i].className; morphHtml(x, N[i].innerHTML); });
     else { R.slice(1).forEach((x) => x.remove()); R[0].replaceWith(...N); }
     thPrefBind(); };
+  thPrefBind.re = re;      // hàng Vị trí thời tiết đổi nơi → vẽ lại dòng Giao diện tuyết
   const o = $("#uiOled"); if (o) o.onchange = async () => { UIP = { ...UIP, oled: o.checked }; await uiSave(); if (o.checked && document.documentElement.dataset.theme === "light") toast("Đen tuyền chỉ hiện khi anh chuyển sang Tối"); };
   const m = $("#uiMood"); if (m) m.onchange = async () => { UIP = { ...UIP, mood: m.checked }; await uiSave(); };
   $$("[data-uiacc]").forEach((b) => (b.onclick = async () => { if (b.classList.contains("lock")) { toast("★ Màu này dành cho gói Pro – xem các gói ở Hồ sơ & gói", { type: "info" }); return; } UIP = { ...UIP, acc: b.dataset.uiacc }; await uiSave(); re(); }));
@@ -9654,8 +9660,10 @@ function thPrefBind() {
   }
   $$("[data-uixm]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, xmas: b.dataset.uixm }; await uiSave(); re(); }));
   $$("[data-uixd]").forEach((b) => (b.onclick = async () => { const k = b.dataset.uixd; UIP = { ...UIP, xmd: { ...(UIP.xmd || {}), [k]: !xmd(k) } }; await uiSave(); re(); }));      // bật / tắt từng món trang trí
-  $$("[data-uisn]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, snow: b.dataset.uisn }; await uiSave(); re(); }));
-  $$("[data-uiwx]").forEach((b) => (b.onclick = async () => { const k = b.dataset.uiwx; UIP = { ...UIP, wx: k }; await uiSave(); if (k === "off") wxSet(false); re(); if (k !== "off") { await wxCheck(true, true); re(); } }));      // bật lần đầu: trình duyệt hỏi quyền vị trí ngay lúc anh bấm
+  $$("[data-uisn]").forEach((b) => (b.onclick = () => { UIP = { ...UIP, snow: b.dataset.uisn }; uiSave(); re(); if (b.dataset.uisn !== "off" && snowRm()) toast("Máy đang bật Giảm chuyển động nên tuyết không rơi – tắt trong Cài đặt máy › Trợ năng", { type: "info" }); }));
+  $$("[data-uiwx]").forEach((b) => (b.onclick = async () => { const k = b.dataset.uiwx; UIP = { ...UIP, wx: k }; if (k === "off") lsSet("wx_on", null); uiSave(); re();
+    if (k === "on") toast(snowRm() ? "Đã bật giao diện tuyết – máy đang Giảm chuyển động nên chỉ đổi nền, không có tuyết rơi" : "❄️ Đã bật giao diện tuyết", { type: "info" });
+    else if (k !== "off") { await wxCheck(true, true); re(); } }));      // Hỏi trước / Tự đổi: trình duyệt hỏi quyền vị trí ngay lúc anh bấm (trừ khi đã gõ cố định nơi ở)
   $("#wxNow")?.addEventListener("click", async () => { await wxCheck(true, true); re(); });
   $("#wxOff")?.addEventListener("click", () => { wxSet(false, null, true); re(); });
 }
@@ -9702,23 +9710,30 @@ function uiPrefBind() {
 //    Cài đặt › Giao diện: "Không khí Giáng sinh" (Tự động tháng 12 · Bật · Tắt) và "Tuyết rơi" (Tự động · Tắt · Nhẹ · Vừa · Nhiều).
 // 🌨️ GIAO DIỆN THEO THỜI TIẾT NƠI ANH Ở (Jason 30/11 – sắp sang Cáp Nhĩ Tân): vị trí máy → thời tiết (Open-Meteo, không cần khoá) → tuyết / rét đậm thì đề nghị đổi giao diện tuyết.
 //   Vị trí chỉ dùng trên máy (làm tròn 2 số lẻ ≈ 1 km), KHÔNG gửi lên máy chủ MyBit; tự kiểm lại mỗi 3 giờ; không tự bật hộp xin quyền vị trí khi mở trang (chỉ khi anh bấm)
-function wxActive() { const v = lsGet("wx_on", null); return !!(v && v.until > Date.now()); }      // khai báo hàm (được kéo lên đầu) – uiApply gọi rất sớm lúc mở trang
+function wxActive() { try { if (UIP?.wx === "on") return true; } catch (e) { /* UIP chưa khai báo */ } const v = lsGet("wx_on", null); return !!(v && v.until > Date.now()); }      // khai báo hàm (được kéo lên đầu) – uiApply gọi rất sớm lúc mở trang
 const WX_CODE = { 0: "trời quang", 1: "ít mây", 2: "có mây", 3: "nhiều mây", 45: "sương mù", 48: "sương giá", 51: "mưa phùn", 61: "mưa nhỏ", 63: "mưa", 65: "mưa to", 66: "mưa băng", 71: "tuyết nhẹ", 73: "tuyết", 75: "tuyết dày", 77: "hạt tuyết", 80: "mưa rào", 85: "tuyết rào", 86: "tuyết rào dày", 95: "dông" };
 const wxDesc = (s) => `${s.city ? esc(s.city) + " · " : ""}${isNum(s.t) ? nf(s.t, 0) + "°C" : ""}${WX_CODE[s.code] ? " · " + WX_CODE[s.code] : ""}`;
-function wxLine() { const s = lsGet("wx_st", null), on = wxActive();
-  return `<div class="wx-ln"><small>${s ? `📍 ${wxDesc(s)} <span class="faint">· kiểm lúc ${new Date(s.at).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" })}</span>` : (UIP.wx || "off") === "off" ? "" : "Chưa kiểm – bấm Kiểm tra ngay (trình duyệt sẽ hỏi quyền vị trí)"}${on ? ` · <b>❄️ giao diện tuyết đang bật</b>` : ""}</small>${(UIP.wx || "off") !== "off" ? `<button type="button" class="btn sm" id="wxNow">Kiểm tra ngay</button>` : ""}${on ? `<button type="button" class="btn sm" id="wxOff">Tắt giao diện tuyết</button>` : ""}</div>`; }
+function wxLine() { const s = lsGet("wx_st", null), on = wxActive(), md = UIP.wx || "off";
+  if (md === "on") return `<div class="wx-ln"><small><b>❄️ giao diện tuyết đang bật</b> <span class="faint">· luôn bật, không cần vị trí</span></small></div>`;
+  return `<div class="wx-ln"><small>${s ? `📍 ${wxDesc(s)} <span class="faint">· kiểm lúc ${new Date(s.at).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" })}</span>` : (UIP.wx || "off") === "off" ? "" : (lsGet("wx_place", null)?.mode === "city" ? `Theo ${esc(lsGet("wx_place", null).nm || "nơi đã chọn")} – bấm Kiểm tra ngay` : "Chưa kiểm – bấm Kiểm tra ngay (trình duyệt sẽ hỏi quyền vị trí, hoặc gõ nơi anh ở trong Vị trí thời tiết bên dưới)")}${on ? ` · <b>❄️ giao diện tuyết đang bật</b>` : ""}</small>${(UIP.wx || "off") !== "off" ? `<button type="button" class="btn sm" id="wxNow">Kiểm tra ngay</button>` : ""}${on ? `<button type="button" class="btn sm" id="wxOff">Tắt giao diện tuyết</button>` : ""}</div>`; }
 function wxSet(on, s, manual) { lsSet("wx_on", on ? { until: Date.now() + 26 * 3600e3, city: s?.city || "" } : null); if (manual) lsSet("wx_skip", (s?.city || lsGet("wx_st", {})?.city || "") + "|" + vnToday()); uiApply(); }
 async function wxCheck(force, gesture) {
-  const mode = UIP.wx || "off"; if (mode === "off" && !force) return null;
+  const mode = UIP.wx || "off"; if (mode === "on" || (mode === "off" && !force)) return null;
   const st = lsGet("wx_st", null); if (!force && st && Date.now() - st.at < 3 * 3600e3) { wxDecide(st, mode); return st; }
-  if (!navigator.geolocation) { if (gesture) toast("Máy / trình duyệt này không cho lấy vị trí", { type: "warn" }); return null; }
-  try { const P = await navigator.permissions?.query({ name: "geolocation" }); if (P && P.state !== "granted" && !gesture) return null; } catch (e) { /* trình duyệt cũ: thử luôn */ }
-  let pos; try { pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { maximumAge: 30 * 60e3, timeout: 15000 })); }
-  catch (e) { if (gesture) toast(e?.code === 1 ? "Anh chưa cho phép vị trí – bật lại trong cài đặt trình duyệt / iPhone (Quyền riêng tư › Dịch vụ định vị)" : "Chưa lấy được vị trí – thử lại sau", { type: "warn" }); return null; }
-  const lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);
+  // 📍 nơi đã gõ ở "Vị trí thời tiết" (Jason 13/12: "cho option để hard code nơi tôi ở") → dùng luôn, không cần quyền vị trí; chọn "Theo vị trí máy" hoặc chưa chọn → vị trí máy
+  const pl = lsGet("wx_place", null), fix = pl?.mode === "city" && isNum(pl.lat) && isNum(pl.lon);
+  let lat, lon;
+  if (fix) { lat = pl.lat; lon = pl.lon; }
+  else {
+    if (!navigator.geolocation) { if (gesture) toast("Máy / trình duyệt này không cho lấy vị trí – gõ nơi anh ở trong Vị trí thời tiết", { type: "warn" }); return null; }
+    try { const P = await navigator.permissions?.query({ name: "geolocation" }); if (P && P.state !== "granted" && !gesture) return null; } catch (e) { /* trình duyệt cũ: thử luôn */ }
+    let pos; try { pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { maximumAge: 30 * 60e3, timeout: 15000 })); }
+    catch (e) { if (gesture) toast(e?.code === 1 ? "Anh chưa cho phép vị trí – bật lại trong cài đặt trình duyệt / iPhone, hoặc gõ nơi anh ở trong Vị trí thời tiết" : "Chưa lấy được vị trí – thử lại sau", { type: "warn" }); return null; }
+    lat = +pos.coords.latitude.toFixed(2); lon = +pos.coords.longitude.toFixed(2);
+  }
   let w = null, g = null;
   try { [w, g] = await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`).then((r) => (r.ok ? r.json() : null)),
-    fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=vi`).then((r) => (r.ok ? r.json() : null)).catch(() => null)]); } catch (e) { /* mạng lỗi */ }
+    fix ? Promise.resolve({ city: pl.nm || "" }) : fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=vi`).then((r) => (r.ok ? r.json() : null)).catch(() => null)]); } catch (e) { /* mạng lỗi */ }
   if (!w?.current) { if (gesture) toast("Chưa đọc được thời tiết – thử lại sau", { type: "warn" }); return null; }
   const t = w.current.temperature_2m, code = w.current.weather_code, snowing = [71, 73, 75, 77, 85, 86].includes(code);
   const s = { at: Date.now(), city: g?.city || g?.locality || g?.principalSubdivision || "", country: g?.countryName || "", t, code, snowing, snow: snowing || (isNum(t) && t <= -2) };
@@ -9741,16 +9756,18 @@ function wxPlHtml() {
   const p = lsGet("wx_place", null), mode = p?.mode || "city", off = !!lsGet("wx_off", 0);
   const cur = p ? (p.mode === "gps" ? `📍 ${bi("Theo vị trí máy", "Device location")} (${nf(p.lat, 2)}, ${nf(p.lon, 2)})` : `📍 ${esc(p.nm || "")}`) : `📍 ${bi("TP.HCM (mặc định)", "Ho Chi Minh City (default)")}`;
   return acRow("☁️ Màn hình thời tiết ngoài trời", "Hiện 1 màn hình minh hoạ đúng thời tiết ngoài trời (mưa nhỏ / mưa to, dông, mưa đá, gió giật, nắng, sương mù…) khi trời đổi và lần mở app đầu tiên trong ngày – tự đóng sau 12 giây",
-      `<div class="wxp-c"><input type="checkbox" class="acp-sw" id="wxAuto" ${off ? "" : "checked"} aria-label="Tự hiện màn hình thời tiết"><button type="button" class="btn sm" id="wxNow">${bi("Xem ngay", "Show now")}</button></div>`, "th-row")
-    + acRow("Vị trí thời tiết", "Theo vị trí của máy (trình duyệt hỏi quyền một lần) hoặc gõ tên nơi khác. Chỉ lưu trên máy này, không gửi lên máy chủ MyBit",
+      `<div class="wxp-c"><input type="checkbox" class="acp-sw" id="wxAuto" ${off ? "" : "checked"} aria-label="Tự hiện màn hình thời tiết"><button type="button" class="btn sm" id="wxShow">${bi("Xem ngay", "Show now")}</button></div>`, "wxo-row")
+    + acRow("Vị trí thời tiết", "Dùng cho màn hình thời tiết và Giao diện tuyết. Theo vị trí của máy (trình duyệt hỏi quyền một lần) hoặc gõ cố định nơi anh ở. Chỉ lưu trên máy này, không gửi lên máy chủ MyBit",
       `<div class="wxp"><div class="bseg" id="wxMode">${[["gps", bi("Theo vị trí máy", "Device location")], ["city", bi("Nhập địa điểm", "Enter a place")]].map(([k, t]) => `<button type="button" data-wxm="${k}" class="${mode === k ? "on" : ""}">${t}</button>`).join("")}</div>
         <div class="wxp-q"${mode === "city" ? "" : " hidden"}><input type="search" id="wxQ" placeholder="${bi("vd Hà Nội, Đà Lạt, Cáp Nhĩ Tân…", "e.g. Hanoi, Da Lat, Harbin…")}" autocomplete="off" aria-label="${bi("Tìm địa điểm", "Search a place")}"><div class="wxp-r" id="wxR" role="listbox"></div></div>
-        <small class="wxp-cur" id="wxCur">${bi("Đang dùng", "Using")}: ${cur}</small></div>`, "th-row wxp-row");
+        <small class="wxp-cur" id="wxCur">${bi("Đang dùng", "Using")}: ${cur}</small></div>`, "wxo-row wxp-row");
 }
 function wxPlBind() {
-  const set = (v, msg) => { if (v) lsSet("wx_place", v); else lsSet("wx_place", null); window.WX?.refresh?.(); const c = $("#wxCur"); if (c) { const tmp = document.createElement("div"); tmp.innerHTML = wxPlHtml(); c.innerHTML = tmp.querySelector("#wxCur").innerHTML; } if (msg) toast(msg); };
+  const set = (v, msg) => { if (v) lsSet("wx_place", v); else lsSet("wx_place", null); window.WX?.refresh?.(); lsSet("wx_st", null);
+    if (["ask", "auto"].includes(UIP.wx)) wxCheck(true, true).then(() => thPrefBind.re?.()).catch(() => {}); else thPrefBind.re?.();      /* Giao diện tuyết kiểm lại theo nơi mới */
+    const c = $("#wxCur"); if (c) { const tmp = document.createElement("div"); tmp.innerHTML = wxPlHtml(); c.innerHTML = tmp.querySelector("#wxCur").innerHTML; } if (msg) toast(msg); };
   const au = $("#wxAuto"); if (au) au.onchange = () => { lsSet("wx_off", au.checked ? 0 : 1); toast(au.checked ? "Đã bật tự hiện màn hình thời tiết" : "Đã tắt tự hiện – vẫn mở được bằng nút Xem ngay hoặc lối tắt Thời tiết ngoài trời"); };
-  const nw = $("#wxNow"); if (nw) nw.onclick = () => lazyJs("wx.js").then(() => window.WX?.show()).catch(() => toast("Chưa tải được – thử lại sau", { type: "warn" }));
+  const nw = $("#wxShow"); if (nw) nw.onclick = () => lazyJs("wx.js").then(() => window.WX?.show()).catch(() => toast("Chưa tải được – thử lại sau", { type: "warn" }));
   $$("[data-wxm]").forEach((b) => (b.onclick = () => {
     $$("[data-wxm]").forEach((x) => x.classList.toggle("on", x === b)); const q = $(".wxp-q"); if (q) q.hidden = b.dataset.wxm !== "city";
     if (b.dataset.wxm === "gps") {
@@ -9805,7 +9822,8 @@ function xmasDecor() {
 //    (trước 01/12: canvas toàn màn hình vẽ lại 60 lần/giây ≈ 15% máy điện thoại · bản 02/12 sáng: 3 lớp hoạ tiết to bằng màn hình ≈ 60 MB bộ nhớ đồ hoạ
 //     trên iPhone màn 3x → Safari dễ đóng trang – Jason 02/12 "crash nhiều hơn") → giờ tổng chỉ vài trăm KB
 const SNOW = { cv: null, n: 0, k: "" };
-const snowN = () => { const v = UIP.snow || "auto"; if ((v === "off" && !wxActive()) || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+const snowRm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const snowN = () => { const v = UIP.snow || "auto"; if ((v === "off" && !wxActive()) || snowRm()) return 0;
   const k = wxActive() ? "more" : v === "auto" ? (xmasOn() ? "light" : "") : v; return { light: 26, mid: 55, more: 100 }[k] || 0; };      // giao diện tuyết (theo thời tiết) → tuyết dày
 function snowApply() {
   const n = snowN(), k = n + ":" + Math.round(innerHeight / 200); if (SNOW.cv && SNOW.k === k) return;
@@ -10044,7 +10062,7 @@ setTimeout(() => { try { if (!/login/.test(location.pathname)) lazyJs("wx.js").c
 // ---- ☰ nút Menu (màn không có thanh bên ghim, Jason 13/12): 980–1179px mở / đóng thanh bên đè lên trang · hẹp hơn (cửa sổ máy tính có chuột) mở bảng "Tất cả các trang"
 (function burgerInit() {
   const b = document.getElementById("navBurger"), nav = document.getElementById("tabs"); if (!b || !nav) return;
-  const mid = matchMedia("(min-width:980px) and (max-width:1179px)"), sync = () => b.setAttribute("aria-expanded", String(mid.matches ? nav.classList.contains("open") : !$("#msheet")?.hidden));
+  const wd = matchMedia("(min-width:980px)"), mid = { get matches() { return wd.matches && document.body.classList.contains("rail-auto"); } }, sync = () => b.setAttribute("aria-expanded", String(mid.matches ? nav.classList.contains("open") : !$("#msheet")?.hidden));
   b.addEventListener("click", (e) => { e.stopPropagation(); if (mid.matches) { nav.classList.toggle("open"); if (nav.classList.contains("open")) nav.querySelector("a.on, a")?.focus({ preventScroll: true }); } else mSheet($("#msheet")?.hidden); sync(); });
   document.addEventListener("click", (e) => { if (mid.matches && nav.classList.contains("open") && !nav.contains(e.target) && !b.contains(e.target)) { nav.classList.remove("open"); sync(); } });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && mid.matches && nav.classList.contains("open")) { nav.classList.remove("open"); b.focus(); sync(); } });

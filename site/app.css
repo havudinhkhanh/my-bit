@@ -9045,13 +9045,14 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
    · 980–1179px: mở / đóng thanh bên (đè lên trang) – dùng được cả trên máy tính bảng (không có rê chuột) · < 980px (cửa sổ máy tính hẹp, có chuột): mở bảng "Tất cả các trang".
    Nút phẳng: biểu tượng + chữ "Menu" (980–1179px); hẹp hơn chỉ biểu tượng như nút Làm mới (thanh trên chật – chữ để trong title + aria-label). */
 .nav-burger{display:none}
-@media (min-width:980px) and (max-width:1179px),(max-width:979px) and (hover:hover) and (pointer:fine){
+@media (min-width:980px),(max-width:979px) and (hover:hover) and (pointer:fine){
   .top-in>.nav-burger{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;order:-1;height:34px;width:34px;min-width:34px;padding:0;border:0;border-radius:10px;
     background:var(--sunk);color:var(--ink);font:600 .8125rem/1 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;box-shadow:none}
   .top-in>.nav-burger:hover{background:var(--fill,var(--sunk));filter:brightness(1.06)}
   .top-in>.nav-burger[aria-expanded="true"]{background:color-mix(in srgb,var(--brass) 16%,var(--sunk))}
 }
-.top-in>.nav-burger span{display:none}      /* Jason 13/12: chỉ biểu tượng ☰ (thanh trên chật) – chữ "Menu" để trong title + aria-label */
+.top-in>.nav-burger span{display:none}
+@media (min-width:1180px){body:not(.rail-auto) .top-in>.nav-burger{display:none}}      /* màn rộng: chỉ hiện ☰ khi thanh bên đang THU GỌN (anh bỏ ghim) – ghim đầy đủ thì không cần */      /* Jason 13/12: chỉ biểu tượng ☰ (thanh trên chật) – chữ "Menu" để trong title + aria-label */
 
 /* 📱 thanh trên 701–979px (Jason 13/12 "quá hẹp, chồng lấn lên nhau"):
    ① viên lệnh bot ghim (ME Long −11,5%) trượt sang trái chui dưới tên trang: tên trang (top-ct) nằm đè tuyệt đối lên chỗ của .upd, mà khi có viên ghim .upd bị ẩn
@@ -9081,5 +9082,5 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
 .wxp-r button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .wxp-r button+button{border-top:1px solid var(--bd-2)}.wxp-r button:hover{background:var(--sunk)}.wxp-r button small{color:var(--ink-3);font-size:.75rem}
 .wxp-cur{color:var(--ink-3);font-size:.78rem}
-.acp-row.wxp-row{align-items:flex-start}.wxp-row .acp-l{padding-top:6px}
+.acp-row.wxp-row{align-items:flex-start}.sn-rm{display:block;margin-top:6px;color:var(--ink-3);font-size:.75rem;text-align:right}.wxp-row .acp-l{padding-top:6px}
 @media (max-width:640px){.wxp{align-items:stretch;width:100%}}
