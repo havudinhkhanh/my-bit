@@ -11,6 +11,12 @@
     {
      "c": "imp",
      "a": "ui",
+     "t": "Thanh trên gọn hơn: nút ☰ chỉ biểu tượng, nút ngôn ngữ chỉ chữ VI / EN",
+     "te": "Leaner top bar: ☰ icon only, language button shows just VI / EN"
+    },
+    {
+     "c": "imp",
+     "a": "ui",
      "hi": 1,
      "t": "Cửa sổ vừa (980–1179px): thanh bên thu gọn + nút ☰ Menu thay cho dải menu ngang",
      "te": "Medium windows (980–1179px): collapsed sidebar + ☰ Menu instead of the horizontal strip",

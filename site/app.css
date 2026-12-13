@@ -4262,7 +4262,8 @@ kbd,.cbt button,.cd-tg,.star,.cal-nb,.mhelp,.nextstep,.sc-pre,.lvst,.sc-schip,.s
 .top-in>.iconbtn:not(.langbtn) svg{display:block}
 @media (hover:hover){.top-in>.iconbtn:hover{background:var(--fill)!important}}      /* chỉ máy có chuột: iPhone giữ trạng thái "rê" sau khi chạm → nút không được chọn vẫn nền xám (Jason 29/11) */
 .langbtn{display:inline-flex!important;align-items:center;gap:5px;height:34px;padding:0 9px!important;font:650 12px/1 "Be Vietnam Pro",system-ui,sans-serif!important;letter-spacing:.03em}
-.langbtn svg{flex:none;opacity:.8}
+.langbtn svg{display:none}      /* Jason 13/12: chỉ chữ VI / EN, bỏ quả địa cầu cho đỡ chật */
+.top-in>.langbtn{min-width:34px;justify-content:center}
 .langbtn[aria-expanded="true"],#theme[aria-expanded="true"]{background:var(--fill-h,var(--fill))!important}
 .lg-code{font:650 11px/1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.04em;opacity:.55;padding:3px 6px;border-radius:5px;background:color-mix(in srgb,currentColor 12%,transparent)}
 /* ===== thang cỡ chữ thống nhất: 11 · 12 · 13,5 (chữ thường) · 15 · 17 (tiêu đề khối) · 21 (số lớn) · 26 (tiêu đề trang) */
@@ -9045,12 +9046,12 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
    Nút phẳng: biểu tượng + chữ "Menu" (980–1179px); hẹp hơn chỉ biểu tượng như nút Làm mới (thanh trên chật – chữ để trong title + aria-label). */
 .nav-burger{display:none}
 @media (min-width:980px) and (max-width:1179px),(max-width:979px) and (hover:hover) and (pointer:fine){
-  .top-in>.nav-burger{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;order:-1;height:34px;min-width:34px;padding:0 10px;border:0;border-radius:10px;
+  .top-in>.nav-burger{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;order:-1;height:34px;width:34px;min-width:34px;padding:0;border:0;border-radius:10px;
     background:var(--sunk);color:var(--ink);font:600 .8125rem/1 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;box-shadow:none}
   .top-in>.nav-burger:hover{background:var(--fill,var(--sunk));filter:brightness(1.06)}
   .top-in>.nav-burger[aria-expanded="true"]{background:color-mix(in srgb,var(--brass) 16%,var(--sunk))}
 }
-@media (max-width:979px){.top-in>.nav-burger{padding:0;width:34px}.top-in>.nav-burger span{display:none}}
+.top-in>.nav-burger span{display:none}      /* Jason 13/12: chỉ biểu tượng ☰ (thanh trên chật) – chữ "Menu" để trong title + aria-label */
 
 /* 📱 thanh trên 701–979px (Jason 13/12 "quá hẹp, chồng lấn lên nhau"):
    ① viên lệnh bot ghim (ME Long −11,5%) trượt sang trái chui dưới tên trang: tên trang (top-ct) nằm đè tuyệt đối lên chỗ của .upd, mà khi có viên ghim .upd bị ẩn
