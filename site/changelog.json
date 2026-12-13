@@ -2,6 +2,23 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.13",
+   "t": "Sửa nhỏ",
+   "te": "Small fixes",
+   "s": "Mèo không còn tụt xuống sau thanh điều hướng.",
+   "se": "The cat no longer sinks behind the bottom bar.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "mascot",
+     "t": "Mèo không còn tụt xuống sau thanh điều hướng",
+     "te": "The cat no longer sinks behind the bottom bar",
+     "d": "Trên điện thoại, khi thanh dưới xê dịch (thanh công cụ trình duyệt co giãn, sau khi đóng bàn phím…) mà mèo đang ngồi yên thì mèo giữ chỗ cũ và bị lấp sau thanh. Giờ mèo tự đứng lại đúng mép trên thanh trong chưa tới 1 giây.",
+     "de": "On phones, when the bottom bar shifted (browser toolbar resizing, after the keyboard closed…) while the cat sat still, it kept its old spot and got hidden behind the bar. It now re-settles on the bar's top edge within a second."
+    }
+   ]
+  },
+  {
    "v": "2026.12.12",
    "t": "Phòng thử nghiệm: funding cực âm",
    "te": "Lab: extreme negative funding",

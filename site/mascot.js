@@ -1340,6 +1340,11 @@
 
   // 🧺 NHẤC MÈO: kéo lên → mèo treo lủng lẳng theo tay, đung đưa; thả → rơi xuống, đáp đất, cằn nhằn (lần 2, lần 3 càng gắt; có lệnh lỗ thì đuổi đi coi lệnh)
   const LF = { on: false };
+  // 🐾 GIỮ CHÂN TRÊN THANH DƯỚI khi thanh xê dịch mà na đang đứng yên (Jason 13/12: "mèo rất dễ rớt dưới thanh navigation"):
+  //   iOS – thanh công cụ Safari co / giãn (đổi innerHeight), thanh tab dời theo --vvd (đáy vùng thấy lệch), giao diện co giãn… → thanh đổi chỗ nhưng mèo đứng yên
+  //   giữ nguyên "bottom" cũ (chỉ tính lại khi đi / nhảy) → tụt xuống sau thanh. Canh 0,7 giây/lần + khi khung nhìn đổi; bỏ qua lúc đang bận (nhảy, đu bảng, trốn tìm, bị nhấc).
+  const keepFloor = () => { if (!S.el || S.busy || S.perch || S.ride || S.hide || LF.on || S.away || document.hidden) return; TRC = null; const b = Math.round(track().b) + "px"; if (S.el.style.bottom !== b) { S.el.style.bottom = b; S.el.__say?._ap?.(); } };
+  setInterval(keepFloor, 700); { const kf = () => setTimeout(keepFloor, 140); addEventListener("resize", kf, { passive: true }); window.visualViewport?.addEventListener("resize", kf); window.visualViewport?.addEventListener("scroll", kf); }
   function liftStart(px, py) {
     if (!S.el || RM.matches || S.hide) return false;
     halt(); clearTimeout(S.tm); S.walkTk = (S.walkTk || 0) + 1; ST.on = false; S.chasing = false; S.busy = true; S.fly = (S.fly || 0) + 1;
