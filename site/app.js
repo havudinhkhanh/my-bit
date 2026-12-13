@@ -115,7 +115,7 @@ function obsSweep() { for (const [o, r] of OBS_GC) { if (r.els.some((e) => e?.is
   // sổ biểu đồ nhỏ (CB): trước chỉ dọn khi > 500 mục → giữ cả bảng / biểu đồ của các trang đã rời (đo 02/12: ~1.100 thành phần cũ sau 2 vòng). Giờ dọn mục có khung đã rời trang 2 lượt quét liền
   if (typeof CB !== "undefined") for (const [k, r] of CB) { if (r.el) { if (r.el.isConnected) r.gone = 0; else if (++r.gone >= 2) CB.delete(k); } else if (k < CBN - 100) CB.delete(k); } }
 addEventListener("hashchange", () => setTimeout(obsSweep, 4000)); setInterval(() => { if (!document.hidden) obsSweep(); }, 20000);
-const JSV = { "app-bot.js": "__JSV_APPBOT__", "chartdraw.js": "__JSV_DRAW__", "app-tax.js": "__JSV_APPTAX__", "mascot.js": "__JSV_MASCOT__", "app-wrap.js": "__JSV_WRAP__", "app-plan.js": "__JSV_APPPLAN__" };
+const JSV = { "app-bot.js": "__JSV_APPBOT__", "chartdraw.js": "__JSV_DRAW__", "app-tax.js": "__JSV_APPTAX__", "mascot.js": "__JSV_MASCOT__", "app-wrap.js": "__JSV_WRAP__", "app-plan.js": "__JSV_APPPLAN__", "wx.js": "__JSV_WX__" };
 // 🔮 kiểm chứng gộp kịch bản giá tương lai trên mọi coin (cùng hàm vẽ trên biểu đồ, chạy 27/11/2026): trúng = chạm mục tiêu trước mức sai, pl = giả dược cắt ngang (coin khác ngẫu nhiên, CÙNG thời điểm, khoảng cách quy theo ATR%), cone = % giá thật nằm trong dải 80% / 50%
 const SCN_ALL = {"d":{"ell":{"coins":455,"n":60030,"hit":20.8,"pl":19.6,"edge":1.2},"fib":{"coins":457,"n":61291,"hit":39.3,"pl":38.7,"edge":0.6},"smc":{"coins":457,"n":68044,"hit":53,"pl":52.4,"edge":0.7},"trend":{"coins":444,"n":27080,"hit":42.4,"pl":43.2,"edge":-0.8},"cone":{"coins":451,"n":15104,"in80":82,"in50":52.6}},"h4":{"ell":{"coins":212,"n":27010,"hit":23.3,"pl":23,"edge":0.3},"fib":{"coins":212,"n":26315,"hit":37.5,"pl":37.7,"edge":-0.1},"smc":{"coins":212,"n":30225,"hit":54,"pl":52.7,"edge":1.2},"trend":{"coins":212,"n":10228,"hit":67.1,"pl":61.7,"edge":5.4},"cone":{"coins":212,"n":2941,"in80":81.6,"in50":49.1}},"h1":{"ell":{"coins":213,"n":31481,"hit":29.1,"pl":28.7,"edge":0.4},"fib":{"coins":213,"n":31406,"hit":35.9,"pl":35.7,"edge":0.3},"smc":{"coins":213,"n":35962,"hit":55.9,"pl":53.6,"edge":2.3},"trend":{"coins":213,"n":8520,"hit":48.5,"pl":47.8,"edge":0.7},"cone":{"coins":213,"n":1917,"in80":73.6,"in50":48.8}}};
 // công cụ vẽ tay trên biểu đồ nến (đường xu hướng, Fibonacci, vùng, ghi chú…) – mã vẽ tải khi bấm ✏️ hoặc khi mã đã có hình vẽ
@@ -10005,6 +10005,9 @@ addEventListener("resize", () => document.querySelectorAll("details[open]").forE
   addEventListener("keydown", (e) => { if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey || !full.matches || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable) return; e.preventDefault(); set(!document.body.classList.contains("rail-auto"), true); });
 })();
 
+// ---- ☁️ Ngoài trời: màn hình minh hoạ thời tiết thật (wx.js, tải sau khi trang đầu vẽ xong) – hiện khi thời tiết đổi / lần mở đầu tiên trong ngày (Jason 13/12)
+setTimeout(() => { try { if (!/login/.test(location.pathname)) lazyJs("wx.js").catch(() => {}); } catch (e) { /* bỏ qua */ } }, 3500);
+
 // ---- ☰ nút Menu (màn không có thanh bên ghim, Jason 13/12): 980–1179px mở / đóng thanh bên đè lên trang · hẹp hơn (cửa sổ máy tính có chuột) mở bảng "Tất cả các trang"
 (function burgerInit() {
   const b = document.getElementById("navBurger"), nav = document.getElementById("tabs"); if (!b || !nav) return;
@@ -10515,6 +10518,7 @@ const PIN_FN = [
   { k: "fn:calc", t: "Tính lệnh nhanh", short: "Tính lệnh", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h4"/></svg>', run: () => { pnOpen(true); setTimeout(() => pnTab("calc"), 30); } },
   { k: "fn:search", t: "Tìm nhanh (Ctrl K)", short: "Tìm nhanh", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', run: () => cmdk(true) },
   { k: "fn:panel", t: "Bật / tắt bảng phụ", short: "Bảng phụ", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>', run: () => pnOpen(!document.body.classList.contains("pn-on")) },
+  { k: "fn:wx", t: "Thời tiết ngoài trời", short: "Thời tiết", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18Z"/></svg>', run: () => lazyJs("wx.js").then(() => window.WX?.show()).catch(() => {}) },
   { k: "fn:theme", t: "Đổi giao diện sáng / tối", short: "Sáng / tối", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>', run: () => $("#theme")?.click() },
 ];
 const pinList = () => { const L = lsGet("navpins", null); return (Array.isArray(L) ? L : [lsGet("navcus", "#/portfolio")]).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 12); };

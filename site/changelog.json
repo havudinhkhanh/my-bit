@@ -9,6 +9,15 @@
    "se": "The cat no longer sinks behind the bottom bar.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "☁️ Ngoài trời: màn hình thời tiết thật phủ toàn app",
+     "te": "☁️ Outside: a full-screen live weather scene",
+     "d": "Mở app lần đầu trong ngày, hoặc khi trời đổi (nắng ↔ âm u ↔ mưa ↔ dông), app hiện 1 màn hình minh hoạ đúng thời tiết ngoài trời: mưa rơi, chớp, mây trôi, nắng toả hay sao đêm – kèm nhiệt độ, cảm giác, độ ẩm, gió, UV, giờ có thể tạnh / khả năng mưa 3 giờ tới và lời nhắc (mang áo mưa, che nắng…). Tự đóng sau 12 giây. Mặc định TP.HCM, bấm \"Dùng vị trí của tôi\" để theo vị trí thật (chỉ lưu trên máy). Tắt tự hiện ngay trên màn hình đó; mở lại bất cứ lúc nào bằng lối tắt \"Thời tiết ngoài trời\".",
+     "de": "On the first open of the day, or when the weather changes (sun ↔ overcast ↔ rain ↔ storm), the app shows a full-screen scene of the real weather outside – falling rain, lightning, drifting clouds, sunshine or a starry night – with temperature, feels-like, humidity, wind, UV, when rain may stop / rain chance in the next 3 hours and a tip. Closes after 12 s. Defaults to Ho Chi Minh City; tap \"Use my location\" to follow your real location (stored on this device only). Turn auto-show off from the scene; reopen anytime via the \"Weather outside\" shortcut."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Thanh trên gọn hơn: nút ☰ chỉ biểu tượng, nút ngôn ngữ chỉ chữ VI / EN",
