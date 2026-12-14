@@ -330,11 +330,6 @@ def idsetdr(D):
                 note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
 
 
-def idsetde(D):
-    return _out(D, _idset(D, edge=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội. Chỉ loại có lợi thế, tính đi tới.",
-                note_en="Exits at the next day's open after the stop / target is touched (daily bars). Edge-filtered walk-forward.")
-
-
 def idsetdk(D):
     return _out(D, _idset(D, edge=True, risk=0.01, reprice=True, drift=True), note="Thoát lệnh theo giá mở hôm sau ngày chạm cắt lỗ / mục tiêu (khung ngày) – lệch chút so với trang Cơ hội.",
                 note_en="Exits at the next day's open after the stop / target is touched (daily bars) – slightly different from the Opportunities page.")
@@ -480,14 +475,11 @@ def _pumpx(D, how, pmin=1.5, hold=7, slot=0.2, nmax=5, vol=10e6):
     return W
 
 
+# (15/12/2026, Jason "cái nào trùng thì xoá") đã gỡ 2 phương pháp TRÙNG: pumpgb = đúng luật ⏳ "chờ trả lại 1/3" của 🧪 Short coin vừa bơm trong bot (worker/swing.js, tuỳ chọn gb – giữ bản bot);
+# idsetde = cùng bộ lọc "có lợi thế" với idsetdk (chỉ khác cách chia cỡ lệnh, kết quả gần như trùng). _pumpx(how="give") vẫn giữ để dùng lại khi cần.
 def pumpred(D):
     return _out(D, _pumpx(D, "red"), note="Không cắt lỗ trong ngày: coin bơm tiếp gấp đôi thì phần vốn ở coin đó có thể mất trắng (≈ 7–12% số lệnh trong kiểm chứng).",
                 note_en="No intraday stop: if a coin doubles again, the capital in that coin can be wiped (≈ 7–12% of trades in the check).")
-
-
-def pumpgb(D):
-    return _out(D, _pumpx(D, "give", hold=14), note="Không cắt lỗ trong ngày: coin bơm tiếp gấp đôi thì phần vốn ở coin đó có thể mất trắng (≈ 13% số lệnh trong kiểm chứng).",
-                note_en="No intraday stop: if a coin doubles again, the capital in that coin can be wiped (≈ 13% of trades in the check).")
 
 
 def _negf(D, side, hold, thr=-0.01, pmin=None, slot=0.1, nmax=10, gap=7, qmin=1e6):
@@ -647,9 +639,6 @@ METHODS = [
     dict(id="idsetdr", fn=idsetdr, name="Mẫu hình trang Cơ hội – chỉ thuận BTC (khung ngày)", name_en="Opportunities-page setups, with the BTC regime only (daily)", hold="giữ vài ngày – vài tuần · Long hoặc Short theo BTC", hold_en="holds days–weeks · long or short with BTC",
          desc="Như trên nhưng chỉ Long khi BTC trên đường trung bình 200 ngày và chỉ Short khi BTC dưới.",
          desc_en="Same as above but long only when BTC is above its 200-day average and short only below it.", src=[SRC["opp"]]),
-    dict(id="idsetde", fn=idsetde, name="Mẫu hình trang Cơ hội – chỉ loại có lợi thế (khung ngày)", name_en="Opportunities-page setups, edge-filtered (daily)", hold="giữ vài ngày – vài tuần · Long + Short", hold_en="holds days–weeks · long + short",
-         desc="Như trên nhưng chỉ vào lệnh loại đang \"có lợi thế\" như trang lọc – tính đi tới, không nhìn trước: mỗi loại (mẫu hình, chiều, BTC trên/dưới trung bình 200 ngày) phải có ≥ 100 lệnh cùng loại ĐÃ biết kết quả trước ngày tín hiệu, lãi TB ≥ 0,05R và 1 năm gần nhất vẫn dương.",
-         desc_en="Same setups, but only types that currently 'have an edge' like the page's filter – computed walk-forward with no look-ahead: each type (setup, side, BTC above/below its 200-day average) needs ≥ 100 same-type trades already resolved before the signal, avg ≥ 0.05R and a positive last year.", src=[SRC["opp"]]),
     dict(id="idsetdk", fn=idsetdk, name="Mẫu hình trang Cơ hội – có lợi thế, cỡ lệnh theo rủi ro (khung ngày)", name_en="Opportunities-page setups, edge-filtered, risk-sized (daily)", hold="giữ vài ngày – vài tuần · Long + Short", hold_en="holds days–weeks · long + short",
          desc="Kiểm đúng điều trang Cơ hội đo: mỗi lệnh chạm cắt lỗ chỉ mất 1% vốn (cắt lỗ xa thì lệnh nhỏ, gần thì lệnh to, tối đa 15% vốn/lệnh, tổng ≤ 100%), chỉ loại đang có lợi thế tính đi tới, chỗ trống ưu tiên loại lãi TB cao hơn, bỏ lệnh nếu giá mở đã ra ngoài vùng cắt lỗ – mục tiêu 1.",
          desc_en="Tests what the Opportunities page actually measures: each trade risks 1% of equity at its stop (wide stop = small size, max 15% per trade, total ≤ 100%), edge-filtered walk-forward, free slots go to higher-edge types, skipped if the open is already outside stop – target 1.", src=[SRC["opp"]]),
@@ -701,11 +690,6 @@ METHODS = [
          desc_en="A fix of the pump-short bot (entering the next morning loses because 1 in 4 trades gets liquidated). Only coins up 150%+ in a day with ≥ $10M volume; instead of entering at once, wait for the first RED daily close (within 5 days), short at the next open, hold 7 days. 20% of capital per trade, max 5. No intraday stop.", src=[SRC["r35"]],
          warn="Chọn từ 655 tổ hợp thử (vòng 35) – tổ hợp đứng đầu thường đẹp hơn thật. Chọn trên 2024–25 và vẫn lời ở 2026 nhưng mỗi giai đoạn chỉ ~25–30 lệnh; theo dõi tiếp trên giấy mới là số liệu chưa thấy.",
          warn_en="Picked from 655 tested combinations (round 35) – the top pick usually looks better than reality. Chosen on 2024–25 and still profitable in 2026, but only ~25–30 trades per period; paper-tracking is the unseen data."),
-    dict(id="pumpgb", fn=pumpgb, name="Short coin bơm ≥ 150% – chờ giá trả lại 1/3", name_en="Short ≥150% pumps after a 1/3 give-back", hold="giữ 14 ngày · chỉ Short", hold_en="holds 14 days · short only",
-         desc="Như trên nhưng điểm vào khác: chờ ngày đầu tiên giá đóng đã trả lại ít nhất 1/3 cú bơm (tính từ đỉnh về giá mở ngày bơm), sáng hôm sau bán khống, giữ 14 ngày. Mỗi lệnh 20% vốn, tối đa 5 lệnh. Không cắt lỗ trong ngày.",
-         desc_en="Like above with a different entry: wait for the first daily close that has given back at least 1/3 of the pump (from the peak toward the pump-day open), short at the next open, hold 14 days. 20% of capital per trade, max 5. No intraday stop.", src=[SRC["r35"]],
-         warn="Chọn từ 655 tổ hợp thử (vòng 35) – tổ hợp đứng đầu thường đẹp hơn thật. Mỗi giai đoạn chỉ ~23–28 lệnh; theo dõi tiếp trên giấy mới là số liệu chưa thấy.",
-         warn_en="Picked from 655 tested combinations (round 35) – the top pick usually looks better than reality. Only ~23–28 trades per period; paper-tracking is the unseen data."),
     dict(id="negfs", fn=negfs, name="Short coin funding cực âm – giữ 7 ngày", name_en="Short extreme negative funding – hold 7 days", hold="giữ 7 ngày · chỉ Short", hold_en="holds 7 days · short only",
          desc="Coin nào trong ngày Short phải trả funding từ 1% trở lên (đám đông Short quá đông, giá hợp đồng thấp hơn spot) → sáng hôm sau bán khống, giữ đúng 7 ngày, không cắt lỗ. Mỗi lệnh tối đa 10% vốn, tối đa 10 lệnh. Kiểm chứng vòng 37: giữ cố định lời nhẹ ~+1,6%/lệnh (2024–25 +0,3%, 2026 +2,7%) dù đã trả funding; cắt sát khi giá lú lên thì lỗ.",
          desc_en="When shorts pay ≥ 1% funding in a day on a coin (crowded shorts, perp below spot) → short at the next open, hold exactly 7 days, no stop. Max 10% of capital per trade, max 10. Round 37: a fixed hold earned a thin ~+1.6% per trade (2024–25 +0.3%, 2026 +2.7%) after funding; tight stops lost.", src=[SRC["r37"]],

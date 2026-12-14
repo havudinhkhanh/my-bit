@@ -10,6 +10,25 @@
    "it": [
     {
      "c": "fix",
+     "a": "bot",
+     "aud": "admin",
+     "hi": 1,
+     "go": "#/bot/scalp/lab",
+     "t": "🔬 Phòng thử nghiệm: máy chủ riêng giờ mới đọc được danh mục – trước đây các công tắc 🔬 chưa từng chạy",
+     "te": "🔬 Lab: the private server can finally read the daily portfolios – lab switches never ran before",
+     "d": "Từ 27/11 máy chủ riêng bị từ chối khi đọc danh mục hằng ngày (lỗi đăng nhập) nên mọi công tắc 🧪 / 💰 của phòng thử nghiệm không vào lệnh nào. Đã sửa (cần cập nhật máy chủ riêng). Sàn thử chạy ngay sau khi cập nhật; tiền thật chỉ chạy sau khi anh gạt lại từng công tắc để xác nhận. Thẻ phương pháp giờ ghi rõ khi máy chủ chưa đọc được danh mục.",
+     "de": "Since 27 Nov the private server was refused when reading the daily portfolios, so no lab switch ever placed a trade. Fixed (server update needed). Paper runs right after the update; real money only after you re-confirm each switch."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "aud": "admin",
+     "t": "Gỡ 2 phương pháp trùng khỏi phòng thử nghiệm",
+     "te": "Removed 2 duplicate lab methods",
+     "d": "“Short coin bơm ≥ 150% – chờ giá trả lại 1/3” trùng với tuỳ chọn ⏳ của 🧪 Short coin vừa bơm (giữ bản của bot); “Mẫu hình trang Cơ hội – chỉ loại có lợi thế” trùng với bản “có lợi thế, cỡ lệnh theo rủi ro”."
+    },
+    {
+     "c": "fix",
      "a": "notif",
      "hi": 1,
      "go": "#/settings",

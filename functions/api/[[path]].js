@@ -131,6 +131,14 @@ async function scalpRunner({ request, env }, sub) {
   if (!u || u.status !== "active") return err("Khoá không hợp lệ hoặc đã bị thay", 401);
   const p = u.plan_until && u.plan_until < nowIso().slice(0, 10) ? "free" : u.plan;
   if (!can({ r: u.role, p }, "bot")) return err("Bot Phản Xạ dành cho gói Pro", 402);
+  if (sub === "lab") {     // 🔬 danh mục mục tiêu của phòng thử nghiệm cho máy chủ riêng. Tệp tĩnh /lab_targets.json nằm SAU cổng đăng nhập nên máy chủ đọc thẳng bị 401
+    // → từ 27/11 tới 15/12/2026 các công tắc 🔬 (sàn thử lẫn tiền thật) chưa từng chạy. Ở đây đọc tệp tĩnh qua ASSETS, xác thực bằng khoá máy chủ riêng như các cổng khác.
+    if (request.method !== "GET") return err("Phương thức không hỗ trợ", 405);
+    if (!env.ASSETS) return err("Không đọc được tệp tĩnh", 500);
+    const r = await env.ASSETS.fetch(new Request(new URL("/lab_targets.json", request.url).toString()));
+    if (!r.ok) return err("Chưa có danh mục phòng thử nghiệm", 404);
+    return new Response(await r.text(), { status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  }
   if (sub === "notify") {    // thông báo từ bot Phản Xạ: ghi chuông + đẩy ngay tới điện thoại
     if (request.method !== "POST") return err("Phương thức không hỗ trợ", 405);
     let j; try { j = await request.json(); } catch (e) { return err("Dữ liệu không hợp lệ"); }

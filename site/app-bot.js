@@ -1786,7 +1786,6 @@ async function viewScalp() { const H0 = location.hash;
         ver: `<b class="${/^[−-]/.test(T.mean) ? "down" : "up"}">${T.mean}</b>/lệnh <small class="faint">· ${T.n} lệnh</small>`, vs: [k === "list" || /^[−-]/.test(T.mean) ? "warn" : "ok", `${T.mean}`, `Kiểm chứng ${T.per || "2022–26"}: ${T.n} lệnh · thắng ${T.win}% · TB ${T.mean}/lệnh · sụt tối đa ${T.dd}`], tot, nOpen: pos.length, nlv,
         stats: [[`Kiểm chứng ${T.per || "2022–26"}`, `${T.mean}/lệnh`, `${T.n} lệnh · thắng ${T.win}% · ${T.yr} · sụt tối đa ${T.dd}`],
           ...(k === "pump" && (C.swx?.pump?.gb === true || B.wait?.length) ? [["⏳ Đang chờ trả lại", B.wait?.length ? `${B.wait.length} coin` : "chưa có", (B.wait || []).map((w) => `${esc(w.sym.replace(/USDT$/, ""))} chờ ≤ ${px(w.lv)}${w.m ? ` · giờ ${px(w.m)}` : ""} · ngày ${w.n + 1}/${(B.gbd || 7) + 1}`).join(" · ")]] : []),
-          ...(k === "pump" && C.swx?.pump?.gb === true && (C.lx?.pumpgb?.live || C.lx?.pumpgb?.paper) ? [[`<span class="warn">⚠️ Trùng ý tưởng</span>`, "🔬 Short coin bơm ≥ 150% – chờ giá trả lại 1/3", "phòng thử nghiệm đang bật cùng luật (giữ 14 ngày, cắt lỗ −20%) · bot không vào 2 lệnh cùng coin: bên nào vào trước thì bên kia bỏ qua – nên giữ 1 bên"]] : []),
           [LVN, k === "list" ? "—" : lvOn ? `${nlv} lệnh mở` : "tắt", k === "list" ? "không hỗ trợ" : ""],
           ["Sàn thử – đã đóng", st.n ? `<span class="${cls(st.pnl)}">${usd2s(st.pnl)}</span>` : "chưa có", st.n ? `${st.n} lệnh · thắng ${nf(st.win / st.n * 100, 0)}% · phí ${usd2(st.fee || 0)} · funding ${usd2s(st.fund || 0)}` : "chờ tín hiệu"],
           ["Sàn thử – đang mở", `${pos.length} lệnh`, pos.length ? `<span class="${cls(open)}">${usd2s(open)}</span>` : ""]],
@@ -1881,21 +1880,22 @@ async function viewScalp() { const H0 = location.hash;
     };
     const lxM = (L) => {
       const k = L.id, c = C.lx?.[k] || {}, B = LXS?.m?.[k] || null, st = B?.st || { n: 0, pnl: 0 }, pos = B?.pos || [], open = B?.upnl || 0, A = L.per?.all || {}, b = L.bt || {}, tg = B?.tg || null;
-      const paperOn = !!c.paper, lvOn = !!c.live, nlv = lvOpen.filter((p) => p.lab === k).length, srvOld = !LXS, okNow = A.ret > 0, sz = +c.sz || LXD.sz, lsz = +c.lsz || LXD.lsz;
+      const nlv = lvOpen.filter((p) => p.lab === k).length, reArm = !!c.live && LXS?.ARM > 0 && !(+c.lvAt >= LXS.ARM) && !nlv;      // 💰 bật từ trước 15/12 (máy chủ khi đó không đọc được danh mục → chưa từng vào lệnh) → coi như CHƯA bật, gạt lại để xác nhận
+      const paperOn = !!c.paper, lvOn = !!c.live && !reArm, srvOld = !LXS || (!LXS.ARM && !!LXS.err), okNow = A.ret > 0, sz = +c.sz || LXD.sz, lsz = +c.lsz || LXD.lsz, lxErr = LXS?.err && !LXS.day ? String(LXS.err) : "";
       const stS = LAB_ST[L.status] || LAB_ST.fail, tot = (st.pnl || 0) + open, from = (LABD.start || "2023").slice(0, 4), wmin = nf((LXS?.WMIN || 0.03) * 100, 0);
       const P = [{ g: "🧪 Sàn thử", f: "sz", type: "n", label: "Vốn cho danh mục này", unit: "% tài sản", dp: 0, def: LXD.sz, desc: "tổng vị thế ảo = chừng này % tài sản sàn thử (x1, không đòn bẩy)", tip: "1–50% · mỗi phương pháp một phần riêng" },
         { g: "💰 Binance", f: "lsz", type: "n", label: "Tổng vị thế mục tiêu", unit: "% số dư", dp: 0, def: LXD.lsz, desc: "100% = đúng 1× số dư như kiểm chứng · mã nào ra lệnh nhỏ hơn mức tối thiểu của sàn thì nâng lên mức tối thiểu", tip: "10–300% · trên 100% là thêm đòn bẩy" }];
       P.forEach((p) => (p.sc = "lx", p.k = k));
       const side = (sd) => pos.filter((p) => p.side === sd).map((p) => `${esc(p.sym.replace(/USDT$/, ""))} <small class="${cls(p.upnl)}">${sg(p.pct || 0, 1)}%</small>`).join(" · ");
       const extra = pos.length ? `<div class="lm-lx"><p><b class="up">Long ${pos.filter((p) => p.side > 0).length}</b> ${side(1) || "—"}</p><p><b class="down">Short ${pos.filter((p) => p.side < 0).length}</b> ${side(-1) || "—"}</p><small class="faint">Danh mục sàn thử ngày ${esc(B.id || "")} · % = lời/lỗ từng mã từ lúc vào</small></div>` : "";
-      const tgS = srvOld ? "máy chủ riêng chưa có bản này" : !tg ? "phòng thử nghiệm chưa công bố" : tg.stale ? "quá 4 ngày chưa có danh mục mới" : `ngày ${esc(LXS.day || "")} · số liệu tới ${esc(LXS.asof || "")}`;
+      const tgS = lxErr ? `máy chủ riêng chưa đọc được danh mục (${esc(lxErr)}) – cần cập nhật máy chủ riêng; phương pháp này CHƯA chạy` : srvOld ? "máy chủ riêng chưa có bản này" : !tg ? "phòng thử nghiệm chưa công bố" : tg.stale ? "quá 4 ngày chưa có danh mục mới" : `ngày ${esc(LXS.day || "")} · số liệu tới ${esc(LXS.asof || "")}`;
       const M = { sc: "lx", k, lab: L, ico: "🔬", name: L.name, kind: "🔬 Phòng thử nghiệm · danh mục đổi theo ngày", grp: "lx", wkM: Object.fromEntries(L.wk || []), lsz, wmin, lxLoss: lxPc(A.ret, 0), lxYr: lxPc(b.yr, 0), tgN: tg?.nl || 0, tgAll: tg?.n || 0, tgG: tg?.gross || 0, okNow,
         verdict: `<span class="pill ${stS[0] === "ok" ? "buy" : stS[0] === "warn" ? "warn" : ""}">${stS[1]}</span>${okNow ? "" : `<span class="pill sell">hết lời trong kiểm chứng</span>`}`,
         what: `${esc(L.desc || "")}${L.warn ? `<span class="lm-lxw">🔎 ${esc(L.warn)}</span>` : ""}`, short: esc(L.hold || ""),
         paper: { on: paperOn, srvOld, attr: `data-lbt="paper|${k}"`, note: srvOld ? "chờ máy chủ riêng cập nhật bản mới" : `tiền ảo · ${nf(sz, 0)}% tài sản sàn thử · theo đúng danh mục phòng thử nghiệm công bố mỗi ngày` },
-        live: { on: lvOn, srvOld, attr: `data-lbt="live|${k}"`, risk: `kiểm chứng từng sụt ${nf(b.dd || 0, 0)}% ở 1× vốn`,
+        live: { on: lvOn, reArm, srvOld, attr: `data-lbt="live|${k}"`, risk: `kiểm chứng từng sụt ${nf(b.dd || 0, 0)}% ở 1× vốn`,
           // Jason 01/12/2026 "mở ra đi": tiền thật bật được cả khi kiểm chứng cả giai đoạn lỗ – bảng xác nhận cảnh báo đỏ + gõ TIEN THAT như cũ; lưu cờ any để máy chủ không tự đóng vì "không còn lời"
-          note: srvOld && lvOn ? "chờ máy chủ riêng cập nhật bản mới" : !okNow && !lvOn ? `kiểm chứng từ ${from} lỗ ${lxPc(A.ret, 0)} – bật là anh tự chịu rủi ro` : lvOn ? `${nf(lsz, 0)}% số dư · ${nlv} vị thế đang giữ · cắt lỗ −20% đặt sẵn trên sàn` : "lệnh thị trường · cỡ nhỏ nhất sàn cho phép · ký quỹ cô lập · cắt lỗ −20% trên sàn" },
+          note: reArm ? "⚠️ từng bật trước 15/12 nhưng chưa bao giờ vào lệnh (máy chủ khi đó không đọc được danh mục) – gạt lại để xác nhận" : srvOld && lvOn ? "chờ máy chủ riêng cập nhật bản mới – CHƯA chạy" : !okNow && !lvOn ? `kiểm chứng từ ${from} lỗ ${lxPc(A.ret, 0)} – bật là anh tự chịu rủi ro` : lvOn ? `${nf(lsz, 0)}% số dư · ${nlv} vị thế đang giữ · cắt lỗ −20% đặt sẵn trên sàn` : "lệnh thị trường · cỡ nhỏ nhất sàn cho phép · ký quỹ cô lập · cắt lỗ −20% trên sàn" },
         mech: `Hai công tắc chạy <b>riêng</b>: sàn thử giữ danh mục bằng tiền ảo, tiền thật giữ cùng danh mục trên Binance (chỉ mã có tỉ trọng ≥ ${wmin}%). Mỗi ngày có danh mục mới: mã rời danh mục thì đóng, mã mới thì mở; mã mà anh hoặc kiểu chơi khác của bot đang giữ thì bỏ qua. <b>Tắt công tắc = đóng hết vị thế</b> của phương pháp này. Phương pháp hết lời trong kiểm chứng, hoặc quá 4 ngày không có danh mục mới → bot tự đóng vị thế thật.`,
         ver: `<b class="${cls(b.yr)}">${lxPc(b.yr, 0)}</b>/năm`, vs: [stS[0] === "ok" ? "ok" : okNow ? "warn" : "bad", `${lxPc(b.yr, 0)}/năm`, `Kiểm chứng từ ${from}: ${lxPc(A.ret, 0)} · TB ${lxPc(b.day, 3)}/ngày · Sharpe ${nf(b.sharpe || 0, 2)} · sụt tối đa ${nf(b.dd || 0, 0)}% (1× vốn, sau phí)`], tot, nOpen: pos.length, nlv,
         stats: [[`Kiểm chứng từ ${from}`, `<span class="${cls(b.yr)}">${lxPc(b.yr, 0)}/năm</span>`, `TB ${lxPc(b.day, 3)}/ngày · Sharpe ${nf(b.sharpe || 0, 2)} · sụt tối đa ${nf(b.dd || 0, 0)}% · 1× vốn, sau phí`],
@@ -1903,7 +1903,6 @@ async function viewScalp() { const H0 = location.hash;
           [C.lv_env === "live" ? "Binance thật" : "Binance Demo", lvOn ? `${nlv} vị thế` : "tắt", lvOn ? `${nf(lsz, 0)}% số dư` : ""],
           ["Sàn thử – đã đóng", st.n ? `<span class="${cls(st.pnl)}">${usd2s(st.pnl)}</span>` : "chưa có", st.n ? `${st.n} lượt đóng mã · phí ${usd2(st.fee || 0)} · funding ${usd2s(st.fund || 0)}` : paperOn ? "chờ đổi danh mục" : "đang tắt"],
           ["Sàn thử – đang giữ", `${pos.length} mã`, pos.length ? `<span class="${cls(open)}">${usd2s(open)}</span> · ${usd2(B.gross || 0)} vị thế` : ""],
-          ...(k === "pumpgb" && C.swx?.pump?.gb === true ? [[`<span class="warn">⚠️ Trùng ý tưởng</span>`, "🧪 Short coin vừa bơm (⏳ chờ trả lại 1/3)", "kiểu chơi giữ nhiều ngày của bot đang bật cùng luật (giữ 7 ngày, không cắt lỗ – kiểm chứng vòng 36 tốt hơn có cắt lỗ) · bot không vào 2 lệnh cùng coin – nên giữ 1 bên"]] : []),
           ["Danh mục mục tiêu", tg ? `${tg.n} mã` : "—", tg && !tg.stale && tg.nl < tg.n ? `${tgS} · tiền thật chỉ vào ${tg.nl} mã ≥ ${wmin}%` : tgS]],
         pp: { n: st.n || 0, pnl: st.pnl || 0 }, extra,
         res: st.n || pos.length ? `<b class="${cls(tot)}">${sg(tot)}</b> <small class="faint">USDT · ${pos.length} mã đang giữ</small>` : `<span class="faint">chưa có lệnh</span>`,
@@ -1933,8 +1932,8 @@ async function viewScalp() { const H0 = location.hash;
     const seg = (m, w) => {
       const P = w === "paper", on = P ? m.paper.on : m.live.on, none = !P && m.live.none, lock = !P && !none && !C.lv_on;
       const val = P ? (on ? (m.paper.srvOld ? "chờ máy chủ" : m.nOpen || m.tot ? `<b class="${cls(m.tot)}">${sg(m.tot)}</b>${m.nOpen ? ` · ${m.nOpen} mở` : ""}` : m.sc === "lx" ? "chờ danh mục" : "chờ tín hiệu") : m.nOpen || m.tot ? bi(`đã ${sg(m.tot)}`, `total ${sg(m.tot)}`) : "đang tắt")
-        : none ? (m.live.noneT || "không hỗ trợ") : lock ? "chưa bật Binance" : on ? (m.live.srvOld ? "chờ máy chủ" : m.nlv ? `<b>${m.nlv}</b> lệnh mở` : m.sc === "lx" ? "chờ danh mục" : "chờ tín hiệu") : "đang tắt";
-      const tip = on && (P ? m.paper.srvOld : m.live.srvOld) ? `${m.name}: đã bật nhưng máy chủ riêng chưa có bản mới – cập nhật máy chủ thì mới có lệnh` : none ? m.live.none : lock ? "Tài khoản Binance của bot đang tắt – bật ở ⚙️ Thiết lập → 💵 trước" : `${on ? "Tắt" : "Bật"} ${m.name} trên ${P ? "sàn thử" : LVT === "Binance Demo" ? "Binance Demo" : "tiền thật"}`;
+        : none ? (m.live.noneT || "không hỗ trợ") : lock ? "chưa bật Binance" : on ? (m.live.srvOld ? "chờ máy chủ" : m.nlv ? `<b>${m.nlv}</b> lệnh mở` : m.sc === "lx" ? "chờ danh mục" : "chờ tín hiệu") : m.live.reArm ? "gạt lại để xác nhận" : "đang tắt";
+      const tip = !P && m.live.reArm ? `${m.name}: từng bật trước 15/12 nhưng chưa bao giờ vào lệnh (máy chủ khi đó không đọc được danh mục) – gạt lại để xác nhận` : on && (P ? m.paper.srvOld : m.live.srvOld) ? `${m.name}: đã bật nhưng máy chủ riêng chưa có bản mới – cập nhật máy chủ thì mới có lệnh` : none ? m.live.none : lock ? "Tài khoản Binance của bot đang tắt – bật ở ⚙️ Thiết lập → 💵 trước" : `${on ? "Tắt" : "Bật"} ${m.name} trên ${P ? "sàn thử" : LVT === "Binance Demo" ? "Binance Demo" : "tiền thật"}`;
       return `<button type="button" class="lb-seg ${P ? "p" : "l"}${on ? " on" : ""}${none || lock ? " dis" : ""}" ${none ? "disabled" : `data-lbt="${w}|${m.k}"`} role="switch" aria-checked="${on}" title="${esc(tip)}">
         <i class="lb-sw" aria-hidden="true"></i><span class="lb-st"><b>${P ? "Sàn thử" : LVT}</b><small>${val}</small></span></button>`;
     };
@@ -2290,7 +2289,7 @@ async function viewScalp() { const H0 = location.hash;
     if (m.main && m.k === "hook") C.lv_hk = on;
     else if (m.main) { C.lq_sec = on; if (on) C.sec_on = true; }
     else if (m.sc === "qx") { if (on) { if (C.q_on === false) { QK.forEach((x) => (C["q_" + x] = false)); C.q_on = true; } C["q_" + m.k] = true; } C["lq_" + m.k] = on; }
-    else if (m.sc === "lx") { const o = { ...(C.lx?.[m.k] || {}), live: on }; if (on && !m.okNow) o.any = true; else delete o.any; C.lx = { ...(C.lx || {}), [m.k]: o }; }      // any: anh đã chấp nhận chạy dù kiểm chứng lỗ
+    else if (m.sc === "lx") { const o = { ...(C.lx?.[m.k] || {}), live: on }; if (on && !m.okNow) o.any = true; else delete o.any; if (on) o.lvAt = Date.now(); else delete o.lvAt; C.lx = { ...(C.lx || {}), [m.k]: o }; }      // lvAt: mốc anh xác nhận (máy chủ chỉ vào lệnh thật khi mốc này sau 15/12/2026 – worker/labx.js LX_ARM)      // any: anh đã chấp nhận chạy dù kiểm chứng lỗ
     else if (m.k === "list") C.sw_lv_list = on;
     else C.sw_lv_pump = on;
     if (m.sc === "lx") return lbSave(on ? `Đã bật ${m.name} trên ${lbEnv()} – bot vào danh mục trong vài phút` : `Đã tắt ${m.name} trên ${lbEnv()} – bot đang đóng các vị thế của danh mục này`, on ? `live|${m.k}` : "");

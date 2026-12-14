@@ -12,7 +12,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { sgVA, extSet, extExit, extRemind } from "../worker/scalp_core.js";
-import { LXW, lxStale } from "../worker/labx.js";
+import { LXW, lxStale, lxArmed } from "../worker/labx.js";
 import { SWSL } from "../worker/swing.js";
 
 const BASE = { live: "https://fapi.binance.com", demo: process.env.MYBIT_DEMO_BASE || "https://demo-fapi.binance.com" };     // MYBIT_DEMO_BASE: chỉ để kiểm thử với sàn giả lập
@@ -1286,6 +1286,10 @@ export class LiveExec {
       const bad = T && (lxStale(T, now) ? "phòng thử nghiệm chưa công bố danh mục mới quá 4 ngày" : tg && tg.ok === false && !c.lx?.[k]?.any ? "kiểm chứng từ 2023 không còn lời" : "");      // any: Jason đã xác nhận chạy dù kiểm chứng lỗ (01/12/2026)
       if (bad) { if (mine.length) { for (const p of mine) { try { await this.qClose(p, "X"); } catch (e) { this.err(`🔬 đóng ${p.legs[0]?.sym}`, e); } } this.say(`🔬 ${tg?.name || k}: ${bad} – đã đóng ${mine.length} vị thế thật, chờ danh mục mới`, "warn"); } if (A[k]) { delete A[k]; this.save(); } continue; }
       if (!tg?.w || !T.day || A[k] === key) continue;
+      if (!lxArmed(c, k) && !mine.length) {      // 🔐 công tắc bật từ trước 15/12 (lúc máy chủ chưa đọc được danh mục → chưa từng vào lệnh): chờ anh bật lại để xác nhận, nhắc 1 lần/ngày
+        const Wn = (this.S.lxW ||= {}), dn = vnDay(now); if (Wn[k] !== dn) { Wn[k] = dn; this.save(); this.say(`🔬 ${tg.name || k}: công tắc 💰 bật từ trước 15/12 – khi đó máy chủ chưa đọc được danh mục nên chưa từng vào lệnh. Gạt lại công tắc trên trang để xác nhận thì bot mới vào lệnh thật`, "warn"); }
+        continue;
+      }
       if (c.pz_on || this.S.halt || !this.enabled() || !this.st.ok) continue;      // chưa sẵn sàng → lượt sau thử lại
       const B = this.base(), cap = B * Math.max(10, Math.min(300, +c.lx[k].lsz || 100)) / 100, want = new Map(Object.entries(tg.w).filter(([, w]) => Math.abs(w) >= LXW));
       for (const p of mine) { const L = p.legs[0], w = want.get(L.sym); if (!w || Math.sign(w) !== L.side) { try { await this.qClose(p, "X"); } catch (e) { this.err(`🔬 đóng ${L.sym}`, e); } } }

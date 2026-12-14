@@ -13,6 +13,10 @@ const FEE = 0.08;     // % trên giá trị giao dịch, mỗi chiều
 const clamp = (v, a, b, d) => { const n = +v; return Number.isFinite(n) && n > 0 ? Math.max(a, Math.min(b, n)) : d; };
 export const LXDEF = { sz: 10, lsz: 100 };      // sz: % tài sản sàn thử cho mỗi phương pháp · lsz: % số dư Binance (tổng vị thế mục tiêu) cho tiền thật
 export const LXW = 0.03;      // tiền thật: chỉ vào mã có |tỉ trọng| ≥ 3% (mã nhỏ hơn không đủ lệnh nhỏ nhất của sàn)
+// 🔐 MỐC XÁC NHẬN LẠI tiền thật: tới 15/12/2026 máy chủ riêng không đọc được danh mục (401) nên mọi công tắc 💰 🔬 bật trước đó CHƯA TỪNG vào lệnh.
+// Sửa xong mà để nguyên thì cả loạt phương pháp (nhiều cái đang lỗ trong kiểm chứng) cùng vào lệnh thật ngay lúc cập nhật máy chủ → chỉ chạy tiền thật khi công tắc được bật (lại) SAU mốc này (cfg.lx[id].lvAt, trang ghi lúc anh xác nhận).
+export const LX_ARM = Date.UTC(2026, 11, 14, 17);      // 15/12/2026 00:00 giờ VN
+export const lxArmed = (cfg, k) => +cfg?.lx?.[k]?.lvAt >= LX_ARM;
 export const lxStale = (T, now) => !T?.day || now - Date.parse(T.day + "T00:00:00Z") > 4 * 864e5;      // danh mục mục tiêu quá 4 ngày tuổi = phòng thử nghiệm đang hỏng → không theo nữa
 export const lxR = (cfg, k) => { const x = cfg?.lx?.[k] || {}; return { paper: !!x.paper, live: !!x.live, sz: clamp(x.sz, 1, 50, LXDEF.sz), lsz: clamp(x.lsz, 10, 300, LXDEF.lsz) }; };
 
@@ -27,7 +31,7 @@ export class LabPort {
   say(m, kind = "info") { try { this.core.say(Date.now(), `🔬 ${m}`, kind); } catch (e) { /* bỏ qua */ } }
   async load(now) {
     const url = this.core.io?.labUrl; this.tgAt = now; if (!url) return;
-    const r = await fetch(`${url}?t=${Math.floor(now / 6e5)}`, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const r = await fetch(`${url}?t=${Math.floor(now / 6e5)}`, { headers: this.core.io?.labHdr || {}, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const j = await r.json(); if (!j || j.v !== 1 || !j.m || !j.day) throw new Error("tệp mục tiêu sai khuôn");
     const fresh = !this.T || this.T.day !== j.day || this.T.at !== j.at; this.T = j; this.err = "";
     if (fresh) { try { this.core.io?.onLab?.(j); } catch (e) { this.core.err("phòng thử nghiệm → tiền thật: " + e.message); } }
@@ -36,6 +40,8 @@ export class LabPort {
     if (this.busy || this.core.where !== "vps") return; this.busy = true;
     try {
       if (now - this.tgAt >= 10 * 60e3) await this.load(now).catch((e) => { this.err = e.message; });
+      // không đọc được danh mục mà có phương pháp đang bật → nói ra (6 giờ/lần) – trước đây lỗi này im lặng suốt 2 tuần
+      if (this.err && !this.T && now - (this.errAt || 0) > 6 * 3600e3 && Object.values(this.core.cfg?.lx || {}).some((x) => x?.paper || x?.live)) { this.errAt = now; this.say(`chưa đọc được danh mục phòng thử nghiệm (${this.err}) – các phương pháp 🔬 đang bật CHƯA chạy`, "warn"); }
       this.run(now);
     } catch (e) { this.core.err("phòng thử nghiệm: " + e.message); } finally { this.busy = false; }
   }
@@ -94,7 +100,7 @@ export class LabPort {
   flat(k, B, name, why, now) { for (const P of Object.values(B.pos)) this.set(k, B, P.sym, 0, this.mk(P.sym)?.m || P.last || P.e, why, now); this.say(`${name}: ${why === "OFF" ? "anh tắt trên sàn thử" : why === "STALE" ? "phòng thử nghiệm chưa công bố danh mục mới quá 4 ngày" : why} – đã đóng hết vị thế ảo`, why === "STALE" ? "warn" : "info"); }
   out() {
     const W = this.core.S?.lx; if (!W) return null; const T = this.T;
-    const o = { on: this.core.where === "vps", at: T?.at || null, asof: T?.asof || null, day: T?.day || null, err: this.err || null, WMIN: LXW, upnl: r2(this.upnl(), 2), margin: r2(this.margin(), 2), DEF: LXDEF, m: {} };
+    const o = { on: this.core.where === "vps", at: T?.at || null, asof: T?.asof || null, day: T?.day || null, err: this.err || null, ARM: LX_ARM, WMIN: LXW, upnl: r2(this.upnl(), 2), margin: r2(this.margin(), 2), DEF: LXDEF, m: {} };
     for (const k of new Set([...Object.keys(W.m), ...Object.keys(T?.m || {})])) {
       const B = W.m[k] || { pos: {}, hist: [], st: { n: 0, win: 0, pnl: 0, fee: 0, fund: 0 } }, tg = T?.m?.[k], c = lxR(this.core.cfg, k);
       const pos = Object.values(B.pos).map((P) => { const m = this.mk(P.sym)?.m || P.last || P.e, u = P.side * P.q * (m - P.e) + P.real + P.fund - P.fee - P.q * m * FEE / 100; return {      // trừ luôn phí đóng ước tính → "tạm tính" = số chốt sổ nếu đóng ngay (06/12)

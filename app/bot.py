@@ -623,7 +623,7 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
                 last = max((str(x[8]) for x in rows if isinstance(x, list) and len(x) > 11), default="")
                 cut = (datetime.fromisoformat(last[:19]) - timedelta(days=30)).isoformat() if last else ""
                 cut45 = (datetime.fromisoformat(last[:19]) - timedelta(days=45)).isoformat() if last else ""
-                out["ledger_live"] = [x[:17] for x in rows if isinstance(x, list) and len(x) > 11 and x[0] != "paper" and str(x[8]) >= cut45]      # lệnh Binance 45 ngày gần nhất (nhánh status là kho riêng tư)
+                out["ledger_live"] = [x[:15] + [None] + x[16:17] for x in rows if isinstance(x, list) and len(x) > 11 and x[0] != "paper" and str(x[8]) >= cut45]      # lệnh Binance 45 ngày gần nhất (nhánh status là kho riêng tư)
                 for x in rows:
                     if not isinstance(x, list) or len(x) < 12:
                         continue
