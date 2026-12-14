@@ -1772,6 +1772,9 @@ async function viewScalp() { const H0 = location.hash;
       if (k === "pump") P.splice(P.findIndex((p) => p.f === "vol") + 1, 0, { g: "Vào & thoát lệnh", f: "gb", type: "b", label: "⏳ Chờ giá trả lại 1/3 rồi mới Short", def: false,
         desc: `không vào ngay sáng hôm sau: chờ ngày đầu tiên giá đóng đã rơi ≥ 1/3 từ đỉnh về giá mở ngày bơm (tối đa ${SWX?.pump?.gbd || 7} ngày), áp dụng cả sàn thử & tiền thật · cần cập nhật máy chủ riêng`,
         tip: "kiểm chứng 12/2024–11/2026: bơm ≥ 150% + chờ → +27%/lệnh, mất trắng ~10% (vào ngay: +9%, mất trắng 28%) · nên đặt Tăng tối thiểu = 150%" });
+      if (k === "pump") P.splice(P.findIndex((p) => p.f === "gb") + 1, 0, { g: "Vào & thoát lệnh", f: "sl", type: "b", label: "🛡️ Cắt lỗ bảo vệ 1,85×", def: false,
+        desc: "đặt sẵn lệnh dừng mua lại trên sàn khi giá lên 1,85× giá vào – đóng trước mức sàn thanh lý (~1,975×): lệnh xấu mất ~85% thay vì 100%, không mất phí thanh lý · áp dụng cả sàn thử & tiền thật · cần cập nhật máy chủ riêng",
+        tip: "kiểm chứng vòng 40 (12/2024–12/2026, nến 1 phút): bơm ≥ 150% + chờ trả lại → +26,9% → +28,3%/lệnh, 0 lệnh bị thanh lý, 0 lệnh cắt oan · cắt chặt 1,3–1,5× làm kém hẳn (cắt oan nhiều)" });
       P.forEach((p) => (p.sc = "swx", p.k = k));
       const tot = st.pnl + open;
       return { sc: "swx", k, ico: k === "list" ? "🆕" : "🧪", name: B.name || (k === "list" ? "Short coin mới niêm yết" : "Short coin vừa bơm ≥ 100%"), kind: "🗓️ Giữ nhiều ngày", grp: "sw",

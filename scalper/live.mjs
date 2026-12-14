@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { sgVA, extSet, extExit, extRemind } from "../worker/scalp_core.js";
 import { LXW, lxStale } from "../worker/labx.js";
+import { SWSL } from "../worker/swing.js";
 
 const BASE = { live: "https://fapi.binance.com", demo: process.env.MYBIT_DEMO_BASE || "https://demo-fapi.binance.com" };     // MYBIT_DEMO_BASE: chỉ để kiểm thử với sàn giả lập
 const SAPI = process.env.MYBIT_SAPI || "https://api.binance.com";      // MYBIT_SAPI: chỉ để kiểm thử
@@ -1226,8 +1227,25 @@ export class LiveExec {
     const FO = await this.fillOf(s.sym, o, +px0), ap = FO.px, fq = FO.q > 0 ? FO.q : q, now = Date.now(), id = `sw${this.S.seq++}`;
     (this.S.swp ||= {})[id] = { id, k: LST ? "list" : "pump", sym: s.sym, env, side: -1, q: fq, ap, N: +(fq * ap).toFixed(4), t0: now, exp: now + HOLD * 3600e3, why: s.why + (vm < 1 ? ` · 📏 cỡ ×${vm} (biến động 24 giờ ${s.rng})` : ""), chg: s.chg, vm, done: false, fees: fq * ap * c.fee_t / 100, chk: 0 };
     this.S.errs = 0; this.save();
-    this.say(`🧪 ${NM} ${base} (${s.why}) → BÁN ${fq} @ ${+ap.toPrecision(8)} (${(fq * ap).toFixed(2)} USDT, ký quỹ cô lập x1, không cắt lỗ) – tự đóng ${iso(now + HOLD * 3600e3).replace("T", " ")} UTC`, "win");
-    this.note(`swo:${id}`, 2, `${LTAG(env)} · 🧪 Short ${base} (${LST ? "coin mới niêm yết" : "coin vừa bơm"})`, `${s.why} · bán ${fq} @ ${+ap.toPrecision(8)} = ${(fq * ap).toFixed(2)} USDT, x1 cô lập, giữ ${Math.round(HOLD / 24)} ngày, không cắt lỗ (giá ×2 sàn thanh lý – mất tối đa ${(fq * ap).toFixed(2)} USDT).`, `lv:${id}`);
+    const SL = !LST && XO.sl === true; if (SL) await this.swStop(this.S.swp[id]);
+    this.say(`🧪 ${NM} ${base} (${s.why}) → BÁN ${fq} @ ${+ap.toPrecision(8)} (${(fq * ap).toFixed(2)} USDT, ký quỹ cô lập x1, ${SL ? `🛡️ cắt lỗ bảo vệ ${SWSL}× = ${this.S.swp[id].sl?.px}` : "không cắt lỗ"}) – tự đóng ${iso(now + HOLD * 3600e3).replace("T", " ")} UTC`, "win");
+    this.note(`swo:${id}`, 2, `${LTAG(env)} · 🧪 Short ${base} (${LST ? "coin mới niêm yết" : "coin vừa bơm"})`, `${s.why} · bán ${fq} @ ${+ap.toPrecision(8)} = ${(fq * ap).toFixed(2)} USDT, x1 cô lập, giữ ${Math.round(HOLD / 24)} ngày, ${SL ? `🛡️ cắt lỗ bảo vệ khi giá lên ${SWSL}× (mất tối đa ~${((SWSL - 1) * 100).toFixed(0)}% lệnh = ${(fq * ap * (SWSL - 1)).toFixed(2)} USDT)` : `không cắt lỗ (giá ×2 sàn thanh lý – mất tối đa ${(fq * ap).toFixed(2)} USDT)`}.`, `lv:${id}`);
+  }
+  // 🛡️ cắt lỗ bảo vệ Short bơm (vòng 40): lệnh dừng mua lại đóng cả vị thế khi giá đánh dấu lên SWSL × giá vào – trước mức sàn thanh lý; sàn không nhận → máy chủ tự canh
+  async swStop(p) {
+    try {
+      const F = await this.filters(p.sym), pxs = fl(p.ap * SWSL, F.tick).toFixed(F.td), px = +pxs, a = { symbol: p.sym, side: "BUY", type: "STOP_MARKET", closePosition: "true", workingType: "MARK_PRICE" };
+      try { const o = await this.req("POST", "/fapi/v1/order", { ...a, stopPrice: pxs, newClientOrderId: `mb${p.id}p${Date.now() % 1e6}` }); p.sl = { id: o.orderId, px, kind: "order" }; }
+      catch (e) { try { const o = await this.req("POST", "/fapi/v1/algoOrder", { ...a, algoType: "CONDITIONAL", triggerPrice: pxs }); p.sl = { id: o.algoId, px, kind: "algo" }; }
+        catch (e2) { p.sl = { id: null, px, kind: "soft" }; this.err(`đặt cắt lỗ bảo vệ ${p.sym} (máy chủ tự canh)`, e2); } }
+      this.save();
+    } catch (e) { this.err(`cắt lỗ bảo vệ ${p.sym}`, e); }
+  }
+  async swStopCancel(p) {
+    const s = p.sl; if (!s?.id) return;
+    if (s.kind === "algo") await this.req("DELETE", "/fapi/v1/algoOrder", { algoId: s.id }).catch(() => {});
+    else await this.req("DELETE", "/fapi/v1/order", { symbol: p.sym, orderId: s.id }).catch(() => {});
+    p.sl = { ...s, id: null };
   }
   async swManage() {
     const now = Date.now();
@@ -1235,6 +1253,7 @@ export class LiveExec {
       try {
         if (!p.keep && now >= p.exp) { await this.swClose(p, "TIME"); continue; }
         { const m = this.core.sw?.px?.[p.sym]?.m, xw = p.xm && m > 0 && p.ap > 0 ? extExit(p, -(m / p.ap - 1) * 1e4, now) : null; if (xw) { await this.swClose(p, xw); continue; } }      // ⏱ gia hạn kiểu chờ hoà vốn / đỉnh nhịp nảy (trước: Short bơm chọn "hoà vốn" thì không bao giờ tự đóng)
+        { const m = this.core.sw?.px?.[p.sym]?.m; if (p.sl?.kind === "soft" && m >= p.sl.px) { await this.swClose(p, "SL"); continue; } }      // 🛡️ sàn không nhận lệnh dừng → máy chủ tự đóng
         { const m = this.core.sw?.px?.[p.sym]?.m; if (m > 0 && p.ap > 0) { const u = this.netU(p, -p.q * (m - p.ap), p.q * m); this.askNear(p, "swp", p.id, p.sym, p.exp, p.exp - p.t0, u, u / (p.q * p.ap) * 100); } }
         if (now - (p.chk || 0) < 5 * 60e3) continue;
         p.chk = now; const pr = await this.pos(p.sym);
@@ -1421,7 +1440,9 @@ export class LiveExec {
     const I = mix ? null : await this.income({ sym: p.sym, t0: p.t0 });
     let gp = -p.q * (px - p.ap), fee = p.fees + p.q * px * c.fee_t / 100, fund = 0, liq = false;
     if (I) { fund = I.fund; if (I.rp) gp = I.rp; if (I.com && !I.other) fee = -I.com; }
-    if (why === "GONE" && gp <= -0.8 * p.N) { liq = true; why = "LIQ"; }
+    if (why !== "GONE") await this.swStopCancel(p);      // bot / anh đóng → huỷ lệnh dừng bảo vệ còn treo trên sàn
+    if (why === "GONE" && p.sl?.px > 0 && px >= p.sl.px * 0.97) why = "SL";      // lệnh dừng bảo vệ trên sàn đã khớp
+    else if (why === "GONE" && gp <= -0.8 * p.N) { liq = true; why = "LIQ"; }
     const pnl = gp - fee + fund, pct = pnl / p.N * 100, bps = p.ap ? -(px / p.ap - 1) * 1e4 : 0;
     Object.assign(p, { done: true, x: px, pnl: +pnl.toFixed(4), fund: +fund.toFixed(4), why, t2: Date.now() });
     this.S.day.pnl += pnl; this.S.tot.n++; this.S.tot.pnl += pnl; this.S.tot.fees += fee; if (pnl > 0) this.S.tot.win++;
@@ -1431,7 +1452,7 @@ export class LiveExec {
     const tot0 = +this.S.wal?.[p.env]?.total || 0;
     this.S.hist = [...this.S.hist.slice(-199), { id: p.id, strat: "pump", kk: p.k === "list" ? "list" : undefined, sym: p.sym, side: -1, q: p.q, e: p.ap, x: px, pnl: p.pnl, fee: +fee.toFixed(4), fund: p.fund || undefined, k: coin(p.sym) + ":F", ts: iso(p.t0), nl: 1, net: +bps.toFixed(1), why, t1: iso(p.t0), t2: iso(p.t2), env: p.env, tot: tot0 > 0 ? tot0 : undefined, note: p.why }];
     this.led(this.S.hist[this.S.hist.length - 1]);      // 📒 sổ giao dịch đầy đủ (máy chủ giữ mãi, trang "Sổ lệnh" đọc)
-    const wl = { TIME: `hết ${Math.round((p.exp - p.t0) / 864e5)} ngày giữ`, MANUAL: "anh đóng tay", LIQ: "giá ×2 – sàn thanh lý (mất phần tiền của lệnh)", GONE: "vị thế đã đóng trên Binance" }[why] || why;
+    const wl = { TIME: `hết ${Math.round((p.exp - p.t0) / 864e5)} ngày giữ`, MANUAL: "anh đóng tay", LIQ: "giá ×2 – sàn thanh lý (mất phần tiền của lệnh)", SL: `🛡️ cắt lỗ bảo vệ ${SWSL}× (trước mức thanh lý)`, GONE: "vị thế đã đóng trên Binance" }[why] || why;
     this.say(`${pnl >= 0 ? "💰" : "🔻"} 🧪 Đóng ${p.k === "list" ? "Short niêm yết" : "Short bơm"} ${coin(p.sym)} – ${wl}: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}% phần lệnh, funding ${fund >= 0 ? "+" : ""}${fund.toFixed(3)})`, pnl >= 0 ? "win" : "loss");
     this.note(`swc:${p.id}`, 2, `${LTAG(p.env)} · ${pnl >= 0 ? "🟢" : "🔴"} 🧪 ${coin(p.sym)} ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT${tot0 > 0 ? ` (${pnl >= 0 ? "+" : ""}${(pnl / tot0 * 100).toFixed(2)}% tổng tài sản)` : ""}`, `Short coin vừa bơm · ${wl} · ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}% phần lệnh`, `lv:${p.id}`);
     for (const [k, v] of Object.entries(this.S.swp)) if (v.done && Date.now() - v.t2 > 30 * 864e5) delete this.S.swp[k];

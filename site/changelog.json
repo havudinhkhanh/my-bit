@@ -19,6 +19,16 @@
      "de": "The app re-sends its registration on open and re-subscribes when the browser drops it. If the browser needs a tap (Safari), a one-tap reminder appears. Turning it off yourself is respected."
     },
     {
+     "c": "new",
+     "a": "bot",
+     "aud": "admin",
+     "f": "bot",
+     "t": "Short coin vừa bơm: tuỳ chọn 🛡️ cắt lỗ bảo vệ 1,85×",
+     "te": "Pump short: optional 🛡️ protective stop at 1.85×",
+     "d": "Đặt sẵn lệnh dừng mua lại trên sàn khi giá lên 1,85× giá vào – đóng trước mức sàn thanh lý: lệnh xấu mất ~85% thay vì 100%. Kiểm chứng 12/2024–12/2026: +26,9% → +28,3%/lệnh, không lệnh nào bị cắt oan. Mặc định tắt, cần cập nhật máy chủ riêng.",
+     "de": "Places a buy-stop at 1.85× the entry, closing before liquidation: a bad trade loses ~85% instead of 100%. Backtest: +26.9% → +28.3% per trade. Off by default; needs a server update."
+    },
+    {
      "c": "imp",
      "a": "bot",
      "aud": "admin",

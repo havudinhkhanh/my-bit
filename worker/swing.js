@@ -31,6 +31,9 @@ export const SWLIM = { sz: [1, 25], max: [1, 10], days: [1, 30], chg: [30, 500],
 //   Kiểm chứng 12/2024–11/2026 (thanh lý có trừ funding vào ký quỹ, gồm cả mã bị huỷ niêm yết): bơm ≥ 150% + chờ 1/3, giữ 7–14 ngày → +27–28%/lệnh, mất trắng ~10%, 41 lệnh;
 //   cùng ngưỡng mà vào ngay hôm sau: +9%/lệnh, mất trắng 28%; ngưỡng 100–120% + vào ngay (cũ): −9%/lệnh. Ít lệnh (~20/năm) – kỳ vọng thực tế thấp hơn.
 export const SWGB = { frac: 1 / 3, days: 7 };
+// 🛡️ cắt lỗ bảo vệ (vòng 40, research/r40_pump_stopbuy.py, 12/2024–12/2026, nến 1 phút): mua lại khi giá lên 1,85× giá vào – trước mức sàn thanh lý (~1,975× trừ funding).
+//   Bơm ≥150% + chờ trả lại: +26,9% → +28,3%/lệnh, 0 lệnh bị thanh lý, 0 lệnh cắt oan; cắt chặt hơn (1,3–1,5×) làm kém hẳn. Tuỳ chọn swx.pump.sl, MẶC ĐỊNH TẮT.
+export const SWSL = 1.85;
 export const SWVOL = { ref: { pump: 1.08, list: 0.2 }, hot: 0.164, min: 0.25 };      // mốc ban đầu = trung vị / phân vị 70% kiểm chứng (vòng 33); sau 10 lần tự cập nhật theo các lần thật
 const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
 const qtl = (a, q) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(q * b.length))] : NaN; };
@@ -38,9 +41,9 @@ const pickN = (v, [a, b], d) => { if (v == null || v === "") return d; const n =
 export function swR(cfg, k) {
   const x = cfg?.swx?.[k] || {}, D = SW[k], o = { ...D, on: x.on !== false, sz: pickN(x.sz, SWLIM.sz, D.sz), max: Math.round(pickN(x.max, SWLIM.max, D.max)), hold: Math.round(pickN(x.days, SWLIM.days, D.hold / 24)) * 24 };
   if (k === "pump") { o.chg = pickN(x.chg, SWLIM.chg, D.chg); o.vol = pickN(x.vol, SWLIM.vol, D.vol); o.name = `Short coin vừa bơm ≥ ${o.chg}%`; }
-  o.vs = x.vs === true; o.hot = k === "pump" && x.hot === true; o.gb = k === "pump" && x.gb === true;      // mặc định TẮT
+  o.vs = x.vs === true; o.hot = k === "pump" && x.hot === true; o.gb = k === "pump" && x.gb === true; o.sl = k === "pump" && x.sl === true;      // mặc định TẮT
   o.rule = k === "list" ? `24 giờ sau khi niêm yết futures → Short, giữ ${o.hold / 24} ngày, không cắt lỗ, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`
-    : `7:00 sáng (00:00 UTC) coin tăng ≥ ${o.chg}%/24h, khối lượng ≥ ${o.vol} triệu USD → ${o.gb ? `⏳ chờ ngày đầu tiên giá đóng (7:00 sáng) đã trả lại ≥ 1/3 cú bơm (tối đa ${SWGB.days} ngày) rồi mới Short` : "Short"}, giữ ${o.hold / 24} ngày, không cắt lỗ, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`;
+    : `7:00 sáng (00:00 UTC) coin tăng ≥ ${o.chg}%/24h, khối lượng ≥ ${o.vol} triệu USD → ${o.gb ? `⏳ chờ ngày đầu tiên giá đóng (7:00 sáng) đã trả lại ≥ 1/3 cú bơm (tối đa ${SWGB.days} ngày) rồi mới Short` : "Short"}, giữ ${o.hold / 24} ngày, ${o.sl ? `🛡️ cắt lỗ bảo vệ khi giá lên ${SWSL}× giá vào` : "không cắt lỗ"}, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`;
   return o;
 }
 
@@ -174,7 +177,8 @@ export class SwingLab {
         const amt = -P.side * (P.frate || 0) * P.q * m; this.core.S.cash += amt; P.fund += amt; B.st.fund += amt; P.fnext = x.next > now ? x.next : 0; P.frate = x.r;
       } else if (!P.fnext && x.next > now) { P.fnext = x.next; P.frate = x.r; }
       else if (x.next === P.fnext) P.frate = x.r;
-      if (P.side < 0 && m >= 2 * P.e) this.close(k, B, P, 2 * P.e, "LIQ", now);           // x1: giá ×2 → mất trắng phần ký quỹ
+      if (P.side < 0 && k === "pump" && this.R(k).sl && m >= SWSL * P.e) this.close(k, B, P, Math.max(m, SWSL * P.e) * 1.005, "SL", now);      // 🛡️ cắt lỗ bảo vệ (trượt 0,5% như kiểm chứng)
+      else if (P.side < 0 && m >= 2 * P.e) this.close(k, B, P, 2 * P.e, "LIQ", now);           // x1: giá ×2 → mất trắng phần ký quỹ
       else if (!P.keep && now >= Date.parse(P.t1 + "Z")) this.close(k, B, P, m, "TIME", now);
     }
   }
@@ -186,7 +190,7 @@ export class SwingLab {
     B.hist = [...B.hist.slice(-199), { sym: P.sym, side: P.side, e: P.e, x: px, N: P.N, t0: P.t0, t2: iso(now), why, net: r2(net, 3), pct: r2(pct, 2), fund: r2(P.fund, 3), fee: r2(P.fee + fee, 3), hi: P.hi, lo: P.lo, note: P.why }];
     try { this.core.io?.onTrade?.({ env: "paper", strat: k, k: P.sym.replace(/USDT$/, "") + ":F", side: P.side, q: P.q, e: P.e, x: px, t1: P.t0, t2: iso(now), fee: P.fee + fee, fund: P.fund, pnl: net, why, note: P.why }); } catch (e) { /* bỏ qua */ }
     delete B.pos[P.id];
-    const base = P.sym.replace(/USDT$/, ""), wl = { TIME: "hết giờ giữ", MANUAL: "anh đóng tay", LIQ: "giá ×2 – mất trắng phần lệnh (x1)", DELIST: "hợp đồng ngừng giao dịch" }[why] || why;
+    const base = P.sym.replace(/USDT$/, ""), wl = { TIME: "hết giờ giữ", MANUAL: "anh đóng tay", LIQ: "giá ×2 – mất trắng phần lệnh (x1)", SL: `🛡️ cắt lỗ bảo vệ ${SWSL}× (trước mức thanh lý)`, DELIST: "hợp đồng ngừng giao dịch" }[why] || why;
     this.say(`${R.name}: đóng ${base} – ${wl}: ${net >= 0 ? "+" : ""}${r2(net, 2)} USDT (${pct >= 0 ? "+" : ""}${r2(pct, 1)}%)`, net >= 0 ? "win" : "loss");
     this.note(`c:${P.id}`, `🧪 Thử nghiệm: đóng ${base} ${pct >= 0 ? "+" : ""}${r2(pct, 1)}%`, `${R.name} · ${wl} · ${net >= 0 ? "+" : ""}${r2(net, 2)} USDT ảo (funding ${r2(P.fund, 2)}).`);
   }
