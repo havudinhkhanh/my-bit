@@ -28,6 +28,17 @@
      "d": "“Short coin bơm ≥ 150% – chờ giá trả lại 1/3” trùng với tuỳ chọn ⏳ của 🧪 Short coin vừa bơm (giữ bản của bot); “Mẫu hình trang Cơ hội – chỉ loại có lợi thế” trùng với bản “có lợi thế, cỡ lệnh theo rủi ro”."
     },
     {
+     "c": "res",
+     "a": "bot",
+     "aud": "admin",
+     "f": "bot",
+     "go": "#/bot/scalp/lab",
+     "t": "🆕 Short coin mới niêm yết: tính lại kiểm chứng – lợi thế mỏng hơn số cũ nhiều",
+     "te": "🆕 New-listing short: re-verified – a much thinner edge than the old figure",
+     "d": "Tính lại như Short coin bơm (kể cả mã đã huỷ niêm yết, thanh lý có trừ funding): 751 lệnh 01/2023–11/2026, TB +1,7%/lệnh (số cũ +5,7%), 8,5% lệnh mất trắng, năm 2024 lỗ, danh mục gần 0%/năm. Thẻ phương pháp đã đổi sang số mới. Thêm tuỳ chọn 🛡️ cắt lỗ bảo vệ 1,85× (mặc định tắt, cần cập nhật máy chủ riêng).",
+     "de": "Recomputed like the pump short (delisted coins included, funding-adjusted liquidation): 751 trades, +1.7% per trade (was +5.7%), 8.5% wiped out, 2024 negative. Card updated; optional 🛡️ 1.85× protective stop added (off by default)."
+    },
+    {
      "c": "fix",
      "a": "notif",
      "hi": 1,

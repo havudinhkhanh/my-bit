@@ -41,8 +41,9 @@ const pickN = (v, [a, b], d) => { if (v == null || v === "") return d; const n =
 export function swR(cfg, k) {
   const x = cfg?.swx?.[k] || {}, D = SW[k], o = { ...D, on: x.on !== false, sz: pickN(x.sz, SWLIM.sz, D.sz), max: Math.round(pickN(x.max, SWLIM.max, D.max)), hold: Math.round(pickN(x.days, SWLIM.days, D.hold / 24)) * 24 };
   if (k === "pump") { o.chg = pickN(x.chg, SWLIM.chg, D.chg); o.vol = pickN(x.vol, SWLIM.vol, D.vol); o.name = `Short coin vừa bơm ≥ ${o.chg}%`; }
-  o.vs = x.vs === true; o.hot = k === "pump" && x.hot === true; o.gb = k === "pump" && x.gb === true; o.sl = k === "pump" && x.sl === true;      // mặc định TẮT
-  o.rule = k === "list" ? `24 giờ sau khi niêm yết futures → Short, giữ ${o.hold / 24} ngày, không cắt lỗ, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`
+  o.vs = x.vs === true; o.hot = k === "pump" && x.hot === true; o.gb = k === "pump" && x.gb === true; o.sl = x.sl === true;      // sl: cả Short bơm (vòng 40) lẫn Short niêm yết (vòng 44: +1,7% → +2,2%/lệnh, hết bị sàn thanh lý)
+       // mặc định TẮT
+  o.rule = k === "list" ? `24 giờ sau khi niêm yết futures → Short, giữ ${o.hold / 24} ngày, ${o.sl ? `🛡️ cắt lỗ bảo vệ khi giá lên ${SWSL}× giá vào` : "không cắt lỗ"}, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`
     : `7:00 sáng (00:00 UTC) coin tăng ≥ ${o.chg}%/24h, khối lượng ≥ ${o.vol} triệu USD → ${o.gb ? `⏳ chờ ngày đầu tiên giá đóng (7:00 sáng) đã trả lại ≥ 1/3 cú bơm (tối đa ${SWGB.days} ngày) rồi mới Short` : "Short"}, giữ ${o.hold / 24} ngày, ${o.sl ? `🛡️ cắt lỗ bảo vệ khi giá lên ${SWSL}× giá vào` : "không cắt lỗ"}, x1, ${o.sz}% tài sản sàn thử/lệnh, tối đa ${o.max} lệnh`;
   return o;
 }
@@ -177,7 +178,7 @@ export class SwingLab {
         const amt = -P.side * (P.frate || 0) * P.q * m; this.core.S.cash += amt; P.fund += amt; B.st.fund += amt; P.fnext = x.next > now ? x.next : 0; P.frate = x.r;
       } else if (!P.fnext && x.next > now) { P.fnext = x.next; P.frate = x.r; }
       else if (x.next === P.fnext) P.frate = x.r;
-      if (P.side < 0 && k === "pump" && this.R(k).sl && m >= SWSL * P.e) this.close(k, B, P, Math.max(m, SWSL * P.e) * 1.005, "SL", now);      // 🛡️ cắt lỗ bảo vệ (trượt 0,5% như kiểm chứng)
+      if (P.side < 0 && this.R(k).sl && m >= SWSL * P.e) this.close(k, B, P, Math.max(m, SWSL * P.e) * 1.005, "SL", now);      // 🛡️ cắt lỗ bảo vệ (trượt 0,5% như kiểm chứng)
       else if (P.side < 0 && m >= 2 * P.e) this.close(k, B, P, 2 * P.e, "LIQ", now);           // x1: giá ×2 → mất trắng phần ký quỹ
       else if (!P.keep && now >= Date.parse(P.t1 + "Z")) this.close(k, B, P, m, "TIME", now);
     }

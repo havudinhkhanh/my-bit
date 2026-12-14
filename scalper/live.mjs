@@ -1227,7 +1227,7 @@ export class LiveExec {
     const FO = await this.fillOf(s.sym, o, +px0), ap = FO.px, fq = FO.q > 0 ? FO.q : q, now = Date.now(), id = `sw${this.S.seq++}`;
     (this.S.swp ||= {})[id] = { id, k: LST ? "list" : "pump", sym: s.sym, env, side: -1, q: fq, ap, N: +(fq * ap).toFixed(4), t0: now, exp: now + HOLD * 3600e3, why: s.why + (vm < 1 ? ` · 📏 cỡ ×${vm} (biến động 24 giờ ${s.rng})` : ""), chg: s.chg, vm, done: false, fees: fq * ap * c.fee_t / 100, chk: 0 };
     this.S.errs = 0; this.save();
-    const SL = !LST && XO.sl === true; if (SL) await this.swStop(this.S.swp[id]);
+    const SL = XO.sl === true; if (SL) await this.swStop(this.S.swp[id]);
     this.say(`🧪 ${NM} ${base} (${s.why}) → BÁN ${fq} @ ${+ap.toPrecision(8)} (${(fq * ap).toFixed(2)} USDT, ký quỹ cô lập x1, ${SL ? `🛡️ cắt lỗ bảo vệ ${SWSL}× = ${this.S.swp[id].sl?.px}` : "không cắt lỗ"}) – tự đóng ${iso(now + HOLD * 3600e3).replace("T", " ")} UTC`, "win");
     this.note(`swo:${id}`, 2, `${LTAG(env)} · 🧪 Short ${base} (${LST ? "coin mới niêm yết" : "coin vừa bơm"})`, `${s.why} · bán ${fq} @ ${+ap.toPrecision(8)} = ${(fq * ap).toFixed(2)} USDT, x1 cô lập, giữ ${Math.round(HOLD / 24)} ngày, ${SL ? `🛡️ cắt lỗ bảo vệ khi giá lên ${SWSL}× (mất tối đa ~${((SWSL - 1) * 100).toFixed(0)}% lệnh = ${(fq * ap * (SWSL - 1)).toFixed(2)} USDT)` : `không cắt lỗ (giá ×2 sàn thanh lý – mất tối đa ${(fq * ap).toFixed(2)} USDT)`}.`, `lv:${id}`);
   }
