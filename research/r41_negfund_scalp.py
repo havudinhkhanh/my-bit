@@ -104,7 +104,7 @@ def main():
         return dict(n=len(R), m=R.r.mean(), md=R.r.median(), w=(R.r > 0).mean(), sl=(R.how == "sl").mean(), tp=(R.how == "tp").mean(), m1=a.r.mean(), n1=len(a), m2=b.r.mean(), n2=len(b),
                     vx=R[R.rh <= -0.3].r.mean() if (R.rh <= -0.3).sum() >= 10 else np.nan)
 
-    G = list(it.product((0.3, 0.5, 1, 2, 3), (0, 1, 2, 5), (3, 5, 10, 15, 30, 60)))
+    G = list(it.product((0.3, 0.5, 1, 2, 3), (0, 1, 2, 5), (1, 2, 3, 5, 10, 15, 30, 60)))      # Jason 15/12: thêm giữ 1 / 2 phút
     hdr = f"{'cách':<46}{'lệnh':>5}{'TB':>8}{'trung vị':>9}{'thắng':>7}{'chốt':>6}{'cắt':>5}  |{'24–25':>6}{'TB':>8}{'2026':>6}{'TB':>8}{'rất cực':>9}"
     for slip in SLIPS:
         for side, nm in ((1, "LONG"), (-1, "SHORT")):
@@ -112,12 +112,13 @@ def main():
                 out = []
                 for tp, sl, N in G:
                     o = run(side, when, tp, sl, N, slip); o["k"] = f"{nm} {when} · chốt {tp:g}% · {'cắt ' + str(sl) + '%' if sl else 'không cắt'} · ≤{N}p"; out.append(o)
-                for N in (5, 15, 60, 240):
+                for N in (1, 2, 5, 15, 60, 240):
                     o = run(side, when, 0, 0, N, slip); o["k"] = f"◦ {nm} {when} · giữ cố định {N}p"; o["fix"] = 1; out.append(o)
                 D = pd.DataFrame(out)
                 print(f"\n== {nm} · vào {when} giờ chốt · trượt {slip * 100:.1f}%/chiều")
                 print(hdr)
-                show = pd.concat([D[D.get("fix", 0) == 1], D[D.get("fix", 0) != 1].sort_values("m", ascending=False).head(8),
+                short = D[D.k.str.contains(r"≤[12]p$", regex=True)].sort_values("m", ascending=False).head(6)      # đúng câu hỏi: giữ 1–2 phút
+                show = pd.concat([D[D.get("fix", 0) == 1], D[D.get("fix", 0) != 1].sort_values("m", ascending=False).head(8), short,
                                   D.assign(mn=np.minimum(D.m1.fillna(-9), D.m2.fillna(-9))).sort_values("mn", ascending=False).head(4)]).drop_duplicates("k")
                 for r in show.itertuples():
                     print(f"{r.k:<46}{r.n:>5}{r.m * 100:+7.2f}%{r.md * 100:+8.2f}%{r.w * 100:6.0f}%{r.tp * 100:5.0f}%{r.sl * 100:5.0f}%  |{r.n1:>6}{r.m1 * 100:+7.2f}%{r.n2:>6}{r.m2 * 100:+7.2f}%{r.vx * 100:+8.2f}%")
