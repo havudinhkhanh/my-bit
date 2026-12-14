@@ -72,6 +72,30 @@ def sim(W, side, k0, tp, sl, N, slip, fund):
     return side * (px / e - 1) - FEE_T - FEE_T + (fund if kx > TS else 0.0), "time"
 
 
+def sim_mk(W, side, k0, d, tp, sl, N, slip):
+    """Jason 15/12 "lời nhỏ đánh số lượng": VÀO BẰNG LỆNH GIỚI HẠN chờ sẵn (phí 0,02%, không trượt) ở giá mở phút k0 lùi d% (Long: thấp hơn),
+    chỉ tính khớp khi giá đi QUA mức đó 0,05% trong 2 phút (không thì bỏ – không tốn gì). Chốt lời lệnh giới hạn 0,02%; cắt lỗ / hết giờ lệnh thị trường 0,05% + trượt.
+    Bắt đầu xét thoát từ phút SAU phút khớp (không biết thứ tự trong phút → bi quan). → (lời, cách thoát) hoặc None nếu không khớp."""
+    o, h, l = W["o"], W["h"], W["l"]; L = o[k0] * (1 - side * d / 100); kf = None
+    for k in range(k0, min(len(o), k0 + 2)):
+        if (side > 0 and l[k] <= L * (1 - THRU)) or (side < 0 and h[k] >= L * (1 + THRU)):
+            kf = k; break
+    if kf is None:
+        return None
+    e = L; up = e * (1 + tp / 100) if tp else None; dn = e * (1 - sl / 100) if sl else None
+    if side < 0:
+        up, dn = (e * (1 + sl / 100) if sl else None), (e * (1 - tp / 100) if tp else None)
+    for k in range(kf + 1, min(len(o), kf + 1 + N)):
+        hit_up = up is not None and h[k] >= up * (1 + (THRU if side > 0 else 0)); hit_dn = dn is not None and l[k] <= dn * (1 - (THRU if side < 0 else 0))
+        if hit_dn if side > 0 else hit_up:
+            px = (min(dn, o[k]) if side > 0 else max(up, o[k])) * (1 - side * slip)
+            return side * (px / e - 1) - FEE_M - FEE_T, "sl"
+        if hit_up if side > 0 else hit_dn:
+            return side * ((up if side > 0 else dn) / e - 1) - FEE_M - FEE_M, "tp"
+    kx = min(len(o) - 1, kf + 1 + N); px = o[kx] * (1 - side * slip)
+    return side * (px / e - 1) - FEE_M - FEE_T, "time"
+
+
 def main():
     syms = E.list_symbols(); M = R37.months(); E.log(f"{len(syms)} mã · {len(M)} tháng funding")
     jobs = [(s, m) for s in syms for m in M]
@@ -129,6 +153,33 @@ def main():
                 for r in show.itertuples():
                     print(f"{r.k:<46}{r.n:>5}{r.m * 100:+7.2f}%{r.tm * 100:+11.2f}%{r.fu * 100:+10.2f}%{r.md * 100:+8.2f}%{r.w * 100:6.0f}%{r.tp * 100:5.0f}%{r.sl * 100:5.0f}%  |{r.n1:>6}{r.m1 * 100:+7.2f}%{r.n2:>6}{r.m2 * 100:+7.2f}%{r.vx * 100:+8.2f}%")
                 print(f"   {len(D)} cách · TB dương {(D.m > 0).mean() * 100:.0f}% · dương cả 2 giai đoạn {((D.m1 > 0) & (D.m2 > 0)).mean() * 100:.0f}%")
+    # ---- lệnh giới hạn cả 2 đầu (giảm phí + trượt) – vào sau giờ chốt
+    hd2 = f"{'cách':<52}{'khớp':>6}{'lệnh':>6}{'TB':>8}{'bỏ 5% 2 đầu':>12}{'trung vị':>9}{'thắng':>7}{'chốt':>6}{'cắt':>5}  |{'24–25':>6}{'TB':>8}{'2026':>6}{'TB':>8}{'TB × khớp':>10}"
+    for slip in SLIPS:
+        for side, nm in ((1, "LONG"), (-1, "SHORT")):
+            out = []
+            for d, tp, sl, N in it.product((0, 0.1, 0.3), (0.2, 0.3, 0.5, 1), (0, 1, 2), (1, 2, 3, 5, 10, 30)):
+                L = []
+                for (r, W) in X:
+                    v = sim_mk(W, side, 11, d, tp, sl, N, slip)
+                    if v:
+                        L.append((v[0], v[1], r.t))
+                if len(L) < 50:
+                    continue
+                R = pd.DataFrame(L, columns=["r", "how", "t"]); a, b = R[R.t < CUT], R[R.t >= CUT]
+                out.append(dict(k=f"{nm} giới hạn −{d:g}% · chốt {tp:g}% · {'cắt ' + str(sl) + '%' if sl else 'không cắt'} · ≤{N}p", f=len(R) / len(X), n=len(R), m=R.r.mean(),
+                                tm=float(np.mean(np.sort(R.r.values)[len(R) // 20: len(R) - len(R) // 20])), md=R.r.median(), w=(R.r > 0).mean(), tp=(R.how == "tp").mean(), sl=(R.how == "sl").mean(),
+                                m1=a.r.mean(), n1=len(a), m2=b.r.mean(), n2=len(b)))
+            D = pd.DataFrame(out)
+            if not len(D):
+                continue
+            print(f"\n== {nm} · vào SAU giờ chốt bằng LỆNH GIỚI HẠN (phí 0,02%, không trượt) · cắt lỗ / hết giờ trượt {slip * 100:.1f}%")
+            print(hd2)
+            show = pd.concat([D.sort_values("m", ascending=False).head(10), D.assign(mn=np.minimum(D.m1.fillna(-9), D.m2.fillna(-9))).sort_values("mn", ascending=False).head(4),
+                              D[D.k.str.contains(r"≤[12]p$", regex=True)].sort_values("m", ascending=False).head(4)]).drop_duplicates("k")
+            for r in show.itertuples():
+                print(f"{r.k:<52}{r.f * 100:5.0f}%{r.n:>6}{r.m * 100:+7.2f}%{r.tm * 100:+11.2f}%{r.md * 100:+8.2f}%{r.w * 100:6.0f}%{r.tp * 100:5.0f}%{r.sl * 100:5.0f}%  |{r.n1:>6}{r.m1 * 100:+7.2f}%{r.n2:>6}{r.m2 * 100:+7.2f}%{r.m * r.f * 100:+9.3f}%")
+            print(f"   {len(D)} cách · TB dương {(D.m > 0).mean() * 100:.0f}% · dương cả 2 giai đoạn {((D.m1 > 0) & (D.m2 > 0)).mean() * 100:.0f}%")
     print("\nGhi chú: % theo giá trị lệnh (x1). 'rất cực' = TB riêng nhóm ≤ −0,3%/giờ. TRƯỚC dùng mức funding thật của kỳ đó (thực tế chỉ biết mức dự báo → hơi lạc quan).")
 
 
