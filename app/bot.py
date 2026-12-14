@@ -602,7 +602,8 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
             for r in rs or []:
                 v = json.loads(r.get("value") or "{}")
                 if key == "scalpstate":
-                    v = {k: v.get(k) for k in ("at", "eq", "start", "day", "pause", "stats", "by", "byS", "hk", "hkStat", "hkv", "pos", "trades", "eqs", "log", "cfg", "sh", "why", "live", "bx", "guard")}
+                    v = {k: v.get(k) for k in ("at", "eq", "start", "day", "pause", "stats", "by", "byS", "hk", "hkStat", "hkv", "pos", "trades", "eqs", "log", "cfg", "sh", "why", "live", "bx", "guard",
+                                               "sw", "q", "lx")}      # + sàn thử của 🧪 Short bơm / niêm yết, 📐 định lượng, 🔬 phòng thử nghiệm (tiền ảo) – để rà soát phương pháp nào nên bật / tắt
                     # nhánh status công khai: bỏ số dư / tài sản ví / nạp-rút / đường tài sản của tài khoản Binance THẬT (chỉ giữ lệnh & nhật ký để chẩn đoán)
                     L = v.get("live")
                     if isinstance(L, dict):
@@ -614,6 +615,28 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
                             if isinstance(h, dict):
                                 h.pop("tot", None)
                 out[key] = v
+        try:     # 📒 sổ lệnh đầy đủ → chỉ lấy TỔNG theo tài khoản × phương pháp (toàn bộ + 30 ngày gần nhất), không chép từng dòng
+            rs, _ = be.q("SELECT d.value FROM user_data d JOIN users u ON u.id = d.user_id WHERE u.role = 'admin' AND d.key = 'scalpledger'", [])
+            agg = {}
+            for r in rs or []:
+                rows = (json.loads(r.get("value") or "{}") or {}).get("rows") or []
+                last = max((str(x[8]) for x in rows if isinstance(x, list) and len(x) > 11), default="")
+                cut = (datetime.fromisoformat(last[:19]) - timedelta(days=30)).isoformat() if last else ""
+                cut45 = (datetime.fromisoformat(last[:19]) - timedelta(days=45)).isoformat() if last else ""
+                out["ledger_live"] = [x[:17] for x in rows if isinstance(x, list) and len(x) > 11 and x[0] != "paper" and str(x[8]) >= cut45]      # lệnh Binance 45 ngày gần nhất (nhánh status là kho riêng tư)
+                for x in rows:
+                    if not isinstance(x, list) or len(x) < 12:
+                        continue
+                    k = f"{x[0]}|{x[1]}" + (f"|{str(x[16])[:40]}" if x[1] == "q_lab" and len(x) > 16 and x[16] else "")
+                    for kk, ok in ((k, True), (k + "|30d", str(x[8]) >= cut)):
+                        if not ok:
+                            continue
+                        g = agg.setdefault(kk, {"n": 0, "pnl": 0.0, "win": 0, "fee": 0.0, "fund": 0.0, "t0": str(x[8])[:10], "t1": ""})
+                        pnl = float(x[11] or 0); g["n"] += 1; g["pnl"] = round(g["pnl"] + pnl, 4); g["win"] += pnl > 0
+                        g["fee"] = round(g["fee"] + float(x[9] or 0), 4); g["fund"] = round(g["fund"] + float(x[10] or 0), 4); g["t1"] = str(x[8])[:10]
+            out["ledger"] = agg
+        except Exception as e:  # noqa: BLE001
+            out["ledger"] = {"err": str(e)[:200]}
         os.makedirs("data", exist_ok=True)
         with open("data/diag.json", "w") as fh:
             json.dump(out, fh, ensure_ascii=False, default=str)
