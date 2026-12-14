@@ -2,6 +2,33 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.15",
+   "t": "Thông báo đẩy tự giữ bật",
+   "te": "Push notifications stay on",
+   "s": "Thông báo đẩy không còn tự tắt sau mỗi bản cập nhật; cảnh báo khi 2 kiểu chơi Short coin bơm trùng nhau.",
+   "se": "Push notifications no longer switch themselves off after updates; a warning when two pump-short methods overlap.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "notif",
+     "hi": 1,
+     "go": "#/settings",
+     "t": "Thông báo đẩy không còn tự tắt sau bản cập nhật",
+     "te": "Push notifications no longer turn off after updates",
+     "d": "Mỗi lần mở app, máy tự gửi lại đăng ký lên máy chủ; trình duyệt đổi hoặc huỷ đăng ký thì tự đăng ký lại. Trình duyệt bắt phải bấm (Safari) thì hiện nhắc 1 chạm để bật lại. Anh tự tắt thì không tự bật.",
+     "de": "The app re-sends its registration on open and re-subscribes when the browser drops it. If the browser needs a tap (Safari), a one-tap reminder appears. Turning it off yourself is respected."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "aud": "admin",
+     "t": "Cảnh báo trùng ý tưởng: Short coin bơm chờ trả lại 1/3 ở cả bot lẫn phòng thử nghiệm",
+     "te": "Overlap warning: pump short with 1/3 give-back in both the bot and the lab",
+     "d": "Bot không vào 2 lệnh cùng coin (bên nào vào trước thì bên kia bỏ qua), nhưng vốn bị chia đôi – nên giữ 1 bên."
+    }
+   ]
+  },
+  {
    "v": "2026.12.13",
    "t": "Thời tiết ngoài trời, menu gọn, sửa nhỏ",
    "te": "Outdoor weather, tidier menu, small fixes",

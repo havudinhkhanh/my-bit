@@ -104,6 +104,18 @@ self.addEventListener("push", (e) => {
     }) : null]);
   }));
 });
+// trình duyệt tự đổi / huỷ đăng ký đẩy (hết hạn, cập nhật trình duyệt…) → đăng ký lại ngay và báo máy chủ, không đợi anh mở Cài đặt
+const u8 = (b64) => { const s = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, (c) => c.charCodeAt(0)); };
+const post = (p, b) => fetch("/api/" + p, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+self.addEventListener("pushsubscriptionchange", (e) => {
+  e.waitUntil((async () => {
+    let sub = e.newSubscription;
+    if (!sub) { const k = await fetch("/api/push/key", { credentials: "same-origin" }).then((r) => r.json()).catch(() => null); if (!k || !k.key) return;
+      sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k.key) }); }
+    await post("push/subscribe", sub.toJSON());
+    if (e.oldSubscription && e.oldSubscription.endpoint !== sub.endpoint) await post("push/unsubscribe", { endpoint: e.oldSubscription.endpoint });
+  })().catch(() => {}));
+});
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const D = e.notification.data || {}, act = e.action && (D.acts || []).find((a) => a.a === e.action);

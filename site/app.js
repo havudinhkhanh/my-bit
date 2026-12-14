@@ -9302,11 +9302,34 @@ async function pushEnable() {
   const { key } = await api("push/key");
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) });
-  await api("push/subscribe", "POST", sub.toJSON());
+  await api("push/subscribe", "POST", sub.toJSON()); lsSet("push_dev", 1); lsSet("push_sync", Date.now());
 }
 async function pushDisable() {
   const st = await pushState();
   if (st.sub) { await api("push/unsubscribe", "POST", { endpoint: st.sub.endpoint }).catch(() => {}); await st.sub.unsubscribe(); }
+  lsSet("push_dev", 0);      // anh tự tắt trên máy này → không tự bật lại
+}
+// 🔔 giữ thông báo đẩy luôn bật sau mỗi bản cập nhật (Jason 15/12: "cứ có bản mới hay bị tắt lại dù đã bật ở các bản trước"):
+//   • máy còn đăng ký → gửi lại lên máy chủ (≤ 6 giờ/lần): máy chủ xoá đăng ký khi Apple/Google báo hết hạn, hoặc trình duyệt đổi đăng ký mà máy chủ không biết
+//   • máy MẤT đăng ký mà anh chưa từng tự tắt: quyền vẫn "cho phép" → tự đăng ký lại; trình duyệt đòi phải bấm (Safari) → nhắc 1 chạm mở Cài đặt (≤ 1 lần/ngày)
+async function pushHeal() {
+  try {
+    if (!multiUser() || !can("notify_push") || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+    const dev = lsGet("push_dev", null); if (dev === 0) return;
+    const reg = await navigator.serviceWorker.getRegistration("/"); if (!reg) return;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === "granted") {
+      if (Date.now() - (lsGet("push_sync", 0) || 0) > 6 * 3600e3) { await api("push/subscribe", "POST", sub.toJSON()); lsSet("push_sync", Date.now()); lsSet("push_dev", 1); }
+      return;
+    }
+    if (dev !== 1 || Notification.permission === "denied") return;      // chưa từng bật trên máy này / anh chặn trong trình duyệt
+    if (Notification.permission === "granted") {
+      try { const { key } = await api("push/key"); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }); await api("push/subscribe", "POST", sub.toJSON()); lsSet("push_sync", Date.now());
+        toast("Thông báo đẩy trên máy này vừa bị trình duyệt tắt – đã tự bật lại", { type: "ok" }); return; } catch (e) { /* trình duyệt đòi bấm → nhắc */ }
+    }
+    if (lsGet("push_nag", "") === new Date().toDateString()) return; lsSet("push_nag", new Date().toDateString());
+    toast("Bấm để bật lại – trình duyệt cần anh bấm 1 lần", { title: "🔔 Thông báo đẩy trên máy này đã bị tắt", href: "#/settings", ms: 12000, type: "warn" });
+  } catch (e) { /* bỏ qua */ }
 }
 
 // ---- trang tài khoản
@@ -10058,6 +10081,7 @@ addEventListener("resize", () => document.querySelectorAll("details[open]").forE
 
 // ---- ☁️ Ngoài trời: màn hình minh hoạ thời tiết thật (wx.js, tải sau khi trang đầu vẽ xong) – hiện khi thời tiết đổi / lần mở đầu tiên trong ngày (Jason 13/12)
 setTimeout(() => { try { if (!/login/.test(location.pathname)) lazyJs("wx.js").catch(() => {}); } catch (e) { /* bỏ qua */ } }, 3500);
+setTimeout(() => { if (!/login/.test(location.pathname)) pushHeal(); }, 5000);
 
 // ---- ☰ nút Menu (màn không có thanh bên ghim, Jason 13/12): 980–1179px mở / đóng thanh bên đè lên trang · hẹp hơn (cửa sổ máy tính có chuột) mở bảng "Tất cả các trang"
 // ↔️ trang KHÔNG BAO GIỜ bị cuộn ngang: body overflow-x:clip lan lên khung nhìn thành "hidden" – người dùng không kéo được nhưng focus() / scrollIntoView() vẫn đẩy được
