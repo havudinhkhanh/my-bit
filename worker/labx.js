@@ -31,7 +31,9 @@ export class LabPort {
   say(m, kind = "info") { try { this.core.say(Date.now(), `🔬 ${m}`, kind); } catch (e) { /* bỏ qua */ } }
   async load(now) {
     const url = this.core.io?.labUrl; this.tgAt = now; if (!url) return;
-    const r = await fetch(`${url}?t=${Math.floor(now / 6e5)}`, { headers: this.core.io?.labHdr || {}, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    let r = await fetch(`${url}?t=${Math.floor(now / 6e5)}`, { headers: this.core.io?.labHdr || {}, signal: AbortSignal.timeout(15000) }).catch((e) => ({ ok: false, status: e.message }));
+    if (!r.ok && this.core.io?.labAlt) { const s0 = r.status; r = await fetch(`${this.core.io.labAlt}?t=${Math.floor(now / 6e5)}`, { signal: AbortSignal.timeout(15000) }).catch(() => ({ ok: false, status: s0 })); if (!r.ok) r = { ok: false, status: s0 }; }      // dự phòng: bản công bố trong kho mã (cùng tệp)
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const j = await r.json(); if (!j || j.v !== 1 || !j.m || !j.day) throw new Error("tệp mục tiêu sai khuôn");
     const fresh = !this.T || this.T.day !== j.day || this.T.at !== j.at; this.T = j; this.err = "";
     if (fresh) { try { this.core.io?.onLab?.(j); } catch (e) { this.core.err("phòng thử nghiệm → tiền thật: " + e.message); } }

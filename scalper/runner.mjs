@@ -163,7 +163,7 @@ core.io.onHook = (h) => live.onHook(h);
 core.io.onSwing = (s) => live.onSwing(s);
 // 🔬 tỉ trọng mục tiêu của các phương pháp phòng thử nghiệm (sàn thử: worker/labx.js · tiền thật: live.lxSync). Đọc qua cổng có khoá của máy chủ riêng
 // (tới 15/12/2026 đọc thẳng /lab_targets.json → 401 vì cả trang nằm sau cổng đăng nhập → phòng thử nghiệm chưa từng chạy trên máy chủ này)
-core.io.labUrl = `${SITE}/api/scalp-runner/lab`; core.io.labHdr = { authorization: `Bearer ${KEY}`, "user-agent": "mybit-scalper" }; core.io.onLab = (T) => live.onLab(T);
+core.io.labUrl = `${SITE}/api/scalp-runner/lab`; core.io.labHdr = { authorization: `Bearer ${KEY}`, "user-agent": "mybit-scalper" }; core.io.labAlt = "https://raw.githubusercontent.com/havudinhkhanh/my-bit/main/site/lab_targets.json"; core.io.onLab = (T) => live.onLab(T);
 core.io.onQuant = (x) => live.onQuant(x);      // 📐 định lượng: sàn thử mở/đóng → lệnh thật theo công tắc từng phương pháp
 core.io.onTrade = (t) => { try { ledAdd(t); } catch (e) { log("📒", e.message); } };
 let walBusy = 0; core.io.onWalReq = () => { if (Date.now() - walBusy < 20e3) return; walBusy = Date.now(); live.wallets().then(() => core.snapshot?.()).catch((e) => log("💵 đọc ví:", e.message)); };      // 🔄 Danh mục: đọc ví ngay
