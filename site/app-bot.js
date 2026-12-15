@@ -1943,7 +1943,7 @@ async function viewScalp() { const H0 = location.hash;
       return { P, on, none, lock, val, tip };
     };
     const seg = (m, w) => { const { P, on, none, lock, val, tip } = segV(m, w);
-      return `<button type="button" class="lb-seg ${P ? "p" : "l"}${on ? " on" : ""}${none || lock ? " dis" : ""}" ${none ? "disabled" : `data-lbt="${w}|${m.k}"`} role="switch" aria-checked="${on}" aria-label="${esc(`${m.name} – ${P ? "Sàn thử" : LVT}`)}" title="${esc(tip)}">
+      return `<button type="button" class="lb-seg ${P ? "p" : "l"}${on ? " on" : ""}${none || lock ? " dis" : ""}" ${none ? "disabled" : `data-lbt="${w}|${m.k}"`} role="switch" aria-checked="${on}" aria-label="${esc(`${m.name} – ${P ? "Sàn thử" : LVT}: ${String(val).replace(/<[^>]+>/g, "")}`)}" title="${esc(tip)}">
         <i class="lb-sw" aria-hidden="true"></i><span class="lb-st"><b>${P ? "Sàn thử" : LVT}</b><small>${val}</small></span></button>`;
     };
     // 📱 điện thoại: hàng chỉ còn tên + 2 cần gạt → trạng thái ĐÁNG NÓI (có lệnh mở / đã có lời lỗ / đang chờ máy chủ / cần gạt lại) xuống 1 dòng nhỏ dưới tên; "chờ tín hiệu", "đang tắt" thì bỏ
@@ -1960,7 +1960,7 @@ async function viewScalp() { const H0 = location.hash;
       if (!c.n) return `<button type="button" class="vf-c z${c.pend ? " pend" : ""}" data-vfy="${m.k}|${r.wk}" title="${esc(`Tuần ${wk}: ${c.pend ? "chưa đủ dữ liệu" : "không có lệnh nào"}`)}">${c.pend ? "…" : "0"}</button>`;
       return `<button type="button" class="vf-c ${c.mean > 0 ? "up" : c.mean < 0 ? "down" : ""}${r.bf ? " vbf" : ""}${c.pend ? " pend" : ""}" data-vfy="${m.k}|${r.wk}" title="${esc(`Tuần ${wk}: ${c.n} lệnh · TB ${vfV(c)}${c.u === "bps" ? " bps" : ""}/lệnh · thắng ${c.win}%${r.bf ? " · chạy bù" : ""}`)}">${vfV(c)}</button>`; };
     const row = (m) => { const n = nchgOf(m); return `<div class="lb-r${m.paper.on || m.live.on ? " on" : ""}" data-lbk="${m.k}">
-        <button type="button" class="lb-nm" ${m.main ? `data-scpm="${m.k}" title="Mở trang ${esc(m.name)}"` : `data-lbopen="${m.k}" title="Bấm xem chi tiết & chỉnh thông số"`}><i class="lb-vd ${m.vs[0]}" title="${esc(m.vs[2])}"></i><span class="lb-ic">${m.ico}</span>
+        <button type="button" class="lb-nm" ${m.main ? `data-scpm="${m.k}" title="Mở trang ${esc(m.name)}"` : `data-lbopen="${m.k}" title="${esc(`${nmOf(m)} – bấm xem chi tiết & chỉnh thông số`)}"`}><i class="lb-vd ${m.vs[0]}" title="${esc(m.vs[2])}"></i><span class="lb-ic">${m.ico}</span>
           <span class="lb-tx"><b>${esc(nmOf(m))}${n ? ` <span class="lb-chg" title="${n} thông số khác chuẩn">⚙️${n}</span>` : ""}</b><small class="lb-ds"><span class="lb-vm">${m.vs[1]} · </span>${m.short}</small>${((t) => (t ? `<small class="lb-ms">${t}</small>` : ""))(msOf(m))}</span><span class="lb-go" aria-hidden="true">›</span></button>
         ${VR.length ? `<span class="lb-ver vf">${VR.map((r) => vfCell(m, r)).join("")}</span>` : `<span class="lb-ver" title="${esc(m.vs[2])}">${m.vs[1]}</span>`}${seg(m, "live")}${seg(m, "paper")}</div>`; };
     // 🗂️ SẮP XẾP (Jason 15/12/2026): nhóm ĐANG BẬT lên đầu, CHƯA BẬT xuống dưới; trong mỗi nhóm vẫn chia theo LOẠI của phương pháp (chính · định lượng · giữ nhiều ngày · phòng thử nghiệm).
@@ -1970,13 +1970,13 @@ async function viewScalp() { const H0 = location.hash;
     const gcap = `<span class="lb-gv">${bi("tuần này", "this wk")}</span><span class="lb-gc l" title="${esc(LVT)}"><i class="gc-i">${LVI}</i><span class="gc-t">${LVT}</span></span><span class="lb-gc p" title="Sàn thử"><i class="gc-i">🧪</i><span class="gc-t">Sàn thử</span></span>`;
     const SG = [["on", bi("Đang bật", "On"), ML.filter(isOn)], ["off", bi("Chưa bật", "Off"), ML.filter((m) => !isOn(m))]].filter(([, , L]) => L.length).map(([sk, st, L], si) => {      /* "rep": tiêu đề cột lặp lại (ngay dưới hàng tiêu đề chung, hoặc nhóm loại thứ 2 trở đi) → máy tính ẩn chữ, điện thoại vẫn hiện biểu tượng */
       const subs = GRN.map(([g, t, te]) => [bi(t, te), L.filter((m) => m.grp === g).sort((a, b) => (sk === "on" ? (b.live.on ? 1 : 0) - (a.live.on ? 1 : 0) : 0))]).filter(([, R]) => R.length), clp = !!LBC[sk];
-      return `<div class="lb-sg ${sk}" data-lbg="${sk}"${clp ? " data-clp" : ""}><div class="lb-sh"><b>${st}</b><small>${L.length}</small><button type="button" class="btn sm lb-clp" data-lbclp="${sk}" aria-expanded="${!clp}">${clp ? bi("Mở ra", "Show") : bi("Thu gọn", "Hide")}</button></div>
+      return `<div class="lb-sg ${sk}" data-lbg="${sk}"${clp ? " data-clp" : ""}><div class="lb-sh" data-lbclpb="${sk}"><b>${st}</b><small>${L.length}</small>${sk === "on" ? `<span class="lb-shn"><span>${LVI} ${lOn.length}${lvN ? ` · ${lvN} ${bi("lệnh mở", "open")}` : ""}</span><span>🧪 ${pOn.length}${pOn.length ? ` · <b class="${cls(pSum)}">${sg(pSum)}</b>` : ""}</span></span>` : ""}<button type="button" class="btn sm lb-clp" data-lbclp="${sk}" aria-expanded="${!clp}">${clp ? bi("Mở ra", "Show") : bi("Thu gọn", "Hide")}</button></div>
         ${subs.map(([t, R], i) => `<div class="lb-gh${i || si === 0 ? " rep" : ""}"><span class="lb-gn">${t} <small>${R.length}</small></span>${gcap}</div>${R.map(row).join("")}`).join("")}</div>`; });
     lxSeg = (id) => (MM[id]?.sc === "lx" ? `<div class="lb2-sw">${seg(MM[id], "live")}${seg(MM[id], "paper")}</div>` : "");
     const board = `<div class="lbx v3${VR.length ? " vf" : ""}" id="lb">
         <div class="lb-hr"><span>Kiểu chơi <small>${ML.length}</small></span>${VR.length ? `<span class="lb-ver vf" title="Kiểm chứng lại mỗi tuần bằng luật & tham số đang chạy, chỉ dùng số liệu có tại thời điểm vào lệnh. Số = lời TB mỗi lệnh sau phí (bps; Short nhiều ngày: %; 🔬 phòng thử nghiệm: % trên vốn cả tuần). Cột phải là tuần gần nhất. Bấm 1 ô để xem cấu hình và các mã.">${VR.map((r, i) => `<i class="${i === VR.length - 1 ? "now" : ""}">${dmS(r.wk)}</i>`).join("")}</span>` : `<span class="lb-ver">Kiểm chứng</span>`}
-          <span class="lb-hs l"><i class="lb-hi">${LVI}</i>${LVT} ${C.lv_on ? `<small>${lOn.length} bật${lvN ? ` · ${lvN} mở` : ""}</small>` : `<button type="button" class="lb-lockb" data-sctab="set" title="Tài khoản Binance của bot đang tắt – bấm để bật ở Thiết lập">🔒 Bật</button>`}</span>
-          <span class="lb-hs p"><i class="lb-hi">🧪</i>Sàn thử <small>${pOn.length} bật</small>${pOn.length ? `<b class="${cls(pSum)}">${sg(pSum)}</b>` : ""}</span></div>
+          <span class="lb-hs l">${C.lv_on ? `<i class="lb-hi">${LVI}</i><span class="lb-hn">${LVT}</span>` : `<button type="button" class="lb-lockb" data-sctab="set" title="Tài khoản Binance của bot đang tắt – bấm để bật ở Thiết lập">🔒 ${bi("Bật", "Enable")} ${LVT}</button>`}</span>
+          <span class="lb-hs p"><i class="lb-hi">🧪</i><span class="lb-hn">Sàn thử</span></span></div>
         ${SG.join("")}
       </div>
       <div class="lb-foot"><span>Gạt <b>${LVI}</b> để đánh trên Binance (luôn hỏi xác nhận) · gạt <b>🧪</b> để đánh tiền ảo · bấm tên để xem kết quả & chỉnh thông số</span>${QX ? `<span class="lb-cfg"><b>📐 Cỡ lệnh thật:</b><span class="bseg sc-seg">${[2, 3, 5, 10].map(szB).join("")}</span><b>tối đa</b><span class="bseg sc-seg">${[1, 2, 3].map(mxB).join("")}</span><small>/ kiểu</small></span>` : ""}</div>`;
@@ -2340,6 +2340,7 @@ async function viewScalp() { const H0 = location.hash;
   $$("[data-lxgo]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); window.__lmOpen = null; window.__lb2Go = b.dataset.lxgo; if (window.__scTab !== "pm") { scTabGo("cand"); return; } window.__scPm = "cand"; lsSet("scpm", "cand"); window.__scUseCache = true; viewScalp(); }));
   if (window.__lb2Go) { const c = document.getElementById("lb2-" + window.__lb2Go); if (c) { window.__lb2Go = null; requestAnimationFrame(() => { c.scrollIntoView({ block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }); } }
   $$("[data-vfy]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const [k, wk] = b.dataset.vfy.split("|"); vfSheet(LB?.MM[k], (VFY?.runs || []).find((r) => r.wk === wk)); }));
+  $$("[data-lbclpb]").forEach((h) => (h.onclick = (e) => { if (!e.target.closest("button")) h.querySelector(".lb-clp")?.click(); }));
   $$("[data-lbclp]").forEach((b) => (b.onclick = () => { const k = b.dataset.lbclp, g = b.closest(".lb-sg"), LBC = (window.__lbClp ||= {}); if (!g) return; const c = !g.hasAttribute("data-clp");      // 🗂️ thu gọn / mở 1 nhóm (Đang bật · Chưa bật) – nhớ trên máy
     g.toggleAttribute("data-clp", c); if (c) LBC[k] = 1; else delete LBC[k]; lsSet("lbclp", LBC); b.setAttribute("aria-expanded", String(!c)); b.textContent = c ? bi("Mở ra", "Show") : bi("Thu gọn", "Hide"); }));
   $$("[data-lbt]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const [w, k] = b.dataset.lbt.split("|"), m = LB?.MM[k]; if (!m) return; if (w === "paper") lbPaper(m, !m.paper.on); else lbLive(m, !m.live.on); }));
@@ -2368,7 +2369,8 @@ async function viewScalp() { const H0 = location.hash;
     if (window.__lmOpen && LB?.MM[window.__lmOpen]) show(window.__lmOpen, false); else document.documentElement.classList.remove("lb-lock");
   } else document.documentElement.classList.remove("lb-lock");
   // hiệu ứng thẻ vừa thả vào cột
-  if (window.__lbFx) { const [c, k] = window.__lbFx.split("|"); window.__lbFx = null; const el = document.querySelector(`#lb .lb-r[data-lbk="${k}"] .lb-seg.${c === "paper" ? "p" : "l"}`); if (el) { el.classList.add("lb-pop"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
+  if (window.__lbFx) { const [c, k] = window.__lbFx.split("|"); window.__lbFx = null; const el = document.querySelector(`#lb .lb-r[data-lbk="${k}"] .lb-seg.${c === "paper" ? "p" : "l"}`); if (el) { const g = el.closest(".lb-sg[data-clp]"); if (g) { g.removeAttribute("data-clp"); const b = g.querySelector(".lb-clp"); if (b) { b.setAttribute("aria-expanded", "true"); b.textContent = bi("Thu gọn", "Hide"); } }      /* chỉ mở lần này, không đổi lựa chọn đã nhớ */
+      el.classList.add("lb-pop"); const r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight - 110) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } }
   // kéo-thả bằng con trỏ (chuột + cảm ứng): giữ ⠿ để kéo; gần mép màn hình thì tự cuộn
   const lbOk = (k, from, to) => { const m = LB?.MM[k]; if (!m || to === from) return null; if (to === "live") return !m.live.none && !!C.lv_on; if (to === "lib") return from !== "lib"; return true; };
   $$("#lb [data-lbgrip]").filter((g) => !g.__b && (g.__b = 1)).forEach((g) => g.addEventListener("pointerdown", (e) => {

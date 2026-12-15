@@ -22,6 +22,8 @@
   · Ngoại lệ Jason duyệt (02/12/2026): nút thu gọn / mở tất cả ở tiêu đề bảng chỉ biểu tượng (chữ để trong title + trình đọc màn hình).
   · Ngoại lệ Jason duyệt (08/12/2026): nút Làm mới trên thanh trên chỉ biểu tượng (thanh trên chật; chữ để trong title + aria-label).
   · Ngoại lệ Jason duyệt (13/12/2026): nút ☰ Menu trên thanh trên chỉ biểu tượng; nút ngôn ngữ chỉ chữ VI / EN (bỏ quả địa cầu).
+  · Ngoại lệ Jason yêu cầu (15/12/2026): danh sách phương pháp (tab Phương pháp) – cần gạt thật / thử ở TỪNG HÀNG không lặp chữ "Binance thật" / "Sàn thử"; tên tài khoản nằm 1 lần ở tiêu đề cột của nhóm (điện thoại: biểu tượng 💰 / 🧪), cần gạt vẫn có aria-label + title.
 - Cột chứa nút trong bảng luôn có tiêu đề ("Thao tác", "Xem lại"…), không để trống.
 - Tên trang nằm trên thanh trên (điện thoại lẫn máy tính) → không lặp tiêu đề lớn trong trang.
+- Jason 15/12/2026: danh sách dài (phương pháp…) → mục ĐANG BẬT gom lên đầu, CHƯA BẬT xuống dưới, trong mỗi nhóm vẫn chia theo loại; mỗi mục 1 dòng (điện thoại cũng 1 hàng: tên + cần gạt cùng hàng) – không để 1 mục chiếm 3–4 dòng.
 - Jason 04/12/2026: mọi cặp THẬT / THỬ (công tắc, nút đổi sàn, cột bảng, danh sách xếp dọc) → THẬT luôn bên trái (hoặc trên), THỬ bên phải (hoặc dưới). Tên tài khoản thống nhất: "Binance thật" / "Binance Demo" / "Sàn thử".

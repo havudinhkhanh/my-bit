@@ -9338,7 +9338,7 @@ async function pushHeal() {
 async function mmNtDraw(m) {
   const box = m?.querySelector("#mmNt"); if (!box) return;
   const I = { bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>', mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>' };
-  const LV = { all: bi("mọi tin", "everything"), normal: bi("bình thường", "normal"), important: bi("chỉ việc quan trọng", "important only"), off: bi("tắt", "off") };
+  const LV = { all: bi("mọi tin", "everything"), normal: bi("bình thường", "normal"), important: bi("việc quan trọng", "important only"), off: bi("tắt", "off") };
   const row = (id, ic, t, sub, on, o = {}) => (o.lock ? `<a class="nl-row" href="#/account"><span class="nl-ic">${ic}</span><span class="nl-t">${t}<small>${sub}</small></span><span class="mm-ct">🔒 Pro</span></a>`
     : `<button type="button" class="nl-row" data-mmnt="${id}" role="switch" aria-checked="${!!on}"${o.dis ? ' aria-disabled="true"' : ""}${o.tip ? ` title="${esc(o.tip)}"` : ""}><span class="nl-ic">${ic}</span><span class="nl-t">${t}<small>${sub}</small></span><i class="nl-sw" aria-hidden="true"></i></button>`);
   const tP = bi("Thông báo đẩy", "Push notifications"), tE = bi("Thông báo email", "Email notifications"), wait = bi("đang kiểm tra…", "checking…");
@@ -9347,26 +9347,27 @@ async function mmNtDraw(m) {
   const [ps, np0] = await Promise.all([pushState().catch(() => ({ ok: false, why: "" })), AC ? AC.np : api("notify").catch(() => null)]);
   if (!document.body.contains(box)) return;
   const np = np0 || {}, N = { push: np.push || "normal", email: np.email || "important", email_to: np.email_to || "", kinds: np.kinds || {} };
-  const save = async (ch) => { Object.assign(N, ch); await api("notify", "PUT", { ...N, updated: new Date().toISOString() }); window.__acC = null; try { __sysP = null; } catch (e) { /* bỏ qua */ } };
+  const save = async (ch) => { await api("notify", "PUT", { ...N, ...ch, updated: new Date().toISOString() }); Object.assign(N, ch); window.__acC = null; try { __sysP = null; } catch (e) { /* bỏ qua */ } };      // máy chủ nhận xong mới đổi trên màn hình
+  const say = (t, o) => toast(t, { raw: 1, ...(o || {}) });      // raw: hiện ở khung thông báo thường (nằm TRÊN menu) – không qua bong bóng mèo (điện thoại: bị menu che)
   const draw = () => {
-    const pOn = !!ps.on && N.push !== "off", eOn = N.email !== "off", ios = /iPhone|iPad/.test(navigator.userAgent);
+    const bad = np0 == null, pOn = !bad && !!ps.on && N.push !== "off", eOn = !bad && N.email !== "off", ios = /iPhone|iPad/.test(navigator.userAgent), lockT = bi("cần gói Pro", "needs the Pro plan");      // không đọc được cài đặt → không vẽ cần gạt ở trạng thái bật
     const pSub = !ps.ok ? (ios ? bi("máy này chưa bật được – thêm MyBit vào Màn hình chính trước", "add MyBit to the Home Screen first") : bi("trình duyệt này không hỗ trợ", "not supported in this browser"))
       : pOn ? bi(`máy này: đang bật · ${LV[N.push] || N.push}`, `this device: on · ${LV[N.push] || N.push}`) : ps.perm === "denied" ? bi("máy này: bị chặn trong trình duyệt", "this device: blocked in the browser")
       : ps.on ? bi("máy này bật, nhưng mức gửi đang Tắt", "subscribed, but the level is Off") : bi("máy này: đang tắt", "this device: off");
-    box.innerHTML = row("push", I.bell, tP, np0 == null && ps.ok ? bi("không đọc được cài đặt – thử lại sau", "couldn't load settings") : pSub, pOn, { lock: !can("notify_push"), dis: !ps.ok || ps.perm === "denied" || (np0 == null && ps.ok), tip: !ps.ok ? ps.why || "" : ps.perm === "denied" ? bi("Trình duyệt đang chặn thông báo của trang này – mở lại quyền Thông báo trong cài đặt trình duyệt rồi gạt lại", "The browser blocks notifications for this site – allow them in the browser settings, then flip again") : bi("Thông báo đẩy trên điện thoại / máy tính đang dùng. Máy khác bật riêng.", "Push on the device you're using. Other devices are set separately.") })
-      + row("mail", I.mail, tE, np0 == null ? bi("không đọc được cài đặt – thử lại sau", "couldn't load settings") : eOn ? bi(`đang bật · ${LV[N.email] || N.email}`, `on · ${LV[N.email] || N.email}`) : bi("đang tắt", "off"), eOn, { lock: !can("notify_email"), dis: np0 == null, tip: bi(`Gửi tới ${N.email_to || ME.email} – đổi địa chỉ & mức gửi ở Cài đặt → Thông báo`, `Sent to ${N.email_to || ME.email} – change the address & level in Settings → Notifications`) });
+    box.innerHTML = row("push", I.bell, tP, !can("notify_push") ? lockT : np0 == null && ps.ok ? bi("không đọc được cài đặt – thử lại sau", "couldn't load settings") : pSub, pOn, { lock: !can("notify_push"), dis: !ps.ok || ps.perm === "denied" || (np0 == null && ps.ok), tip: !ps.ok ? ps.why || "" : ps.perm === "denied" ? bi("Trình duyệt đang chặn thông báo của trang này – mở lại quyền Thông báo trong cài đặt trình duyệt rồi gạt lại", "The browser blocks notifications for this site – allow them in the browser settings, then flip again") : bi("Thông báo đẩy trên điện thoại / máy tính đang dùng. Máy khác bật riêng.", "Push on the device you're using. Other devices are set separately.") })
+      + row("mail", I.mail, tE, !can("notify_email") ? lockT : np0 == null ? bi("không đọc được cài đặt – thử lại sau", "couldn't load settings") : eOn ? bi(`đang bật · ${LV[N.email] || N.email}`, `on · ${LV[N.email] || N.email}`) : bi("đang tắt", "off"), eOn, { lock: !can("notify_email"), dis: np0 == null, tip: bi(`Gửi tới ${N.email_to || ME.email} – đổi địa chỉ & mức gửi ở Cài đặt → Thông báo`, `Sent to ${N.email_to || ME.email} – change the address & level in Settings → Notifications`) });
     const K = Object.keys(NKIND), nOn = K.filter((k) => N.kinds[k] !== false).length, ct = m.querySelector("#mmNtK"); if (ct) ct.textContent = np0 == null ? "" : bi(`${nOn}/${K.length} loại bật`, `${nOn}/${K.length} on`);
     box.querySelectorAll("a.nl-row").forEach((a) => a.addEventListener("click", () => m.remove()));
     box.querySelectorAll("[data-mmnt]").forEach((b) => (b.onclick = async (e) => { e.stopPropagation(); if (b.getAttribute("aria-disabled") === "true" || b.dataset.busy) return; b.dataset.busy = "1"; b.style.opacity = ".6";
       try {
         if (b.dataset.mmnt === "push") {
-          if (pOn) { await pushDisable(); ps.on = false; ps.sub = null; toast(bi("Đã tắt thông báo đẩy trên máy này", "Push turned off on this device")); }
-          else { if (!ps.on) { await pushEnable(); Object.assign(ps, await pushState()); } if (N.push === "off") await save({ push: "normal" }); toast(bi("Đã bật thông báo đẩy trên máy này", "Push turned on for this device")); }
+          if (pOn) { await pushDisable(); ps.on = false; ps.sub = null; say(bi("Đã tắt thông báo đẩy trên máy này", "Push turned off on this device")); }
+          else { if (!ps.on) { await pushEnable(); Object.assign(ps, await pushState()); } if (N.push === "off") await save({ push: "normal" }); say(bi("Đã bật thông báo đẩy trên máy này", "Push turned on for this device"), { type: "ok" }); }
         } else {
-          if (eOn) { lsSet("nt_em_lv", N.email); await save({ email: "off" }); toast(bi("Đã tắt thông báo email", "Email notifications off")); }
-          else { const lv = lsGet("nt_em_lv", "important"); await save({ email: ["all", "normal", "important"].includes(lv) ? lv : "important" }); toast(bi("Đã bật thông báo email", "Email notifications on")); }
+          if (eOn) { lsSet("nt_em_lv", N.email); await save({ email: "off" }); say(bi("Đã tắt thông báo email", "Email notifications off")); }
+          else { const lv = lsGet("nt_em_lv", "important"); await save({ email: ["all", "normal", "important"].includes(lv) ? lv : "important" }); say(bi("Đã bật thông báo email", "Email notifications on"), { type: "ok" }); }
         }
-      } catch (er) { toast(er.message || String(er)); }
+      } catch (er) { say(bi("Chưa lưu được – ", "Not saved – ") + (er.message || String(er)), { type: "err" }); try { Object.assign(ps, await pushState()); } catch (e2) { /* bỏ qua */ } }      // (anh bấm Chặn ở hộp hỏi quyền → đọc lại trạng thái thật)
       if (document.body.contains(box)) draw(); }));
   };
   draw();
@@ -9933,7 +9934,7 @@ function initAccountUI() {
       <div class="mm-nl">${nlHtml()}</div>
       <div class="mm-th mm-lgr">${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<span class="mm-lb">Ngôn ngữ</span><div class="th-seg mm-lg" role="radiogroup" aria-label="Ngôn ngữ">${LANGS.map((l) => `<button type="button" role="radio" aria-checked="${l[0] === I18N.lang}" data-lgv="${l[0]}" title="${esc(l[1])}">${l[3]}</button>`).join("")}</div></div>
       <hr class="mm-sep">
-      <div class="mm-nl mm-nt" id="mmNt" aria-label="${bi("Thông báo", "Notifications")}"></div>
+      <div class="mm-nl mm-nt" id="mmNt" role="group" aria-label="${bi("Thông báo", "Notifications")}"></div>
       <a href="#/settings" data-hl="st-nt">${ic('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>')}<span>${bi("Loại tin & mức gửi", "Notification types & levels")}</span><small class="mm-ct" id="mmNtK"></small></a>
       <hr class="mm-sep">
       <a href="#/methods">${ic(I.help)}<span>Hướng dẫn & FAQ</span></a>
