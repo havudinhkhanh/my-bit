@@ -9,6 +9,17 @@
    "se": "A tidier Methods tab, notification switches in the account menu; push notifications no longer switch themselves off after updates.",
    "it": [
     {
+     "c": "new",
+     "a": "live",
+     "aud": "admin",
+     "f": "bot",
+     "go": "#/bot/scalp",
+     "t": "Nạp thêm ký quỹ ngay trên thẻ lệnh",
+     "te": "Add margin right on the trade card",
+     "d": "Dòng “Thanh lý” của thẻ lệnh tay và lệnh Short bơm (vị thế cô lập) có nút “Nạp ký quỹ”: chuyển thêm USDT vào ký quỹ của đúng lệnh đó để đẩy giá thanh lý ra xa, từ 1 USDT, không mở lệnh mới. Trước đây bảng này chỉ hiện khi lệnh sắp bị thanh lý. Menu giá trên biểu đồ cũng có mục này.",
+     "de": "The “Liquidation” row on manual and pumped-coin short cards (isolated positions) now has an “Add margin” button: move more USDT into that trade's margin to push liquidation away, from 1 USDT, with no new order. Previously this sheet only appeared near liquidation. The chart price menu has it too."
+    },
+    {
      "c": "imp",
      "a": "bot",
      "f": "bot",
