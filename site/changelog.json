@@ -3,11 +3,40 @@
  "rel": [
   {
    "v": "2026.12.15",
-   "t": "Thông báo đẩy tự giữ bật",
-   "te": "Push notifications stay on",
-   "s": "Thông báo đẩy không còn tự tắt sau mỗi bản cập nhật; cảnh báo khi 2 kiểu chơi Short coin bơm trùng nhau.",
-   "se": "Push notifications no longer switch themselves off after updates; a warning when two pump-short methods overlap.",
+   "t": "Phương pháp gọn hơn · thông báo dễ kiểm tra",
+   "te": "Tidier methods · notifications at a glance",
+   "s": "Tab Phương pháp gọn lại, bật / tắt thông báo ngay trong menu tài khoản; thông báo đẩy không còn tự tắt sau mỗi bản cập nhật.",
+   "se": "A tidier Methods tab, notification switches in the account menu; push notifications no longer switch themselves off after updates.",
    "it": [
+    {
+     "c": "imp",
+     "a": "bot",
+     "f": "bot",
+     "hi": 1,
+     "go": "#/bot/scalp",
+     "t": "Tab Phương pháp gọn lại: đang bật lên đầu, mỗi phương pháp một dòng",
+     "te": "Methods tab tidied up: active ones first, one line per method",
+     "d": "Phương pháp đang bật gom lên đầu, chưa bật xuống dưới; trong mỗi nhóm vẫn chia theo loại (chính, định lượng, giữ nhiều ngày, phòng thử nghiệm) và thu gọn được. Trên điện thoại mỗi phương pháp chỉ còn một hàng: tên, kết quả tuần này và hai cần gạt thật / thử – không lặp chữ tài khoản ở từng hàng. Trên máy tính mỗi phương pháp một dòng với 6 tuần kiểm chứng.",
+     "de": "Active methods are grouped at the top and inactive ones below; each group keeps the method types and can be collapsed. On phones a method is one row: name, this week's result and the two real / paper switches – no repeated account labels. On desktop each method is one line with six weeks of verification."
+    },
+    {
+     "c": "new",
+     "a": "notif",
+     "go": "#/settings",
+     "t": "Bật / tắt thông báo ngay trong menu tài khoản",
+     "te": "Notification switches right in the account menu",
+     "d": "Bấm ảnh đại diện là thấy thông báo đẩy trên máy này và thông báo email đang bật hay tắt, gạt tại chỗ. Dòng “Loại tin & mức gửi” mở thẳng phần Thông báo trong Cài đặt.",
+     "de": "Tap your avatar to see whether push (this device) and email notifications are on, and flip them in place. “Notification types & levels” opens the Notifications section in Settings."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "go": "#/settings",
+     "t": "Cài đặt: bấm mục lục đầu trang giờ cuộn đúng tới nhóm",
+     "te": "Settings: the index row now scrolls to its section",
+     "d": "Trước đây bấm một mục trong hàng mục lục chỉ làm nút đó nháy sáng mà trang không cuộn.",
+     "de": "Tapping an index entry used to flash the button without scrolling."
+    },
     {
      "c": "new",
      "a": "live",

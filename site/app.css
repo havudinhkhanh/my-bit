@@ -5945,6 +5945,15 @@ body.has-acct #theme,body.has-acct #lang,html.acct-c #theme,html.acct-c #lang{di
 .mm-nl .nl-ic{width:16px;height:16px;color:var(--ink-3)}.mm-nl .nl-ic svg{width:16px;height:16px}
 .mm-nl .nl-t{font-size:var(--mn-fs,.84375rem);font-weight:var(--mn-fw,550)}
 .mm-nl .nl-box.off :is(.nl-sl,.nl-au){display:none}
+/* 🔔 2 cần gạt thông báo trong menu tài khoản (15/12): cùng khuôn hàng "Ánh sáng ấm", có thêm 1 dòng trạng thái nhỏ để nhìn là biết đang bật / tắt */
+.mm-nt{display:grid;gap:1px}
+.mm-nt .nl-row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-nt .nl-row{min-height:44px;text-decoration:none;color:inherit}
+.mm-nt .nl-t{min-width:0}
+.mm-nt .nl-row[aria-checked="true"] .nl-sw{background:var(--up)}
+.mm-nt .nl-row[aria-disabled="true"]{cursor:default}.mm-nt .nl-row[aria-disabled="true"] .nl-sw{opacity:.45}
+.mm-nt .nl-row:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.memenu .mm-ct{margin-left:auto;flex:none;font-size:.6875rem;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mm-nl .nl-sl,.mm-nl .nl-au{padding-left:32px;padding-right:6px;font-size:.75rem}
 .mm-lg>button{min-width:38px;font-weight:650;font-size:.75rem}
 .mm-th{justify-content:flex-start}.mm-th .mm-ic{flex:none;color:var(--ink-3)}.mm-th .mm-lb{flex:1;min-width:0}
@@ -9086,3 +9095,70 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
 .wxp-cur{color:var(--ink-3);font-size:.78rem}
 .acp-row.wxp-row{align-items:flex-start}.sn-rm{display:block;margin-top:6px;color:var(--ink-3);font-size:.75rem;text-align:right}.wxp-row .acp-l{padding-top:6px}
 @media (max-width:640px){.wxp{align-items:stretch;width:100%}}
+/* ===== 🗂️ Tab Phương pháp v3 (15/12/2026 – Jason: "quá lộn xộn, 1 phương pháp tốn quá nhiều chỗ") =====
+   Nhóm ĐANG BẬT lên đầu, CHƯA BẬT xuống dưới; trong mỗi nhóm chia theo loại. Mỗi phương pháp 1 dòng:
+   máy tính: tên | 6 tuần kiểm chứng | cần gạt + trạng thái · điện thoại: tên | tuần này | 2 cần gạt.
+   Tên tài khoản (Binance thật / Sàn thử) không lặp ở từng hàng – nằm ở tiêu đề cột của từng nhóm loại. */
+.lbx.v3{--lbc:minmax(0,1fr) 258px 138px 138px;gap:3px}
+.lbx.v3:not(.vf){--lbc:minmax(0,1fr) 88px 138px 138px}
+.lbx.v3 .lb-hi,.lbx.v3 .gc-i{font-style:normal}
+.lbx.v3 .lb-hi{margin-right:4px}
+.lbx.v3 .lb-sg{display:grid;gap:3px;min-width:0}
+.lbx.v3 .lb-sg+.lb-sg{margin-top:12px}
+.lbx.v3 .lb-sg[data-clp]>:not(.lb-sh){display:none}
+.lbx.v3 .lb-sh{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 5px 5px 12px;border-radius:10px;background:var(--sunk);font-size:.8125rem}
+.lbx.v3 .lb-sh>b{flex:none;font-weight:700;color:var(--ink)}
+.lbx.v3 .lb-sh>small{flex:none;font-weight:650;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.lbx.v3 .lb-sg.on .lb-sh>b::before,.lbx.v3 .lb-sg.off .lb-sh>b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--up)}
+.lbx.v3 .lb-sg.off .lb-sh>b::before{background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.lbx.v3 .lb-clp{flex:none;margin-left:auto}
+.lbx.v3 .lb-gh{display:grid;grid-template-columns:var(--lbc);gap:8px;align-items:end;padding:7px 4px 1px 12px;text-transform:none;letter-spacing:0;font-weight:600}
+.lbx.v3 .lb-gn{min-width:0;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbx.v3 .lb-gv{visibility:hidden}
+.lbx.v3 .lb-gc{padding-left:8px;font-size:.65625rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbx.v3 .gc-i{display:none}
+@media (min-width:701px){.lbx.v3 .lb-gh.rep .lb-gc{visibility:hidden}}
+.lbx.v3 .lb-r{gap:8px;padding:2px 3px 2px 2px;border-radius:10px}
+.lbx.v3 .lb-sg.off .lb-r{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.lbx.v3 .lb-r .lb-nm{gap:7px;padding:2px 6px}
+.lbx.v3 .lb-r .lb-ic{width:24px;height:24px;border-radius:7px;font-size:.84375rem}
+.lbx.v3 .lb-tx{display:flex;align-items:baseline;gap:8px;min-width:0}
+.lbx.v3 .lb-tx>b{flex:0 1 auto;min-width:0;font-size:.8125rem}
+.lbx.v3 .lb-sg.off .lb-tx>b{font-weight:600;color:var(--ink-2)}
+.lbx.v3 .lb-ds{display:none;flex:1 1 0;min-width:0;font-size:.71875rem}
+.lbx.v3 .lb-ms{display:none}
+@media (min-width:1500px){.lbx.v3 .lb-ds{display:block}}
+.lbx.v3 .vf-c{height:24px;border-radius:7px;font-size:.6875rem}
+.lbx.v3 .lb-seg{height:28px;padding:0 8px;gap:7px}
+.lbx.v3 .lb-seg .lb-sw{width:30px;height:18px}
+.lbx.v3 .lb-seg .lb-sw::after{width:14px;height:14px}
+.lbx.v3 .lb-seg.on .lb-sw::after{transform:translateX(12px)}
+.lbx.v3 .lb-st{display:block;min-width:0}
+.lbx.v3 .lb-st>b{display:none}
+.lbx.v3 .lb-st>small{display:block;font-size:.71875rem}
+@media (min-width:701px) and (max-width:1180px){.lbx.v3.vf{--lbc:minmax(0,1fr) 172px 128px 128px}}
+@media (min-width:701px) and (pointer:coarse){.lbx.v3 .lb-seg{height:36px}.lbx.v3 .vf-c{height:30px}}
+@media (max-width:700px){
+  .lbx.v3,.lbx.v3.vf{--lbc:minmax(0,1fr) 46px 44px 44px;gap:3px}
+  .lbx.v3:not(.vf){--lbc:minmax(0,1fr) 44px 44px}      /* chưa có số kiểm chứng tuần: không có cột "tuần này" */
+  .lbx.v3:not(.vf) .lb-gv{display:none}
+  .lbx.v3 .lb-sh{padding:5px 5px 5px 10px}
+  .lbx.v3 .lb-gh{gap:5px;padding:7px 4px 1px 8px}
+  .lbx.v3 .lb-gv{visibility:visible;font-size:.625rem;text-align:center;white-space:nowrap}
+  .lbx.v3 .lb-gc{padding:0;text-align:center}
+  .lbx.v3 .gc-i{display:inline}.lbx.v3 .gc-t{display:none}
+  .lbx.v3 .lb-r{grid-template-columns:var(--lbc);gap:5px;padding:3px 4px 3px 2px}
+  .lbx.v3 .lb-r .lb-nm{grid-column:auto;min-height:38px;padding:3px 4px 3px 6px}
+  .lbx.v3 .lb-r .lb-ic,.lbx.v3 .lb-go{display:none}
+  .lbx.v3 .lb-tx{display:grid;gap:1px}
+  .lbx.v3 .lb-tx>b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.25}
+  .lbx.v3 .lb-ms{display:block;font-size:.6875rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .lbx.v3 .lb-r>.lb-ver.vf{display:block!important;grid-column:auto}
+  .lbx.v3 .lb-r>.lb-ver.vf>.vf-c{display:none;width:100%;height:28px}
+  .lbx.v3 .lb-r>.lb-ver.vf>.vf-c:last-child{display:block}
+  .lbx.v3 .lb-seg,.lbx.v3 .lb-seg.on{display:grid;grid-template-columns:auto;place-items:center;height:36px;padding:0;background:transparent}
+  .lbx.v3 .lb-seg .lb-st{display:none}
+  .lbx.v3 .lb-seg .lb-sw{width:34px;height:20px}
+  .lbx.v3 .lb-seg .lb-sw::after{width:16px;height:16px}
+  .lbx.v3 .lb-seg.on .lb-sw::after{transform:translateX(14px)}
+}

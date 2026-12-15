@@ -2407,7 +2407,7 @@ const GO = { pend: null, back: null, ret: false };
 const pgNow = () => { const m = location.hash.match(/^#\/c\/([^/?]+)/); return m ? decodeURIComponent(m[1]).toUpperCase() : pgNow0(); };
 const pgNow0 = () => (document.querySelector("#topNav .cr-cur, #app > .crumb .cr-cur")?.textContent || document.querySelector("#app > .ph h1")?.textContent || "").trim() || bi("trang trước", "previous page");
 function goHl(key, tries = 0) {
-  const el = [...document.querySelectorAll(`[data-hl="${CSS.escape(key)}"]`)].find((x) => !x.closest("#cpk"));
+  const el = [...document.querySelectorAll(`[data-hl="${CSS.escape(key)}"]`)].find((x) => !x.closest("#cpk") && !x.classList.contains("st-ix"));      // .st-ix = nút mục lục của trang Cài đặt (chỗ BẤM, không phải đích) – trước: bấm mục lục chỉ nháy chính cái nút, không cuộn tới nhóm
   if (!el) { if (tries < 12) setTimeout(() => goHl(key, tries + 1), 180); return; }      // trang vẽ dần (dữ liệu tải sau) → chờ tối đa ~2 giây
   for (let d = el.closest("details:not([open])"); d; d = d.parentElement?.closest("details:not([open])")) d.open = true;
   const pl = el.closest(".pf-pl"); if (pl && pl.dataset.f !== "all" && el.dataset.k && pl.dataset.f !== el.dataset.k) pl.dataset.f = "all";      // Danh mục đang lọc Futures/Spot mà thẻ thuộc nhóm kia → hiện tất cả
@@ -9332,6 +9332,46 @@ async function pushHeal() {
   } catch (e) { /* bỏ qua */ }
 }
 
+// 🔔 THÔNG BÁO NGAY TRONG MENU TÀI KHOẢN (Jason 15/12/2026: "mang ra menu lúc bấm avatar để dễ kiểm tra đang đóng mở"):
+//   2 cần gạt nhìn là biết đang bật hay tắt, gạt tại chỗ không phải vào Cài đặt – 🔔 đẩy trên MÁY NÀY (bật thật = máy đã đăng ký + trình duyệt cho phép + mức gửi không phải "Tắt")
+//   và ✉️ email; dòng dưới mở Cài đặt → Thông báo để chọn loại tin & mức gửi. Cùng kiểu hàng với "Ánh sáng ấm" (.nl-row) trong menu.
+async function mmNtDraw(m) {
+  const box = m?.querySelector("#mmNt"); if (!box) return;
+  const I = { bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>', mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>' };
+  const LV = { all: bi("mọi tin", "everything"), normal: bi("bình thường", "normal"), important: bi("chỉ việc quan trọng", "important only"), off: bi("tắt", "off") };
+  const row = (id, ic, t, sub, on, o = {}) => (o.lock ? `<a class="nl-row" href="#/account"><span class="nl-ic">${ic}</span><span class="nl-t">${t}<small>${sub}</small></span><span class="mm-ct">🔒 Pro</span></a>`
+    : `<button type="button" class="nl-row" data-mmnt="${id}" role="switch" aria-checked="${!!on}"${o.dis ? ' aria-disabled="true"' : ""}${o.tip ? ` title="${esc(o.tip)}"` : ""}><span class="nl-ic">${ic}</span><span class="nl-t">${t}<small>${sub}</small></span><i class="nl-sw" aria-hidden="true"></i></button>`);
+  const tP = bi("Thông báo đẩy", "Push notifications"), tE = bi("Thông báo email", "Email notifications"), wait = bi("đang kiểm tra…", "checking…");
+  box.innerHTML = row("push", I.bell, tP, wait, false, { dis: 1 }) + row("mail", I.mail, tE, wait, false, { dis: 1 });
+  const AC = window.__acC && Date.now() - window.__acC.t < 180e3 ? window.__acC : null;
+  const [ps, np0] = await Promise.all([pushState().catch(() => ({ ok: false, why: "" })), AC ? AC.np : api("notify").catch(() => null)]);
+  if (!document.body.contains(box)) return;
+  const np = np0 || {}, N = { push: np.push || "normal", email: np.email || "important", email_to: np.email_to || "", kinds: np.kinds || {} };
+  const save = async (ch) => { Object.assign(N, ch); await api("notify", "PUT", { ...N, updated: new Date().toISOString() }); window.__acC = null; try { __sysP = null; } catch (e) { /* bỏ qua */ } };
+  const draw = () => {
+    const pOn = !!ps.on && N.push !== "off", eOn = N.email !== "off", ios = /iPhone|iPad/.test(navigator.userAgent);
+    const pSub = !ps.ok ? (ios ? bi("máy này chưa bật được – thêm MyBit vào Màn hình chính trước", "add MyBit to the Home Screen first") : bi("trình duyệt này không hỗ trợ", "not supported in this browser"))
+      : pOn ? bi(`máy này: đang bật · ${LV[N.push] || N.push}`, `this device: on · ${LV[N.push] || N.push}`) : ps.perm === "denied" ? bi("máy này: bị chặn trong trình duyệt", "this device: blocked in the browser")
+      : ps.on ? bi("máy này bật, nhưng mức gửi đang Tắt", "subscribed, but the level is Off") : bi("máy này: đang tắt", "this device: off");
+    box.innerHTML = row("push", I.bell, tP, np0 == null && ps.ok ? bi("không đọc được cài đặt – thử lại sau", "couldn't load settings") : pSub, pOn, { lock: !can("notify_push"), dis: !ps.ok || ps.perm === "denied" || (np0 == null && ps.ok), tip: !ps.ok ? ps.why || "" : ps.perm === "denied" ? bi("Trình duyệt đang chặn thông báo của trang này – mở lại quyền Thông báo trong cài đặt trình duyệt rồi gạt lại", "The browser blocks notifications for this site – allow them in the browser settings, then flip again") : bi("Thông báo đẩy trên điện thoại / máy tính đang dùng. Máy khác bật riêng.", "Push on the device you're using. Other devices are set separately.") })
+      + row("mail", I.mail, tE, np0 == null ? bi("không đọc được cài đặt – thử lại sau", "couldn't load settings") : eOn ? bi(`đang bật · ${LV[N.email] || N.email}`, `on · ${LV[N.email] || N.email}`) : bi("đang tắt", "off"), eOn, { lock: !can("notify_email"), dis: np0 == null, tip: bi(`Gửi tới ${N.email_to || ME.email} – đổi địa chỉ & mức gửi ở Cài đặt → Thông báo`, `Sent to ${N.email_to || ME.email} – change the address & level in Settings → Notifications`) });
+    const K = Object.keys(NKIND), nOn = K.filter((k) => N.kinds[k] !== false).length, ct = m.querySelector("#mmNtK"); if (ct) ct.textContent = np0 == null ? "" : bi(`${nOn}/${K.length} loại bật`, `${nOn}/${K.length} on`);
+    box.querySelectorAll("a.nl-row").forEach((a) => a.addEventListener("click", () => m.remove()));
+    box.querySelectorAll("[data-mmnt]").forEach((b) => (b.onclick = async (e) => { e.stopPropagation(); if (b.getAttribute("aria-disabled") === "true" || b.dataset.busy) return; b.dataset.busy = "1"; b.style.opacity = ".6";
+      try {
+        if (b.dataset.mmnt === "push") {
+          if (pOn) { await pushDisable(); ps.on = false; ps.sub = null; toast(bi("Đã tắt thông báo đẩy trên máy này", "Push turned off on this device")); }
+          else { if (!ps.on) { await pushEnable(); Object.assign(ps, await pushState()); } if (N.push === "off") await save({ push: "normal" }); toast(bi("Đã bật thông báo đẩy trên máy này", "Push turned on for this device")); }
+        } else {
+          if (eOn) { lsSet("nt_em_lv", N.email); await save({ email: "off" }); toast(bi("Đã tắt thông báo email", "Email notifications off")); }
+          else { const lv = lsGet("nt_em_lv", "important"); await save({ email: ["all", "normal", "important"].includes(lv) ? lv : "important" }); toast(bi("Đã bật thông báo email", "Email notifications on")); }
+        }
+      } catch (er) { toast(er.message || String(er)); }
+      if (document.body.contains(box)) draw(); }));
+  };
+  draw();
+}
+
 // ---- trang tài khoản
 // cài đặt chung dùng cho cả web: vốn & rủi ro (Lên lệnh, Tính lệnh, Sàn thử…), giao diện, ngôn ngữ
 function acTradeHtml() {
@@ -9893,6 +9933,9 @@ function initAccountUI() {
       <div class="mm-nl">${nlHtml()}</div>
       <div class="mm-th mm-lgr">${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<span class="mm-lb">Ngôn ngữ</span><div class="th-seg mm-lg" role="radiogroup" aria-label="Ngôn ngữ">${LANGS.map((l) => `<button type="button" role="radio" aria-checked="${l[0] === I18N.lang}" data-lgv="${l[0]}" title="${esc(l[1])}">${l[3]}</button>`).join("")}</div></div>
       <hr class="mm-sep">
+      <div class="mm-nl mm-nt" id="mmNt" aria-label="${bi("Thông báo", "Notifications")}"></div>
+      <a href="#/settings" data-hl="st-nt">${ic('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>')}<span>${bi("Loại tin & mức gửi", "Notification types & levels")}</span><small class="mm-ct" id="mmNtK"></small></a>
+      <hr class="mm-sep">
       <a href="#/methods">${ic(I.help)}<span>Hướng dẫn & FAQ</span></a>
       <a href="#/keys" class="mm-kb">${ic(I.key)}<span>Phím tắt</span><kbd>?</kbd></a>
       <a href="#/changes">${ic('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')}<span>Có gì mới</span><i class="chg-n" data-chgn hidden></i></a>
@@ -9900,7 +9943,7 @@ function initAccountUI() {
       <hr class="mm-sep">
       <button type="button" id="meOut" class="mm-out">${ic(I.out)}<span>Đăng xuất</span></button>`;
     document.body.appendChild(m);
-    uiAvStyle(document.getElementById("mmAv")); thSegBind(m); nlBind?.(m);
+    uiAvStyle(document.getElementById("mmAv")); thSegBind(m); nlBind?.(m); mmNtDraw(m);
     m.querySelector(".mm-th")?.querySelectorAll(".th-seg span").forEach((x) => x.remove());      // gọn: chỉ biểu tượng ☀ / 🌙 / 🖥 (có nhãn khi rê chuột)
     m.querySelectorAll(".mm-th [data-thv]").forEach((b) => { b.title = { light: "Sáng", dark: "Tối", system: "Theo hệ thống" }[b.dataset.thv] || ""; b.setAttribute("aria-label", b.title); });
     $("#meOut").onclick = logout;
