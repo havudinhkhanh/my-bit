@@ -6,13 +6,17 @@ Vì sao: vòng 45 dùng nến ngày + lệnh thử giả định → hơn nửa 
 
 Đợt chạy : ngày D0 đầu tiên giá cao nhất ≥ 4 × B (B = giá đóng thấp nhất của 30 nến ngày trước đó), khối lượng ngày ≥ 10 triệu USD,
            coin đã có ≥ 14 nến ngày; cùng coin 60 ngày sau D0 mới tính đợt mới.
-Nến 1 giờ: giá đánh dấu (markPriceKlines – mức thanh lý tính theo giá này, không dính râu nến lỗi), tệp nào thiếu thì dùng nến giá khớp.
+           Chân sau của cùng 1 đợt chạy dài (đợt mới trong vòng 120 ngày) giữ đáy B của chân đầu.
+Nến 1 giờ: giá đánh dấu (markPriceKlines – mức thanh lý tính theo giá này, không dính râu nến lỗi); kho dữ liệu có ngày bị thiếu giờ
+           (vd 01/07/2021, 29/06/2026) → giờ nào thiếu thì vá bằng nến giá khớp; còn hở > 48 giờ mới dừng theo dõi.
+           Coin huỷ niêm yết: bỏ đoạn giá đóng băng ở cuối (≥ 24 giờ không đổi).
 Mốc xét  : "ô" (M, d) = giờ đầu tiên trong 45 ngày kể từ t0 (t0 = giờ đầu giá đóng ≥ 4 × B) mà giá đóng ≥ M × B, là ĐỈNH ĐÓNG CỬA MỚI của cả đợt,
            và đã ≥ d ngày kể từ t0. Mỗi đợt góp tối đa 1 mốc cho mỗi ô. p0 = giá đóng giờ đó.
 Từ mốc, theo dõi 180 ngày:
   • chạm p0 × (1 + a) trước hay p0 × (1 − b) trước; cùng 1 nến giờ chạm cả hai → tính LÊN trước (bi quan cho phía Short)
-    so với "ngẫu nhiên" = bước ngẫu nhiên không xu hướng trên thang log: ln(1/(1−b)) / (ln(1+a) + ln(1/(1−b)))
-  • đỉnh cao nhất sau đó; số ngày tới khi về ≤ 1,5 × B (gần đáy trước đợt chạy); giá sau 7 / 14 / 30 / 60 / 90 ngày
+    so với mức "hoà" = b / (a + b): tỉ lệ lên trước mà tại đó phía Short hoà vốn kỳ vọng giữa 2 mốc (lên trước nhiều hơn mức này → Short lỗ kỳ vọng)
+  • đỉnh cao nhất sau đó; số ngày tới khi về ≤ 1,5 × B (gần đáy trước đợt chạy; ước lượng Kaplan–Meier vì nhiều đợt chưa đủ ngày theo dõi);
+    giá sau 7 / 14 / 30 / 60 / 90 ngày
   • funding cộng dồn 7 / 14 / 30 ngày theo phía Short (âm = Short phải trả) – chỉ các tháng đã có tệp
 Chạy: python research/r45b_runup_path.py (qua research.yml)."""
 import concurrent.futures as cf
@@ -47,13 +51,15 @@ HOUR, DAY = np.timedelta64(1, "h"), np.timedelta64(1, "D")
 def runs(df):
     """các đợt chạy của 1 coin trên nến ngày → [(D0 datetime64, B)]"""
     d, h, c, qv = df.d.values, df.h.values, df.c.values, df.qv.values
-    n = len(df); out = []; i = AGE
+    n = len(df); out = []; i = AGE; lastD = lastB = None
     while i < n:
         lo = max(0, i - LB)
         if (d[i] - d[lo]) / DAY <= LB + 15:          # cửa sổ 30 nến không bị đứt dữ liệu
             B = c[lo:i].min()
             if B > 0 and h[i] >= M0 * B and qv[i] >= VOL:
-                out.append((d[i], float(B))); i += GAP; continue
+                if lastD is not None and (d[i] - lastD) / DAY <= 120:
+                    B = min(B, lastB)               # chân sau của cùng 1 đợt chạy dài → giữ đáy của chân đầu
+                out.append((d[i], float(B))); lastD, lastB = d[i], float(B); i += GAP; continue
         i += 1
     return out
 
@@ -82,17 +88,31 @@ def parse_h(b, src):
     return pd.DataFrame({"t": pd.to_datetime(ts, unit="ms"), "o": a[:, 1], "h": a[:, 2], "l": a[:, 3], "c": a[:, 4], "src": src})
 
 
-def fetch_h(sym, kind, key):
-    p = os.path.join(CACHE, f"{sym}_{key}.pkl")
+def fetch_1(sym, kind, key, src):
+    p = os.path.join(CACHE, f"{sym}_{src}_{key}.pkl")
     if os.path.exists(p):
         return pd.read_pickle(p)
-    src = "m"; b = E.get(f"{E.BASE}/{kind}/markPriceKlines/{sym}/1h/{sym}-1h-{key}.zip")
-    if not b:
-        src = "k"; b = E.get(f"{E.BASE}/{kind}/klines/{sym}/1h/{sym}-1h-{key}.zip")
+    b = E.get(f"{E.BASE}/{kind}/{'markPriceKlines' if src == 'm' else 'klines'}/{sym}/1h/{sym}-1h-{key}.zip")
     df = parse_h(b, src) if b else None
     if df is not None and kind == "monthly":
         df.to_pickle(p)
     return df
+
+
+def fetch_h(sym, kind, key):
+    """giá đánh dấu là chính; giờ nào thiếu thì vá bằng nến giá khớp"""
+    m, k = fetch_1(sym, kind, key, "m"), fetch_1(sym, kind, key, "k")
+    if m is None or k is None:
+        return m if k is None else k
+    add = k[~k.t.isin(m.t)]
+    return pd.concat([m, add]).sort_values("t") if len(add) else m
+
+
+def unfreeze(df):
+    """bỏ đoạn giá đóng băng ở cuối chuỗi (coin đã huỷ niêm yết nhưng kho vẫn in nến phẳng)"""
+    c, h, lo = df.c.values, df.h.values, df.l.values
+    w = np.flatnonzero((h != lo) | np.r_[True, c[1:] != c[:-1]])
+    return df.iloc[:w[-1] + 1] if len(w) and len(df) - 1 - w[-1] >= 24 else df
 
 
 def load_hours(EV):
@@ -103,7 +123,7 @@ def load_hours(EV):
             if df is not None:
                 by.setdefault(s, []).append(df)
     E.log(f"tải {len(jobs)} tệp nến 1 giờ trong {time.time() - t0:.0f}s · {len(by)} mã có dữ liệu")
-    return {s: pd.concat(L).drop_duplicates("t").sort_values("t").reset_index(drop=True) for s, L in by.items()}
+    return {s: unfreeze(pd.concat(L).drop_duplicates("t").sort_values("t").reset_index(drop=True)) for s, L in by.items()}
 
 
 def first(mask):
@@ -126,11 +146,12 @@ def marks(s, D0, B, hf, fr):
         if w is None:
             continue
         i = st + w; p0 = c[i]; stop = int(np.searchsorted(t, t[i] + HOR * DAY, side="right"))
-        g = first(np.diff(t[i:stop]) > 3 * HOUR)    # dữ liệu đứt > 3 giờ → dừng theo dõi ở đó
+        g = first(np.diff(t[i:stop]) > 48 * HOUR)   # dữ liệu đứt > 48 giờ (sau khi đã vá bằng nến giá khớp) → dừng theo dõi ở đó
         if g is not None:
             stop = i + g + 1
+        hole = float(np.diff(t[i:stop]).max() / HOUR) if stop - i > 1 else 0.0
         H, L, C = h[i + 1:stop], lo[i + 1:stop], c[i + 1:stop]
-        r = dict(s=s, D0=pd.Timestamp(D0), B=B, M=M, d=dd, ts=pd.Timestamp(t[i]), p0=p0, xB=p0 / B, age=float((t[i] - t0) / DAY), nd=len(H) / 24, src="".join(sorted(set(hf.src.values[i:stop]))))
+        r = dict(s=s, D0=pd.Timestamp(D0), B=B, M=M, d=dd, ts=pd.Timestamp(t[i]), p0=p0, xB=p0 / B, age=float((t[i] - t0) / DAY), nd=len(H) / 24, src="".join(sorted(set(hf.src.values[i:stop]))), hole=hole)
         for a in UPS:
             u = first(H >= p0 * (1 + a))
             for b in DNS:
@@ -167,9 +188,19 @@ def wil(k, n, z=1.645):
     return max(0.0, ce - hw), min(1.0, ce + hw)
 
 
-def rw(a, b):
-    u, d = math.log(1 + a), -math.log(1 - b)
-    return d / (u + d)
+def be(a, b):
+    """tỉ lệ 'lên trước' mà tại đó phía Short hoà vốn kỳ vọng giữa 2 mốc (+a thua a, −b thắng b)"""
+    return b / (a + b)
+
+
+def km(X, D):
+    """% đợt đã về ≤ 1,5 × B trong D ngày – Kaplan–Meier (đợt hết dữ liệu trước D = bị cắt, không tính là 'không về')"""
+    if not len(X):
+        return float("nan")
+    ev = X.bd.notna().values; t = np.where(ev, X.bd.values, X.nd.values).astype(float); S = 1.0
+    for u in np.unique(t[ev & (t <= D)]):
+        S *= 1 - (ev & (t == u)).sum() / (t >= u).sum()
+    return 1 - S
 
 
 def fp(X, a, b):
@@ -205,7 +236,8 @@ def main():
     nev = T.groupby(["s", "D0"]).ngroups
     print(f"\n#### Vòng 45b – Coin tăng ≥ {M0:.0f}× trong ≤ {LB} ngày và còn lập đỉnh mới: LÊN thêm trước hay XUỐNG trước · nến 1 giờ · {T.ts.min():%d/%m/%Y} → {T.ts.max():%d/%m/%Y}")
     print(f"{len(EV)} đợt chạy trên nến ngày → {nev} đợt có mốc xét ({T.s.nunique()} coin; {nohr} đợt không có nến giờ) · nguồn nến: giá đánh dấu {int((T.src == 'm').sum())} mốc · giá khớp / lẫn {int((T.src != 'm').sum())} mốc")
-    print("Mỗi đợt góp tối đa 1 mốc cho mỗi ô. 'lên trước' = giá chạm mức trên trước mức dưới (xấu cho Short). Khoảng 90% = Wilson. 'ngẫu nhiên' = nếu giá không có xu hướng.")
+    print("Mỗi đợt góp tối đa 1 mốc cho mỗi ô. 'lên trước' = giá chạm mức trên trước mức dưới (xấu cho Short). Khoảng 90% = Wilson. 'hoà' = tỉ lệ lên trước mà tại đó Short hoà vốn kỳ vọng giữa 2 mốc = b / (a + b).")
+    print(f"Vá giờ thiếu bằng nến giá khớp: {int(T.src.str.contains('k').sum())} mốc · còn hở > 3 giờ trong lúc theo dõi: {int((T.hole > 3).sum())} mốc (hở > 48 giờ thì dừng theo dõi)")
 
     print("\n== 1. LÊN TRƯỚC HAY XUỐNG TRƯỚC theo ô (số đợt đã ngã ngũ; ngày = trung vị số ngày tới lúc ngã ngũ)")
     for M, d in CELLS:
@@ -215,9 +247,9 @@ def main():
         print(f"{nm(M, d):<28} n={len(X):<4} ×đáy lúc xét TV {X.xB.median():.1f} · đã chạy TV {X.age.median():.0f} ngày")
         for a, b in KEY:
             f = fp(X, a, b)
-            print(f"      +{a * 100:.0f}% / −{b * 100:.0f}%: lên trước {f['up']}/{f['n']} = {pct(f['p'])} (90%: {pct(f['lo'])}–{pct(f['hi'])}; ngẫu nhiên {pct(rw(a, b))}) sau TV {f['tu']:.1f} ngày · xuống trước sau TV {f['td']:.1f} ngày · chưa ngã ngũ {f['no']}")
+            print(f"      +{a * 100:.0f}% / −{b * 100:.0f}%: lên trước {f['up']}/{f['n']} = {pct(f['p'])} (90%: {pct(f['lo'])}–{pct(f['hi'])}; hoà {pct(be(a, b))}) sau TV {f['tu']:.1f} ngày · xuống trước sau TV {f['td']:.1f} ngày · chưa ngã ngũ {f['no']}")
 
-    print("\n== 2. BẢNG ĐẦY ĐỦ: % đợt giá LÊN thêm a (hàng) TRƯỚC khi xuống b (cột) · trong ngoặc = ngẫu nhiên")
+    print("\n== 2. BẢNG ĐẦY ĐỦ: % đợt giá LÊN thêm a (hàng) TRƯỚC khi xuống b (cột) · trong ngoặc = mức hoà của Short")
     for M, d in ((8, 7), (8, 0), (12, 7), (4, 0)):
         X = T[(T.M == M) & (T.d == d)]
         if not len(X):
@@ -225,20 +257,17 @@ def main():
         print(f"-- {nm(M, d)} (n={len(X)})")
         print("   " + f"{'':<12}" + "".join(f"xuống −{b * 100:.0f}%".rjust(18) for b in DNS))
         for a in UPS:
-            print("   " + f"lên +{a * 100:.0f}%".ljust(12) + "".join(f"{pct(fp(X, a, b)['p'])} ({pct(rw(a, b))}) n={fp(X, a, b)['n']}".rjust(18) for b in DNS))
+            print("   " + f"lên +{a * 100:.0f}%".ljust(12) + "".join(f"{pct(fp(X, a, b)['p'])} ({pct(be(a, b))}) n={fp(X, a, b)['n']}".rjust(18) for b in DNS))
 
     print("\n== 3. GIÁ SAU MỐC XÉT ĐI ĐÂU (so với p0 = giá lúc xét)")
     for M, d in CELLS:
         X = T[(T.M == M) & (T.d == d)]
         if not len(X):
             continue
-        bk = []
-        for D in (30, 60, 90, 180):
-            ok = X[(X.nd >= D) | (X.bd <= D)]
-            bk.append(f"{D} ngày {pct((ok.bd <= D).mean()) if len(ok) else '—'} (n={len(ok)})")
+        bk = [f"{D} ngày {pct(km(X, D))}" for D in (30, 60, 90, 180)]
         cl = " · ".join(f"{D} ngày {X[f'c{D}'].median():.2f} ({pct((X[f'c{D}'].dropna() <= 1).mean())} dưới p0, n={X[f'c{D}'].notna().sum()})" for D in (7, 14, 30, 60, 90))
         print(f"{nm(M, d):<28} đỉnh sau đó TV {X.pk.median():.2f}× p0 (¼–¾: {X.pk.quantile(.25):.2f}–{X.pk.quantile(.75):.2f}; ≥ 1,45×: {pct((X.pk >= 1.45).mean())} · ≥ 2×: {pct((X.pk >= 2).mean())} · ≥ 3×: {pct((X.pk >= 3).mean())}) tới đỉnh sau TV {X.pkd.median():.0f} ngày"
-              f"\n{'':<28} về ≤ 1,5 × đáy trong: " + " · ".join(bk) + f"\n{'':<28} giá đóng TV sau: {cl}")
+              f"\n{'':<28} về ≤ 1,5 × đáy trong (Kaplan–Meier, n={len(X)}): " + " · ".join(bk) + f"\n{'':<28} giá đóng TV sau: {cl}")
 
     print("\n== 4. FUNDING CỘNG DỒN THEO PHÍA SHORT kể từ mốc xét (âm = Short phải trả; % giá trị lệnh)")
     for M, d in ((4, 0), (8, 0), (8, 7), (12, 7)):
@@ -250,10 +279,24 @@ def main():
                 o.append(f"{D} ngày: TV {f.median():+.1f}% (¼–¾: {f.quantile(.25):+.1f} … {f.quantile(.75):+.1f}; tệ nhất {f.min():+.1f}%; trả ≥ 5%: {pct((f <= -5).mean())}; n={len(f)})")
         print(f"{nm(M, d):<28} " + (" · ".join(o) if o else "không có dữ liệu funding"))
 
-    print("\n== 5. THEO NĂM (ô ≥ 8× đáy bất kỳ lúc nào · +45% / −33%)")
-    X = T[(T.M == 8) & (T.d == 0)]
-    for y in sorted(X.yr.unique()):
-        f = fp(X[X.yr == y], 0.45, 0.33); print(f"   {y}: lên trước {f['up']}/{f['n']} = {pct(f['p'])} · chưa ngã ngũ {f['no']}")
+    print("\n== 5. THEO GIAI ĐOẠN THỊ TRƯỜNG: +45% / −33% · đỉnh sau đó · về ≤ 1,5 × đáy (Kaplan–Meier) · giá đóng sau 30 ngày · funding 14 ngày phía Short")
+    for M, d in ((8, 7), (12, 7), (12, 14)):
+        print(f"-- {nm(M, d)}")
+        for lab, y0, y1 in (("2020–22", 2020, 2022), ("2023–24", 2023, 2024), ("2025–26", 2025, 2026)):
+            X = T[(T.M == M) & (T.d == d) & T.yr.between(y0, y1)]
+            if not len(X):
+                continue
+            f = fp(X, 0.45, 0.33); c30 = X.c30.dropna(); fu = X.f14.dropna() * 100
+            print(f"   {lab}: n={len(X):<3} lên trước {f['up']}/{f['n']} = {pct(f['p'])} ({pct(f['lo'])}–{pct(f['hi'])}) · đỉnh TV {X.pk.median():.2f}× (≥ 2×: {pct((X.pk >= 2).mean())}) · về đáy 30 / 90 / 180 ngày: {pct(km(X, 30))} / {pct(km(X, 90))} / {pct(km(X, 180))}"
+                  + (f" · sau 30 ngày TV {c30.median():.2f}× p0 ({pct((c30 <= 1).mean())} dưới p0)" if len(c30) else "")
+                  + (f" · funding 14 ngày TV {fu.median():+.1f}%, trả ≥ 5%: {pct((fu <= -5).mean())}, trả ≥ 20%: {pct((fu <= -20).mean())}" if len(fu) else ""))
+
+    print("\n== 5b. HAI PHÍA KHÔNG CÂN, và NẾU SAU MỐC 4 NGÀY VẪN CHƯA NGÃ NGŨ (+45% / −33% tính từ p0)")
+    for M, d in ((8, 7), (8, 14), (12, 7), (12, 14)):
+        X = T[(T.M == M) & (T.d == d)]; r = X["r0.45_0.33"]; tt = X["t0.45_0.33"]
+        U, Dn = X[r.isin(["up", "amb"])], X[r == "dn"]; W = X[((tt > 4) | tt.isna()) & (X.nd > 4)]; fw = fp(W, 0.45, 0.33)
+        print(f"{nm(M, d):<28} lên trước (n={len(U)}) → đỉnh sau đó TV {U.pk.median():.2f}× p0, sau 30 ngày TV {U.c30.median():.2f}× · xuống trước (n={len(Dn)}) → sau 30 ngày TV {Dn.c30.median():.2f}× p0, đỉnh sau đó TV {Dn.pk.median():.2f}×"
+              f"\n{'':<28} sau mốc 4 ngày chưa chạm mốc nào (n={len(W)}): lên trước {fw['up']}/{fw['n']} = {pct(fw['p'])} ({pct(fw['lo'])}–{pct(fw['hi'])}) · chưa ngã ngũ {fw['no']}")
 
     NMR = {"up": "LÊN trước", "amb": "LÊN trước (cùng giờ)", "dn": "XUỐNG trước", "none": "chưa ngã ngũ"}
     for M, d in ((8, 7), (8, 14), (12, 7), (12, 14)):
