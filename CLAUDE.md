@@ -12,6 +12,11 @@
 - Cơ chế đã có sẵn và tự động: phương pháp trả ma trận tỉ trọng qua `_out(D, W)` → lab.py ghi `site/lab_targets.json` mỗi ngày → máy chủ riêng giữ danh mục (`worker/labx.js` sàn thử, `scalper/live.mjs` → `lxSync` tiền thật) → web tự hiện 2 công tắc (`lxM` trong `site/app-bot.js`). Thêm phương pháp mới: LUÔN đi qua `_out(D, W)`.
 - Công tắc mặc định TẮT; bật tiền thật luôn qua xác nhận 2 bước. Không tự bật thay Jason.
 
+## Lệnh tay của Jason trên Binance (✋, scalper/live.mjs → mSync / mHist)
+- Nguyên tắc: bot KHÔNG tự đụng tới lệnh tay (không đóng, không sửa / huỷ lệnh của Jason); mọi thao tác chỉ chạy khi Jason bấm trên trang.
+- Ngoại lệ DUY NHẤT (Jason duyệt 15/12/2026): 🛡️ lưới an toàn `lv_msl` (mặc định TẮT, mức `lv_mslP` %) – `mSafe` chỉ ĐẶT THÊM 1 lệnh cắt lỗ cho lệnh tay Short mở SAU lúc bật mà sau 60 giây chưa có cắt lỗ. Không mở rộng (Long, lệnh mở trước lúc bật, tự đóng, tự dời / đặt lại mức) khi Jason chưa duyệt; không tự bật thay Jason.
+- Mức cắt chưa có kiểm chứng: số liệu để chọn nằm ở trang Kết quả → bảng "Nếu lệnh tay Short có cắt lỗ" (máy chủ ghi đỉnh lời / mức lỗ sâu nhất của từng lệnh tay vào `dx` – `mExc`).
+
 ## Quy ước giao diện (Jason 30/11/2026 – "nhớ lấy")
 - Nút luôn có CHỮ (không chỉ biểu tượng); nút phẳng – không bóng nổi, không gradient.
   · Ngoại lệ Jason duyệt (02/12/2026): nút thu gọn / mở tất cả ở tiêu đề bảng chỉ biểu tượng (chữ để trong title + trình đọc màn hình).

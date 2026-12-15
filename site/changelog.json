@@ -9,6 +9,38 @@
    "se": "Push notifications no longer switch themselves off after updates; a warning when two pump-short methods overlap.",
    "it": [
     {
+     "c": "new",
+     "a": "live",
+     "aud": "admin",
+     "f": "bot",
+     "hi": 1,
+     "go": "#/bot/scalp",
+     "t": "🛡️ Lưới an toàn lệnh tay: tự đặt cắt lỗ cho lệnh tay Short mới mở chưa có cắt lỗ",
+     "te": "🛡️ Safety net for manual trades: an automatic stop for new manual Shorts that have none",
+     "d": "Tuỳ chọn mới ở Thiết lập → 💵 Binance, mặc định tắt. Khi bật: lệnh tay Short anh mở sau đó (trên MyBit hay app Binance), sau 60 giây chưa có cắt lỗ nào thì máy chủ riêng đặt 1 lệnh cắt lỗ trên sàn ở mức anh chọn (15–85% so với giá vào). Lệnh đang mở lúc bật không bị đụng; anh đã có cắt lỗ riêng hoặc huỷ / sửa lệnh bot đặt thì bot không đặt lại; bot không bao giờ tự đóng lệnh tay. Cần cập nhật máy chủ riêng để chạy.",
+     "de": "A new option under Settings → 💵 Binance, off by default. When on, a manual Short you open afterwards (in MyBit or the Binance app) that still has no stop after 60 seconds gets one exchange stop at the level you pick (15–85% from entry). Trades already open are left alone; if you set your own stop, or cancel / edit the bot's, it is never re-placed; the bot never closes a manual trade itself. Needs the private-server update."
+    },
+    {
+     "c": "new",
+     "a": "live",
+     "aud": "admin",
+     "f": "bot",
+     "go": "#/bot/stats",
+     "t": "Bảng “Nếu lệnh tay Short có cắt lỗ”: chọn mức cắt bằng số liệu thật của anh",
+     "te": "“If manual shorts had a stop” table: pick the stop level from your own trades",
+     "d": "Trang Kết quả → Phân tích: với từng mức cắt 15 / 20 / 30 / 50 / 85%, bao nhiêu lệnh tay Short đã chạm mức, trong đó bao nhiêu lệnh bị cắt oan (lẽ ra thắng), và lời / lỗ sẽ thay đổi bao nhiêu. Máy chủ riêng giờ ghi mức lỗ sâu nhất và đỉnh lời của mỗi lệnh tay đã đóng (theo giá mark) vào sổ lệnh.",
+     "de": "Results → Analysis: for each stop level (15 / 20 / 30 / 50 / 85%), how many manual shorts hit it, how many of those would have won, and how the P/L changes. The private server now logs each closed manual trade's worst adverse move and peak (mark price) to the ledger."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "go": "#/bot/stats",
+     "t": "Trang Kết quả → Phân tích: các khung xếp lại thành 2 cột đều nhau trên máy tính",
+     "te": "Results → Analysis: panels line up in two even columns on desktop",
+     "d": "Trước đây trên màn hình rộng các khung rộng hẹp lệch nhau và dồn về bên trái.",
+     "de": "On wide screens the panels used to have uneven widths, bunched to the left."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "aud": "admin",

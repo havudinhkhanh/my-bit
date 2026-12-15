@@ -734,6 +734,7 @@ export class LiveExec {
     else if (k.startsWith("mlk:")) { const [, sym, sd, ex, ...rest] = k.split(":"); this.mLink(sym, +sd || 0, +ex || 0, rest.join(":")); this.save(); await this.mSync(true); }
   }
   // ---------------------------------------------------------------- ✋ LỆNH TAY: vị thế anh tự mở trên Binance Futures (bot KHÔNG mở) – bot không tự đụng tới.
+  // Ngoại lệ DUY NHẤT (Jason duyệt 15/12/2026, mặc định TẮT): 🛡️ lưới an toàn lv_msl – chỉ ĐẶT THÊM 1 lệnh cắt lỗ cho lệnh tay Short mới mở chưa có cắt lỗ (mSafe bên dưới).
   // Đọc 20 giây/lần (vị thế + lệnh cắt lỗ / chốt lời đang chờ) để trang hiện & cho anh tự quản lý: đóng (cả / một nửa), đặt / sửa / huỷ cắt lỗ, chốt lời.
   // Mọi thao tác chỉ chạy khi anh bấm trên trang. Mã nào bot đang có lệnh → không thao tác ở đây (Binance gộp chung vị thế cùng mã).
   botSyms() { const s = new Set(); for (const e of this.active()) s.add(e.sym); for (const p of this.qOpen()) for (const L of p.legs) s.add(L.sym); for (const p of this.swOpen()) s.add(p.sym); return s; }
@@ -772,9 +773,99 @@ export class LiveExec {
     }
     this.lqWatch(env, pos);
     // "mfw": bộ chuyển lệnh (worker/scalp_core.js) đã chuyển MỌI lệnh m…: – trang chỉ cho Vào thêm / chốt 1 phần / bỏ 1 lệnh khi có cờ này
-    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd", "mtq", "mco", "mfw"],
+    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd", "mtq", "mco", "mfw", "msl"],
       pend: Object.values(this.S.mo || {}).filter((m) => !m.done && m.env === env).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, q: m.q, usd: m.usd, lev: m.lev, sl: m.sl, tp: m.tp, kind: m.kind, avg: !!m.avg, t0: m.t0, vd: m.vd, eh: m.eh })),
       pdone: Object.values(this.S.mo || {}).filter((m) => m.done && m.env === env && Date.now() - (m.t2 || 0) < 86400e3).slice(-10).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, st: m.st, t2: m.t2 })) };
+    try { const g = await this.mSafe(env, pos, ord); if (g && this.S.man) this.S.man.msl = g; }
+    catch (e) { if (!this.msErrAt || Date.now() - this.msErrAt > 900e3) { this.msErrAt = Date.now(); this.err("🛡️ lưới an toàn lệnh tay", e); } }
+  }
+  // 🛡️ LƯỚI AN TOÀN LỆNH TAY (Jason duyệt 15/12/2026 · tuỳ chọn lv_msl, mặc định TẮT · mức lv_mslP %): ngoại lệ DUY NHẤT của "bot không tự đụng tới lệnh tay".
+  //    Lệnh tay SHORT mở SAU lúc bật (giờ mở lấy từ sổ khớp của sàn – mFund), đã mở ≥ 60 giây mà chưa có lệnh cắt lỗ nào → đặt 1 lệnh STOP_MARKET đóng cả vị thế
+  //    (kích hoạt theo giá mark) ở giá vào × (1 + lv_mslP %), không quá 90% quãng từ giá vào tới giá thanh lý. Mỗi vị thế chỉ xét đặt 1 lần:
+  //    · mở trước lúc bật / chưa rõ giờ mở → không đụng            · đã có lệnh dừng chiều mua nào trên mã đó (cắt lỗ của anh) → không đụng
+  //    · anh huỷ / sửa lệnh bot đặt → coi như anh tự quản, KHÔNG đặt lại · giá đã ở sát / vượt mức cắt lúc xét → KHÔNG đặt, KHÔNG đóng, chỉ báo
+  //    · vào thêm → mức cắt giữ nguyên (không tự nới)                · mã bot đang có lệnh → bỏ qua (vị thế gộp chung)
+  //    · bot KHÔNG BAO GIỜ tự đóng lệnh tay bằng lệnh thị trường, không sửa / huỷ lệnh của anh; chỉ huỷ đúng lệnh mình đã đặt sau khi vị thế đóng hẳn
+  //    · tắt tuỳ chọn → thôi đặt mới; lệnh đã đặt vẫn nằm trên sàn như 1 lệnh cắt lỗ bình thường (anh huỷ ở thẻ lệnh nếu muốn)
+  async mSafe(env, pos, ord) {
+    const c = this.cfg(), now = Date.now(), M = (this.S.msl ||= {}), MF = this.S.mof?.[env] || {}, bot = this.botSyms(); let ch = false, S = M[env];
+    const pct = Math.max(5, Math.min(95, +c.lv_mslP || 50));
+    if (!c.lv_msl) {      // tắt: thôi đặt mới; vẫn theo các lệnh ĐÃ đặt tới khi vị thế đóng (để huỷ lệnh mồ côi), hết thì quên hẳn
+      if (!S) return null;
+      if (!S.off) { S.off = now; ch = true; for (const [k, r] of Object.entries(S.p)) if (r.st !== "set") delete S.p[k]; this.say("🛡️ Lưới an toàn lệnh tay: đã tắt – bot thôi đặt cắt lỗ cho lệnh tay mới (lệnh cắt lỗ đã đặt vẫn nằm trên sàn, anh huỷ ở thẻ lệnh nếu muốn)", "info"); }
+      if (!Object.keys(S.p).length) { delete M[env]; this.save(); return null; }
+    } else if (!S || S.off) {
+      S = M[env] = { on: now, p: S?.p || {} }; ch = true; const n = pos.filter((p) => !p.bot).length;
+      this.say(`🛡️ Lưới an toàn lệnh tay: đã bật (${LTAG(env)}) – lệnh tay Short mở từ bây giờ, sau 60 giây chưa có cắt lỗ thì bot đặt cắt lỗ trên sàn ở +${pct}% so với giá vào${n ? ` · ${n} lệnh tay đang mở KHÔNG bị đụng tới` : ""}`, "info");
+    }
+    const stopLike = (side, type) => side === "BUY" && /STOP|TRAILING/.test(String(type || "")), MK = (this.mslMk ||= {});
+    // lệnh dừng chiều mua đang treo của riêng 1 mã (lệnh thường + lệnh điều kiện), đọc THẲNG từ sàn – lỗi thì ném ra, không coi là "không có"
+    const stops = async (sym) => { const O1 = await this.req("GET", "/fapi/v1/openOrders", { symbol: sym }), A1 = await this.req("GET", "/fapi/v1/openAlgoOrders", { symbol: sym });
+      return [...(O1 || []).map((o) => ({ id: String(o.orderId), side: o.side, type: o.type })), ...(Array.isArray(A1) ? A1 : A1?.orders || A1?.rows || []).filter((o) => o.symbol === sym).map((o) => ({ id: String(o.algoId), side: o.side, type: o.orderType || o.type || "" }))].filter((o) => stopLike(o.side, o.type)); };
+    const posOf = (sym) => pos.find((p) => p.sym === sym && p.amt < 0 && !p.bot && !bot.has(sym));
+    const t1Of = (sym) => { const f = MF[sym]; return f && f.sd === -1 && f.t1 > 0 ? f.t1 : 0; };      // giờ mở theo sổ khớp của sàn (mFund); 0 = chưa rõ
+    // ① lệnh đã ghi nhớ: vị thế đóng hẳn (3 lượt đọc liền không còn / đã là vị thế khác) → huỷ đúng lệnh bot đã đặt nếu còn treo, rồi quên
+    for (const [k, r] of Object.entries(S.p)) {
+      const p = posOf(r.sym), t1 = t1Of(r.sym);
+      if (p && (!t1 || `${r.sym}|${t1}` === k)) { if (r.gone) { r.gone = 0; ch = true; } MK[k] = p.mk; continue; }
+      r.gone = (r.gone || 0) + 1; ch = true;
+      const hit = r.st === "set" && !p && r.px > 0 && MK[k] >= r.px * 0.98, w0 = this.S.mxWhy?.[r.sym];      // lần cuối thấy giá mark đã sát mức cắt → nhiều khả năng đóng do chạm cắt lỗ bảo vệ
+      if (hit && r.gone === 1 && !(w0 && now - w0.at < 180e3)) (this.S.mxWhy ||= {})[r.sym] = { why: "SL", at: now };      // ghi lý do ngay (sổ lệnh tay đọc trong 3 phút); anh vừa tự đóng thì giữ lý do của anh
+      if (r.gone < 3) continue;
+      if (r.st === "set") {
+        if (r.oid) { try { if (r.algo) await this.req("DELETE", "/fapi/v1/algoOrder", { algoId: r.oid }); else await this.req("DELETE", "/fapi/v1/order", { symbol: r.sym, orderId: r.oid }); } catch (e) { /* đã khớp / đã huỷ */ } }
+        if (hit && this.S.mxWhy?.[r.sym]?.why === "SL") { this.mhAt = 0; this.say(`🛡️ ${coin(r.sym)} Short: giá mark đã chạm mức cắt lỗ bảo vệ ${r.px} – vị thế đã đóng trên sàn (số chốt đúng sổ Binance báo sau)`, "loss"); }
+      }
+      delete S.p[k]; delete MK[k];
+    }
+    // ② lệnh tay Short đang mở
+    for (const p of pos) {
+      if (p.bot || bot.has(p.sym) || !(p.amt < 0)) continue; const t1 = t1Of(p.sym); if (!t1) continue;      // chưa rõ giờ mở → lượt sau
+      const k = `${p.sym}|${t1}`, nm = `${coin(p.sym)} Short`; let r = S.p[k];
+      if (!r) { if (S.off || t1 < S.on) continue; r = S.p[k] = { sym: p.sym, st: "wait", t0: now }; ch = true; }      // mở trước lúc bật (hoặc đang tắt) → không bao giờ đụng
+      if (r.st === "set") {
+        const O = ord[p.sym] || [];
+        if (!r.oid) { const o = O.find((x) => stopLike(x.side, x.type) && r.px > 0 && Math.abs(x.px / r.px - 1) < 1e-6); if (o) { r.oid = o.id; r.algo = o.algo ? 1 : 0; ch = true; } }
+        if (O.some((x) => String(x.id) === String(r.oid))) { if (r.miss) { r.miss = 0; ch = true; } continue; }
+        let L; try { L = await stops(p.sym); } catch (e) { continue; }      // danh sách chung không thấy → hỏi lại riêng mã này cho chắc
+        if (L.some((o) => o.id === String(r.oid))) { if (r.miss) { r.miss = 0; ch = true; } continue; }
+        r.miss = (r.miss || 0) + 1; ch = true;
+        if (r.miss >= 3) { r.st = "own"; this.say(`🛡️ ${nm}: lệnh cắt lỗ bảo vệ bot đặt (${r.px}) không còn trên sàn (anh đã huỷ / sửa) – từ giờ anh tự quản lệnh này, bot không đặt lại`, "info"); }
+        continue;
+      }
+      if (r.st !== "wait" || S.off || now - t1 < 60e3) continue;
+      let L; try { L = await stops(p.sym); } catch (e) { continue; }      // không đọc chắc được lệnh đang treo → lượt sau, không đặt mù
+      const mine = new Set(Object.values(S.p).filter((x) => x.oid && x.sym === p.sym).map((x) => String(x.oid)));
+      if (L.some((o) => mine.has(o.id))) continue;      // lệnh bot đặt cho vị thế trước của mã này chưa huỷ xong → lượt sau
+      if (L.length) { r.st = "own"; ch = true; continue; }      // anh đã có cắt lỗ riêng → không đụng
+      const F = await this.filters(p.sym).catch(() => null); if (!F) continue;
+      let px = p.ep * (1 + pct / 100), cap = false;
+      if (p.liq > p.ep) { const mx = p.ep + (p.liq - p.ep) * 0.9; if (px > mx) { px = mx; cap = true; } }      // sát giá thanh lý thì vô nghĩa → lùi về 90% quãng tới thanh lý
+      const pxs = fl(px, F.tick).toFixed(F.td), eff = (+pxs / p.ep - 1) * 100, lossU = Math.abs(p.amt) * (+pxs - p.ep);
+      if (!(+pxs > p.mk * 1.003)) {
+        r.st = "late"; r.at = now; ch = true;
+        this.say(`🛡️ ${nm}: giá ${+p.mk.toPrecision(6)} đã ở sát / vượt mức cắt lỗ bảo vệ ${pxs} (+${eff.toFixed(0)}% so với giá vào ${+p.ep.toPrecision(6)}) – bot KHÔNG đặt và KHÔNG đóng, anh tự quyết định`, "warn");
+        this.note(`msl:${k}:late`, 3, `${LTAG(env)} · 🛡️ ${nm}: chưa có cắt lỗ`, `giá ${+p.mk.toPrecision(6)} đã vượt mức bảo vệ +${eff.toFixed(0)}% (${pxs}) – bot không đặt, không đóng; anh tự quyết định`, `msl:${coin(p.sym)}`, "#/bot/scalp");
+        continue;
+      }
+      const a = { symbol: p.sym, side: "BUY", type: "STOP_MARKET", closePosition: "true", workingType: "MARK_PRICE" }; if ((p.ps || "BOTH") !== "BOTH") a.positionSide = p.ps;
+      try {
+        let o, algo = 0;
+        try { o = await this.req("POST", "/fapi/v1/order", { ...a, stopPrice: pxs }); }
+        catch (e) { o = await this.req("POST", "/fapi/v1/algoOrder", { ...a, algoType: "CONDITIONAL", triggerPrice: pxs }); algo = 1; }
+        r.st = "set"; r.oid = (algo ? o?.algoId : o?.orderId) ?? null; r.algo = algo; r.px = +pxs; r.pct = +eff.toFixed(1); r.at = now; r.miss = 0; ch = true; MK[k] = p.mk;
+        const b = `tại ${pxs} (+${eff.toFixed(0)}% so với giá vào ${+p.ep.toPrecision(6)}${cap ? ", đã lùi về trước giá thanh lý" : ""}) · chạm thì mất ≈ ${lossU.toFixed(2)} USDT · lệnh nằm trên sàn, anh sửa / huỷ ở thẻ lệnh`;
+        this.say(`🛡️ ${nm}: lệnh tay mở hơn 60 giây chưa có cắt lỗ → bot đặt cắt lỗ bảo vệ ${b}`, "info");
+        this.note(`msl:${k}`, 2, `${LTAG(env)} · 🛡️ ${nm}: đã đặt cắt lỗ bảo vệ`, b, `msl:${coin(p.sym)}`, "#/bot/scalp");
+        this.mAt = 0;      // lượt đọc kế tiếp thấy ngay lệnh vừa đặt
+      } catch (e) {
+        r.err = (r.err || 0) + 1; ch = true;
+        if (r.err >= 3) { r.st = "err"; this.err(`🛡️ đặt cắt lỗ bảo vệ ${nm} (đã thử 3 lần – thôi, anh tự đặt nếu cần)`, e); this.note(`msl:${k}:err`, 3, `${LTAG(env)} · 🛡️ ${nm}: KHÔNG đặt được cắt lỗ bảo vệ`, `sàn từ chối 3 lần (${String(e.message || e).slice(0, 80)}) – lệnh này đang không có cắt lỗ`, `msl:${coin(p.sym)}`, "#/bot/scalp"); }
+      }
+    }
+    if (S.off && !Object.keys(S.p).length) { delete M[env]; this.save(); return null; }      // đã tắt & không còn lệnh nào của bot trên sàn → quên hẳn
+    if (ch) this.save();
+    return { on: S.off ? null : iso(S.on), pct, p: Object.fromEntries(Object.values(S.p).filter((r) => !r.gone).map((r) => [r.sym, { st: r.st, px: r.px || null, id: r.oid ?? null, pct: r.pct ?? null }])) };
   }
   // 🚨 SẮP BỊ THANH LÝ: vị thế (bot hay tay) đã đi ≥ 70% / 85% / 93% quãng từ giá vào tới giá thanh lý → báo NGAY lên điện thoại (mỗi mức 1 lần),
   //    bấm thông báo là mở bảng nạp thêm ký quỹ trên trang (anh chọn số tiền & xác nhận – máy chủ KHÔNG tự nạp). Giá lùi về < 50% quãng → mức báo về 0.
@@ -904,7 +995,7 @@ export class LiveExec {
       const I = await this.req("GET", "/fapi/v1/income", { incomeType: "REALIZED_PNL", startTime: String(a), endTime: String(Math.min(now, a + 7 * 864e5 - 1)), limit: "1000" });
       for (const x of I || []) syms.add(x.symbol);
     }
-    if (!syms.size) { H.last = now; return; }
+    if (!syms.size) { H.last = now; await this.mExc(H).catch(() => {}); return; }
     const ms = (t) => (t ? (typeof t === "number" ? t : Date.parse(String(t) + (String(t).endsWith("Z") ? "" : "Z"))) : 0);
     const win = (sym) => [...(this.S.hist || []).filter((h) => h.sym === sym).map((h) => [ms(h.t1 || h.ts), ms(h.t2)]), ...this.active().filter((e) => e.sym === sym).map((e) => [e.t0, now]),
       ...Object.values(this.S.swp || {}).filter((p) => p.sym === sym).map((p) => [p.t0, p.t2 || now]), ...Object.values(this.S.qp || {}).filter((p) => p.legs?.some((L) => L.sym === sym)).map((p) => [p.t0, p.t2 || now])];
@@ -933,8 +1024,10 @@ export class LiveExec {
             if (!H.L[key]) (this.mNew ||= new Set()).add(key);
             // ✂️ đóng nhiều lần (chốt 1/2 rồi đóng nốt…) → ghi từng lần: lúc, số coin, giá ra, lời/lỗ sau phí đóng + phần phí mở theo tỉ lệ (cộng lại = lời cả lệnh trước funding) – Jason 09/12
             const XO = Object.values(R.xo).sort((a, b) => a.t - b.t), xs = XO.length > 1 ? XO.slice(-12).map((o) => ({ t: iso(o.t), q: +o.q.toPrecision(10), x: +(o.v / o.q).toPrecision(8), pnl: +(o.rp - o.fee - (R.eq > 0 ? R.fo * o.q / R.eq : 0)).toFixed(4) })) : undefined;
+            const old = H.L[key];
             H.L[key] = { id: key, strat: "man", sym, side: R.sd, q: +R.maxQ.toPrecision(10), e: +e.toPrecision(8), x: +x.toPrecision(8), pnl: +(R.pnl - R.fee).toFixed(4), gross: +R.pnl.toFixed(4), fee: +R.fee.toFixed(4), t1: iso(R.t1), t2: iso(t2), why, env,
               N: +(R.eq * e).toFixed(4), net: +((R.pnl - R.fee) / Math.max(1e-9, R.eq * e) * 1e4).toFixed(1), ...(xs ? { xs } : {}) };
+            if (old && old.t2 === H.L[key].t2 && old.e === H.L[key].e) { if (old.dx) H.L[key].dx = old.dx; else if (old.dxN) H.L[key].dxN = old.dxN; }      // 📉 đỉnh / đáy đã đọc (mExc) – dựng lại lệnh không phải đọc nến lại
           }
           R = pos !== 0 ? { sd: Math.sign(pos), t1: t.time, eq: Math.abs(pos), ev: Math.abs(pos) * +t.price, xq: 0, xv: 0, pnl: 0, fee: 0, maxQ: Math.abs(pos), fo: 0, xo: {} } : null;      // đảo chiều trong 1 lệnh khớp → mở lệnh mới
         }
@@ -947,6 +1040,7 @@ export class LiveExec {
       for (let a = a0; a < now; a += 7 * 864e5) F.push(...((await this.req("GET", "/fapi/v1/income", { incomeType: "FUNDING_FEE", startTime: String(a), endTime: String(Math.min(now, a + 7 * 864e5 - 1)), limit: "1000" }).catch(() => [])) || []));
       for (const h of need) { const a = Date.parse(h.t1 + "Z"), b = Date.parse(h.t2 + "Z"); h.fund = +F.filter((x) => x.symbol === h.sym && +x.time >= a && +x.time <= b).reduce((s2, x) => s2 + +x.income, 0).toFixed(4); h.pnl = +(h.pnl + h.fund).toFixed(4); h.net = +(h.pnl / Math.max(1e-9, h.N || h.q * h.e) * 1e4).toFixed(1); }
     }
+    await this.mExc(H).catch(() => {});      // 📉 mức lỗ sâu nhất / đỉnh lời trong lúc giữ – đọc TRƯỚC khi ghi sổ để sổ lệnh có luôn
     // lệnh tay mới đóng → sổ lệnh (Sổ lệnh, Sổ thuế, biểu đồ) + tổng kết ngày (trang Kết quả) – 1 lần cho mỗi lệnh
     for (const key of this.mNew || []) { const h = H.L[key]; if (!h) continue; const t1 = Date.parse(h.t1 + "Z"), t2 = Date.parse(h.t2 + "Z");
       try { this.led({ ...h, k: coin(h.sym) + ":F", nl: 1 }); } catch (e) { /* bỏ qua */ }
@@ -959,6 +1053,29 @@ export class LiveExec {
           `Lệnh tay · ${{ MANUAL: "anh đóng trên MyBit", TIMER: "tới giờ hẹn đóng", FOLLOW: "theo lệnh sàn thử", EXCH: "đóng trên Binance (tay / cắt lỗ / chốt lời)", TP: "chốt lời", SL: "cắt lỗ" }[h.why] || h.why} · ${+h.e.toPrecision(6)} → ${+h.x.toPrecision(6)} (${mv >= 0 ? "+" : ""}${mv.toFixed(2)}%) · giá trị ${(h.N || 0).toFixed(2)} USDT · giữ ${hm < 120 ? Math.round(hm) + " phút" : (hm / 60).toFixed(1) + " giờ"} · phí ${(h.fee || 0).toFixed(3)}${h.fund ? ` · funding ${h.fund >= 0 ? "+" : ""}${h.fund.toFixed(3)}` : ""}`); } }
     this.mNew = null;
     const keep = Object.values(H.L).sort((a, b) => (a.t2 < b.t2 ? -1 : 1)).slice(-300); H.L = Object.fromEntries(keep.map((h) => [h.id, h])); H.last = now; this.save();
+  }
+  // 📉 MỨC LỖ SÂU NHẤT / ĐỈNH LỜI của lệnh tay đã đóng (bps so với giá vào bình quân, trước phí; cùng nghĩa dx.pk / dx.mn của lệnh bot) – đọc nến GIÁ MARK của sàn
+  //    (đúng loại giá kích hoạt cắt lỗ) trong lúc giữ: giữ ≤ 15 giờ → nến 1 phút; lâu hơn → nến lớn hơn cho đoạn giữa + nến 1 phút cho cây đầu & cuối
+  //    (không lẫn giá trước lúc vào / sau lúc ra). Ghi vào lệnh → sổ lệnh → trang Kết quả, bảng "Nếu lệnh tay Short có cắt lỗ" để chọn mức 🛡️ lưới an toàn bằng số liệu.
+  //    12 lệnh / lượt (5 phút), mới nhất trước → ~300 lệnh cũ đọc xong trong khoảng 2 giờ. Chỉ đọc giá công khai, không đặt lệnh.
+  async mExc(H) {
+    const ms = (t) => Date.parse(t + "Z"), todo = Object.values(H.L).filter((h) => !h.dx && h.e > 0 && h.t1 && h.t2 && (h.dxN || 0) < 3).sort((a, b) => (a.t2 < b.t2 ? 1 : -1)).slice(0, 12); if (!todo.length) return;
+    const kl = async (sym, iv, a, b) => { if (!(b >= a)) return []; const P = { symbol: sym, interval: iv, startTime: a, endTime: b, limit: 1000 };
+      let K = await this.req("GET", "/fapi/v1/markPriceKlines", P, false).catch(() => null); if (!Array.isArray(K) || !K.length) K = await this.req("GET", "/fapi/v1/klines", P, false); return Array.isArray(K) ? K : []; };
+    for (const h of todo) {
+      try {
+        const m1 = 60e3, a = ms(h.t1), b = Math.max(ms(h.t2), a + 1000), span = b - a, a0 = Math.floor(a / m1) * m1; let K, iv = "1m";
+        if (span > 900 * m1) {
+          const [w, v] = [[300e3, "5m"], [900e3, "15m"], [3600e3, "1h"]].find(([x]) => span / x <= 900) || [4 * 3600e3, "4h"], a1 = Math.ceil(a / w) * w, b1 = Math.floor(b / w) * w; iv = v;
+          K = [...(await kl(h.sym, "1m", a0, a1 - 1)), ...(await kl(h.sym, v, a1, b1 - 1)), ...(await kl(h.sym, "1m", b1, b))];
+        } else K = await kl(h.sym, "1m", a0, b);
+        if (!K.length) throw new Error("không có nến");
+        const hi = Math.max(...K.map((k) => +k[2])), lo = Math.min(...K.map((k) => +k[3])); if (!(hi > 0 && lo > 0)) throw new Error("nến lỗi");
+        h.dx = { pk: Math.round((h.side > 0 ? hi / h.e - 1 : 1 - lo / h.e) * 1e4), mn: Math.round((h.side > 0 ? lo / h.e - 1 : 1 - hi / h.e) * 1e4), iv };
+        if (!this.mNew?.has(h.id)) { try { this.led({ ...h, k: coin(h.sym) + ":F", nl: 1 }); } catch (e2) { /* bỏ qua */ } }      // lệnh đã có trong sổ → bổ sung cột đỉnh / đáy (sổ không ghi trùng)
+      } catch (e) { h.dxN = (h.dxN || 0) + 1; }
+    }
+    this.save();
   }
   // 📋 CHÉP 1 lệnh sàn thử sang Binance (anh bấm trên trang): vào bằng lệnh thị trường, ký quỹ CÔ LẬP, đòn bẩy anh chọn; rồi đặt cắt lỗ / chốt lời trên sàn
   // và hẹn đóng đúng giờ của lệnh sàn thử (+ đóng ngay khi sàn thử đóng lệnh đó). Sau đó là 1 lệnh tay bình thường (thẻ ✋ trên trang).

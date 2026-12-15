@@ -6462,7 +6462,7 @@ html[data-nl] body{min-height:100vh;min-height:100dvh}
 }
 /* 📈 trang Phân tích (Kết quả & sổ lệnh) */
 .st-wrap{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:1100px){.st-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.st-wrap>:first-child{grid-column:1/-1}}
+@media (min-width:1100px){.st-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.st-wrap>:first-child,.st-wrap>.st-full{grid-column:1/-1}}
 .st-wrap>.panel,.st-wrap>div>.panel{margin:0}
 .st-lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px;font-size:.75rem;color:var(--ink-2)}.st-lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .st-t table{width:100%;font-size:.8125rem;font-variant-numeric:tabular-nums}.st-t td,.st-t th{white-space:nowrap}.st-t td small{font-size:.6875rem}
@@ -8595,7 +8595,7 @@ html.wx-snow body::before{background:radial-gradient(120% 70% at 92% -14%,var(--
 .wx-ln{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}.wx-ln small{flex:1 1 100%;font-size:.75rem;color:var(--ink-2)}
 .xm-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.xm-pick>small{flex:1 1 100%;font-size:.75rem;color:var(--ink-3)}.xm-pick[data-off] .chip{opacity:.6}
 /* ===== ⚙️ Cài đặt v2 (30/11): 6 nhóm rõ ràng + hàng mục lục dính để nhảy nhanh ===== */
-.st-wrap{display:flex;flex-direction:column;gap:14px}
+.st-wrap[data-acg]{display:flex;flex-direction:column;gap:14px}      /* chỉ trang Cài đặt – trước áp cả .st-wrap của trang Kết quả (trùng tên lớp) → lưới 2 cột ở đó thành các khung rộng hẹp lệch nhau */
 .st-idx{position:sticky;top:calc(var(--stick,57px) + 6px);z-index:12;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px;margin:0 0 2px;border-radius:14px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
 .st-idx::-webkit-scrollbar{display:none}
 .st-ix{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;font-size:.8125rem;font-weight:600;color:var(--ink-2);white-space:nowrap}
