@@ -69,6 +69,14 @@
      "te": "A restriction on one coin no longer stops the bot from opening trades on the whole account",
      "d": "Khi Binance chỉ cho giảm vị thế trên 1 coin (lỗi -4105, coin sắp huỷ niêm yết / bị hạn chế rủi ro), bot gửi lại lệnh liên tục, đủ 5 lỗi là ngừng mở mới mọi phương pháp. Nay bot thôi lệnh đó ngay, tạm bỏ qua riêng coin đó 6 giờ và không tính là lỗi tài khoản; lỗi sàn trả rõ ràng khác cũng chỉ thử tối đa 3 lần.",
      "de": "When Binance allows only reduce-only orders on a coin (error -4105), the bot kept resending the order and halted all new trades after 5 errors. It now drops that order, skips just that coin for 6 hours and doesn't count it as an account error; other clear exchange rejections are retried at most 3 times."
+    },
+    {
+     "c": "imp",
+     "a": "mascot",
+     "t": "Na đáp A Mía chua ngoa hơn",
+     "te": "Na answers A Mía with more sass",
+     "d": "Mèo con vẫn ngây ngô hỏi han; mèo mẹ Na trả lời cộc, chua và hay tiện thể xỉa chủ nhân một câu.",
+     "de": "The kitten stays naive; mama Na answers short and sharp, often taking a jab at her human along the way."
     }
    ]
   },

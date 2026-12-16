@@ -1901,69 +1901,70 @@
   const MIA = L("A Mía", "Mía");
   // kịch bản mẹ – con: mỗi câu [người nói k = A Mía / n = na, tiếng Việt, tiếng Anh]. Câu hỏi 1 lượt [q, qEn, đáp, đápEn] tự thành kịch bản 2 câu
   // giọng A Mía (Jason 16/12: "kịch quá, không đủ ngu ngơ tự nhiên"): mèo con nói ngắn, kiểu con nít miền Nam (dị, hông, nè, hen), hỏi đúng cái đang thấy trước mặt,
-  //   hiểu sai theo nghĩa đen, hay quên giữa chừng – KHÔNG chơi chữ, không đối đáp thông minh. Mẹ na đáp ngắn, cộc mà thương, ít khi chọc cười
+  //   hiểu sai theo nghĩa đen, hay quên giữa chừng – KHÔNG chơi chữ, không đối đáp thông minh.
+  // giọng na (Jason 16/12: "na vẫn phải đanh đá, chua ngoa"): đáp con cộc lốc, chua, hay mượn câu để xỉa anh ("anh ấy"), thương con mà không nói ra
   const MQ = [
-    ["Mẹ ơi, cái cây đỏ đỏ kia là gì dị?", "Mom, what's that red stick?", "Cây nến. Đừng cắn", "A candle. Don't bite it"],
-    ["Mẹ ơi nến này thổi tắt được hông?", "Mom, can I blow this candle out?", "Không. Nến này không có lửa", "No. These candles have no fire"],
-    ["Sao cái đường này nó cứ đi lên rồi đi xuống dị mẹ?", "Why does this line keep going up and down?", "Nó vậy đó. Kệ nó", "That's just how it is. Leave it"],
-    ["Mẹ ơi con bấm cái nút xanh xanh được hông?", "Mom, can I press the green button?", "Không. Ngồi yên", "No. Sit still"],
-    ["Mẹ ơi, anh ấy đang làm gì dị?", "Mom, what's he doing?", "Nhìn số. Cả ngày", "Looking at numbers. All day"],
-    ["Sao anh ấy thở dài hoài dị mẹ?", "Why does he keep sighing?", "Số đỏ đó con", "The numbers are red"],
-    ["Đỏ là xấu hả mẹ?", "Is red bad, mom?", "Ở đây thì hơi xấu", "Here it's kind of bad"],
-    ["Mẹ ơi con đói", "Mom, I'm hungry", "Mới ăn mà", "You just ate"],
-    ["Mẹ ơi bot là con gì?", "Mom, what animal is a bot?", "Không phải con gì hết. Nó là máy", "It's not an animal. It's a machine"],
-    ["Bot có ăn pate hông mẹ?", "Does the bot eat pâté?", "Không. Sướng nó", "No. Lucky thing"],
-    ["Mẹ ơi cái chuông kêu kìa", "Mom, the bell's ringing", "Ừ, bot báo đó. Không phải giờ ăn", "Yes, the bot's telling him something. Not dinner"],
-    ["Mẹ ơi, sao màn hình sáng hoài, nó không ngủ hả?", "Mom, why is the screen always on, doesn't it sleep?", "Nó không biết ngủ. Mình biết", "It can't sleep. We can"],
-    ["Con nằm lên cái bàn phím được hông mẹ?", "Can I lie on the keyboard?", "Được, mà đừng nằm lên nút", "Yes, just not on the buttons"],
-    ["Mẹ ơi, con chuột hồi nãy đâu rồi?", "Mom, where did the mouse go?", "Mẹ ăn rồi", "I ate it"],
-    ["Ủa mẹ, cái chấm đỏ đâu mất rồi?", "Wait mom, where did the red dot go?", "Nó hay trốn lắm", "It likes to hide"],
-    ["Mẹ ơi cái này là tiền hả?", "Mom, is this money?", "Ừ, mà không có đụng được", "Yes, but you can't touch it"],
-    ["Mẹ ơi lớn lên con có được bấm nút hông?", "When I grow up can I press the buttons?", "Lớn rồi tính", "We'll see when you're big"],
-    ["Mẹ ơi, sao anh ấy cười một mình?", "Mom, why is he smiling by himself?", "Chắc số xanh", "Probably green numbers"],
-    ["Mẹ ơi con buồn ngủ mà con hông muốn ngủ", "Mom, I'm sleepy but I don't want to sleep", "Vậy ngồi đó ngáp đi", "Then sit there and yawn"],
-    ["Cái đuôi này của ai dị mẹ?", "Mom, whose tail is this?", "Của con", "Yours"],
-    ["Mẹ ơi con đếm được tới ba rồi nè", "Mom, I can count to three now", "Giỏi. Rồi bốn đâu?", "Good. And four?"],
+    ["Mẹ ơi, cái cây đỏ đỏ kia là gì dị?", "Mom, what's that red stick?", "Cây nến. Cắn vô là ăn lỗ đó con, hỏi anh ấy thì biết", "A candle. Bite it and you eat a loss – ask him, he knows"],
+    ["Mẹ ơi nến này thổi tắt được hông?", "Mom, can I blow this candle out?", "Thổi gì mà thổi, anh ấy thổi mấy năm rồi có tắt đâu", "Blow what? He's been blowing for years, nothing's gone out"],
+    ["Sao cái đường này nó cứ đi lên rồi đi xuống dị mẹ?", "Why does this line keep going up and down?", "Nó lên xuống cho người ta khóc cười đó con. Mèo thì kệ", "It goes up and down so humans can laugh and cry. Cats don't care"],
+    ["Mẹ ơi con bấm cái nút xanh xanh được hông?", "Mom, can I press the green button?", "Bấm cái gì mà bấm. Nhà này một người bấm bậy là đủ rồi", "Press what? One button-masher in this house is plenty"],
+    ["Mẹ ơi, anh ấy đang làm gì dị?", "Mom, what's he doing?", "Nhìn số. Nhìn cả ngày mà số có nghe lời ảnh đâu", "Staring at numbers. All day. They never listen to him"],
+    ["Sao anh ấy thở dài hoài dị mẹ?", "Why does he keep sighing?", "Số đỏ đó con. Tự làm tự chịu", "Red numbers. His own doing"],
+    ["Đỏ là xấu hả mẹ?", "Is red bad, mom?", "Đỏ như cá hồi thì đẹp, đỏ trên màn hình anh ấy thì xấu", "Red like salmon is lovely. Red on his screen is ugly"],
+    ["Mẹ ơi con đói", "Mom, I'm hungry", "Mới ăn mà đói. Y chang anh ấy mới lời đã đòi vào lệnh", "Just ate and hungry again. Like him, one win and he wants another trade"],
+    ["Mẹ ơi bot là con gì?", "Mom, what animal is a bot?", "Cái máy. Chăm hơn anh ấy, ngoan hơn con", "A machine. Works harder than him, behaves better than you"],
+    ["Bot có ăn pate hông mẹ?", "Does the bot eat pâté?", "Không. Nên nó mới lời, khỏi lo ăn", "No. That's why it profits, no snacks to worry about"],
+    ["Mẹ ơi cái chuông kêu kìa", "Mom, the bell's ringing", "Bot báo. Không phải chuông cơm đâu, đừng có chạy", "The bot's talking. It's not the dinner bell, don't run"],
+    ["Mẹ ơi, sao màn hình sáng hoài, nó không ngủ hả?", "Mom, why is the screen always on, doesn't it sleep?", "Nó không ngủ, anh ấy cũng không ngủ. Mình thì ngủ, mình khôn", "It doesn't sleep, he doesn't either. We do. We're smart"],
+    ["Con nằm lên cái bàn phím được hông mẹ?", "Can I lie on the keyboard?", "Được. Nằm lên nút vào lệnh thì mẹ cho ra ngoài ngủ", "Fine. Lie on the order button and you sleep outside"],
+    ["Mẹ ơi, con chuột hồi nãy đâu rồi?", "Mom, where did the mouse go?", "Mẹ ăn rồi. Ai biểu con chậm", "I ate it. You were too slow"],
+    ["Ủa mẹ, cái chấm đỏ đâu mất rồi?", "Wait mom, where did the red dot go?", "Trốn rồi. Giống tiền anh ấy, thấy đó rồi mất", "Hiding. Like his money – there, then gone"],
+    ["Mẹ ơi cái này là tiền hả?", "Mom, is this money?", "Tiền đó. Mà đừng đụng, anh ấy đụng hoài nên nó mới ít", "Money. Don't touch – he touches it all the time, that's why there's so little"],
+    ["Mẹ ơi lớn lên con có được bấm nút hông?", "When I grow up can I press the buttons?", "Lớn rồi tính. Mà lớn rồi cũng đừng bấm", "When you're big. And even then, don't"],
+    ["Mẹ ơi, sao anh ấy cười một mình?", "Mom, why is he smiling by himself?", "Số xanh. Mai đỏ là hết cười liền", "Green numbers. Tomorrow's red and the smile's gone"],
+    ["Mẹ ơi con buồn ngủ mà con hông muốn ngủ", "Mom, I'm sleepy but I don't want to sleep", "Vậy ngồi ngáp đi. Đừng làm như anh ấy, buồn ngủ mà vẫn ráng vào lệnh", "Then sit and yawn. Don't be like him, half asleep and still trading"],
+    ["Cái đuôi này của ai dị mẹ?", "Mom, whose tail is this?", "Của con chứ của ai. Hỏi gì kỳ", "Yours, obviously. What a question"],
+    ["Mẹ ơi con đếm được tới ba rồi nè", "Mom, I can count to three now", "Giỏi hơn anh ấy rồi đó. Ảnh đếm lệnh lỗ cứ tới ba là quên", "Better than him already. He forgets after three losing trades"],
   ];
   // kịch bản nhiều câu – có lúc na mở lời dạy con, có lúc A Mía hỏi dồn (không chơi chữ, chuyện vặt trước mặt)
   const MSC = {
     gen: [
-      [["n", "A Mía, nhả dây sạc ra", "Mía, let go of the charger"], ["k", "Nó dài dài giống con giun", "It's long like a worm"], ["n", "Không phải giun. Nhả ra", "It's not a worm. Let go"], ["k", "…dạ", "…okay"]],
-      [["k", "Mẹ ơi một, hai, ba…", "Mom, one, two, three…"], ["n", "Đếm gì đó?", "Counting what?"], ["k", "Nến xanh. Mà con quên rồi", "Green candles. I forgot"]],
-      [["n", "Ngồi gần mẹ nè, đừng ra mép", "Sit close to me, not by the edge"], ["k", "Ngoài mép có gì hông mẹ?", "What's past the edge?"], ["n", "Không có gì. Rớt đó", "Nothing. You'll fall"]],
-      [["k", "Mẹ ơi lớn lên con làm bot nha", "Mom, when I grow up I'll be a bot"], ["n", "Bot không được ngủ trưa", "Bots don't nap"], ["k", "Ờ… thôi con làm mèo", "Oh… I'll be a cat then"]],
-      [["n", "Nay học được gì chưa?", "Learned anything today?"], ["k", "Dạ… xanh là vui, đỏ là anh ấy im", "Um… green is happy, red makes him quiet"], ["n", "Vậy là được rồi", "That's enough"]],
-      [["k", "Mẹ ơi con buồn ngủ", "Mom, I'm sleepy"], ["n", "Ngủ đi", "Go to sleep"], ["k", "Mà mẹ đừng đi đâu nha", "But don't go anywhere"], ["n", "Mẹ ngồi đây", "I'm right here"]],
-      [["k", "Mẹ ơi anh ấy nói chuyện với ai dị?", "Mom, who's he talking to?"], ["n", "Với cái màn hình", "The screen"], ["k", "Màn hình có nói lại hông?", "Does it talk back?"], ["n", "Không", "No"]],
-      [["n", "Liếm lông đi con, xù quá", "Groom yourself, you're all fluffy"], ["k", "Con liếm rồi mà nó vẫn dựng lên", "I did, it still sticks up"], ["n", "Thôi kệ, dễ thương mà", "Never mind, it's cute"]],
-      [["k", "Mẹ ơi con bắt được cái nút nè", "Mom, I caught a button"], ["n", "Thả ra, cái đó quan trọng", "Let go, that's important"], ["k", "Ui… con thả rồi", "Oops… I let go"]],
-      [["k", "Mẹ ơi…", "Mom…"], ["n", "Gì?", "What?"], ["k", "…con quên rồi", "…I forgot"]],
-      [["k", "Mẹ ơi, sao mình màu đen dị?", "Mom, why are we black?"], ["n", "Vì mình đẹp", "Because we're pretty"], ["k", "À", "Oh"]],
-      [["k", "Sao số này nó nhảy hoài dị mẹ?", "Why does this number keep jumping?"], ["n", "Giá đó. Nó không đứng yên được", "That's price. It can't sit still"], ["k", "Giống con hen", "Like me"], ["n", "Ừ, giống con", "Yeah, like you"]],
-      [["k", "Mẹ ơi sao mẹ ngồi yên hoài dị?", "Mom, why do you sit still so much?"], ["n", "Mẹ đang canh", "I'm on watch"], ["k", "Canh cái gì dị?", "Watching what?"], ["n", "Canh anh ấy bấm bậy", "Watching him so he doesn't press the wrong thing"]],
+      [["n", "A Mía, nhả dây sạc ra", "Mía, let go of the charger"], ["k", "Nó dài dài giống con giun", "It's long like a worm"], ["n", "Giun gì mà giun. Đứt dây là anh ấy la cả nhà. Nhả", "Worm my foot. Break it and he yells at all of us. Let go"], ["k", "…dạ", "…okay"]],
+      [["k", "Mẹ ơi một, hai, ba…", "Mom, one, two, three…"], ["n", "Đếm gì đó, đếm tiền anh ấy hả? Khỏi, ít lắm", "Counting what? His money? Don't bother, there's not much"], ["k", "Nến xanh. Mà con quên rồi", "Green candles. I forgot"]],
+      [["n", "Ngồi gần mẹ nè, đừng ra mép", "Sit close to me, not by the edge"], ["k", "Ngoài mép có gì hông mẹ?", "What's past the edge?"], ["n", "Không có gì. Rớt xuống là mẹ không lượm", "Nothing. Fall off and I'm not picking you up"]],
+      [["k", "Mẹ ơi lớn lên con làm bot nha", "Mom, when I grow up I'll be a bot"], ["n", "Làm bot thì không được ngủ trưa, không được ăn pate. Ráng chịu", "Bots get no naps and no pâté. Your call"], ["k", "Ờ… thôi con làm mèo", "Oh… I'll be a cat then"]],
+      [["n", "Nay học được gì chưa?", "Learned anything today?"], ["k", "Dạ… xanh là vui, đỏ là anh ấy im", "Um… green is happy, red makes him quiet"], ["n", "Vậy là hiểu thị trường hơn anh ấy rồi đó", "Then you understand the market better than him"]],
+      [["k", "Mẹ ơi con buồn ngủ", "Mom, I'm sleepy"], ["n", "Ngủ đi. Đừng ráng thức như anh ấy", "Sleep. Don't stay up like him"], ["k", "Mà mẹ đừng đi đâu nha", "But don't go anywhere"], ["n", "Mẹ đi đâu, mẹ còn phải canh anh ấy", "Where would I go. I've got him to babysit"]],
+      [["k", "Mẹ ơi anh ấy nói chuyện với ai dị?", "Mom, who's he talking to?"], ["n", "Với cái màn hình. Năn nỉ nó xanh lại", "The screen. Begging it to turn green"], ["k", "Màn hình có nói lại hông?", "Does it talk back?"], ["n", "Có. Bằng màu đỏ", "Yes. In red"]],
+      [["n", "Liếm lông đi con, xù quá", "Groom yourself, you're all fluffy"], ["k", "Con liếm rồi mà nó vẫn dựng lên", "I did, it still sticks up"], ["n", "Xù như cái bông gòn. Thôi kệ, con mẹ mà", "Fluffy as a cotton ball. Fine, you're mine"]],
+      [["k", "Mẹ ơi con bắt được cái nút nè", "Mom, I caught a button"], ["n", "Thả ra! Nút đóng lệnh đó, anh ấy khóc bây giờ", "Let go! That's the close button, he'll cry"], ["k", "Ui… con thả rồi", "Oops… I let go"]],
+      [["k", "Mẹ ơi…", "Mom…"], ["n", "Gì? Nói lẹ, mẹ đang bận", "What? Quick, I'm busy"], ["k", "…con quên rồi", "…I forgot"]],
+      [["k", "Mẹ ơi, sao mình màu đen dị?", "Mom, why are we black?"], ["n", "Vì mình sang. Màu khác là mèo thường", "Because we're classy. Other colours are ordinary cats"], ["k", "À", "Oh"]],
+      [["k", "Sao số này nó nhảy hoài dị mẹ?", "Why does this number keep jumping?"], ["n", "Giá đó. Nó không đứng yên được", "That's price. It can't sit still"], ["k", "Giống con hen", "Like me"], ["n", "Ừ, giống con. Mà con còn dễ thương hơn cái giá", "Yeah, like you. At least you're cuter than the price"]],
+      [["k", "Mẹ ơi sao mẹ ngồi yên hoài dị?", "Mom, why do you sit still so much?"], ["n", "Mẹ đang canh", "I'm on watch"], ["k", "Canh cái gì dị?", "Watching what?"], ["n", "Canh anh ấy bấm bậy. Việc này khó hơn bắt chuột", "Watching him not press the wrong thing. Harder than catching mice"]],
     ],
     xmas: [
-      [["k", "Mẹ ơi cái nón đỏ trên đầu mẹ là gì dị?", "Mom, what's the red hat on your head?"], ["n", "Nón Noel", "A Christmas hat"], ["k", "Con muốn đội", "I want to wear it"], ["n", "Nó to hơn con đó", "It's bigger than you"]],
-      [["k", "Ông già Noel có biết nhà mình hông mẹ?", "Does Santa know our house?"], ["n", "Biết. Ngoan thì ổng ghé", "He does. If you're good he'll come"], ["k", "Con ngoan từ giờ nè", "I'm good from now on"]],
+      [["k", "Mẹ ơi cái nón đỏ trên đầu mẹ là gì dị?", "Mom, what's the red hat on your head?"], ["n", "Nón Noel. Mèo sang mới đội", "Christmas hat. Only classy cats wear it"], ["k", "Con muốn đội", "I want to wear it"], ["n", "Đội vô là con mất tiêu luôn. Lớn đã", "Put it on and you'll disappear. Grow first"]],
+      [["k", "Ông già Noel có biết nhà mình hông mẹ?", "Does Santa know our house?"], ["n", "Biết. Mà nhà này có người hư quá, chưa chắc ổng ghé", "He does. But someone here is so naughty he might skip us"], ["k", "Con ngoan từ giờ nè", "I'm good from now on"]],
     ],
     morning: [
-      [["k", "Mẹ ơi sáng rồi hả?", "Mom, is it morning?"], ["n", "Ừ. Dậy đi", "Yes. Get up"], ["k", "Mắt con chưa chịu mở", "My eyes won't open"]],
-      [["n", "Ăn sáng chưa?", "Had breakfast?"], ["k", "Con liếm cái chén rồi", "I licked the bowl"], ["n", "Cái chén trống mà", "The bowl was empty"]],
-      [["k", "Mẹ ơi bot làm cả đêm hả?", "Mom, did the bot work all night?"], ["n", "Ừ", "Yes"], ["k", "Bot hông buồn ngủ hả mẹ?", "Isn't the bot sleepy?"], ["n", "Bot hông biết buồn ngủ", "Bots don't get sleepy"]],
+      [["k", "Mẹ ơi sáng rồi hả?", "Mom, is it morning?"], ["n", "Ừ. Dậy đi, anh ấy dậy mở app từ đời nào rồi", "Yes. Get up, he's been on the app for ages"], ["k", "Mắt con chưa chịu mở", "My eyes won't open"]],
+      [["n", "Ăn sáng chưa?", "Had breakfast?"], ["k", "Con liếm cái chén rồi", "I licked the bowl"], ["n", "Chén trống mà liếm. Y như anh ấy nhìn ví", "Licking an empty bowl. Like him staring at his wallet"]],
+      [["k", "Mẹ ơi bot làm cả đêm hả?", "Mom, did the bot work all night?"], ["n", "Ừ", "Yes"], ["k", "Bot hông buồn ngủ hả mẹ?", "Isn't the bot sleepy?"], ["n", "Bot không biết buồn ngủ, không biết than. Ai như ai", "Bots don't get sleepy and don't whine. Unlike some"]],
     ],
     night: [
-      [["n", "Khuya rồi, ngủ đi con", "It's late, go to sleep"], ["k", "Anh ấy còn thức kìa", "He's still awake"], ["n", "Kệ anh ấy", "Never mind him"]],
-      [["k", "Mẹ ơi tối rồi sao số còn nhảy?", "Mom, it's night, why are numbers still jumping?"], ["n", "Bên kia người ta còn thức", "People far away are awake"], ["k", "Bên kia là ở đâu dị?", "Where's far away?"], ["n", "Xa lắm. Ngủ đi", "Very far. Sleep"]],
+      [["n", "Khuya rồi, ngủ đi con", "It's late, go to sleep"], ["k", "Anh ấy còn thức kìa", "He's still awake"], ["n", "Kệ anh ấy. Người lớn mà không biết đi ngủ", "Never mind him. A grown-up who can't go to bed"]],
+      [["k", "Mẹ ơi tối rồi sao số còn nhảy?", "Mom, it's night, why are numbers still jumping?"], ["n", "Bên kia người ta còn thức", "People far away are awake"], ["k", "Bên kia là ở đâu dị?", "Where's far away?"], ["n", "Xa lắm. Hỏi nữa mẹ cho qua đó ở luôn", "Very far. Ask again and I'll send you there"]],
     ],
     weekend: [
-      [["k", "Mẹ ơi nay có đi chơi hông?", "Mom, are we going out today?"], ["n", "Mèo ở nhà", "Cats stay home"], ["k", "Dạ… vậy con ngủ", "Okay… then I'll sleep"]],
+      [["k", "Mẹ ơi nay có đi chơi hông?", "Mom, are we going out today?"], ["n", "Mèo sang ở nhà. Đi chơi là việc của người rảnh", "Classy cats stay home. Going out is for idle humans"], ["k", "Dạ… vậy con ngủ", "Okay… then I'll sleep"]],
     ],
     bot: [
-      [["k", "Mẹ ơi mấy dòng chữ này là gì dị?", "Mom, what are all these lines of text?"], ["n", "Bot ghi lại nó làm gì", "The bot writing down what it did"], ["k", "Có ghi con hông?", "Does it write about me?"], ["n", "Không có con", "Not about you"]],
-      [["k", "Mẹ ơi bot đang làm gì dị?", "Mom, what's the bot doing?"], ["n", "Đang canh giá", "Watching prices"], ["k", "Giống mẹ canh chuột hả?", "Like you watching for mice?"], ["n", "Ừ, giống vậy", "Yes, like that"]],
+      [["k", "Mẹ ơi mấy dòng chữ này là gì dị?", "Mom, what are all these lines of text?"], ["n", "Nhật ký của bot. Siêng hơn anh ấy ghi sổ lệnh", "The bot's diary. More diligent than his trade journal"], ["k", "Có ghi con hông?", "Does it write about me?"], ["n", "Không. Con có làm gì đâu mà ghi", "No. You haven't done anything worth writing"]],
+      [["k", "Mẹ ơi bot đang làm gì dị?", "Mom, what's the bot doing?"], ["n", "Canh giá. Canh cả ngày không than, ai như anh ấy", "Watching prices. All day, no whining – unlike him"], ["k", "Giống mẹ canh chuột hả?", "Like you watching for mice?"], ["n", "Ừ. Mà mẹ bắt được, bot thì hên xui", "Yes. But I actually catch mine. The bot's hit or miss"]],
     ],
     pf: [
-      [["k", "Mẹ ơi mấy cái tên này là gì dị?", "Mom, what are all these names?"], ["n", "Coin của anh ấy", "His coins"], ["k", "Coin ăn được hông?", "Can you eat coins?"], ["n", "Không", "No"]],
+      [["k", "Mẹ ơi mấy cái tên này là gì dị?", "Mom, what are all these names?"], ["n", "Coin của anh ấy. Toàn đồ mua lúc cao", "His coins. All bought at the top"], ["k", "Coin ăn được hông?", "Can you eat coins?"], ["n", "Không. Ăn được thì anh ấy đỡ tiếc", "No. If you could, he'd feel less bad"]],
     ],
     after: [["Dạ", "Okay"], ["Ờ…", "Oh…"], ["Con hông hiểu, mà thôi", "I don't get it, but okay"], ["Hihi", "Hehe"], ["Dạ… con nhớ rồi", "Okay… I'll remember"], ["Ủa dị hả", "Oh really?"]],
   };
@@ -1971,14 +1972,14 @@
     tap: [["Hihi nhột", "Hehe, tickles"], ["Ai dị?", "Who's that?"], ["Mẹ ơi có người đụng con", "Mom, someone touched me"], ["Á… con té", "Oops… I fell"], ["Anh có đồ ăn hông?", "Do you have food?"], ["Nữa đi", "Again"], ["Ủa", "Huh"]],
     nap: [["Mẹ ngủ rồi…", "Mom's asleep…"], ["Suỵt", "Shh"], ["Mẹ ngáy kìa", "Mom's snoring"]],
   };
-  const MTAP = [["Đừng chọc nó", "Don't poke the kitten"], ["Nhẹ tay, nó còn nhỏ", "Gently, it's little"], ["Nó dễ té lắm đó", "It falls over easily"]];
+  const MTAP = [["Chọc con na nữa là na cào đó", "Poke my kitten again and I scratch"], ["Rảnh quá ha, đi chọc mèo con", "So bored you're poking kittens?"], ["Nhẹ tay. Nó té là na tính sổ anh", "Gently. It falls, I settle the score with you"], ["Có giỏi thì chọc na nè", "Try poking me instead, if you dare"]];
   // A Mía phản ứng theo việc mẹ vừa làm
   const MRX = {
-    catch: [[["k", "Mẹ bắt được rồi!", "Mom caught it!"], ["n", "Ừ", "Yep"]], [["k", "Cho con miếng", "Can I have some"], ["n", "Lần sau", "Next time"]], [["k", "Woa", "Whoa"]]],
-    miss: [[["k", "Ủa… mất rồi", "Huh… it's gone"], ["n", "Mẹ cho nó đi đó", "I let it go"]], [["k", "Nó chạy nhanh quá mẹ ơi", "It ran so fast, mom"]]],
-    gold: [[["k", "Mẹ ơi… mẹ vàng rồi", "Mom… you went gold"], ["n", "Suỵt", "Shh"]], [["k", "Ủa mẹ đâu?", "Huh, where's mom?"], ["n", "Mẹ đây", "Right here"]]],
+    catch: [[["k", "Mẹ bắt được rồi!", "Mom caught it!"], ["n", "Đương nhiên. Mẹ chứ ai", "Obviously. It's me"]], [["k", "Cho con miếng", "Can I have some"], ["n", "Tự đi mà bắt. Mẹ không nuôi ăn sẵn", "Catch your own. No free lunch here"]], [["k", "Woa", "Whoa"]]],
+    miss: [[["k", "Ủa… mất rồi", "Huh… it's gone"], ["n", "Mẹ tha cho nó. Nói nhiều là mẹ tha luôn con", "I let it go. Keep talking and I'll let you go too"]], [["k", "Nó chạy nhanh quá mẹ ơi", "It ran so fast, mom"]]],
+    gold: [[["k", "Mẹ ơi… mẹ vàng rồi", "Mom… you went gold"], ["n", "Suỵt. Cải trang. Nói ra là mẹ cắn", "Shh. Disguise. Tell anyone and I bite"]], [["k", "Ủa mẹ đâu?", "Huh, where's mom?"], ["n", "Mẹ đây chứ đâu. Vàng một chút là không nhận ra mẹ hả", "Right here. A little gold and you don't know your own mom?"]]],
     gold_end: [[["k", "A, mẹ đen lại rồi", "Oh, mom's black again"]]],
-    wake: [[["k", "Mẹ dậy rồi!", "Mom's awake!"]], [["k", "Mẹ ngủ lâu quá", "You slept so long"], ["n", "Có lâu đâu", "Not that long"]]],
+    wake: [[["k", "Mẹ dậy rồi!", "Mom's awake!"]], [["k", "Mẹ ngủ lâu quá", "You slept so long"], ["n", "Ngủ có chút xíu, canh cái gì mà canh", "Barely a nap. Some guard you are"]]],
   };
   const M = { el: null, ctl: null, opt: null, x: null, face: 1, iv: 0, next: 0, used: [], mvT: 0, sayT: 0 };
   const miaPick = (A) => { const x = A[Math.floor(Math.random() * A.length)]; return L(x[0], x[1]); };
@@ -2033,7 +2034,7 @@
   // kịch bản: chạy lần lượt từng câu; câu của na qua bóng nói của na (na đang bận nói việc khác thì dừng kịch bản)
   function miaPlay(sc, i = 0) {
     if (!M.el || i >= sc.length || S.cfg.talk === "q") return; const [w, vi, en] = sc[i], t = L(vi, en), ms = Math.max(2400, Math.min(5200, 1500 + t.length * 45));
-    const ok = w === "k" ? miaSay(t, ms) : !!(S.el && say(t, ms, 1)); if (!ok) return;
+    const ok = w === "k" ? miaSay(t, ms) : !!(S.el && say(drag(t), ms, 1)); if (!ok) return;
     clearTimeout(M.scT); M.scT = setTimeout(() => miaPlay(sc, i + 1), ms + 250);
   }
   const miaFresh = (A) => { const f = A.filter((x) => !M.used.includes(x)), x = (f.length ? f : A)[Math.floor(Math.random() * (f.length || A.length))]; M.used.push(x); if (M.used.length > 20) M.used.shift(); return x; };
@@ -2057,7 +2058,7 @@
     if (!M.el) return; navigator.vibrate?.(8);
     const r = Math.random(); if (r < 0.5) M.ctl?.act("roll"); else if (r < 0.8) M.ctl?.act("gpaw");
     miaSay(miaPick(MS.tap), 2600);
-    if (S.cfg.talk !== "q" && Math.random() < 0.4) setTimeout(() => S.el && say(miaPick(MTAP), 3000, 1), 2200);
+    if (S.cfg.talk !== "q" && Math.random() < 0.4) setTimeout(() => S.el && say(drag(miaPick(MTAP)), 3400, 1), 2200);
     else if (S.cfg.talk !== "q" && now() > M.next - 90e3 && Math.random() < 0.5) { M.next = now() + rnd(3, 6) * 60e3; setTimeout(miaAsk, 2900); }      // chạm mèo con → có khi nó nhớ ra câu muốn hỏi mẹ
   }
   function stop() { miaDrop(); clearTimeout(S.tm); halt(); if (S.el) { const el = S.el; S.el = null; NT.q = []; NT.cur = null; el.classList.add("away"); setTimeout(() => el.remove(), 300); } }
