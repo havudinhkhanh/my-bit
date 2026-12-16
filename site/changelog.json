@@ -12,6 +12,15 @@
      "c": "fix",
      "a": "bot",
      "aud": "admin",
+     "t": "Tiền đầu tư chỉ tính tiền USDT chuyển vào ví futures",
+     "te": "Invested capital only counts USDT moved into the futures wallet",
+     "d": "Tài sản và số dư bot dùng là USDT; trước đây chuyển USDC / FDUSD vào ví futures vẫn bị cộng vào Tổng tiền đầu tư, làm Lời/lỗ thật tụt giả đúng bằng số đó. Máy chủ dựng lại sổ nạp / rút (chỉ USDT, 3 tháng gần nhất) một lần; chuyển coin khác vào ví futures sẽ có 1 dòng báo trong Sự kiện.",
+     "de": "Equity and the balance the bot uses are USDT; USDC / FDUSD moved into the futures wallet used to be added to Total invested, making Real P/L drop by that amount. The server rebuilds the transfer log once (USDT only, last 3 months); other coins moved in get a note in Events."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "aud": "admin",
      "t": "Tiền nạp / rút ví futures được ghi tự động vào vốn",
      "te": "Futures wallet deposits / withdrawals are recorded into capital automatically",
      "d": "Lần nạp gần nhất đã quá 7 ngày thì máy chủ không thấy các lần nạp / rút mới, nên thẻ vẫn ghi vốn cũ và tiền nạp có thể bị tính như tiền lời. Nay máy chủ quét đủ từ lần ghi trước tới hiện tại, tự ghi cả các lần đã bỏ sót (trong 3 tháng) và báo 1 dòng trong Sự kiện. Kèm sửa: lệnh giữ quá 7 ngày bị đóng ngoài bot vẫn lấy đúng giá ra.",

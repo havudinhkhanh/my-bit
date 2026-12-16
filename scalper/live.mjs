@@ -1679,27 +1679,38 @@ export class LiveExec {
   // nạp / rút vào ví futures (chuyển từ Spot/Funding sang, hoặc ngược lại) – để biểu đồ & % lời/lỗ KHÔNG tính tiền nạp là tiền lời
   async flows(env) {
     // 16/12/2026: trước chỉ gửi startTime (không endTime) → Binance chỉ trả 7 ngày kể từ startTime: lần nạp cuối đã quá 7 ngày thì
-    //   mọi lần nạp / rút mới KHÔNG BAO GIỜ được ghi (anh nạp 18 USDT mà thẻ vẫn ghi vốn cũ). Nay quét từng đoạn 7 ngày tới hiện tại,
-    //   nhớ đã quét tới đâu (F.to, gối 1 giờ) và mã giao dịch đã ghi (F.ids) để không ghi trùng.
+    //   mọi lần nạp / rút mới KHÔNG BAO GIỜ được ghi. Nay quét từng đoạn 7 ngày tới hiện tại, nhớ đã quét tới đâu (F.to, gối 1 giờ)
+    //   và mã giao dịch đã ghi (F.ids) để không ghi trùng.
+    // 16/12/2026 (lần 2): CHỈ tính USDT – tài sản / số dư bot dùng là USDT; chuyển USDC / FDUSD vào ví futures không làm tài sản USDT tăng
+    //   (bot cũng không dùng được) mà trước bị cộng vào "tiền đầu tư" → lời/lỗ thật tụt giả đúng bằng số đó. Bản v2 dựng lại sổ từ đầu (3 tháng).
     const F = ((this.S.flow ||= {})[env] ||= { at: 0, last: 0, L: [] });
     if (Date.now() - F.at < 280e3) return;
     F.at = Date.now();
+    const re = F.v !== 2;
+    if (re) Object.assign(F, { v: 2, L: [], last: 0, to: 0, ids: [], oth: {} });
     const now = Date.now(), lim = now - 89 * 864e5, seen = new Set(F.ids || []);
-    let a = Math.max(lim, F.to ? F.to - 3600e3 : F.last ? F.last + 1 : lim), add = 0;
+    let a = Math.max(lim, F.to ? F.to - 3600e3 : lim), add = 0, n = 0, done = false;
     try {
       for (let i = 0; a < now && i < 14; i++, a += 7 * 864e5) {
         const b = Math.min(now, a + 7 * 864e5 - 1);
         const L = await this.req("GET", "/fapi/v1/income", { incomeType: "TRANSFER", startTime: String(a), endTime: String(b), limit: "1000" }, true, BASE[env], env);
         for (const x of L || []) {
-          const v = +x.income, t = +x.time; if (!Number.isFinite(v) || !t || !/^(USDT|USDC|FDUSD|BUSD)$/.test(x.asset)) continue;
-          const id = `${x.tranId ?? ""}|${t}|${x.asset}|${x.income}`; if (seen.has(id) || (t <= F.last && !F.to)) continue;
-          seen.add(id); F.L.push([Math.floor(t / 60000), +v.toFixed(4)]); add += v; if (t > F.last) F.last = t;
+          const v = +x.income, t = +x.time; if (!Number.isFinite(v) || !t) continue;
+          const id = `${x.tranId ?? ""}|${t}|${x.asset}|${x.income}`; if (seen.has(id)) continue; seen.add(id);
+          if (x.asset !== "USDT") {
+            if (!re && /^(USDC|FDUSD|BUSD|BNB|BTC|ETH)$/.test(x.asset)) this.say(`💱 Ví futures ${v > 0 ? "nhận" : "chuyển ra"} ${Math.abs(v)} ${x.asset} – bot chỉ dùng USDT nên KHÔNG tính vào vốn / tài sản; muốn bot dùng thì đổi sang USDT`, "warn");
+            continue;
+          }
+          F.L.push([Math.floor(t / 60000), +v.toFixed(4)]); add += v; n++; if (t > F.last) F.last = t;
         }
         F.to = b;
       }
-      if (add) { F.L.sort((p, q) => p[0] - q[0]); this.say(`💵 Ví futures ${add > 0 ? "nhận thêm" : "chuyển ra"} ${Math.abs(add).toFixed(2)} USDT – đã ghi vào vốn (tiền nạp / rút không tính là lời / lỗ)`, "info"); this.save(); }
+      done = true;
     } catch (e) { /* lần sau thử lại từ chỗ đã quét được */ }
-    F.ids = [...seen].slice(-300);
+    F.ids = [...seen].slice(-500); F.L.sort((p, q) => p[0] - q[0]);
+    if (re) { if (!done) F.v = 0; else this.say(`💵 Dựng lại sổ nạp / rút ví futures (chỉ USDT, 3 tháng gần nhất): ${n} lần, ròng ${add >= 0 ? "+" : ""}${add.toFixed(2)} USDT`, "info"); }
+    else if (add) this.say(`💵 Ví futures ${add > 0 ? "nhận thêm" : "chuyển ra"} ${Math.abs(add).toFixed(2)} USDT – đã ghi vào vốn (tiền nạp / rút không tính là lời / lỗ)`, "info");
+    if (re || add) this.save();
     if (F.L.length > 1000) F.L.splice(0, F.L.length - 1000);
   }
   // vị thế bị đóng ngoài bot: giá ra thật (bình quân các lệnh khớp chiều đóng) + có phải lệnh cắt lỗ của bot khớp không
