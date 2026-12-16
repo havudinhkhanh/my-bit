@@ -9,6 +9,15 @@
    "se": "Fixes the bot halting new trades when the exchange restricts a single coin.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "aud": "admin",
+     "t": "Danh mục phòng thử nghiệm tới trễ: phương pháp giữ 1 ngày không mở lệnh mới",
+     "te": "Late lab portfolio: 1-day methods open no new trades",
+     "d": "Danh mục ngày mới tới sau 10:00 sáng thì các phương pháp giữ khoảng 1 ngày (mùa vụ theo thứ, bắt đáy 10%, mẫu hình Cơ hội…) chỉ đóng lệnh hết tín hiệu, không mở lệnh mới hôm đó – kiểm chứng cho thấy vào lệch giờ thì lỗ nặng. Phương pháp giữ nhiều ngày / đổi theo tuần (BTC đà 28 ngày, mạnh mua – yếu bán 2 tuần…) vẫn theo đủ vì vào trễ vẫn lời. Áp dụng cả tiền thật lẫn sàn thử.",
+     "de": "If the day's portfolio arrives after 10 am, ~1-day methods (weekday seasonality, 10% dip buy, Opportunities setups…) only close trades whose signal ended and open nothing new that day – testing showed off-hour entries lose badly. Multi-day / weekly methods (BTC 28-day trend, 2-week momentum…) still follow fully since late entries stay profitable. Applies to real money and paper."
+    },
+    {
      "c": "new",
      "a": "mascot",
      "hi": 1,

@@ -17,6 +17,12 @@ export const LXW = 0.03;      // tiền thật: chỉ vào mã có |tỉ trọng
 // Sửa xong mà để nguyên thì cả loạt phương pháp (nhiều cái đang lỗ trong kiểm chứng) cùng vào lệnh thật ngay lúc cập nhật máy chủ → chỉ chạy tiền thật khi công tắc được bật (lại) SAU mốc này (cfg.lx[id].lvAt, trang ghi lúc anh xác nhận).
 export const LX_ARM = Date.UTC(2026, 11, 14, 17);      // 15/12/2026 00:00 giờ VN
 export const lxArmed = (cfg, k) => +cfg?.lx?.[k]?.lvAt >= LX_ARM;
+// 🕙 danh mục tới trễ (Jason 16/12/2026): danh mục ngày D tới sau 10:00 VN (03:00 UTC) → phương pháp giữ ~1 ngày chỉ đóng lệnh hết tín hiệu, KHÔNG mở / thêm lệnh
+//    (vào lệch giờ kiểm chứng – vòng 48). Phương pháp giữ nhiều ngày / đổi theo tuần (tg.late, dự phòng LX_SLOW) thì vẫn theo đủ
+export const LX_LATE_H = 3;
+const LX_SLOW = new Set(["trend6h", "dcens", "xmomr", "xmom14", "xcarry", "hi7", "hi28", "ptv52", "tsm28", "tsm28ls", "pumpred", "negfs", "negfl"]);
+export const lxLateOk = (tg, k) => (typeof tg?.late === "boolean" ? tg.late : LX_SLOW.has(k));
+export const lxLate = (T, now) => !!T?.day && now > Date.parse(T.day + "T00:00:00Z") + LX_LATE_H * 3600e3;
 export const lxStale = (T, now) => !T?.day || now - Date.parse(T.day + "T00:00:00Z") > 4 * 864e5;      // danh mục mục tiêu quá 4 ngày tuổi = phòng thử nghiệm đang hỏng → không theo nữa
 export const lxR = (cfg, k) => { const x = cfg?.lx?.[k] || {}; return { paper: !!x.paper, live: !!x.live, sz: clamp(x.sz, 1, 50, LXDEF.sz), lsz: clamp(x.lsz, 10, 300, LXDEF.lsz) }; };
 
@@ -55,7 +61,7 @@ export class LabPort {
       if (!c.paper) { if (Object.keys(B.pos).length) this.flat(k, B, tg?.name || k, "OFF", now); B.id = null; continue; }
       if (lxStale(T, now)) { if (Object.keys(B.pos).length) this.flat(k, B, tg?.name || k, "STALE", now); B.id = null; continue; }      // phòng thử nghiệm ngừng công bố > 4 ngày → không giữ danh mục cũ
       if (!tg || !tg.w || B.id === T.day || this.core.cfg.pz_on) continue;      // đã theo mục tiêu ngày này / anh đang tạm dừng bot → không đổi danh mục
-      this.rebalance(k, B, tg, c, T.day, now);
+      this.rebalance(k, B, tg, c, T.day, now, lxLate(T, now) && !lxLateOk(tg, k));
     }
   }
   // funding mỗi kỳ chốt, hợp đồng ngừng giao dịch, Short x1 giá ×2 = mất trắng phần lệnh
@@ -70,18 +76,19 @@ export class LabPort {
       if (P.side < 0 && m >= 2 * P.e) this.set(k, B, P.sym, 0, 2 * P.e, "LIQ", now);
     }
   }
-  rebalance(k, B, tg, c, day, now) {
+  rebalance(k, B, tg, c, day, now, late = false) {
     const cap = this.core.equity() * c.sz / 100; if (!(cap > 0)) return; B.cap = r2(cap, 2);
     const want = {}; for (const [sym, w] of Object.entries(tg.w)) { const m = this.mk(sym)?.m; if (m > 0 && Number.isFinite(+w) && w) want[sym] = w * cap; }
     let nc = 0, no = 0, na = 0;
     for (const P of Object.values(B.pos)) { const n = want[P.sym]; if (!n || Math.sign(n) !== P.side) { this.set(k, B, P.sym, 0, this.mk(P.sym)?.m || P.last || P.e, "REBAL", now); nc++; } }
     for (const [sym, n] of Object.entries(want)) {
       const P = B.pos[sym], m = this.mk(sym).m, cur = P ? P.q * m : 0, tgN = Math.abs(n);
+      if (late && (!P || tgN > cur)) continue;      // 🕙 danh mục tới trễ: không mở / thêm, chỉ đóng / bớt
       if (!P) { this.set(k, B, sym, n, m, "REBAL", now); no++; } else if (Math.abs(tgN - cur) > 0.2 * Math.max(tgN, cur)) { this.set(k, B, sym, n, m, "REBAL", now); na++; }
     }
     B.id = day;
     const L = Object.values(B.pos), g = L.reduce((a, P) => a + P.q * (P.last || P.e), 0);
-    this.say(`${tg.name}: theo danh mục ngày ${day} – ${L.filter((P) => P.side > 0).length} Long / ${L.filter((P) => P.side < 0).length} Short, ${r2(g, 2)} USDT ảo (mở ${no}, đóng ${nc}, chỉnh ${na})`);
+    this.say(`${tg.name}: theo danh mục ngày ${day}${late ? " (tới trễ sau 10:00 – chỉ đóng lệnh hết tín hiệu, không mở mới)" : ""} – ${L.filter((P) => P.side > 0).length} Long / ${L.filter((P) => P.side < 0).length} Short, ${r2(g, 2)} USDT ảo (mở ${no}, đóng ${nc}, chỉnh ${na})`);
   }
   // đưa vị thế của 1 mã về giá trị (có dấu) n ở giá m: mở / thêm / bớt / đóng
   set(k, B, sym, n, m, why, now) {

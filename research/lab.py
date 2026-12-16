@@ -366,7 +366,7 @@ def main():
     order = {"pass": 0, "watch": 1, "low": 2, "drop": 3, "fail": 4}; res.sort(key=lambda r: (order.get(r["status"], 9), -(r["bt"].get("sharpe") or -9)))
     # 🎯 site/lab_targets.json – bot (máy chủ riêng) đọc để giữ đúng danh mục của từng phương pháp trên sàn thử / tiền thật (công tắc riêng từng phương pháp)
     TG = dict(v=1, at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), asof=str(D.dates[D.nreal - 1].date()), day=str(D.dates[D.nreal].date()),
-              m={r["id"]: dict(name=r["name"], w=r["_tgt"], gross=round(sum(abs(v) for v in r["_tgt"].values()), 3), ok=bool((r.get("per") or {}).get("all") and r["per"]["all"]["ret"] > 0)) for r in res if r.get("_tgt") is not None})
+              m={r["id"]: dict(name=r["name"], w=r["_tgt"], gross=round(sum(abs(v) for v in r["_tgt"].values()), 3), ok=bool((r.get("per") or {}).get("all") and r["per"]["all"]["ret"] > 0), late=r["id"] in LM.LATE_OK) for r in res if r.get("_tgt") is not None})
     for r in res: r.pop("_tgt", None)
     out = dict(v=1, at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), start=EVAL_FROM, to=str(D.dates[D.nreal - 1].date()), gates=GATES, methods=res, queue=LM.QUEUE, news=news[-40:])
     os.makedirs(E.OUT, exist_ok=True); json.dump(out, open(os.path.join(E.OUT, "lab.json"), "w"), ensure_ascii=False, indent=1)

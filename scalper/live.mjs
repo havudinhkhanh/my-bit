@@ -12,7 +12,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { sgVA, extSet, extExit, extRemind } from "../worker/scalp_core.js";
-import { LXW, lxStale, lxArmed } from "../worker/labx.js";
+import { LXW, lxStale, lxArmed, lxLate, lxLateOk } from "../worker/labx.js";
 import { SWSL } from "../worker/swing.js";
 
 const BASE = { live: "https://fapi.binance.com", demo: process.env.MYBIT_DEMO_BASE || "https://demo-fapi.binance.com" };     // MYBIT_DEMO_BASE: chỉ để kiểm thử với sàn giả lập
@@ -1504,6 +1504,9 @@ export class LiveExec {
       if (c.pz_on || this.S.halt || !this.enabled() || !this.st.ok) continue;      // chưa sẵn sàng → lượt sau thử lại
       const B = this.base(), cap = B * Math.max(10, Math.min(300, +c.lx[k].lsz || 100)) / 100, want = new Map(Object.entries(tg.w).filter(([, w]) => Math.abs(w) >= LXW));
       for (const p of mine) { const L = p.legs[0], w = want.get(L.sym); if (!w || Math.sign(w) !== L.side) { try { await this.qClose(p, "X"); } catch (e) { this.err(`🔬 đóng ${L.sym}`, e); } } }
+      // 🕙 danh mục tới trễ (sau 10:00 VN) mà phương pháp giữ ~1 ngày → đã đóng lệnh hết tín hiệu ở trên, KHÔNG mở lệnh mới hôm nay (vào lệch giờ kiểm chứng – vòng 48)
+      if (lxLate(T, now) && !lxLateOk(tg, k)) { A[k] = key; this.save(); const n1 = this.qOpen().filter((p) => p.lab === k).length;
+        this.say(`🔬 ${tg.name || k}: danh mục ngày ${T.day} tới trễ (sau 10:00) – chỉ đóng lệnh hết tín hiệu, KHÔNG mở lệnh mới hôm nay (phương pháp giữ 1 ngày: vào trễ lệch giờ đã kiểm chứng) · đang giữ ${n1}`, "info"); continue; }
       const held = new Set(this.qOpen().filter((p) => p.lab === k).map((p) => p.legs[0].sym)); let n0 = held.size;
       for (const [sym, w] of [...want].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))) {
         if (held.has(sym)) continue; const px = this.core.sw?.px?.[sym]?.m; if (!(px > 0)) continue;

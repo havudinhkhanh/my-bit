@@ -600,6 +600,11 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            ptv=dict(t="Chen, Lepori, Tai & Sung – Explaining cryptocurrency returns: A prospect theory perspective (J. Int. Financial Markets, Institutions & Money 79, 2022)", u="https://eprints.soton.ac.uk/458065/1/AcceptedManuscript.pdf"),
            seas=dict(t="Long, Zaremba, Demir, Szczygielski & Vasenin – Seasonality in the cross-section of cryptocurrency returns (Finance Research Letters 35, 2020)", u="https://core.ac.uk/download/326516059.pdf"))
 
+# 🕙 Jason 16/12/2026: danh mục ngày D tới sau 10:00 VN (03:00 UTC) → phương pháp giữ ~1 ngày KHÔNG mở lệnh mới hôm đó (vào lệch giờ kiểm chứng:
+#    vòng 48 – đổi giờ bắt đầu thì mùa vụ theo thứ / bắt đáy 10% / mẫu hình Cơ hội lỗ nặng), chỉ đóng lệnh hết tín hiệu.
+#    Phương pháp giữ nhiều ngày / đổi danh mục theo tuần dưới đây thì vào trễ vẫn được (vòng 48: BTC đà 28 ngày, mạnh mua – yếu bán 2 tuần lời ở mọi giờ).
+LATE_OK = {"trend6h", "dcens", "xmomr", "xmom14", "xcarry", "hi7", "hi28", "ptv52", "tsm28", "tsm28ls", "pumpred", "negfs", "negfl"}
+
 METHODS = [
     dict(id="trend6h", fn=trend6h, name="Bám xu hướng nến 6 giờ (tự chọn tham số mỗi tháng)", name_en="6-hour trend following (monthly re-tuned)", hold="giữ vài ngày · chỉ Long", hold_en="holds days · long only",
          desc="15 coin lớn nhất. Giá tăng đủ mạnh trong 2–10 ngày thì mua, thoát bằng cắt lỗ đuổi theo biên độ dao động. Đầu mỗi tháng chọn lại bộ số tốt nhất của tháng trước cho từng coin và chỉ đánh coin vừa có tháng tốt.",
