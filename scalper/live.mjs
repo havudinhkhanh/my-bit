@@ -1678,23 +1678,36 @@ export class LiveExec {
   // Lời/lỗ THẬT từ sổ thu chi của sàn (income): lời lỗ giá đã chốt, phí giao dịch, phí FUNDING trong lúc giữ lệnh. Không đọc được → dùng ước tính.
   // nạp / rút vào ví futures (chuyển từ Spot/Funding sang, hoặc ngược lại) – để biểu đồ & % lời/lỗ KHÔNG tính tiền nạp là tiền lời
   async flows(env) {
+    // 16/12/2026: trước chỉ gửi startTime (không endTime) → Binance chỉ trả 7 ngày kể từ startTime: lần nạp cuối đã quá 7 ngày thì
+    //   mọi lần nạp / rút mới KHÔNG BAO GIỜ được ghi (anh nạp 18 USDT mà thẻ vẫn ghi vốn cũ). Nay quét từng đoạn 7 ngày tới hiện tại,
+    //   nhớ đã quét tới đâu (F.to, gối 1 giờ) và mã giao dịch đã ghi (F.ids) để không ghi trùng.
     const F = ((this.S.flow ||= {})[env] ||= { at: 0, last: 0, L: [] });
     if (Date.now() - F.at < 280e3) return;
     F.at = Date.now();
+    const now = Date.now(), lim = now - 89 * 864e5, seen = new Set(F.ids || []);
+    let a = Math.max(lim, F.to ? F.to - 3600e3 : F.last ? F.last + 1 : lim), add = 0;
     try {
-      const L = await this.req("GET", "/fapi/v1/income", { incomeType: "TRANSFER", startTime: String(F.last ? F.last + 1 : Date.now() - 89 * 864e5), limit: "1000" }, true, BASE[env], env);
-      for (const x of L || []) {
-        const v = +x.income, t = +x.time; if (!Number.isFinite(v) || !t || !/^(USDT|USDC|FDUSD|BUSD)$/.test(x.asset)) continue;
-        F.L.push([Math.floor(t / 60000), +v.toFixed(4)]); if (t > F.last) F.last = t;
+      for (let i = 0; a < now && i < 14; i++, a += 7 * 864e5) {
+        const b = Math.min(now, a + 7 * 864e5 - 1);
+        const L = await this.req("GET", "/fapi/v1/income", { incomeType: "TRANSFER", startTime: String(a), endTime: String(b), limit: "1000" }, true, BASE[env], env);
+        for (const x of L || []) {
+          const v = +x.income, t = +x.time; if (!Number.isFinite(v) || !t || !/^(USDT|USDC|FDUSD|BUSD)$/.test(x.asset)) continue;
+          const id = `${x.tranId ?? ""}|${t}|${x.asset}|${x.income}`; if (seen.has(id) || (t <= F.last && !F.to)) continue;
+          seen.add(id); F.L.push([Math.floor(t / 60000), +v.toFixed(4)]); add += v; if (t > F.last) F.last = t;
+        }
+        F.to = b;
       }
-      if (F.L.length > 1000) F.L.splice(0, F.L.length - 1000);
-    } catch (e) { /* lần sau thử lại */ }
+      if (add) { F.L.sort((p, q) => p[0] - q[0]); this.say(`💵 Ví futures ${add > 0 ? "nhận thêm" : "chuyển ra"} ${Math.abs(add).toFixed(2)} USDT – đã ghi vào vốn (tiền nạp / rút không tính là lời / lỗ)`, "info"); this.save(); }
+    } catch (e) { /* lần sau thử lại từ chỗ đã quét được */ }
+    F.ids = [...seen].slice(-300);
+    if (F.L.length > 1000) F.L.splice(0, F.L.length - 1000);
   }
   // vị thế bị đóng ngoài bot: giá ra thật (bình quân các lệnh khớp chiều đóng) + có phải lệnh cắt lỗ của bot khớp không
   async extExit(ev, sp) {
     const o = { px: null, manual: false };
     try {
-      const T = await this.req("GET", "/fapi/v1/userTrades", { symbol: ev.sym, startTime: String((ev.pos.t1 || ev.t0 || Date.now()) - 2000), limit: "1000" });
+      // userTrades chỉ trả tối đa 7 ngày: lệnh giữ lâu hơn (Short coin bơm 7 ngày…) mà chỉ gửi startTime → không thấy lệnh đóng. Lệnh đóng luôn mới → lấy 7 ngày gần nhất
+      const nw = Date.now(), T = await this.req("GET", "/fapi/v1/userTrades", { symbol: ev.sym, startTime: String(Math.max((ev.pos.t1 || ev.t0 || nw) - 2000, nw - 7 * 864e5 + 60e3)), endTime: String(nw), limit: "1000" });
       const xs = (T || []).filter((t) => (ev.side > 0 ? t.side === "SELL" : t.side === "BUY")), q = xs.reduce((a, t) => a + +t.qty, 0);
       if (q > 0) o.px = xs.reduce((a, t) => a + +t.qty * +t.price, 0) / q;
     } catch (e) { /* bỏ qua */ }

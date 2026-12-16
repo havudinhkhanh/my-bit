@@ -12,6 +12,15 @@
      "c": "fix",
      "a": "bot",
      "aud": "admin",
+     "t": "Tiền nạp / rút ví futures được ghi tự động vào vốn",
+     "te": "Futures wallet deposits / withdrawals are recorded into capital automatically",
+     "d": "Lần nạp gần nhất đã quá 7 ngày thì máy chủ không thấy các lần nạp / rút mới, nên thẻ vẫn ghi vốn cũ và tiền nạp có thể bị tính như tiền lời. Nay máy chủ quét đủ từ lần ghi trước tới hiện tại, tự ghi cả các lần đã bỏ sót (trong 3 tháng) và báo 1 dòng trong Sự kiện. Kèm sửa: lệnh giữ quá 7 ngày bị đóng ngoài bot vẫn lấy đúng giá ra.",
+     "de": "If the last deposit was over 7 days old, the server missed new deposits / withdrawals, so cards showed the old capital and deposits could count as profit. The server now scans everything since the last check, back-fills missed transfers (last 3 months) and logs one event. Also: positions held over 7 days and closed outside the bot get their real exit price."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "aud": "admin",
      "t": "Sàn hạn chế 1 coin không còn làm bot ngừng mở lệnh cả tài khoản",
      "te": "A restriction on one coin no longer stops the bot from opening trades on the whole account",
      "d": "Khi Binance chỉ cho giảm vị thế trên 1 coin (lỗi -4105, coin sắp huỷ niêm yết / bị hạn chế rủi ro), bot gửi lại lệnh liên tục, đủ 5 lỗi là ngừng mở mới mọi phương pháp. Nay bot thôi lệnh đó ngay, tạm bỏ qua riêng coin đó 6 giờ và không tính là lỗi tài khoản; lỗi sàn trả rõ ràng khác cũng chỉ thử tối đa 3 lần.",
