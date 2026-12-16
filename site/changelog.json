@@ -18,6 +18,14 @@
      "de": "A clumsy kitten who follows na around. Mother and kitten chat: Mía asks silly questions (can you eat red candles? is leverage a seesaw?…) and sometimes na starts a little lesson; topics change with morning / late night, weekends, Christmas and the page you're on, and Mía cheers when mom catches a mouse or teases her when she misses. Tap Mía to play. Hide / bring back from na's menu (long-press na)."
     },
     {
+     "c": "imp",
+     "a": "mascot",
+     "t": "A Mía đi bộ theo mẹ, đứng xa hơn",
+     "te": "Mía walks after mom and keeps a bit more distance",
+     "d": "Mẹ na đi thì A Mía đứng dậy đi bộ theo bằng bước chân thật (không còn ngồi nhảy tưng tưng), đứng cách mẹ xa hơn để đuôi mẹ không quét lên, mẹ đi ngang thì đi phía trước con.",
+     "de": "When na walks, Mía gets up and walks after her with real steps (no more hopping while sitting), keeps further away so mom's tail doesn't sweep over her, and mom passes in front."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "aud": "admin",

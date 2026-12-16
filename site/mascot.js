@@ -310,6 +310,9 @@
     return { act: (k) => new Promise((ok) => { const L = ACT[k]; if (!L || Q.length || cur !== IDLE || mor) return ok(false);
         Promise.all(L.map((x) => loadSheet(x.nm))).then((r) => { if (!r.every(Boolean) || cur !== IDLE) return ok(false); const from = drawn || shapeAt(cur, cur.a + ph % (lastOf(cur, SHEET[cur.nm]) + 1)); Q.push(...L); cur = Q.shift(); ph = 0;
           mor = { map: mapOf(from, SHEET[cur.nm][cur.a]), t0: performance.now(), d: 280 }; end = () => ok(true); go(); }, () => ok(false)); }),
+      // 🚶 đi bộ (A Mía lon ton theo mẹ): vòng lặp bảng đi video, fps cao hơn = bước ngắn mà nhanh như mèo con; tắt → nắn về dáng ngồi
+      walk: (on, fps = 24) => { if (on) return loadSheet("vwalk").then((F) => { if (!F || dead) return; const from = drawn; Q.length = 0; end = null; cur = seg("vwalk", 0, null, fps, 1); ph = 0; if (from) mor = { map: mapOf(from, F[0]), t0: performance.now(), d: 180 }; go(); }, () => {});
+        if (cur.nm !== "vwalk") return; const W = SHEET.vwalk, from = drawn || W[0]; cur = IDLE; ph = 0; if (SHEET[IDLE.nm]) mor = { map: mapOf(from, SHEET[IDLE.nm][0]), t0: performance.now(), d: 300 }; go(); },
       busy: () => cur !== IDLE || !!mor, stop: () => { dead = true; io?.disconnect(); if (raf) cancelAnimationFrame(raf); } };
   }
   function preview(skin, pose = "sit") { const box = document.createElement("div"); box.innerHTML = catSvg(skin); const R = bind(box.firstElementChild); draw(R, POSE[pose] || POSE.sit, "", skin); return box.innerHTML; }
@@ -344,10 +347,6 @@
     evening: [["Tối rồi. Đừng ngồi canh nến cả đêm", "Evening. Don't sit up all night watching candles"], ["Làm xong việc rồi hả. Bot thì chưa nghỉ", "Done for the day? The bot isn't"]],
     nightHi: [["Giờ này còn chưa ngủ? Nến không chạy mất đâu", "Still up? The candles won't run off"], ["Khuya rồi. Bot thức thay, anh đi ngủ đi", "It's late. Bot's on watch, go to bed"], ["Mất ngủ thì đếm cừu, đừng đếm nến", "Can't sleep? Count sheep, not candles"]],
     morn: [["Americano trước, lệnh sau", "Americano first, orders later"], ["Rửa mặt đi rồi hẵng xem chart", "Wash your face, then charts"]],
-    xmas: [
-      [["k", "Mẹ ơi sao mẹ đội nón đỏ?", "Mom, why the red hat?"], ["n", "Mùa Noel. Mèo sang phải có nón", "It's Christmas. Classy cats wear hats"], ["k", "Con cũng muốn nón", "I want a hat too"], ["n", "Lớn đã", "When you're bigger"]],
-      [["k", "Ông già Noel có tặng mèo con không mẹ?", "Does Santa bring presents to kittens?"], ["n", "Có, nếu con ngoan và không cắn dây sạc", "Yes, if you're good and stop chewing chargers"], ["k", "Con ngoan từ bây giờ", "I'm good starting now"]],
-    ],
     weekend: [["Cuối tuần, nghỉ đi cho", "Weekend, go rest"], ["Thanh khoản mỏng, đừng tưởng là cơ hội", "Thin liquidity, not an opportunity"]],
     monday: [["Thứ hai, đọc nhật ký trước đi", "Monday, read your journal first"]],
     poke: [["Gì", "What"], ["Bỏ tay ra", "Hands off"], ["Lại nữa hả", "Again"], ["na cào đấy", "I scratch, you know"], ["Rảnh ghê ha", "So much free time"], ["Muốn cưng nựng thì đi nuôi chó", "Want cuddles, get a dog"], ["Chọc nữa là tính phí", "Next poke is billable"], ["Hừ", "Hmph"], ["Bận lắm, bận nhìn anh làm sai", "Busy, busy watching you mess up"], ["na, nhớ tên chưa", "na, remember it"], ["na tự vận hành, khỏi chỉnh", "Self-operating. No adjustments needed"], ["Mèo không có nút bật tắt", "Cats don't come with an on/off switch"], ["na không nhận lệnh. Kể cả lệnh của anh", "I don't take orders. Not even yours"], ["Đang làm việc của na. Anh làm việc của anh đi", "Doing my thing. Go do yours"], ["Chạm nhiều cũng không ra lãi đâu", "Poking me won't make profit"], ["Tự do của na, cấm đụng", "My freedom. Hands off"]],
@@ -1955,6 +1954,10 @@
       [["n", "Khuya rồi, đi ngủ", "It's late. Bed"], ["k", "Anh ấy còn thức kìa mẹ", "But he's still up"], ["n", "Anh ấy lớn rồi. Mà cũng nên ngủ", "He's grown. He should sleep too"]],
       [["k", "Mẹ ơi tối rồi sao giá còn chạy?", "Mom, why is price still running at night?"], ["n", "Bên kia trái đất người ta mới dậy", "People on the other side of the world just woke up"], ["k", "Họ cũng có mèo không mẹ?", "Do they have cats too?"], ["n", "Có. Nhưng không đẹp bằng mình", "Yes. Not as pretty as us"]],
     ],
+    xmas: [
+      [["k", "Mẹ ơi sao mẹ đội nón đỏ?", "Mom, why the red hat?"], ["n", "Mùa Noel. Mèo sang phải có nón", "It's Christmas. Classy cats wear hats"], ["k", "Con cũng muốn nón", "I want a hat too"], ["n", "Lớn đã", "When you're bigger"]],
+      [["k", "Ông già Noel có tặng mèo con không mẹ?", "Does Santa bring presents to kittens?"], ["n", "Có, nếu con ngoan và không cắn dây sạc", "Yes, if you're good and stop chewing chargers"], ["k", "Con ngoan từ bây giờ", "I'm good starting now"]],
+    ],
     weekend: [
       [["k", "Cuối tuần mình đi chơi không mẹ?", "Are we going out this weekend?"], ["n", "Mèo ở nhà. Đi chơi là việc của người", "Cats stay home. Going out is a human thing"], ["k", "Vậy con ngủ hai ngày nha", "Then I'll sleep for two days"]],
     ],
@@ -1991,7 +1994,7 @@
     const c = el.querySelector(".mia-c"); c.addEventListener("click", miaTap); c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); miaTap(); } });
     M.next = now() + rnd(70, 130) * 1000; clearInterval(M.iv); M.iv = setInterval(miaTick, 350);
   }
-  function miaDrop() { clearTimeout(M.scT); clearInterval(M.iv); M.iv = 0; M.ctl?.stop(); if (M.el) { const el = M.el; el.classList.add("away"); setTimeout(() => el.remove(), 300); } M.el = null; M.ctl = null; }
+  function miaDrop() { clearTimeout(M.scT); clearTimeout(M.wkT); clearInterval(M.iv); M.iv = 0; M.ctl?.stop(); if (M.el) { const el = M.el; el.classList.add("away"); setTimeout(() => el.remove(), 300); } M.el = null; M.ctl = null; }
   function miaSync() { const on = !!(S.el && S.cfg.on !== false && S.cfg.mia !== false); if (on && !M.el) miaBuild(); else if (!on && M.el) miaDrop(); if (M.el) M.el.style.setProperty("--s", S.s); }
   function miaSay(text, ms = 3600) {
     const b = M.el?.querySelector(".mia-say"); if (!b || M.el.classList.contains("away")) return false;
@@ -2008,17 +2011,20 @@
     if (!M.el) return;
     const show = !!S.el && !S.away && !S.hide && !hiddenNow() && S.el.style.opacity !== "0";
     M.el.classList.toggle("away", !show); if (!show) return;
-    const tr = track(), cw = 345 * S.s, kw = miaW(), nc = S.x + cw / 2, lo = tr.l + (cw - kw) / 2 - cw * 0.3, hi = tr.r + (cw - kw) / 2 + cw * 0.3;
-    let side = S.face > 0 ? -1 : 1, tx = nc + side * (cw * 0.46 + kw * 0.32) - kw / 2;      // đứng SAU lưng mẹ; hết chỗ thì sang bên kia
-    if (tx < lo || tx > hi) { side = -side; tx = nc + side * (cw * 0.46 + kw * 0.32) - kw / 2; }
+    // mẹ đang đi → nhắm theo CHỖ mẹ sẽ dừng (không đuổi theo từng bước rồi bị mẹ đi xuyên qua)
+    const tr = track(), cw = 345 * S.s, kw = miaW(), mx = S.mv && S.mv.tk === S.mvTk && A.v > 0 ? S.mv.x : S.x, nc = mx + cw / 2, lo = tr.l + (cw - kw) / 2 - cw * 0.3, hi = tr.r + (cw - kw) / 2 + cw * 0.3;
+    // giữ nguyên phía đang đứng so với mẹ (khỏi băng ngang qua mẹ), cách NGOÀI tầm đuôi (đuôi na duỗi ra tới ~1 thân mèo – Jason 16/12: gần quá đuôi mẹ cứ quét lên A Mía); hết chỗ thì sang bên kia
+    const gap = cw * 1.18 + kw * 0.3, cur = S.x + cw / 2, tdir = Math.sign(mx - S.x) || S.face; let side = M.x == null ? -tdir : M.x + kw / 2 >= cur ? 1 : -1, tx = nc + side * gap - kw / 2;
+    if (tx < lo || tx > hi) { side = -side; tx = nc + side * gap - kw / 2; }
     tx = Math.max(lo, Math.min(hi, tx));
     const b = Math.round(groundB()); if (M.el.style.bottom !== b + "px") M.el.style.bottom = b + "px";
-    if (M.x == null) { M.x = tx; M.el.style.transition = "none"; M.el.style.transform = `translate3d(${Math.round(tx)}px,0,0)`; miaFace(nc > tx + kw / 2 ? 1 : -1); return; }
+    if (M.x == null) { const x0 = cur + side * gap - kw / 2; M.x = x0; M.el.style.transition = "none"; M.el.style.transform = `translate3d(${Math.round(x0)}px,0,0)`; miaFace(cur > x0 + kw / 2 ? 1 : -1); return; }      // lần đầu: xuất hiện sau lưng mẹ (mẹ đang đi vào sân thì A Mía lẽo đẽo vào theo)
     const dx = tx - M.x, moving = now() < M.mvT;
-    if (!moving && Math.abs(dx) > kw * 0.55) {      // mẹ đi xa → lon ton chạy theo (nhảy nhảy), tới nơi quay mặt về phía mẹ
-      const dur = Math.max(0.5, Math.min(2.4, Math.abs(dx) / (kw * 2.4))); miaFace(dx > 0 ? 1 : -1); M.x = tx; M.mvT = now() + dur * 1000;
-      M.el.classList.add("mv"); M.el.style.transition = `transform ${dur}s cubic-bezier(.35,.1,.3,1)`; M.el.style.transform = `translate3d(${Math.round(tx)}px,0,0)`;
-      setTimeout(() => { if (!M.el) return; M.el.classList.remove("mv"); miaFace(nc > M.x + kw / 2 ? 1 : -1); }, dur * 1000);
+    if (!moving && Math.abs(dx) > kw * 0.7) {      // mẹ đi xa → đi bộ theo bằng bước chân thật (bảng đi video, bước nhanh kiểu mèo con – chân không trượt), tới nơi ngồi xuống, quay về phía mẹ
+      const FPS = 34, u = (272 * S.s * 1.17 * 0.55) / 275, v = (CLIP.walk?.upf || 1.45) * FPS * u, dur = Math.max(0.6, Math.abs(dx) / Math.max(v, 1));
+      miaFace(dx > 0 ? 1 : -1); M.x = tx; M.mvT = now() + dur * 1000 + 350; M.ctl?.walk(true, FPS);
+      M.el.style.transition = `transform ${dur.toFixed(2)}s linear`; M.el.style.transform = `translate3d(${Math.round(tx)}px,0,0)`;
+      clearTimeout(M.wkT); M.wkT = setTimeout(() => { if (!M.el) return; M.ctl?.walk(false); miaFace(S.x + 345 * S.s / 2 > M.x + kw / 2 ? 1 : -1); }, dur * 1000);
     } else if (!moving) { const f = nc > M.x + kw / 2 ? 1 : -1; if (f !== M.face && Math.random() < 0.25) miaFace(f); }
     // 💬 hỏi mẹ – chỉ khi na rảnh (không đang nói, không thông báo, không rượt / ngủ), không ở chế độ ít nói
     if (S.cfg.talk === "q" || now() < M.next || moving) return;
@@ -2070,14 +2076,11 @@
 .mun{position:fixed;left:0;bottom:0;z-index:40;contain:layout style;width:calc(345px*var(--s,.2));height:calc(290px*var(--s,.2));pointer-events:none;will-change:transform;transition:opacity .25s}
 .mun.away{opacity:0!important;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 /* 🐱 A Mía – mèo con: ~55% cỡ mẹ, đứng trên mặt đất sau lưng mẹ */
-.mia{position:fixed;left:0;bottom:0;z-index:40;contain:layout style;width:calc(345px*var(--s,.2)*.55);height:calc(290px*var(--s,.2)*.55);pointer-events:none;will-change:transform;transition:opacity .25s}
+.mia{position:fixed;left:0;bottom:0;z-index:39;contain:layout style;width:calc(345px*var(--s,.2)*.55);height:calc(290px*var(--s,.2)*.55);pointer-events:none;will-change:transform;transition:opacity .25s}
 .mia.away{opacity:0!important;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 .mia-c{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;outline:none}
 .mia-c:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
-.mia-cat{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(-6px*var(--s,.2));height:calc(272px*var(--s,.2)*1.17*.55);width:calc(272px*var(--s,.2)*1.17*.55*1.45);display:block;pointer-events:none}
-.mia.mv .mia-c{animation:miaHop .26s ease-in-out infinite alternate}
-@keyframes miaHop{to{transform:translateY(calc(-9px*var(--s,.2)*3))}}
-@media (prefers-reduced-motion:reduce){.mia.mv .mia-c{animation:none}}
+.mia-cat{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(-6px*var(--s,.2));height:calc(272px*var(--s,.2)*1.17*.55);width:calc(272px*var(--s,.2)*1.17*.55*2.3);display:block;pointer-events:none}
 .mun-say.mia-say{left:50%;bottom:calc(100% + 6px);max-width:min(210px,calc(100vw - 16px));--tx:50%}
 .mun-say.mia-say>b{color:#c0758a}
 .mun-c{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;outline:none}
