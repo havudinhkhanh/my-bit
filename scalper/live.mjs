@@ -21,6 +21,8 @@ const SPOT = { live: "https://api.binance.com", demo: process.env.MYBIT_DEMO_SPO
 const STABLE = { USDT: 1, USDC: 1, FDUSD: 1, BUSD: 1, TUSD: 1, DAI: 1, USD1: 1 };
 const vnDay = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 const iso = (t) => new Date(t).toISOString().slice(0, 19);
+// sàn hạn chế RIÊNG 1 coin (chỉ cho giảm vị thế / ngừng giao dịch / sắp huỷ niêm yết / mã không hợp lệ) – không phải lỗi tài khoản hay kết nối
+const SYMNO = new Set([-4105, -4108, -4140, -4141, -1121]);
 const dec = (s) => { const t = String(s); const i = t.indexOf("."); return i < 0 ? 0 : t.replace(/0+$/, "").length - i - 1; };
 const fl = (x, step) => Math.floor(x / step + 1e-9) * step;
 const ce = (x, step) => Math.ceil(x / step - 1e-9) * step;
@@ -97,7 +99,7 @@ export class LiveExec {
     const r = await fetch(`${base}${p}${q.toString() ? "?" + q : ""}`, { method, headers: K ? { "X-MBX-APIKEY": K.k } : {}, signal: AbortSignal.timeout(10000) });
     const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { /* không phải JSON */ }
     if (method !== "GET" && /\/order$/.test(p)) this.fastRtt(performance.now() - t0);      // ⚡ đo thời gian gửi lệnh → trả lời của sàn
-    if (!r.ok || (j && j.code && j.code < 0)) { const e = new Error(`${j?.code ?? r.status} ${j?.msg || t.slice(0, 160)}`); e.code = j?.code; throw e; }
+    if (!r.ok || (j && j.code && j.code < 0)) { const e = new Error(`${j?.code ?? r.status} ${j?.msg || t.slice(0, 160)}`); e.code = j?.code; e.sym = params?.symbol; throw e; }
     return j;
   }
   // ---------------------------------------------------------------- TỔNG TÀI SẢN trên Binance (chỉ ĐỌC): mọi ví quy ra USDT, theo từng coin, lịch sử theo giờ
@@ -235,7 +237,7 @@ export class LiveExec {
     });
     if (method !== "GET") this.fastRtt(performance.now() - t0, "ws");
     if (r.status !== 200 || r.error) {
-      const e = new Error(`${r.error?.code ?? r.status} ${r.error?.msg || "lỗi WebSocket API"}`); e.code = r.error?.code;
+      const e = new Error(`${r.error?.code ?? r.status} ${r.error?.msg || "lỗi WebSocket API"}`); e.code = r.error?.code; e.sym = P.symbol;
       // lỗi chữ ký / khoá / giờ / phương thức của riêng cổng WebSocket → tắt cổng này, gửi lại lệnh bằng REST (lệnh chưa tới sàn nên không trùng)
       if ([-1021, -1022, -2014, -2015, -1000, -1102, -1101, -1100, -1003].includes(e.code)) { F.apiOk = false; F.apiNext = Date.now() + 3600e3; try { F.api?.close(); } catch (x) { /* bỏ qua */ } this.log(`⚡ WebSocket API lỗi ${e.message} – tạm dùng REST 1 giờ`); e.wsFallback = true; }
       throw e;
@@ -394,6 +396,7 @@ export class LiveExec {
     if (used + tot(lv) / c.lv_lev > capM) return skip(`đã dùng ${used.toFixed(2)} / ${+capM.toFixed(2)} USDT ký quỹ`);
     if (this.st.avail != null && tot(lv) / c.lv_lev > this.st.avail * 0.9) return skip(`số dư khả dụng ${this.st.avail} USDT không đủ`);
     { const why = this.riskOk(tot(lv), c.lv_lev, +h.stop > 0 ? (+h.stop + 0.5) / 100 : 1); if (why) return skip(`🛡️ giới hạn an toàn chung: ${why}`); }
+    { const nb = this.symNo(sym); if (nb) return skip(nb); }
     // không đụng coin anh đang có vị thế
     const pr = await this.pos(sym); if (pr && Math.abs(pr.amt) > 0) return skip(`anh đang có vị thế ${sym} (${pr.amt}) – bot không đụng vào`);
     if (this.mPendSyms().has(sym)) return skip(`anh đang có 📍 lệnh chờ giá ${sym} – bot không đụng vào`);
@@ -432,7 +435,12 @@ export class LiveExec {
       try {
         await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "LIMIT", timeInForce: "GTC", quantity: l.qs, price: l.pxs, newClientOrderId: l.cid });
         l.st = "open"; l.oAt = Date.now(); this.S.errs = 0; this.say(`Đã đặt lệnh chờ ${ev.side > 0 ? "mua" : "bán"} ${coin(ev.sym)} ${l.q} @ ${l.px}`);
-      } catch (e) { this.err(`đặt lệnh ${ev.sym}`, e); if (/-2019|-2018|Margin is insufficient|balance/i.test(e.message)) l.st = "cxl"; }
+      } catch (e) {
+        this.err(`đặt lệnh ${ev.sym}`, e);
+        // 16/12/2026: -4105 (sàn hạn chế coin) từng làm vòng 2 giây gửi lại hàng trăm lần → đủ 5 lỗi → ngừng mở mới cả tài khoản. Lỗi sàn trả rõ ràng: thôi chân này sau 3 lần
+        const net = e.code == null || [-1001, -1003, -1007, -1008, -1015].includes(e.code);
+        if (SYMNO.has(e.code) || /-2019|-2018|Margin is insufficient|balance/i.test(e.message) || (!net && (l.ne = (l.ne || 0) + 1) >= 3)) l.st = "cxl";
+      }
     }
     this.save();
   }
@@ -1413,6 +1421,7 @@ export class LiveExec {
     const O = this.swOpen(), max = Math.max(1, Math.min(5, +c.sw_lv_max || 2));
     if (O.length >= max) return skip(`đã có ${O.length}/${max} lệnh Short nhiều ngày đang mở`);
     if (O.some((p) => p.sym === s.sym) || this.active().some((e) => e.sym === s.sym)) return skip("đang có lệnh của bot trên coin này");
+    { const nb = this.symNo(s.sym); if (nb) return skip(nb); }
     const F = await this.filters(s.sym); if (!F) return skip(`${s.sym} không giao dịch được trên ${env === "live" ? "Binance" : "Binance Demo"}`);
     const pr = await this.pos(s.sym); if (Math.abs(pr.amt) > 0) return skip(`anh đang có vị thế ${s.sym} – bot không đụng vào`);
     if (this.mPendSyms().has(s.sym)) return skip(`anh đang có 📍 lệnh chờ giá ${s.sym} – bot không đụng vào`);
@@ -1517,6 +1526,7 @@ export class LiveExec {
     if (O.filter((p) => (x.lab ? p.lab === x.lab : p.k === x.k && !p.lab)).length >= max) return skip(`đã có ${max} lệnh thật của phương pháp này`);
     const busy = new Set([...this.active().map((e) => e.sym), ...this.swOpen().map((p) => p.sym), ...O.flatMap((p) => p.legs.map((L) => L.sym))]);
     if (x.legs.some((L) => busy.has(L.sym))) return skip("đang có lệnh khác của bot trên coin này");
+    for (const L of x.legs) { const nb = this.symNo(L.sym); if (nb) return skip(nb); }
     const FS = []; for (const L of x.legs) { const F = await this.filters(L.sym); if (!F) return skip(`${L.sym} không giao dịch được trên ${env === "live" ? "Binance" : "Binance Demo"}`); FS.push(F); }
     for (const L of x.legs) { const pr = await this.pos(L.sym); if (Math.abs(pr.amt) > 0) return skip(`anh đang có vị thế ${L.sym} – bot không đụng vào`); if (this.mPendSyms().has(L.sym)) return skip(`anh đang có 📍 lệnh chờ giá ${L.sym} – bot không đụng vào`); }
     const B = this.base(), lev = Math.max(1, Math.min(5, +c.lv_lev || 2));
@@ -1768,7 +1778,19 @@ export class LiveExec {
     for (const [d, b] of Object.entries(B)) { const D = (E[d] ||= { n: 0, usd: 0, bps: 0, fees: 0, win: 0, by: {}, coins: {}, why: {}, ev: [] }); D.eq0 = b[0]; D.eq1 = b[1]; }
     return { days: E, dtr: T, start: null, eq: this.st.env === env ? this.st.bal ?? null : null, at: iso(Date.now()) };
   }
+  // sàn đang hạn chế 1 coin → bot tạm bỏ qua coin đó (6 giờ, gia hạn nếu sàn vẫn từ chối); "" = không hạn chế
+  symNo(sym) {
+    const S = this.S.symNo; if (!S) return "";
+    const now = Date.now(); for (const k of Object.keys(S)) if (!(S[k]?.until > now)) delete S[k];
+    const t = S[sym]; return t ? `sàn đang hạn chế ${coin(sym)} (${t.why}) – bot tạm bỏ qua coin này thêm ${Math.max(1, Math.round((t.until - now) / 60e3))} phút` : "";
+  }
   err(what, e) {
+    if (SYMNO.has(e?.code) && e.sym) {      // lỗi của riêng 1 coin: KHÔNG tính vào bộ đếm lỗi làm cả tài khoản ngừng mở mới
+      const S = (this.S.symNo ||= {}), had = this.symNo(e.sym);
+      S[e.sym] = { until: Date.now() + 6 * 3600e3, why: String(e.message).slice(0, 90) };
+      if (!had) this.say(`⛔ ${what}: ${String(e.message).slice(0, 110)} – sàn đang hạn chế riêng ${coin(e.sym)}, bot bỏ qua coin này 6 giờ (không tính là lỗi tài khoản)`, "warn");
+      this.save(); return;
+    }
     this.S.errs++; this.say(`⚠️ ${what}: ${e.message}`, "stop");
     if (this.S.errs >= 5 && !this.S.halt) { this.S.halt = `${this.S.errs} lỗi API liên tiếp (gần nhất: ${e.message.slice(0, 80)}) – ngừng mở mới, lệnh đang mở vẫn được quản lý; bấm "Chạy lại" trên trang sau khi xử lý`; this.note(`err:${Date.now()}`, 3, "⚠️ Tài khoản Binance thật: tạm ngừng do lỗi", this.S.halt); }
   }

@@ -2,6 +2,24 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.16",
+   "t": "Bot không còn ngừng oan vì 1 coin bị hạn chế",
+   "te": "No more account-wide halt from one restricted coin",
+   "s": "Sửa lỗi bot ngừng mở lệnh mới khi sàn hạn chế riêng 1 coin.",
+   "se": "Fixes the bot halting new trades when the exchange restricts a single coin.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "bot",
+     "aud": "admin",
+     "t": "Sàn hạn chế 1 coin không còn làm bot ngừng mở lệnh cả tài khoản",
+     "te": "A restriction on one coin no longer stops the bot from opening trades on the whole account",
+     "d": "Khi Binance chỉ cho giảm vị thế trên 1 coin (lỗi -4105, coin sắp huỷ niêm yết / bị hạn chế rủi ro), bot gửi lại lệnh liên tục, đủ 5 lỗi là ngừng mở mới mọi phương pháp. Nay bot thôi lệnh đó ngay, tạm bỏ qua riêng coin đó 6 giờ và không tính là lỗi tài khoản; lỗi sàn trả rõ ràng khác cũng chỉ thử tối đa 3 lần.",
+     "de": "When Binance allows only reduce-only orders on a coin (error -4105), the bot kept resending the order and halted all new trades after 5 errors. It now drops that order, skips just that coin for 6 hours and doesn't count it as an account error; other clear exchange rejections are retried at most 3 times."
+    }
+   ]
+  },
+  {
    "v": "2026.12.15",
    "t": "Phương pháp gọn hơn · thông báo dễ kiểm tra",
    "te": "Tidier methods · notifications at a glance",
