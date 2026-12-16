@@ -714,7 +714,7 @@
   // bật / ít nói / tắt theo TỪNG THIẾT BỊ (app.js munCfg) · eco: "auto" (tự đo) | "smooth" (luôn mượt) | "light" (luôn nhẹ)
   const cfgOf = () => { const u = typeof window.munCfg === "function" ? window.munCfg() : (typeof UIP !== "undefined" && UIP.mun) || {};
     const pro = typeof can === "function" ? can("mascot_pro") || (typeof ME !== "undefined" && ME?.eff_plan === "pro") : false;      // trước: dòng này nằm lẫn trong chú thích (không chạy)
-    let skin = u.skin || "classic"; if (SKINS.find((x) => x.k === skin)?.tier === "pro" && !pro) skin = "classic"; return { on: u.on !== false, talk: u.talk || "n", skin, size: ["s", "m", "l"].includes(u.size) ? u.size : "l", snd: u.snd !== false, eco: ["smooth", "light"].includes(u.eco) ? u.eco : "auto" }; };
+    let skin = u.skin || "classic"; if (SKINS.find((x) => x.k === skin)?.tier === "pro" && !pro) skin = "classic"; return { on: u.on !== false, talk: u.talk || "n", skin, size: ["s", "m", "l"].includes(u.size) ? u.size : "l", snd: u.snd !== false, mia: u.mia !== false, eco: ["smooth", "light"].includes(u.eco) ? u.eco : "auto" }; };
   const SZ = { s: [0.165, 0.2], m: [0.2, 0.24], l: [0.235, 0.28] };
   const mob = () => MOB.matches;      // điện thoại: ngồi yên vẫy đuôi chỉ dùng khung chính 24/giây (đúng nhịp video) → nửa số lần vẽ, đỡ máy
   const scale = () => (SZ[S.cfg.size] || SZ.l)[mob() ? 0 : 1];
@@ -1619,6 +1619,7 @@
       ${mob() && track().b > 0 ? it("hide", "🫣", L("Trốn tìm", "Hide and seek"), L("na trốn sau thanh dưới đáy – chạm trúng cái đầu ló ra", "na hides behind the bottom bar – tap the head that pops up")) : ""}
       ${matchMedia("(hover:hover) and (pointer:fine)").matches ? it("laser", "🔴", LZ.on ? L("Tắt tia laser", "Laser off") : L("Tia laser", "Laser pointer"), LZ.on ? "" : L("chấm đỏ theo chuột – na rình rồi vồ (bấm chuột / Esc để tắt)", "a red dot follows your mouse – na stalks and pounces (click / Esc to stop)")) : ""}
       ${it("bat", "🐾", L("Vồ đồ vật", "Pounce on something"), L("biểu tượng, nút gần chỗ na đứng", "an icon or button near na"))}
+      ${it("mia", "🐱", S.cfg.mia !== false ? L("Cất A Mía", "Hide Mía") : L("Gọi A Mía ra chơi", "Bring Mía out"), L("mèo con tồ tồ của na, hay hỏi mẹ mấy câu ngơ ngơ", "na's clumsy kitten who asks silly questions"))}
       ${it("sleep", "😴", L("Cho đi ngủ 30 phút", "Nap for 30 min"), L("không đi, không nói", "no walking, no talking"))}
       ${it("quiet", S.cfg.talk === "q" ? "💬" : "🤫", S.cfg.talk === "q" ? L("Nói chuyện bình thường", "Talk normally") : L("Ít nói thôi", "Talk less"), S.cfg.talk === "q" ? "" : L("chỉ đáp khi anh gọi", "only answers when poked"))}
       ${it("snd", S.cfg.snd ? "🔇" : "🔊", S.cfg.snd ? L("Tắt tiếng kêu", "Mute meows") : L("Bật tiếng kêu", "Unmute meows"), L("meo meo khi bật loa", "meows when sound is on"))}
@@ -1634,6 +1635,7 @@
       if (k === "size") await setU((u) => (u.size = { s: "m", m: "l", l: "s" }[S.cfg.size || "l"]));
       else if (k === "eco") { await setU((u) => (u.eco = { auto: "smooth", smooth: "light", light: "auto" }[S.cfg.eco || "auto"])); if (S.cfg.eco === "auto") ECO = ECO0; say(({ auto: L("Na tự xem máy mà chỉnh.", "I'll adapt to the device."), smooth: L("Chạy hết cỡ. Nóng máy đừng trách.", "Full speed. Don't blame me if it gets warm."), light: L("Đi chậm cho đỡ pin.", "Slower, to save battery.") })[S.cfg.eco], 2600, 2); }
       else if (k === "perf") perfTest();
+      else if (k === "mia") { await setU((u) => (u.mia = S.cfg.mia === false)); if (S.cfg.mia !== false) setTimeout(() => { miaSay(L("Mẹ ơiii, con tới rồi nè", "Moooom, I'm here"), 3000); }, 900); else say(L("Cho nó đi ngủ rồi", "Sent the kitten to bed"), 2400, 2); }
       else if (k === "snd") { await setU((u) => (u.snd = !S.cfg.snd)); if (S.cfg.snd) { unlock(); setTimeout(() => meow(2), 120); } else say(L("Hừ. Im thì im.", "Hmph. Silent it is."), 2500, 2); }
       else if (k === "mouse") setTimeout(() => chase(true), 250);
       else if (k === "stairs") setTimeout(() => stairs(true), 250);
@@ -1843,7 +1845,7 @@
   function start() {
     S.cfg = cfgOf(); if (!S.cfg.on) return stop();
     if (S.el) { if (A.R) cvDraw(A.R, A.sh, [], S.cfg.skin); return; }      // đổi bộ đồ: canvas vẽ bộ đồ mới ngay khung sau (S.cfg.skin)
-    build(); S.nextTalk = now() + 45e3; const ld = loadSheets(); const tr = track(); const fromL = Math.random() < 0.5;
+    build(); miaSync(); S.nextTalk = now() + 45e3; const ld = loadSheets(); const tr = track(); const fromL = Math.random() < 0.5;
     place(fromL ? tr.l - 140 : tr.r + 140); S.el.style.opacity = "0"; face(fromL ? 1 : -1); S.pose = "enter";      // vào sân: đang ĐỨNG, quay mặt vào trang → bước vào luôn (trước: ngồi ngoài mép, đứng dậy, quay đầu mất ~7 giây)
     // chỉ hiện khi bảng đi bộ VIDEO đã có (trước: hết 2,5 giây là hiện → mạng chậm thì đi vào bằng dáng vẽ tay cũ vài giây – Jason 06/12). Chờ tối đa 20 giây; vẫn chưa có → hiện ngồi sẵn tại chỗ, không đi vào
     Promise.race([new Promise((r) => { const iv = setInterval(() => { if (SHEET.vwalk) { clearInterval(iv); r(); } }, 80); }), new Promise((r) => setTimeout(r, 20000))]).then(() => requestAnimationFrame(() => { if (!S.el) return;
@@ -1883,7 +1885,7 @@
     addEventListener("touchstart", orderNudge, { passive: true, capture: true });
     addEventListener("hashchange", () => { const t = now(); S.hops = (S.hops || []).filter((x) => t - x < 20e3).concat(t);      // lượn trang loạn xạ → kháy
       if (S.hops.length >= 5 && S.el && S.cfg.talk !== "q" && !NT.cur && t - (S.hopAt || 0) > 5 * 60e3) { S.hopAt = t; S.hops = []; setTimeout(() => say(pick("hop"), 3000, 1), 900); } });
-    addEventListener("resize", () => { if (!S.el) return; S.s = scale(); S.el.style.setProperty("--s", S.s); place(S.x); S.el.__say?._ap?.(); });
+    addEventListener("resize", () => { if (!S.el) return; S.s = scale(); S.el.style.setProperty("--s", S.s); place(S.x); S.el.__say?._ap?.(); if (M.el) M.el.style.setProperty("--s", S.s); });
     // 📣 thông báo của app: khi na đang hiện → na nói (bóng thoại); không thì thẻ thông báo cũ
     if (typeof window.toast === "function" && !window.toast.__mun) { orig = window.toast; window.toast = function (msg, o) { try { if (canTalkNotify() && !(o && o.raw)) return notify(msg, o || {}); } catch (e) { /* bỏ qua */ } return orig.apply(this, arguments); }; window.toast.__mun = 1; }
   }
@@ -1891,8 +1893,101 @@
     const st = (t) => { const p = Math.min(1, (t - t0) / D); GOLDK = k0 + (k1 - k0) * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2); A.dSh = null; if (A.R && A.sh) cvDraw(A.R, A.sh, [], S.cfg.skin); if (p < 1) requestAnimationFrame(st); };
     requestAnimationFrame(st); }
   window.MUN_GOLD = (on = true) => goldGo(on);      // thử nhanh trong bảng điều khiển trình duyệt
-  function stop() { clearTimeout(S.tm); halt(); if (S.el) { const el = S.el; S.el = null; NT.q = []; NT.cur = null; el.classList.add("away"); setTimeout(() => el.remove(), 300); } }
-  window.MUN = { start, stop, apply: () => { const c = cfgOf(); if (!c.on) stop(); else if (!S.el || c.skin !== S.cfg.skin || c.talk !== S.cfg.talk) { S.cfg = c; start(); } S.cfg = c; if (S.el) { S.s = scale(); S.el.style.setProperty("--s", S.s); place(S.x); } }, say: (t, ms) => say(t, ms, 2), meow: (n) => { unlock(); meow(n || 2); }, chase: () => chase(true), stairs: () => stairs(true), notify,
+  // ================================================================ 🐱 A MÍA – mèo con của na (Jason 16/12/2026): nhỏ, tồ tồ, lẽo đẽo theo mẹ,
+  //   hay hỏi mẹ mấy câu ngơ ngơ – na trả lời kiểu mẹ đanh đá mà thương. Không nói mua / bán / coin nào. Bật / cất trong menu của na (giữ lâu)
+  const MIA = L("A Mía", "Mía");
+  const MQ = [
+    ["Mẹ ơi, nến đỏ ăn được không?", "Mom, can you eat red candles?", "Ăn được thì anh ấy no lâu rồi con", "If you could, he'd be full by now"],
+    ["Sao biểu đồ cứ lên xuống hoài vậy mẹ, nó không mệt hả?", "Why does the chart keep going up and down, isn't it tired?", "Nó không mệt, người ngồi xem mới mệt", "It's not tired. The people watching are"],
+    ["Cắt lỗ là cắt bằng kéo hả mẹ?", "Mom, do you cut a loss with scissors?", "Bằng lý trí. Thứ anh ấy hay để quên ở nhà", "With reason. The thing he leaves at home"],
+    ["Mẹ ơi, bot có biết bắt chuột không?", "Mom, can the bot catch mice?", "Bot bắt giá, mẹ bắt chuột. Mỗi đứa một nghề", "The bot catches prices, I catch mice. Everyone has a job"],
+    ["Sao con đuổi cái chấm đỏ hoài mà không bắt được?", "Why can't I ever catch the red dot?", "Giống anh ấy đuổi giá đó con. Đừng học", "Same as him chasing price. Don't copy him"],
+    ["Đòn bẩy là cái bập bênh hả mẹ?", "Is leverage a seesaw, mom?", "Ừ. Bập bênh mà ngã thì đau lắm", "Yes. And falling off it really hurts"],
+    ["Funding là tiền mua pate hả mẹ?", "Is funding pâté money, mom?", "Không phải. Nhưng trả nhiều quá thì hết tiền mua pate thật", "No. But pay too much of it and there's no pâté money left"],
+    ["Mẹ ơi, sao anh ấy nhìn màn hình rồi thở dài?", "Mom, why does he sigh at the screen?", "Thói quen của người. Con đừng nhìn theo", "A human habit. Don't copy it"],
+    ["Con nằm ngủ trên bàn phím được không mẹ?", "Can I sleep on the keyboard?", "Được, miễn đừng đè lên nút vào lệnh", "Sure, just don't lie on the order button"],
+    ["Thanh lý là dọn nhà hả mẹ?", "Is liquidation like cleaning the house?", "Gần đúng. Dọn sạch luôn cái tài khoản", "Close. It cleans out the whole account"],
+    ["Cá voi biết bơi trong biểu đồ hả mẹ?", "Can whales swim in the chart, mom?", "Cá to thì bơi đâu cũng được con", "Big fish swim wherever they like"],
+    ["Mẹ ơi, con được dùng bot chưa?", "Mom, can I use the bot yet?", "Lớn đã. Bot không cho mèo con vay đòn bẩy", "Grow up first. The bot doesn't lend leverage to kittens"],
+    ["Lệnh chờ là chờ ai vậy mẹ?", "Who does a limit order wait for?", "Chờ giá tới. Mà giá hay cho leo cây lắm", "For the price. Which loves to stand you up"],
+    ["Sao số xanh làm anh ấy cười, số đỏ làm anh ấy im re?", "Why do green numbers make him smile and red ones make him quiet?", "Người dễ đoán lắm con", "Humans are easy to read"],
+    ["Americano ngon hơn sữa không mẹ?", "Is Americano better than milk?", "Lớn rồi mới uống. Con uống sữa đi", "That's for grown-ups. Drink your milk"],
+    ["Sao cái đuôi cứ đuổi theo con vậy mẹ?", "Why does my tail keep following me?", "Vì con quay vòng. Đứng yên là hết", "Because you spin. Stand still and it stops"],
+    ["Sàn thử là cát vệ sinh hả mẹ?", "Is the paper account a litter box?", "Gần vậy. Chỗ tập trước khi làm thật", "Sort of. Where you practise before the real thing"],
+    ["Trời tối rồi mà giá vẫn chạy, nó không đi ngủ hả mẹ?", "It's night and price is still running. Doesn't it sleep?", "Crypto không biết ngủ. Mình thì phải ngủ", "Crypto never sleeps. We have to"],
+    ["Con bắt được chuột thì được lên gói Pro không mẹ?", "If I catch a mouse, do I get Pro?", "Pro phải trả tiền con ạ. Chuột không tính", "Pro costs money. Mice don't count"],
+    ["Bấm Chạy lại là bot chạy đi đâu vậy mẹ?", "Where does the bot run when you press Run again?", "Là dậy làm tiếp, không phải chạy trốn", "It wakes up and works. It's not running away"],
+    ["Mẹ ơi, sao gọi là con gấu, con bò? Ở đây có sở thú hả?", "Mom, why bears and bulls? Is this a zoo?", "Ừ, sở thú. Mèo mình đứng ngoài coi thôi", "It is a zoo. Cats just watch from outside"],
+    ["Mẹ ơi, con ấn thử cái nút to to màu xanh được không?", "Mom, can I press the big green button?", "Không. Nút nào to là nút nguy hiểm", "No. Big buttons are dangerous buttons"],
+  ];
+  const MS = {
+    after: [["Dạaa", "Okaaay"], ["Ồ… vậy hả mẹ", "Oh… is that so"], ["Con vẫn chưa hiểu, mà thôi kệ", "Still don't get it. Oh well"], ["Hihi", "Hehe"], ["Con nhớ rồi (chắc vậy)", "Got it (I think)"]],
+    tap: [["Hihi nhột", "Hehe, tickles"], ["Mẹ ơi có người chọc con", "Mom, someone's poking me"], ["Con đây con đây", "Here I am"], ["Á… con té rồi", "Oops… I fell"], ["Anh là ai vậy?", "Who are you?"]],
+    nap: [["Mẹ ngủ rồi… con chơi một mình vậy", "Mom's asleep… I'll play alone"], ["Suỵt, mẹ đang ngủ", "Shh, mom's sleeping"]],
+    alone: [["Mẹ đợi con với", "Mom, wait for me"], ["Ủa, con đang ở đâu đây", "Wait, where am I"], ["Con đếm nến được tới… ba", "I can count candles up to… three"]],
+  };
+  const MTAP = [["Ai cho chọc con na", "Who said you could poke my kitten"], ["Chọc con na là na cào đó", "Poke my kitten and I scratch"], ["Nhẹ tay, nó còn nhỏ", "Gently, it's little"]];
+  const M = { el: null, ctl: null, opt: null, x: null, face: 1, iv: 0, next: 0, used: [], mvT: 0, sayT: 0 };
+  const miaPick = (A) => { const x = A[Math.floor(Math.random() * A.length)]; return L(x[0], x[1]); };
+  const miaW = () => 345 * S.s * 0.55;
+  function miaBuild() {
+    const el = document.createElement("div"); el.className = "mia away";
+    el.innerHTML = `<div class="mun-say mia-say" hidden role="status"><b>${MIA}</b><div class="tx"></div></div><div class="mia-c" role="button" tabindex="0" aria-label="${L("A Mía – mèo con của na. Chạm để chơi", "Mía – na's kitten. Tap to play")}"><canvas class="mia-cat" aria-hidden="true"></canvas></div>`;
+    document.body.appendChild(el); M.el = el; M.x = null; M.opt = { face: 1, uw: 380 }; el.style.setProperty("--s", S.s);
+    M.ctl = mini(el.querySelector(".mia-cat"), "classic", M.opt);
+    const c = el.querySelector(".mia-c"); c.addEventListener("click", miaTap); c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); miaTap(); } });
+    M.next = now() + rnd(70, 130) * 1000; clearInterval(M.iv); M.iv = setInterval(miaTick, 350);
+  }
+  function miaDrop() { clearInterval(M.iv); M.iv = 0; M.ctl?.stop(); if (M.el) { const el = M.el; el.classList.add("away"); setTimeout(() => el.remove(), 300); } M.el = null; M.ctl = null; }
+  function miaSync() { const on = !!(S.el && S.cfg.on !== false && S.cfg.mia !== false); if (on && !M.el) miaBuild(); else if (!on && M.el) miaDrop(); if (M.el) M.el.style.setProperty("--s", S.s); }
+  function miaSay(text, ms = 3600) {
+    const b = M.el?.querySelector(".mia-say"); if (!b || M.el.classList.contains("away")) return false;
+    // bóng nói của mèo con ngả về phía XA mẹ (mẹ đang nói cũng không đè nhau); sát mép màn hình → dời vào trong, mũi nhọn vẫn chỉ mèo con
+    const away = M.x + miaW() / 2 >= S.x + 345 * S.s / 2 ? 1 : -1, a0 = away > 0 ? 18 : 82;
+    b.querySelector(".tx").innerHTML = `<span>${esc2(text)}</span>`; b.hidden = false; b.classList.remove("out"); b.style.translate = `-${a0}% 0`; b.style.setProperty("--tx", a0 + "%");
+    requestAnimationFrame(() => { if (b.hidden) return; const r = b.getBoundingClientRect(), d = r.left < 8 ? 8 - r.left : r.right > VW - 8 ? VW - 8 - r.right : 0;
+      if (d) { b.style.translate = `calc(-${a0}% + ${Math.round(d)}px) 0`; b.style.setProperty("--tx", `calc(${a0}% - ${Math.round(d)}px)`); } });
+    clearTimeout(M.sayT); M.sayT = setTimeout(() => { b.classList.add("out"); setTimeout(() => { if (b.classList.contains("out")) b.hidden = true; }, 220); }, ms);
+    return true;
+  }
+  function miaFace(d) { M.face = d; if (M.opt) M.opt.face = d; }
+  function miaTick() {
+    if (!M.el) return;
+    const show = !!S.el && !S.away && !S.hide && !hiddenNow() && S.el.style.opacity !== "0";
+    M.el.classList.toggle("away", !show); if (!show) return;
+    const tr = track(), cw = 345 * S.s, kw = miaW(), nc = S.x + cw / 2, lo = tr.l + (cw - kw) / 2 - cw * 0.3, hi = tr.r + (cw - kw) / 2 + cw * 0.3;
+    let side = S.face > 0 ? -1 : 1, tx = nc + side * (cw * 0.46 + kw * 0.32) - kw / 2;      // đứng SAU lưng mẹ; hết chỗ thì sang bên kia
+    if (tx < lo || tx > hi) { side = -side; tx = nc + side * (cw * 0.46 + kw * 0.32) - kw / 2; }
+    tx = Math.max(lo, Math.min(hi, tx));
+    const b = Math.round(groundB()); if (M.el.style.bottom !== b + "px") M.el.style.bottom = b + "px";
+    if (M.x == null) { M.x = tx; M.el.style.transition = "none"; M.el.style.transform = `translate3d(${Math.round(tx)}px,0,0)`; miaFace(nc > tx + kw / 2 ? 1 : -1); return; }
+    const dx = tx - M.x, moving = now() < M.mvT;
+    if (!moving && Math.abs(dx) > kw * 0.55) {      // mẹ đi xa → lon ton chạy theo (nhảy nhảy), tới nơi quay mặt về phía mẹ
+      const dur = Math.max(0.5, Math.min(2.4, Math.abs(dx) / (kw * 2.4))); miaFace(dx > 0 ? 1 : -1); M.x = tx; M.mvT = now() + dur * 1000;
+      M.el.classList.add("mv"); M.el.style.transition = `transform ${dur}s cubic-bezier(.35,.1,.3,1)`; M.el.style.transform = `translate3d(${Math.round(tx)}px,0,0)`;
+      setTimeout(() => { if (!M.el) return; M.el.classList.remove("mv"); miaFace(nc > M.x + kw / 2 ? 1 : -1); }, dur * 1000);
+    } else if (!moving) { const f = nc > M.x + kw / 2 ? 1 : -1; if (f !== M.face && Math.random() < 0.25) miaFace(f); }
+    // 💬 hỏi mẹ – chỉ khi na rảnh (không đang nói, không thông báo, không rượt / ngủ), không ở chế độ ít nói
+    if (S.cfg.talk === "q" || now() < M.next || moving) return;
+    const nb = S.el.querySelector(".mun-say");
+    if (napping()) { M.next = now() + rnd(4, 7) * 60e3; if (miaSay(miaPick(MS.nap), 3200) && Math.random() < 0.5) setTimeout(() => M.ctl?.act("roll"), 600); return; }
+    if (NT.cur || (nb && !nb.hidden) || S.chasing || S.busy || LF.on || ST.on) { M.next = now() + 20e3; return; }
+    M.next = now() + rnd(3, 6) * 60e3; miaAsk();
+  }
+  function miaAsk() {
+    const fresh = MQ.filter((q) => !M.used.includes(q)), q = (fresh.length ? fresh : MQ)[Math.floor(Math.random() * (fresh.length || MQ.length))]; M.used.push(q); if (M.used.length > 12) M.used.shift();
+    if (!miaSay(L(q[0], q[1]), 3300)) return;
+    setTimeout(() => { if (!S.el) return; if (say(L(q[2], q[3]), 4800, 1)) { if (Math.random() < 0.35) setTimeout(() => miaSay(miaPick(MS.after), 2400), 5200); } }, 3400);
+  }
+  function miaTap() {
+    if (!M.el) return; navigator.vibrate?.(8);
+    const r = Math.random(); if (r < 0.5) M.ctl?.act("roll"); else if (r < 0.8) M.ctl?.act("gpaw");
+    miaSay(miaPick(MS.tap), 2600);
+    if (S.cfg.talk !== "q" && Math.random() < 0.4) setTimeout(() => S.el && say(miaPick(MTAP), 3000, 1), 2200);
+    else if (S.cfg.talk !== "q" && now() > M.next - 90e3 && Math.random() < 0.5) { M.next = now() + rnd(3, 6) * 60e3; setTimeout(miaAsk, 2900); }      // chạm mèo con → có khi nó nhớ ra câu muốn hỏi mẹ
+  }
+  function stop() { miaDrop(); clearTimeout(S.tm); halt(); if (S.el) { const el = S.el; S.el = null; NT.q = []; NT.cur = null; el.classList.add("away"); setTimeout(() => el.remove(), 300); } }
+  window.MUN = { start, stop, apply: () => { const c = cfgOf(); if (!c.on) stop(); else if (!S.el || c.skin !== S.cfg.skin || c.talk !== S.cfg.talk) { S.cfg = c; start(); } S.cfg = c; if (S.el) { S.s = scale(); S.el.style.setProperty("--s", S.s); place(S.x); } miaSync(); }, say: (t, ms) => say(t, ms, 2), _mia: (k) => (k === "tap" ? miaTap() : k === "st" ? { on: !!M.el, x: M.x, face: M.face, away: M.el?.classList.contains("away") } : miaAsk()), meow: (n) => { unlock(); meow(n || 2); }, chase: () => chase(true), stairs: () => stairs(true), notify,
     toy: (k) => toy(k, true), _hide: () => hideSeek(true), _laser: () => laserOn(), _stl: () => ({ ...ST, ago: now() - ST.mv, cx: S.x + 345 * S.s / 2, face: S.face, cw: 345 * S.s, pose: S.pose, busy: S.busy, ch: S.chasing, away: S.away }), _sway: (v) => { S.swT = performance.now(); S.swTgt = v; }, _drop: (x, y) => dropTarget(x, y)?.kind,
     // 🔔 có thông báo mới của bot (khớp / đóng lệnh) → na chạy tới vồ cái chuông (≥ 90 giây / lần; đang bận thì chỉ lắc chuông)
     onBell: (L) => { const b = document.getElementById("bell"); if (!S.el || !b || !b.getClientRects().length || !(L || []).some((n) => /^(scalp|bot)/.test(n.kind || "") || /khớp|vào lệnh|đóng lệnh|chốt|cắt lỗ/i.test(n.title || ""))) return;
@@ -1903,6 +1998,17 @@
   st.textContent = `
 .mun{position:fixed;left:0;bottom:0;z-index:40;contain:layout style;width:calc(345px*var(--s,.2));height:calc(290px*var(--s,.2));pointer-events:none;will-change:transform;transition:opacity .25s}
 .mun.away{opacity:0!important;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+/* 🐱 A Mía – mèo con: ~55% cỡ mẹ, đứng trên mặt đất sau lưng mẹ */
+.mia{position:fixed;left:0;bottom:0;z-index:40;contain:layout style;width:calc(345px*var(--s,.2)*.55);height:calc(290px*var(--s,.2)*.55);pointer-events:none;will-change:transform;transition:opacity .25s}
+.mia.away{opacity:0!important;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.mia-c{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;outline:none}
+.mia-c:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
+.mia-cat{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(-6px*var(--s,.2));height:calc(272px*var(--s,.2)*1.17*.55);width:calc(272px*var(--s,.2)*1.17*.55*1.45);display:block;pointer-events:none}
+.mia.mv .mia-c{animation:miaHop .26s ease-in-out infinite alternate}
+@keyframes miaHop{to{transform:translateY(calc(-9px*var(--s,.2)*3))}}
+@media (prefers-reduced-motion:reduce){.mia.mv .mia-c{animation:none}}
+.mun-say.mia-say{left:50%;bottom:calc(100% + 6px);max-width:min(210px,calc(100vw - 16px));--tx:50%}
+.mun-say.mia-say>b{color:#c0758a}
 .mun-c{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;outline:none}
 .mun-c:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
 .mun-f{position:absolute;inset:0;transform-origin:50% 100%;scale:var(--vz,1);transition:transform .34s cubic-bezier(.45,0,.25,1),scale .6s cubic-bezier(.3,.7,.2,1)}

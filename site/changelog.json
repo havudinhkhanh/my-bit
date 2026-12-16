@@ -9,6 +9,24 @@
    "se": "Fixes the bot halting new trades when the exchange restricts a single coin.",
    "it": [
     {
+     "c": "new",
+     "a": "mascot",
+     "hi": 1,
+     "t": "Mèo con A Mía – con của na",
+     "te": "Mía the kitten – na's little one",
+     "d": "Mèo con tồ tồ lẽo đẽo theo mẹ na, thỉnh thoảng hỏi mẹ mấy câu ngơ ngơ (nến đỏ ăn được không, đòn bẩy có phải cái bập bênh…) và na trả lời kiểu mẹ đanh đá. Chạm vào A Mía để chơi. Cất / gọi lại trong menu của na (giữ lâu vào na).",
+     "de": "A clumsy kitten who follows na around and now and then asks mom silly questions (can you eat red candles? is leverage a seesaw?…) – na answers like a sassy mom. Tap Mía to play. Hide / bring back from na's menu (long-press na)."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "aud": "admin",
+     "t": "Danh mục phòng thử nghiệm có ngay sau 7 giờ sáng",
+     "te": "Lab portfolios now publish right after 7 am",
+     "d": "Lịch chạy của phòng thử nghiệm hay bị trễ cả chục giờ (danh mục ngày 16/12 tới 20:47 tối mới có, nên bot vào lệnh buổi tối). Nay máy hẹn giờ gọi phòng thử nghiệm lúc 7:25, 8:25, 9:25 sáng (giờ VN); lượt nào chưa có số liệu ngày mới thì tự bỏ qua.",
+     "de": "The lab schedule often ran 10+ hours late (16 Dec's portfolio only arrived at 8:47 pm, so the bot traded in the evening). The scheduler now triggers the lab at 7:25, 8:25 and 9:25 am Vietnam time; runs without a new day of data skip themselves."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "aud": "admin",

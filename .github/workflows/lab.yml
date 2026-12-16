@@ -8,7 +8,12 @@ run-name: "Phòng thử nghiệm phương pháp"
 on:
   schedule:
     - cron: "20 2,8,14 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      auto:
+        description: "true = lượt tự động (Cloudflare Worker gọi lúc 00:25 / 01:25 / 02:25 UTC): chưa có ngày số liệu mới thì bỏ qua"
+        required: false
+        default: "false"
 
 concurrency:
   group: lab
@@ -49,7 +54,7 @@ jobs:
           # lượt theo lịch mà chưa có ngày số liệu mới (Binance chưa công bố) → không ghi, không đăng web (đỡ 2 lượt đăng thừa mỗi ngày)
           old=$(git show HEAD:site/lab.json 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('to',''))" 2>/dev/null || true)
           new=$(python3 -c "import json; print(json.load(open('site/lab.json')).get('to',''))" 2>/dev/null || true)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ -n "$new" ] && [ "$old" = "$new" ] && git cat-file -e HEAD:site/lab_targets.json 2>/dev/null; then echo "Chưa có ngày số liệu mới ($new) – bỏ qua"; git checkout -q -- site/lab.json site/lab_targets.json 2>/dev/null || true; exit 0; fi
+          if { [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.auto }}" = "true" ]; } && [ -n "$new" ] && [ "$old" = "$new" ] && git cat-file -e HEAD:site/lab_targets.json 2>/dev/null; then echo "Chưa có ngày số liệu mới ($new) – bỏ qua"; git checkout -q -- site/lab.json site/lab_targets.json 2>/dev/null || true; exit 0; fi
           git add site/lab.json site/lab_targets.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "Không có gì mới"; exit 0; fi
           git commit -qm "Phòng thử nghiệm: cập nhật kết quả $(date -u +%F)"

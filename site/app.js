@@ -9651,7 +9651,7 @@ function uiApply() {
 // 🐈‍⬛ MUN – mèo trợ lý (mascot.js tải sau khi trang đầu đã vẽ xong). MỌI cài đặt của na (bật / ít nói / tắt, tiếng kêu, cỡ, bộ đồ) lưu RIÊNG
 //    TỪNG THIẾT BỊ (máy tính bật + cỡ lớn, điện thoại tắt tiếng…) – thiết bị chưa chỉnh lần nào thì theo mức đồng bộ cũ (UIP.mun)
 const munDev = () => { const d = lsGet("mun_dev", null); return d && typeof d === "object" ? d : null; };
-function munCfg() { const u = (typeof UIP !== "undefined" && UIP.mun) || {}, d = munDev() || {}, o = { ...u }; for (const k of ["on", "talk", "snd", "size", "skin", "eco"]) if (d[k] !== undefined) o[k] = d[k]; return o; }      // eco (Chuyển động: Tự động / Luôn mượt / Tiết kiệm pin) – trước thiếu khoá này: bấm đổi lưu rồi nhưng không đọc lại → menu vẫn "Tự động"
+function munCfg() { const u = (typeof UIP !== "undefined" && UIP.mun) || {}, d = munDev() || {}, o = { ...u }; for (const k of ["on", "talk", "snd", "size", "skin", "eco", "mia"]) if (d[k] !== undefined) o[k] = d[k]; return o; }      // eco (Chuyển động: Tự động / Luôn mượt / Tiết kiệm pin) – trước thiếu khoá này: bấm đổi lưu rồi nhưng không đọc lại → menu vẫn "Tự động"
 function munPatch(p) { lsSet("mun_dev", { ...(munDev() || {}), ...p, at: Date.now() }); munBoot(); }
 function munSetDev(on, talk) { munPatch(talk ? { on: !!on, talk } : { on: !!on }); }
 window.munCfg = munCfg; window.munSetDev = munSetDev; window.munPatch = munPatch;
