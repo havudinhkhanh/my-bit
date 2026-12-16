@@ -344,6 +344,10 @@
     evening: [["Tối rồi. Đừng ngồi canh nến cả đêm", "Evening. Don't sit up all night watching candles"], ["Làm xong việc rồi hả. Bot thì chưa nghỉ", "Done for the day? The bot isn't"]],
     nightHi: [["Giờ này còn chưa ngủ? Nến không chạy mất đâu", "Still up? The candles won't run off"], ["Khuya rồi. Bot thức thay, anh đi ngủ đi", "It's late. Bot's on watch, go to bed"], ["Mất ngủ thì đếm cừu, đừng đếm nến", "Can't sleep? Count sheep, not candles"]],
     morn: [["Americano trước, lệnh sau", "Americano first, orders later"], ["Rửa mặt đi rồi hẵng xem chart", "Wash your face, then charts"]],
+    xmas: [
+      [["k", "Mẹ ơi sao mẹ đội nón đỏ?", "Mom, why the red hat?"], ["n", "Mùa Noel. Mèo sang phải có nón", "It's Christmas. Classy cats wear hats"], ["k", "Con cũng muốn nón", "I want a hat too"], ["n", "Lớn đã", "When you're bigger"]],
+      [["k", "Ông già Noel có tặng mèo con không mẹ?", "Does Santa bring presents to kittens?"], ["n", "Có, nếu con ngoan và không cắn dây sạc", "Yes, if you're good and stop chewing chargers"], ["k", "Con ngoan từ bây giờ", "I'm good starting now"]],
+    ],
     weekend: [["Cuối tuần, nghỉ đi cho", "Weekend, go rest"], ["Thanh khoản mỏng, đừng tưởng là cơ hội", "Thin liquidity, not an opportunity"]],
     monday: [["Thứ hai, đọc nhật ký trước đi", "Monday, read your journal first"]],
     poke: [["Gì", "What"], ["Bỏ tay ra", "Hands off"], ["Lại nữa hả", "Again"], ["na cào đấy", "I scratch, you know"], ["Rảnh ghê ha", "So much free time"], ["Muốn cưng nựng thì đi nuôi chó", "Want cuddles, get a dog"], ["Chọc nữa là tính phí", "Next poke is billable"], ["Hừ", "Hmph"], ["Bận lắm, bận nhìn anh làm sai", "Busy, busy watching you mess up"], ["na, nhớ tên chưa", "na, remember it"], ["na tự vận hành, khỏi chỉnh", "Self-operating. No adjustments needed"], ["Mèo không có nút bật tắt", "Cats don't come with an on/off switch"], ["na không nhận lệnh. Kể cả lệnh của anh", "I don't take orders. Not even yours"], ["Đang làm việc của na. Anh làm việc của anh đi", "Doing my thing. Go do yours"], ["Chạm nhiều cũng không ra lãi đâu", "Poking me won't make profit"], ["Tự do của na, cấm đụng", "My freedom. Hands off"]],
@@ -525,7 +529,7 @@
     return out;
   }
   const recent = [];
-  const pick = (k) => { const A = T[k] || T.gen, fresh = A.filter((x) => !recent.includes(x[0])), x = (fresh.length ? fresh : A)[Math.floor(Math.random() * (fresh.length || A.length))]; recent.push(x[0]); if (recent.length > 16) recent.shift(); return drag(L(x[0], x[1])); };
+  const pick = (k) => { if (/^(catch|miss|gold|gold_end|wake)$/.test(k)) setTimeout(() => miaReact(k), 0); const A = T[k] || T.gen, fresh = A.filter((x) => !recent.includes(x[0])), x = (fresh.length ? fresh : A)[Math.floor(Math.random() * (fresh.length || A.length))]; recent.push(x[0]); if (recent.length > 16) recent.shift(); return drag(L(x[0], x[1])); };
   const pickGen = () => pick(Math.random() < 0.4 ? "aris" : "gen");
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
   const now = () => Date.now(), rnd = (a, b) => a + Math.random() * (b - a), K = 1.17;      // K: bộ hình mới nhỏ hơn bản cũ ~17% → giữ nguyên cỡ hiển thị
@@ -1896,6 +1900,7 @@
   // ================================================================ 🐱 A MÍA – mèo con của na (Jason 16/12/2026): nhỏ, tồ tồ, lẽo đẽo theo mẹ,
   //   hay hỏi mẹ mấy câu ngơ ngơ – na trả lời kiểu mẹ đanh đá mà thương. Không nói mua / bán / coin nào. Bật / cất trong menu của na (giữ lâu)
   const MIA = L("A Mía", "Mía");
+  // kịch bản mẹ – con: mỗi câu [người nói k = A Mía / n = na, tiếng Việt, tiếng Anh]. Câu hỏi 1 lượt [q, qEn, đáp, đápEn] tự thành kịch bản 2 câu
   const MQ = [
     ["Mẹ ơi, nến đỏ ăn được không?", "Mom, can you eat red candles?", "Ăn được thì anh ấy no lâu rồi con", "If you could, he'd be full by now"],
     ["Sao biểu đồ cứ lên xuống hoài vậy mẹ, nó không mệt hả?", "Why does the chart keep going up and down, isn't it tired?", "Nó không mệt, người ngồi xem mới mệt", "It's not tired. The people watching are"],
@@ -1919,14 +1924,62 @@
     ["Bấm Chạy lại là bot chạy đi đâu vậy mẹ?", "Where does the bot run when you press Run again?", "Là dậy làm tiếp, không phải chạy trốn", "It wakes up and works. It's not running away"],
     ["Mẹ ơi, sao gọi là con gấu, con bò? Ở đây có sở thú hả?", "Mom, why bears and bulls? Is this a zoo?", "Ừ, sở thú. Mèo mình đứng ngoài coi thôi", "It is a zoo. Cats just watch from outside"],
     ["Mẹ ơi, con ấn thử cái nút to to màu xanh được không?", "Mom, can I press the big green button?", "Không. Nút nào to là nút nguy hiểm", "No. Big buttons are dangerous buttons"],
+    ["Ký quỹ là gì mẹ, có phải cái quỹ heo đất không?", "What's margin, mom? A piggy bank?", "Heo đất mà bị sàn giữ. Đập không được", "A piggy bank the exchange holds. You can't smash it"],
+    ["Mẹ ơi, sao gọi là 'hodl', người ta viết sai chính tả hả?", "Mom, why 'hodl'? Did they spell it wrong?", "Ừ. Rồi cả thế giới sai theo", "Yes. Then the whole world copied the typo"],
+    ["Đỉnh là chỗ cao nhất hả mẹ? Sao ai cũng mua ở đó?", "The top is the highest point? Why does everyone buy there?", "Vì lúc đó ai cũng thấy mình thiên tài", "Because that's when everyone feels like a genius"],
+    ["Mẹ ơi, đáy có êm không, con muốn nằm thử", "Mom, is the bottom comfy? I want to lie there", "Đáy có tầng hầm con ạ. Đừng nằm", "The bottom has a basement. Don't lie there"],
+    ["Cái chuông kêu là có cá hả mẹ?", "When the bell rings, is it fish?", "Là bot báo khớp lệnh. Cá thì mẹ tự biết", "It's the bot saying an order filled. Fish I know myself"],
+    ["Mẹ ơi, sao anh ấy bấm F5 hoài vậy?", "Mom, why does he keep pressing refresh?", "Tưởng bấm nhiều giá sẽ đổi. Không đổi đâu", "He thinks refreshing changes the price. It doesn't"],
+    ["Biểu đồ nến là nến sinh nhật hả mẹ? Thổi được không?", "Are candlesticks birthday candles? Can I blow them?", "Thổi không tắt đâu. Anh ấy thử rồi", "They don't blow out. He's tried"],
+    ["Mẹ ơi, 'lãi kép' là hai con cá hả?", "Mom, is 'compound interest' two fish?", "Là cá đẻ ra cá. Mà phải chờ lâu lắm", "Fish that make more fish. But it takes ages"],
   ];
-  const MS = {
-    after: [["Dạaa", "Okaaay"], ["Ồ… vậy hả mẹ", "Oh… is that so"], ["Con vẫn chưa hiểu, mà thôi kệ", "Still don't get it. Oh well"], ["Hihi", "Hehe"], ["Con nhớ rồi (chắc vậy)", "Got it (I think)"]],
-    tap: [["Hihi nhột", "Hehe, tickles"], ["Mẹ ơi có người chọc con", "Mom, someone's poking me"], ["Con đây con đây", "Here I am"], ["Á… con té rồi", "Oops… I fell"], ["Anh là ai vậy?", "Who are you?"]],
-    nap: [["Mẹ ngủ rồi… con chơi một mình vậy", "Mom's asleep… I'll play alone"], ["Suỵt, mẹ đang ngủ", "Shh, mom's sleeping"]],
-    alone: [["Mẹ đợi con với", "Mom, wait for me"], ["Ủa, con đang ở đâu đây", "Wait, where am I"], ["Con đếm nến được tới… ba", "I can count candles up to… three"]],
+  // kịch bản nhiều câu – có lúc na mở lời dạy con, có lúc A Mía hỏi dồn
+  const MSC = {
+    gen: [
+      [["n", "A Mía, đừng cắn dây sạc", "Mía, stop chewing the charger"], ["k", "Con tưởng nó là con giun", "I thought it was a worm"], ["n", "Giun không có điện đâu con", "Worms don't have electricity"]],
+      [["k", "Mẹ ơi con đếm được 5 cây nến xanh", "Mom, I counted 5 green candles"], ["n", "Giỏi. Đếm tiếp đi", "Good. Keep counting"], ["k", "Tới cây đỏ thì con quên mất số", "Then a red one came and I forgot the number"], ["n", "Ai cũng vậy con ạ", "Happens to everyone"]],
+      [["n", "Con ngồi gần mẹ, đừng chạy ra mép màn hình", "Sit close, don't wander off the edge of the screen"], ["k", "Ngoài mép có gì vậy mẹ?", "What's past the edge?"], ["n", "Thanh cuộn. Ghê lắm", "Scrollbars. Scary things"]],
+      [["k", "Mẹ ơi lớn lên con muốn làm bot", "Mom, when I grow up I want to be a bot"], ["n", "Bot không được ngủ trưa đâu", "Bots don't get naps"], ["k", "Thôi con làm mèo", "Never mind, I'll be a cat"]],
+      [["n", "Hôm nay học được gì chưa?", "Learned anything today?"], ["k", "Dạ… màu xanh là vui, màu đỏ là im", "Um… green is happy, red is quiet"], ["n", "Đủ để làm trader rồi đó", "That's enough to be a trader"]],
+      [["k", "Mẹ ơi con buồn ngủ", "Mom, I'm sleepy"], ["n", "Ngủ đi. Thị trường không chạy mất đâu", "Sleep. The market isn't going anywhere"], ["k", "Nhưng mẹ nói nó không biết ngủ", "But you said it never sleeps"], ["n", "Nó không ngủ, mình ngủ", "It doesn't. We do"]],
+      [["k", "Mẹ ơi, sao anh ấy nói chuyện một mình?", "Mom, why does he talk to himself?"], ["n", "Đang nói chuyện với biểu đồ", "He's talking to the chart"], ["k", "Biểu đồ có trả lời không?", "Does it answer?"], ["n", "Có. Bằng màu đỏ", "Yes. In red"]],
+      [["n", "A Mía, liếm lông đi, lôi thôi quá", "Mía, groom yourself, you look messy"], ["k", "Con liếm rồi mà nó vẫn dựng", "I did, it still sticks up"], ["n", "Giống mẹ hồi nhỏ", "Just like me as a kitten"]],
+      [["k", "Mẹ ơi con bắt được một cái nút", "Mom, I caught a button"], ["n", "Thả ra. Đó là nút đóng lệnh", "Let go. That's the close button"], ["k", "Ui…", "Oops…"]],
+    ],
+    morning: [
+      [["k", "Mẹ ơi sáng rồi, mình ăn gì?", "Mom, it's morning, what's for breakfast?"], ["n", "Pate. Anh ấy thì ăn nến", "Pâté. He eats candles"]],
+      [["n", "Dậy chưa con?", "You up?"], ["k", "Dậy rồi… mà mắt chưa dậy", "I'm up… my eyes aren't"], ["n", "Giống anh ấy lúc mở app", "Like him opening the app"]],
+      [["k", "Mẹ ơi bot làm cả đêm hả?", "Mom, did the bot work all night?"], ["n", "Ừ. Bot không than, học đi", "Yes. And it doesn't complain. Learn from it"]],
+    ],
+    night: [
+      [["n", "Khuya rồi, đi ngủ", "It's late. Bed"], ["k", "Anh ấy còn thức kìa mẹ", "But he's still up"], ["n", "Anh ấy lớn rồi. Mà cũng nên ngủ", "He's grown. He should sleep too"]],
+      [["k", "Mẹ ơi tối rồi sao giá còn chạy?", "Mom, why is price still running at night?"], ["n", "Bên kia trái đất người ta mới dậy", "People on the other side of the world just woke up"], ["k", "Họ cũng có mèo không mẹ?", "Do they have cats too?"], ["n", "Có. Nhưng không đẹp bằng mình", "Yes. Not as pretty as us"]],
+    ],
+    weekend: [
+      [["k", "Cuối tuần mình đi chơi không mẹ?", "Are we going out this weekend?"], ["n", "Mèo ở nhà. Đi chơi là việc của người", "Cats stay home. Going out is a human thing"], ["k", "Vậy con ngủ hai ngày nha", "Then I'll sleep for two days"]],
+    ],
+    bot: [
+      [["k", "Mẹ ơi, bot đang nghĩ gì vậy?", "Mom, what is the bot thinking?"], ["n", "Bot không nghĩ. Bot làm theo luật", "Bots don't think. They follow rules"], ["k", "Vậy ai nghĩ?", "So who thinks?"], ["n", "Mẹ. Lúc rảnh", "Me. When I'm free"]],
+      [["k", "Sao mấy dòng chữ cứ hiện lên hoài vậy mẹ?", "Why do lines keep popping up?"], ["n", "Nhật ký của bot. Nó kể chuyện mỗi phút", "The bot's diary. It writes every minute"], ["k", "Bot có kể chuyện con không?", "Does it write about me?"], ["n", "Không. Con chưa vào lệnh nào", "No. You haven't made a trade"]],
+    ],
+    pf: [
+      [["k", "Mẹ ơi danh mục là gì?", "Mom, what's a portfolio?"], ["n", "Là cái giỏ đựng trứng", "A basket of eggs"], ["k", "Trứng gà hả mẹ?", "Chicken eggs?"], ["n", "Trứng coin. Đừng bỏ hết vô một giỏ", "Coin eggs. Don't put them all in one basket"]],
+    ],
+    after: [["Dạaa", "Okaaay"], ["Ồ… vậy hả mẹ", "Oh… is that so"], ["Con vẫn chưa hiểu, mà thôi kệ", "Still don't get it. Oh well"], ["Hihi", "Hehe"], ["Con nhớ rồi (chắc vậy)", "Got it (I think)"], ["Mẹ biết nhiều ghê", "You know so much, mom"]],
   };
-  const MTAP = [["Ai cho chọc con na", "Who said you could poke my kitten"], ["Chọc con na là na cào đó", "Poke my kitten and I scratch"], ["Nhẹ tay, nó còn nhỏ", "Gently, it's little"]];
+  const MS = {
+    tap: [["Hihi nhột", "Hehe, tickles"], ["Mẹ ơi có người chọc con", "Mom, someone's poking me"], ["Con đây con đây", "Here I am"], ["Á… con té rồi", "Oops… I fell"], ["Anh là ai vậy?", "Who are you?"], ["Anh có pate không?", "Do you have pâté?"], ["Chọc nữa con méc mẹ", "Poke again and I'll tell mom"]],
+    nap: [["Mẹ ngủ rồi… con chơi một mình vậy", "Mom's asleep… I'll play alone"], ["Suỵt, mẹ đang ngủ", "Shh, mom's sleeping"], ["Mẹ ngáy kìa hihi", "Mom's snoring hehe"]],
+  };
+  const MTAP = [["Ai cho chọc con na", "Who said you could poke my kitten"], ["Chọc con na là na cào đó", "Poke my kitten and I scratch"], ["Nhẹ tay, nó còn nhỏ", "Gently, it's little"], ["Đừng dạy hư con na", "Don't teach my kitten bad habits"]];
+  // A Mía phản ứng theo việc mẹ vừa làm
+  const MRX = {
+    catch: [[["k", "Mẹ giỏi quá!", "Mom, you're amazing!"], ["n", "Biết rồi", "I know"]], [["k", "Cho con một miếng với", "Can I have a bite?"], ["n", "Tự bắt đi", "Catch your own"]], [["k", "Lần sau con bắt phụ mẹ nha", "Next time I'll help"]]],
+    miss: [[["k", "Hụt rồi mẹ ơi hihi", "You missed, mom hehe"], ["n", "Mẹ cố tình thả nó đi", "I let it go on purpose"]], [["k", "Con chuột chạy nhanh ghê", "That mouse is fast"], ["n", "Không bằng mẹ hồi trẻ", "Not as fast as me back then"]]],
+    gold: [[["k", "Mẹ đổi màu kìa!", "Mom, you changed colour!"], ["n", "Suỵt. Đang cải trang", "Shh. I'm in disguise"]], [["k", "Mẹ ơi mẹ thành mèo vàng rồi", "Mom, you're a golden cat now"], ["n", "Một lát thôi. Đừng nói ai", "Just for a bit. Tell no one"]]],
+    gold_end: [[["k", "Mẹ đen lại rồi, con thích mẹ đen hơn", "You're black again. I like that better"]]],
+    wake: [[["k", "Mẹ dậy rồi! Con canh cho mẹ nãy giờ đó", "Mom's up! I guarded you the whole time"], ["n", "Canh bằng cách ngủ chung hả", "Guarded by sleeping too?"]], [["k", "Mẹ ngủ ngon không mẹ?", "Did you sleep well, mom?"]]],
+  };
   const M = { el: null, ctl: null, opt: null, x: null, face: 1, iv: 0, next: 0, used: [], mvT: 0, sayT: 0 };
   const miaPick = (A) => { const x = A[Math.floor(Math.random() * A.length)]; return L(x[0], x[1]); };
   const miaW = () => 345 * S.s * 0.55;
@@ -1938,7 +1991,7 @@
     const c = el.querySelector(".mia-c"); c.addEventListener("click", miaTap); c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); miaTap(); } });
     M.next = now() + rnd(70, 130) * 1000; clearInterval(M.iv); M.iv = setInterval(miaTick, 350);
   }
-  function miaDrop() { clearInterval(M.iv); M.iv = 0; M.ctl?.stop(); if (M.el) { const el = M.el; el.classList.add("away"); setTimeout(() => el.remove(), 300); } M.el = null; M.ctl = null; }
+  function miaDrop() { clearTimeout(M.scT); clearInterval(M.iv); M.iv = 0; M.ctl?.stop(); if (M.el) { const el = M.el; el.classList.add("away"); setTimeout(() => el.remove(), 300); } M.el = null; M.ctl = null; }
   function miaSync() { const on = !!(S.el && S.cfg.on !== false && S.cfg.mia !== false); if (on && !M.el) miaBuild(); else if (!on && M.el) miaDrop(); if (M.el) M.el.style.setProperty("--s", S.s); }
   function miaSay(text, ms = 3600) {
     const b = M.el?.querySelector(".mia-say"); if (!b || M.el.classList.contains("away")) return false;
@@ -1974,10 +2027,28 @@
     if (NT.cur || (nb && !nb.hidden) || S.chasing || S.busy || LF.on || ST.on) { M.next = now() + 20e3; return; }
     M.next = now() + rnd(3, 6) * 60e3; miaAsk();
   }
+  // kịch bản: chạy lần lượt từng câu; câu của na qua bóng nói của na (na đang bận nói việc khác thì dừng kịch bản)
+  function miaPlay(sc, i = 0) {
+    if (!M.el || i >= sc.length || S.cfg.talk === "q") return; const [w, vi, en] = sc[i], t = L(vi, en), ms = Math.max(2400, Math.min(5200, 1500 + t.length * 45));
+    const ok = w === "k" ? miaSay(t, ms) : !!(S.el && say(t, ms, 1)); if (!ok) return;
+    clearTimeout(M.scT); M.scT = setTimeout(() => miaPlay(sc, i + 1), ms + 250);
+  }
+  const miaFresh = (A) => { const f = A.filter((x) => !M.used.includes(x)), x = (f.length ? f : A)[Math.floor(Math.random() * (f.length || A.length))]; M.used.push(x); if (M.used.length > 20) M.used.shift(); return x; };
+  function miaCtx() {
+    const h = new Date().getHours(), d = new Date().getDay(), hs = location.hash, C = [];
+    if (h >= 5 && h < 10) C.push("morning"); if (h >= 22 || h < 4) C.push("night"); if (d === 0 || d === 6) C.push("weekend"); if (new Date().getMonth() === 11) C.push("xmas");
+    if (/^#\/bot/.test(hs)) C.push("bot"); if (/portfolio/.test(hs)) C.push("pf"); return C;
+  }
   function miaAsk() {
-    const fresh = MQ.filter((q) => !M.used.includes(q)), q = (fresh.length ? fresh : MQ)[Math.floor(Math.random() * (fresh.length || MQ.length))]; M.used.push(q); if (M.used.length > 12) M.used.shift();
-    if (!miaSay(L(q[0], q[1]), 3300)) return;
-    setTimeout(() => { if (!S.el) return; if (say(L(q[2], q[3]), 4800, 1)) { if (Math.random() < 0.35) setTimeout(() => miaSay(miaPick(MS.after), 2400), 5200); } }, 3400);
+    const C = miaCtx(), r = Math.random(); let sc;
+    if (C.length && r < 0.35) sc = miaFresh(MSC[C[Math.floor(Math.random() * C.length)]]);
+    else if (r < 0.62) sc = miaFresh(MSC.gen);
+    else { const q = miaFresh(MQ); sc = [["k", q[0], q[1]], ["n", q[2], q[3]]]; if (Math.random() < 0.35) { const a = MSC.after[Math.floor(Math.random() * MSC.after.length)]; sc.push(["k", a[0], a[1]]); } }
+    miaPlay(sc);
+  }
+  function miaReact(k) {
+    const A = MRX[k]; if (!A || !M.el || M.el.classList.contains("away") || S.cfg.talk === "q" || Math.random() > 0.6) return;
+    clearTimeout(M.scT); M.scT = setTimeout(() => miaPlay(A[Math.floor(Math.random() * A.length)]), 2900);      // đợi câu của mẹ nói xong
   }
   function miaTap() {
     if (!M.el) return; navigator.vibrate?.(8);
@@ -1987,7 +2058,7 @@
     else if (S.cfg.talk !== "q" && now() > M.next - 90e3 && Math.random() < 0.5) { M.next = now() + rnd(3, 6) * 60e3; setTimeout(miaAsk, 2900); }      // chạm mèo con → có khi nó nhớ ra câu muốn hỏi mẹ
   }
   function stop() { miaDrop(); clearTimeout(S.tm); halt(); if (S.el) { const el = S.el; S.el = null; NT.q = []; NT.cur = null; el.classList.add("away"); setTimeout(() => el.remove(), 300); } }
-  window.MUN = { start, stop, apply: () => { const c = cfgOf(); if (!c.on) stop(); else if (!S.el || c.skin !== S.cfg.skin || c.talk !== S.cfg.talk) { S.cfg = c; start(); } S.cfg = c; if (S.el) { S.s = scale(); S.el.style.setProperty("--s", S.s); place(S.x); } miaSync(); }, say: (t, ms) => say(t, ms, 2), _mia: (k) => (k === "tap" ? miaTap() : k === "st" ? { on: !!M.el, x: M.x, face: M.face, away: M.el?.classList.contains("away") } : miaAsk()), meow: (n) => { unlock(); meow(n || 2); }, chase: () => chase(true), stairs: () => stairs(true), notify,
+  window.MUN = { start, stop, apply: () => { const c = cfgOf(); if (!c.on) stop(); else if (!S.el || c.skin !== S.cfg.skin || c.talk !== S.cfg.talk) { S.cfg = c; start(); } S.cfg = c; if (S.el) { S.s = scale(); S.el.style.setProperty("--s", S.s); place(S.x); } miaSync(); }, say: (t, ms) => say(t, ms, 2), _mia: (k) => (k === "tap" ? miaTap() : MRX[k] ? (miaPlay(MRX[k][0]), 1) : k === "st" ? { on: !!M.el, x: M.x, face: M.face, away: M.el?.classList.contains("away") } : miaAsk()), meow: (n) => { unlock(); meow(n || 2); }, chase: () => chase(true), stairs: () => stairs(true), notify,
     toy: (k) => toy(k, true), _hide: () => hideSeek(true), _laser: () => laserOn(), _stl: () => ({ ...ST, ago: now() - ST.mv, cx: S.x + 345 * S.s / 2, face: S.face, cw: 345 * S.s, pose: S.pose, busy: S.busy, ch: S.chasing, away: S.away }), _sway: (v) => { S.swT = performance.now(); S.swTgt = v; }, _drop: (x, y) => dropTarget(x, y)?.kind,
     // 🔔 có thông báo mới của bot (khớp / đóng lệnh) → na chạy tới vồ cái chuông (≥ 90 giây / lần; đang bận thì chỉ lắc chuông)
     onBell: (L) => { const b = document.getElementById("bell"); if (!S.el || !b || !b.getClientRects().length || !(L || []).some((n) => /^(scalp|bot)/.test(n.kind || "") || /khớp|vào lệnh|đóng lệnh|chốt|cắt lỗ/i.test(n.title || ""))) return;
