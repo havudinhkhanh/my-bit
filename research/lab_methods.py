@@ -185,6 +185,36 @@ def xmomr(D):
     return _out(D, np.clip(W, -0.05, 0.05))
 
 
+def _rm(D, W, win=126):
+    """Đà CÓ KIỂM SOÁT RỦI RO kiểu Barroso & Santa-Clara (2015, "Momentum has its moments"; áp cho crypto: Yang 2025): nhân cả danh mục với k = biến động MỤC TIÊU / biến động THỰC TẾ gần đây
+    của chính danh mục đó. Biến động thực tế = căn trung bình bình phương lời/lỗ ròng theo ngày của 126 ngày gần nhất (6 tháng – đúng cửa sổ của bài gốc).
+    Máy chấm không cho đòn bẩy (tổng |W| ≤ 1) nên mục tiêu = biến động DÀI HẠN của chính danh mục (mọi ngày đã qua, cửa sổ nới dần) và k tối đa 1: chỉ GIẢM cỡ lệnh khi 6 tháng gần đây
+    giật hơn mức bình thường của nó, không bao giờ tăng. k xét lại mỗi thứ Hai (bài gốc: mỗi tháng; Yang: mỗi tuần). Chưa đủ 126 ngày có lệnh → k = 1.
+    Không nhìn trước: lời/lỗ ngày d−1 cần giá mở ngày d nên k của ngày d chỉ dùng lời/lỗ tới hết ngày d−2."""
+    g, c, f, expo, _ = L.pnl(D, W); r2 = pd.Series(np.where(expo > 0, (g - c + f) ** 2, np.nan)).shift(2)
+    rv = r2.rolling(win, min_periods=win).mean().values; lr = r2.expanding(min_periods=win).mean().values
+    with np.errstate(all="ignore"): k0 = np.where(np.isfinite(rv) & (rv > 0) & np.isfinite(lr), np.minimum(1.0, np.sqrt(lr / rv)), 1.0)
+    k = np.ones(D.nd); cur = 1.0
+    for d in range(D.nd):
+        if D.wd[d] == 0: cur = k0[d]
+        k[d] = cur
+    return W * k[:, None], k
+
+
+def _rm_out(D, W):
+    Wk, k = _rm(D, W); sl = slice(D.ev0, getattr(D, "nreal", D.nd))
+    return _out(D, Wk, note=f"Hệ số cỡ lệnh: trung bình {k[sl].mean():.2f}, thấp nhất {k[sl].min():.2f}, hiện tại {k[sl][-1]:.2f} (1 = giữ nguyên như bản gốc; càng nhỏ = đang thu lệnh vì 6 tháng gần đây giật mạnh).",
+                note_en=f"Size factor: mean {k[sl].mean():.2f}, lowest {k[sl].min():.2f}, now {k[sl][-1]:.2f} (1 = same as the base method; lower = cutting size because the last 6 months were unusually jumpy).")
+
+
+def xmom14v(D):
+    return _rm_out(D, xmom14(D)["W"])
+
+
+def xmomrv(D):
+    return _rm_out(D, xmomr(D)["W"])
+
+
 def _basket(D, n=10):
     """Rổ n coin khối lượng lớn nhất, chia đều (tổng 1× vốn) – dùng cho các phép thử theo LỊCH (thứ trong tuần, cuối tuần)."""
     return np.where(D.rank < n, 1.0 / n, 0.0)
@@ -598,7 +628,9 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            r35=dict(t="MyBit – Vòng 35: Short coin vừa bơm, lưới vào / cắt / ra / lọc (research/r35_pump_grid.py)", u="#/bot/scalp/cand"),
            r37=dict(t="MyBit – Vòng 37: funding cực âm, Long / Short cắt sát vs giữ cố định (research/r37_negfund_tight.py)", u="#/bot/scalp/cand"),
            ptv=dict(t="Chen, Lepori, Tai & Sung – Explaining cryptocurrency returns: A prospect theory perspective (J. Int. Financial Markets, Institutions & Money 79, 2022)", u="https://eprints.soton.ac.uk/458065/1/AcceptedManuscript.pdf"),
-           seas=dict(t="Long, Zaremba, Demir, Szczygielski & Vasenin – Seasonality in the cross-section of cryptocurrency returns (Finance Research Letters 35, 2020)", u="https://core.ac.uk/download/326516059.pdf"))
+           seas=dict(t="Long, Zaremba, Demir, Szczygielski & Vasenin – Seasonality in the cross-section of cryptocurrency returns (Finance Research Letters 35, 2020)", u="https://core.ac.uk/download/326516059.pdf"),
+           rmm=dict(t="Yang – Cryptocurrency market risk-managed momentum strategies (Finance Research Letters 85, 2025)", u="https://ideas.repec.org/a/eee/finlet/v85y2025ipas1544612325011377.html"),
+           mil=dict(t="Grobys & Shahzad – Cryptocurrency momentum: Is it an illusion? (SSRN 4633099; ý kiến ngược)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4633099"))
 
 # 🕙 Jason 16/12/2026: danh mục ngày D tới sau 10:00 VN (03:00 UTC) → phương pháp giữ ~1 ngày KHÔNG mở lệnh mới hôm đó (vào lệch giờ kiểm chứng:
 #    vòng 48 – đổi giờ bắt đầu thì mùa vụ theo thứ / bắt đáy 10% / mẫu hình Cơ hội lỗ nặng), chỉ đóng lệnh hết tín hiệu.
@@ -711,6 +743,16 @@ METHODS = [
          desc="Mỗi ngày, trong 40 coin lớn (bỏ hợp đồng cổ phiếu, vàng, dầu): xem 20 tuần qua từng coin lời lỗ trung bình bao nhiêu vào đúng THỨ hôm nay; mua 8 coin có trung bình cao nhất, bán khống 8 coin thấp nhất, giữ 1 ngày. Nghiên cứu gốc (151 coin giao ngay, 2016–2019, CHƯA trừ phí) thấy nhóm cao hơn nhóm thấp ~0,31%/ngày – nhưng danh mục đổi gần hết mỗi ngày nên phí ăn phần lớn; ở đây trừ đủ phí, trượt và funding.",
          desc_en="Each day, among the top 40 coins (stock, gold and oil contracts excluded): look at each coin's average return on this same weekday over the past 20 weeks; long the 8 highest, short the 8 lowest, held one day. The source (151 spot coins, 2016–2019, BEFORE costs) found the high group beat the low one by ~0.31%/day – but the book turns over almost fully every day, so costs eat most of it; here full fees, slippage and funding are charged.", src=[SRC["seas"]],
          warn="Bằng chứng gốc yếu (t ≈ 2), mẫu dừng 2019, chưa trừ phí; phí đổi danh mục mỗi ngày rất lớn.", warn_en="Weak original evidence (t ≈ 2), sample ends 2019, before costs; daily turnover is very costly."),
+    dict(id="xmom14v", fn=xmom14v, name="Mạnh mua – yếu bán 2 tuần, tự thu nhỏ lệnh khi đang giật mạnh", name_en="2-week cross-sectional momentum, risk-managed (volatility-scaled)", hold="đổi danh mục mỗi thứ Hai · Long + Short", hold_en="rebalanced Mondays · long + short",
+         desc="Giữ đúng danh mục của \"Mạnh mua – yếu bán, 2 tuần\", chỉ thêm 1 việc: mỗi thứ Hai so độ giật của chính danh mục này trong 6 tháng gần nhất với mức bình thường của nó từ trước tới giờ; đang giật hơn bình thường thì giảm đều mọi lệnh theo đúng tỉ lệ đó (không bao giờ tăng quá 1× vốn). Nghiên cứu gốc trên crypto (Yang 2025): cách này nâng Sharpe của chiến lược đà từ 1,12 lên 1,42.",
+         desc_en="Holds exactly the book of the 2-week momentum method, with one addition: each Monday it compares this book's own choppiness over the last 6 months with its long-run normal; when it is choppier than normal every position is cut by that ratio (never above 1× capital). The crypto source (Yang 2025) reports the momentum Sharpe rising from 1.12 to 1.42 with this rule.", src=[SRC["rmm"], SRC["mil"]],
+         warn="Không phải ý tưởng lời mới: chỉ là cách chỉnh cỡ lệnh của xmom14 nên mang theo mọi lưu ý của nó (kết quả phụ thuộc đổi danh mục vào thứ Hai; ngày 08/12/2026 có SỐ ẢO +40,7% do SNXX gộp cổ phiếu – số ảo này còn làm hệ số cỡ lệnh tụt xuống trong 6 tháng sau đó). Kiểm lịch sử không còn \"mù\" vì thêm vào sau khi đã biết xmom14 qua cổng. Em không đọc được toàn văn bài gốc (trả phí) nên cửa sổ 6 tháng lấy theo Barroso & Santa-Clara 2015; mức mục tiêu = biến động dài hạn của chính danh mục là giản lược của em vì máy chấm không cho đòn bẩy. Có nghiên cứu ngược lại (Grobys & Shahzad): biến động của đà crypto có đuôi quá dày nên đo biến động quá khứ không đáng tin.",
+         warn_en="Not a new source of profit: it only resizes xmom14, so every caveat of xmom14 applies (Monday-rebalance dependence; the phantom +40.7% on 8 Dec 2026 from the SNXX reverse split – which also depresses the size factor for the following 6 months). The backtest is not blind: it was added after xmom14 was known to pass. The source's full text is paywalled, so the 6-month window follows Barroso & Santa-Clara 2015; using the book's own long-run volatility as the target is our simplification because the lab allows no leverage. A contrary study (Grobys & Shahzad) argues crypto momentum variance is too heavy-tailed for past volatility to be reliable."),
+    dict(id="xmomrv", fn=xmomrv, name="Mạnh mua – yếu bán bản bền, tự thu nhỏ lệnh khi đang giật mạnh", name_en="Robust cross-sectional momentum, risk-managed (volatility-scaled)", hold="mỗi ngày đổi 1/7 danh mục · Long + Short", hold_en="1/7 rebalanced daily · long + short",
+         desc="Giữ đúng danh mục của bản bền (chỉ coin, điểm gộp 7 / 14 / 28 ngày, chia 7 phần), thêm cùng một luật: mỗi thứ Hai, nếu 6 tháng gần nhất danh mục giật hơn mức bình thường của chính nó thì giảm đều mọi lệnh theo tỉ lệ đó. Bản này không có hợp đồng cổ phiếu nên không dính số ảo SNXX.",
+         desc_en="Holds exactly the book of the robust momentum version (coins only, blended 7/14/28-day score, 7 tranches) with the same rule: each Monday, if the last 6 months were choppier than the book's own normal, every position is cut by that ratio. No stock contracts, so the SNXX phantom gain does not touch it.", src=[SRC["rmm"], SRC["mil"]],
+         warn="Chỉ là cách chỉnh cỡ lệnh của xmomr (đang ở nhóm \"có lời thấp\") – giảm cỡ lệnh không tự tạo ra lợi thế, kỳ vọng tốt nhất là sụt ít hơn. Cửa sổ 6 tháng theo Barroso & Santa-Clara 2015; mức mục tiêu = biến động dài hạn của chính danh mục là giản lược của em.",
+         warn_en="Only a resizing of xmomr (currently in the low-profit group) – cutting size creates no edge by itself; at best drawdowns shrink. 6-month window per Barroso & Santa-Clara 2015; the long-run-volatility target is our simplification."),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
