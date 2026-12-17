@@ -9,6 +9,16 @@
    "se": "The lab no longer waits for Binance's late data files.",
    "it": [
     {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "go": "#/bot/scalp",
+     "t": "Lời/lỗ từng phương pháp",
+     "te": "P/L per method",
+     "d": "Khung 🧩 Lời/lỗ đến từ đâu có thêm cách xem Từng phương pháp: cột chồng theo kỳ hoặc đường cộng dồn của mỗi phương pháp (bắt râu sập, short coin bơm, lệnh tay, từng phương pháp phòng thử nghiệm…), bảng xếp hạng lời nhất → lỗ nhất kèm số lệnh, tỉ lệ thắng, TB / lệnh, lệnh lỗ nhất, và ô Lệnh lỗ nặng nhất cho biết coin nào, phương pháp nào. Lệnh tiền thật của phòng thử nghiệm được ghi rõ phương pháp sau khi cập nhật máy chủ riêng; lệnh cũ hơn gom chung 1 dòng.",
+     "de": "The 🧩 Where the P/L comes from panel gains a Per method view: stacked bars per period or cumulative lines for each method (wick catcher, pump short, manual, each lab method…), a best-to-worst ranking with trades, win rate, average and worst trade, and a Worst trade card naming the coin and method. Real-money lab trades record their method after the private server update; older ones are grouped in one row."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "aud": "admin",

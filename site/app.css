@@ -2071,6 +2071,10 @@ body{touch-action:manipulation}
 .dbars{display:grid;gap:6px;margin-bottom:10px}.dbars>div{display:grid;grid-template-columns:minmax(90px,1fr) 2fr 80px;gap:8px;align-items:center;font-size:.84375rem}
 .dbars>div>i{height:8px;border-radius:4px;background:var(--line-2);overflow:hidden}.dbars>div>i>i{display:block;height:100%}.dbars>div>i>i.up{background:var(--up)}.dbars>div>i>i.down{background:var(--down)}
 .dbars>div>b{text-align:right}
+/* 📊 xếp hạng phương pháp (🧩 Lời/lỗ từng phương pháp – Jason 17/12): tên dài + dòng phụ, ô màu khớp biểu đồ */
+.lv-mb>div{grid-template-columns:minmax(0,1fr) minmax(48px,38%) 72px}.lv-mb>div>span{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}.lv-mb>div>span>b{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-mb>div>span>small{flex-basis:100%;padding-left:16px;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.lv-mb>div{grid-template-columns:minmax(0,1fr) auto;row-gap:5px}.lv-mb>div>span{grid-column:1;grid-row:1}.lv-mb>div>b{grid-column:2;grid-row:1;align-self:start}.lv-mb>div>i{grid-column:1/-1;grid-row:2;height:5px}}      /* điện thoại: tên + số cùng hàng, thanh dưới – mỗi phương pháp gọn 3 dòng thấp (trước: tên xuống 4–5 dòng) */
+.lv-sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
 .dseg a{border:1px solid var(--bd);background:var(--sunk);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:.84375rem;font-weight:600}
 .dseg a.on{border-color:var(--brand)}
 @media (max-width:640px){.dseg{display:grid}.dseg a{text-align:center}}

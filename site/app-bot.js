@@ -247,6 +247,7 @@ function lvEqBind() {
   $$("#lvEqBox [data-lvm]").forEach((b) => (b.onclick = () => { window.__lvMd = b.dataset.lvm; lsSet("lvmd", b.dataset.lvm); window.__lvEqRedraw?.(); }));
   $$("#lvEqBox [data-lvc]").forEach((b) => (b.onclick = () => { window.__lvCm = b.dataset.lvc; lsSet("lvcm", b.dataset.lvc); window.__lvEqRedraw?.(); }));
   $$("#lvEqBox [data-lvs]").forEach((b) => (b.onclick = () => { window.__lvSm = b.dataset.lvs; lsSet("lvsm", b.dataset.lvs); window.__lvEqRedraw?.(); }));
+  $$("#lvEqBox [data-lvg]").forEach((b) => (b.onclick = () => { window.__lvSg = b.dataset.lvg; lsSet("lvsg", b.dataset.lvg); window.__lvEqRedraw?.(); }));
   // ô ngày: chỉ áp dụng khi bấm Xem / Enter / rời khỏi cả 2 ô – gõ từng phần (ngày, tháng, 4 số năm) không làm vẽ lại & mất con trỏ
   const ok = (v) => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= "2020-01-01" && v <= "2099-12-31");
   const apply = () => { const A = $("#lvA"), B = $("#lvB"); if (!A || !B) return; if (!ok(A.value) || !ok(B.value)) { toast(bi("Ngày chưa đúng – năm cần đủ 4 số", "Invalid date – the year needs 4 digits")); return; } const c = lsGet("lvcus", {}) || {}; if (c.a === (A.value || null) && c.b === (B.value || null)) return; lsSet("lvcus", { a: A.value || null, b: B.value || null }); window.__lvDraft = null; window.__lvEqRedraw?.(); };
@@ -1260,6 +1261,15 @@ async function viewScalp() { const H0 = location.hash;
   // mọi lệnh đã đóng của tài khoản này: sổ lưu mãi trên máy chủ (tải nền) + lệnh vừa đóng trong trạng thái trực tiếp
   if (!window.__scLed || Date.now() - window.__scLed.t > 300e3) { window.__scLed = { t: Date.now(), data: window.__scLed?.data || null }; Store.get("scalpledger").then((r) => { window.__scLed = { t: Date.now(), data: r.data }; window.__lvEqRedraw?.(); }).catch(() => {}); }
   const lvTrAll = () => (typeof jRows === "function" ? jRows(window.__scLed?.data || null, X).filter((r) => r.env === LVE) : []).map((r) => ({ ...r, tm: jT(r.t2) })).filter((r) => isNum(r.tm)).sort((p, q) => p.tm - q.tm);
+  // 📊 PHƯƠNG PHÁP của 1 lệnh đã đóng (Jason 17/12/2026 "ghi lời lỗ từng phương pháp"): lệnh tay · bắt râu · lướt giây · short bơm · 📐 định lượng · 🔬 từng phương pháp phòng thử nghiệm
+  //    lệnh 🔬 cũ (trước bản máy chủ ghi kèm mã phương pháp) → gom chung 1 dòng "chưa ghi phương pháp"
+  const LABN = Object.fromEntries((LABD?.methods || []).map((m) => [m.id, bi(m.name, m.name_en)]));
+  const LVQN = { ou: "Cặp coin O-U", rsi2: "RSI(2) Connors", fund: "Funding âm → Long", orb: "ORB + NR7", vwap: "VWAP ± σ", liq: "Thác thanh lý" };
+  const lvMeth = (r) => (r.strat === "man" ? ["man", "✋ " + bi("Lệnh tay", "Manual")] : !r.strat || r.strat === "hook" ? ["hook", "🪝 " + bi("Bắt râu sập", "Wick Catcher")] : r.strat === "sec" ? ["sec", "⚡ " + bi("Lướt giây", "Scalp")]
+    : r.strat === "pump" ? ["pump", "🧪 " + bi("Short coin vừa bơm", "Pumped-coin short")] : r.strat === "list" ? ["list", "🆕 " + bi("Short coin mới niêm yết", "New-listing short")]
+    : r.strat === "q_lab" ? (r.lab ? ["lab:" + r.lab, "🔬 " + (LABN[r.lab] || r.lab)] : ["lab", "🔬 " + bi("Phòng thử nghiệm – lệnh cũ chưa ghi phương pháp", "Lab – older trades, method not recorded")])
+    : String(r.strat).startsWith("q_") ? [r.strat, "📐 " + (LVQN[r.strat.slice(2)] || r.strat.slice(2))] : [r.strat, r.strat]);
+  const LVPAL = ["#137FB0", "#D9A23A", "#8B5CF6", "#E0457B", "#10A37F", "#E8772E", "#4F7CFF"];      // màu từng phương pháp (đủ tương phản cả nền sáng lẫn tối); "khác" = xám
   const lvFmtX = (span) => (ms) => new Date(ms).toLocaleString(LOC, span <= 2 * 864e5 ? { hour: "2-digit", minute: "2-digit" } : span <= 15 * 864e5 ? { day: "2-digit", month: "2-digit", hour: "2-digit" } : { day: "2-digit", month: "2-digit", year: "2-digit" });
   // 📈 NHỊP LỜI/LỖ trong khoảng đang xem: số ngày, % TB / ngày (lãi kép & lãi đơn), $ / ngày, và NGOẠI SUY nếu giữ đúng nhịp này tới hết tuần / tháng / năm (giờ VN).
   //    Chỉ là phép tính trên số đã có – không phải dự báo, không phải lời khuyên.
@@ -1415,10 +1425,11 @@ async function viewScalp() { const H0 = location.hash;
     window.__lvDk = DK.eq || DK.cum ? DK : null; setTimeout(() => window.lvDock?.(), 0);
     // ---- 3) 🧩 LỜI/LỖ ĐẾN TỪ ĐÂU: 🤖 bot tự chạy hay ✋ lệnh tay (Jason 29/11/2026) – cột chồng theo kỳ / vùng chồng cộng dồn, cùng khoảng thời gian đang xem
     //    phần dương chồng lên trên 0, phần âm chồng xuống dưới 0 → kỳ nào bot gánh, kỳ nào lệnh tay kéo lùi nhìn là thấy; chấm = tổng của kỳ
-    const smd = (window.__lvSm || lsGet("lvsm", "p")) === "c" ? "c" : "p";
+    const smd = (window.__lvSm || lsGet("lvsm", "p")) === "c" ? "c" : "p", sgm = (window.__lvSg || lsGet("lvsg", "s")) === "m" ? "m" : "s";
+    const segG = `<div class="bseg">${[["s", bi("Bot / lệnh tay", "Bot / manual")], ["m", bi("Từng phương pháp", "Per method")]].map(([k, t]) => `<button type="button" data-lvg="${k}" class="${k === sgm ? "on" : ""}">${t}</button>`).join("")}</div>`;
     const segS = `<div class="bseg">${[["p", bi("Theo kỳ", "Per period")], ["c", bi("Cộng dồn", "Cumulative")]].map(([k, t]) => `<button type="button" data-lvs="${k}" class="${k === smd ? "on" : ""}">${t}</button>`).join("")}</div>`;
-    let srcP;
-    if (!TR.length) srcP = segS + empty(bi("Không có lệnh nào đóng trong khoảng này.", "No trades closed in this range."));
+    let srcP, capS = "";
+    if (!TR.length) srcP = segG + segS + empty(bi("Không có lệnh nào đóng trong khoảng này.", "No trades closed in this range."));
     else {
       const t0 = Math.max(a || 0, TR[0].tm - 0), span = b - t0, U = span <= 45 * 864e5 ? "d" : span <= 220 * 864e5 ? "w" : "m";
       const key = (tm) => { const d = vnD(tm); if (U === "d") return d; if (U === "m") return d.slice(0, 7); const x = Date.parse(d + "T00:00:00Z"); return new Date(x - ((new Date(x).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
@@ -1426,6 +1437,26 @@ async function viewScalp() { const H0 = location.hash;
       const G = Object.fromEntries(K.map((k) => [k, { b: 0, m: 0, nb: 0, nm: 0 }]));
       for (const r of TR) { const o = G[key(r.tm)]; if (!o) continue; if (r.strat === "man") { o.m += r.pnl || 0; o.nm++; } else { o.b += r.pnl || 0; o.nb++; } }
       const lab = (k) => (U === "m" ? `${k.slice(5, 7)}/${k.slice(2, 4)}` : `${k.slice(8, 10)}/${k.slice(5, 7)}`);
+      if (sgm === "m") {
+        // 📊 TỪNG PHƯƠNG PHÁP: cột chồng theo kỳ / đường cộng dồn mỗi phương pháp + bảng xếp hạng (lời nhất → lỗ nhất) – cùng khoảng thời gian đang xem
+        const MG = new Map();
+        for (const r of TR) { const [mk, nm] = lvMeth(r), o = MG.get(mk) || MG.set(mk, { k: mk, nm, n: 0, w: 0, v: 0, P: {}, lo: null }).get(mk), v = r.pnl || 0, pk = key(r.tm);
+          o.n++; if (v > 0) o.w++; o.v += v; o.P[pk] = (o.P[pk] || 0) + v; if (!o.lo || v < o.lo.pnl) o.lo = r; }
+        const ML = [...MG.values()].sort((x, y) => y.v - x.v), big = ML.slice().sort((x, y) => Math.abs(y.v) - Math.abs(x.v)), many = ML.length > LVPAL.length;
+        const top = new Set(big.slice(0, many ? LVPAL.length - 1 : LVPAL.length)); let ci = 0; for (const m of ML) m.c = top.has(m) ? LVPAL[ci++] : css("--ink-3");
+        const SR = ML.filter((m) => top.has(m)), RS = ML.filter((m) => !top.has(m));
+        if (RS.length) SR.push({ k: "_", nm: `${bi("Khác", "Other")} (${RS.length})`, c: css("--ink-3"), P: RS.reduce((P, m) => { for (const [k2, v] of Object.entries(m.P)) P[k2] = (P[k2] || 0) + v; return P; }, {}) });
+        const sh = smd === "c" ? { width: 1.8 } : { bars: 1, op: 0.92, stk: 1 }, PT = [];
+        const S4 = SR.map((m) => { let c0 = 0; return { name: m.nm, color: m.c, ...sh, pts: K.map((k2) => { const v = m.P[k2] || 0; c0 += v; return { x: lab(k2), y: +(smd === "c" ? c0 : v).toFixed(2) }; }) }; });
+        if (smd === "p") { for (const k2 of K) { const t = ML.reduce((a2, m) => a2 + (m.P[k2] || 0), 0), has = TR.some((r) => key(r.tm) === k2); PT.push({ x: lab(k2), y: has ? +t.toFixed(2) : null, c: css("--ink") }); } S4.push({ name: bi("Tổng kỳ", "Period total"), dots: true, color: css("--ink"), pts: PT }); }
+        const mx = Math.max(1e-9, ...ML.map((m) => Math.abs(m.v))), cN2 = (r) => esc(String(r.k).split(":")[0]);
+        const kq = (t, v, c, sub) => `<span><i>${t}</i><b class="${c}">${v}</b>${sub ? `<small>${sub}</small>` : ""}</span>`, best = ML[0], wst = ML[ML.length - 1], wT = TR.reduce((m, r) => ((r.pnl || 0) < (m.pnl || 0) ? r : m), TR[0]);
+        const sum4 = `<div class="lv-kp k3">${kq(bi("Lời nhiều nhất", "Top earner"), sg$(best.v), cls(best.v), esc(best.nm))}${kq(bi("Lỗ nhiều nhất", "Biggest drag"), sg$(wst.v), cls(wst.v), esc(wst.nm))}${kq(bi("Lệnh lỗ nặng nhất", "Worst trade"), sg$(wT.pnl || 0), cls(wT.pnl), `${cN2(wT)} ${wT.side > 0 ? "Long" : "Short"} · ${esc(lvMeth(wT)[1])}`)}</div>`;
+        const rows = ML.map((m) => `<div><span><i class="lv-sw" style="background:${m.c}"></i><b>${esc(m.nm)}</b> <small class="faint">${m.n} ${bi("lệnh", "trades")} · ${bi("thắng", "won")} ${nf(m.w / m.n * 100, 0)}% · TB ${sg$(m.v / m.n)}${m.lo && m.lo.pnl < 0 ? ` · ${bi("lỗ nhất", "worst")} ${sg$(m.lo.pnl)} ${cN2(m.lo)}` : ""}</small></span><i><i class="${m.v >= 0 ? "up" : "down"}" style="width:${Math.max(2, Math.abs(m.v) / mx * 100).toFixed(0)}%"></i></i><b class="${cls(m.v)}">${sg$(m.v)}</b></div>`).join("");
+        srcP = segG + segS + sum4 + lineSvg(S4, { h: 220, dec: 2, zero: true, stack: smd === "p" ? 1 : 0, label: bi("Lời/lỗ theo phương pháp", "P/L by method") })
+          + `<p class="lv-sub-h">${bi("Xếp hạng phương pháp", "Methods ranked")} <small class="faint">${bi("– lời nhất trên, lỗ nhất dưới", "– best on top")}</small></p><div class="dbars lv-mb">${rows}</div>`;
+        capS = bi("Lời/lỗ đã đóng (sau phí & funding) của từng phương pháp trong khoảng đang xem. Theo kỳ: phần lời chồng trên 0, phần lỗ chồng dưới 0, chấm = tổng kỳ; Cộng dồn: mỗi đường là 1 phương pháp. Lệnh 🔬 trước bản máy chủ ghi mã phương pháp gom chung 1 dòng. Bấm chú thích để ẩn / hiện.", "Closed P/L (after fees & funding) per method in the selected range. Per period: gains stack above 0, losses below, dot = period total; Cumulative: one line per method. Older 🔬 trades without a recorded method are grouped. Click the legend to hide / show.");
+      } else {
       let cb = 0, cmn = 0; const PB = [], PM = [], PT = [];
       for (const k of K) { const o = G[k]; cb += o.b; cmn += o.m; const vb = smd === "c" ? cb : o.b, vm = smd === "c" ? cmn : o.m, x = lab(k);
         PB.push({ x, y: +vb.toFixed(2), tip: smd === "p" && o.nb ? `${o.nb} ${bi("lệnh", "trades")}` : "" }); PM.push({ x, y: +vm.toFixed(2), tip: smd === "p" && o.nm ? `${o.nm} ${bi("lệnh", "trades")}` : "" }); PT.push({ x, y: smd === "p" && !(o.nb + o.nm) ? null : +(vb + vm).toFixed(2) }); }      // kỳ không có lệnh: không chấm tổng (đỡ rối)
@@ -1440,10 +1471,11 @@ async function viewScalp() { const H0 = location.hash;
       const kq = (t, v, c, sub) => `<span><i>${t}</i><b class="${c}">${v}</b>${sub ? `<small>${sub}</small>` : ""}</span>`;
       const who = tot > 0 && cb > 0 && cmn < 0 ? bi("Bot gánh – lệnh tay đang kéo lùi", "Bot carries – manual trades drag") : tot > 0 && cmn > 0 && cb < 0 ? bi("Lệnh tay gánh – bot đang kéo lùi", "Manual carries – bot drags") : tot > 0 && cb > 0 && cmn > 0 ? bi("Cả hai cùng có lời", "Both profitable") : tot < 0 && cb < 0 && cmn < 0 ? bi("Cả hai cùng lỗ", "Both losing") : "";
       const sum3 = `<div class="lv-kp k3">${kq(EIC.bot + bi("Bot tự chạy", "Bot"), sg$(cb) + shr(cb), cls(cb), `${nB} ${bi("lệnh", "trades")}`)}${kq(EIC.hand + bi("Lệnh tay", "Manual"), sg$(cmn) + shr(cmn), cls(cmn), `${nM} ${bi("lệnh", "trades")}`)}${kq(bi("Tổng", "Total"), sg$(tot), cls(tot), who)}</div>`;
-      srcP = segS + sum3 + lineSvg(S3, { h: 210, dec: 2, zero: true, stack: 1, label: bi("Lời/lỗ theo nguồn", "P/L by source") });
+      srcP = segG + segS + sum3 + lineSvg(S3, { h: 210, dec: 2, zero: true, stack: 1, label: bi("Lời/lỗ theo nguồn", "P/L by source") });
+      }
     }
     return `${bar}<div class="sc-g2">${panel(bi("Tài sản futures", "Futures equity"), `${eqP}<p class="faint sc-cap">${bi("Gồm lời/lỗ đang mở · chấm = lúc đóng lệnh (rê chuột để xem coin & lời/lỗ). <b>Lời/lỗ thật</b> = tài sản thay đổi trừ tiền nạp/rút ví futures; <b>%</b> và <b>Sụt từ đỉnh</b> tính kiểu quỹ đầu tư (nối % từng đoạn giữa các lần nạp/rút) nên nạp thêm tiền không làm số đẹp giả.", "Includes unrealized P/L · dots = trade closes (hover for coin & P/L). <b>Real P/L</b> = equity change minus futures-wallet transfers; <b>%</b> and <b>Drawdown</b> are time-weighted, so deposits don't flatter the numbers.")}</p>`)}${panel(bi("⚖️ Lời/lỗ cộng dồn", "⚖️ Cumulative P/L"), cumP, `${TR.length} ${bi("lệnh trong khoảng", "trades in range")}`)}
-      ${panel(bi("🧩 Lời/lỗ đến từ đâu", "🧩 Where the P/L comes from"), `${srcP}<p class="faint sc-cap">${bi("Lời/lỗ đã đóng (sau phí & funding) tách theo nguồn: " + EIC.bot + "lệnh bot tự mở · " + EIC.hand + "lệnh anh tự mở hoặc can thiệp (đóng tay / giữ thêm). Phần lời chồng lên trên 0, phần lỗ chồng xuống dưới 0; chấm = tổng của kỳ (cộng dồn: mép trên = tổng). Bấm chú thích để ẩn / hiện từng nguồn.", "Closed P/L (after fees & funding) by source: " + EIC.bot + "bot-opened trades · " + EIC.hand + "trades you opened or intervened in. Gains stack above 0, losses below; dot = period total. Click the legend to hide / show a source.")}</p>`, `${bi("theo", "by")} ${(() => { const s0 = b - Math.max(a || 0, TR[0]?.tm || b); return s0 <= 45 * 864e5 ? bi("ngày", "day") : s0 <= 220 * 864e5 ? bi("tuần", "week") : bi("tháng", "month"); })()}`, "sc-span")}</div>`;
+      ${panel(sgm === "m" ? bi("🧩 Lời/lỗ từng phương pháp", "🧩 P/L per method") : bi("🧩 Lời/lỗ đến từ đâu", "🧩 Where the P/L comes from"), `${srcP}<p class="faint sc-cap">${capS || bi("Lời/lỗ đã đóng (sau phí & funding) tách theo nguồn: " + EIC.bot + "lệnh bot tự mở · " + EIC.hand + "lệnh anh tự mở hoặc can thiệp (đóng tay / giữ thêm). Phần lời chồng lên trên 0, phần lỗ chồng xuống dưới 0; chấm = tổng của kỳ (cộng dồn: mép trên = tổng). Bấm chú thích để ẩn / hiện từng nguồn.", "Closed P/L (after fees & funding) by source: " + EIC.bot + "bot-opened trades · " + EIC.hand + "trades you opened or intervened in. Gains stack above 0, losses below; dot = period total. Click the legend to hide / show a source.")}</p>`, `${bi("theo", "by")} ${(() => { const s0 = b - Math.max(a || 0, TR[0]?.tm || b); return s0 <= 45 * 864e5 ? bi("ngày", "day") : s0 <= 220 * 864e5 ? bi("tuần", "week") : bi("tháng", "month"); })()}`, "sc-span")}</div>`;
   };
   const lvEqChart = `<div id="lvEqBox">${lvEqHtml()}</div>`;
   window.__lvEqRedraw = () => { const b2 = $("#lvEqBox"); if (b2) { b2.style.minHeight = b2.offsetHeight + "px"; b2.innerHTML = lvEqHtml(); lvEqBind(); setTimeout(() => { b2.style.minHeight = ""; }, 600); } };      // giữ chiều cao trong lúc vẽ lại biểu đồ → trang không co rồi giãn (giật)
@@ -3271,8 +3303,8 @@ function jRows(LG, X) {
 function jRows0(LG, X) {
   const M = new Map(), put = (r) => { if (!r.t2 || !(r.q > 0) || !(r.e > 0)) return; const k = `${r.env}|${r.k}|${String(r.t2).slice(0, 19)}`; if (!M.has(k)) M.set(k, r); };
   const IVK = new Set((X?.live?.hist || []).filter(ivMan).map((h) => ivKeyOf(h, X?.live?.env || "demo")));      // ✋ lệnh "anh bấm vào ngay" – sổ máy chủ ghi theo phương pháp bot → đổi thành lệnh tay
-  for (const a of LG?.rows || []) put({ ive: IVK.has(`${a[0]}|${a[2]}|${String(a[8]).slice(0, 19)}`) ? 1 : 0, dx: Array.isArray(a[17]) ? a[17] : null, env: a[0], strat: IVK.has(`${a[0]}|${a[2]}|${String(a[8]).slice(0, 19)}`) ? "man" : a[1], k: a[2], side: a[3], q: a[4], e: a[5], x: a[6], t1: a[7], t2: a[8], fee: a[9], fund: a[10], pnl: a[11], why: a[12], lv: a[13], R: a[14], tot: a[15], note: a[16] });
-  for (const h of X?.live?.hist || []) put({ ive: ivMan(h) ? 1 : 0, dx: h.dx ? [h.dx.pk, h.dx.mn, h.dx.tr, h.dx.sl, h.dx.hs, h.dx.lag, h.dx.dl, h.dx.ox, h.dx.os, h.dx.rl] : null, env: h.env || "demo", strat: ivMan(h) ? "man" : h.strat || "hook", k: h.k || String(h.sym).replace(/USDT$/, "") + ":F", side: h.side, q: h.q, e: h.e, x: h.x, t1: h.t1 || h.ts, t2: h.t2, fee: h.fee, fund: h.fund || 0, pnl: h.pnl, why: h.why, lv: h.nl, R: h.R, tot: h.tot, note: h.note });
+  for (const a of LG?.rows || []) put({ ive: IVK.has(`${a[0]}|${a[2]}|${String(a[8]).slice(0, 19)}`) ? 1 : 0, dx: Array.isArray(a[17]) ? a[17] : null, env: a[0], strat: IVK.has(`${a[0]}|${a[2]}|${String(a[8]).slice(0, 19)}`) ? "man" : a[1], k: a[2], side: a[3], q: a[4], e: a[5], x: a[6], t1: a[7], t2: a[8], fee: a[9], fund: a[10], pnl: a[11], why: a[12], lv: a[13], R: a[14], tot: a[15], note: a[16], lab: a[18] || null });
+  for (const h of X?.live?.hist || []) put({ ive: ivMan(h) ? 1 : 0, dx: h.dx ? [h.dx.pk, h.dx.mn, h.dx.tr, h.dx.sl, h.dx.hs, h.dx.lag, h.dx.dl, h.dx.ox, h.dx.os, h.dx.rl] : null, env: h.env || "demo", strat: ivMan(h) ? "man" : h.strat || "hook", k: h.k || String(h.sym).replace(/USDT$/, "") + ":F", side: h.side, q: h.q, e: h.e, x: h.x, t1: h.t1 || h.ts, t2: h.t2, fee: h.fee, fund: h.fund || 0, pnl: h.pnl, why: h.why, lv: h.nl, R: h.R, tot: h.tot, note: h.note, lab: h.lab || null });
   for (const h of X?.live?.mh || []) { const dx = h.dx && isNum(h.dx.pk) ? [h.dx.pk, h.dx.mn] : null, k = String(h.sym).replace(/USDT$/, "") + ":F", env = h.env || "live";
     put({ dx, env, strat: "man", k, side: h.side, q: h.q, e: h.e, x: h.x, t1: h.t1, t2: h.t2, fee: h.fee, fund: h.fund || 0, pnl: h.pnl, why: h.why, lv: 1 });      // ✋ lệnh tay (chưa kịp vào sổ)
     if (dx) { const r0 = M.get(`${env}|${k}|${String(h.t2).slice(0, 19)}`); if (r0 && !r0.dx) r0.dx = dx; } }      // 📉 đỉnh / đáy máy chủ đọc sau → bổ sung cho dòng sổ cũ chưa có

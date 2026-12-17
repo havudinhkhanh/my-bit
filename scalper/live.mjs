@@ -1603,7 +1603,7 @@ export class LiveExec {
     const L0 = p.legs[0], sym = p.legs.map((L) => L.sym).join("/");
     this.dayAdd({ env: p.env, sym, side: L0.side, pos: { q: L0.q, ap: L0.ap, t1: p.t0 }, t0: p.t0, lv: [{ fq: L0.q }], fund, strat: "q_" + p.k }, pnl, fee, L0.x, why);
     const tot0 = +this.S.wal?.[p.env]?.total || 0;
-    this.S.hist = [...this.S.hist.slice(-199), { id: p.id, strat: "q_" + p.k, sym: L0.sym, side: L0.side, q: L0.q, e: L0.ap, x: L0.x, pnl: p.pnl, fee: +fee.toFixed(4), fund: p.fund || undefined, gross: +gp.toFixed(4), gE: +gE.toFixed(4), k: p.legs.map((L) => coin(L.sym)).join("/") + ":F", ts: iso(p.t0), nl: p.legs.length, net: +(pnl / p.N * 1e4).toFixed(1), why, t1: iso(p.t0), t2: iso(p.t2), env: p.env, tot: tot0 > 0 ? tot0 : undefined, note: p.why, legs: p.legs.map((L) => ({ sym: L.sym, side: L.side, q: L.q, e: L.ap, x: L.x })) }];
+    this.S.hist = [...this.S.hist.slice(-199), { id: p.id, strat: "q_" + p.k, lab: p.lab || undefined, sym: L0.sym, side: L0.side, q: L0.q, e: L0.ap, x: L0.x, pnl: p.pnl, fee: +fee.toFixed(4), fund: p.fund || undefined, gross: +gp.toFixed(4), gE: +gE.toFixed(4), k: p.legs.map((L) => coin(L.sym)).join("/") + ":F", ts: iso(p.t0), nl: p.legs.length, net: +(pnl / p.N * 1e4).toFixed(1), why, t1: iso(p.t0), t2: iso(p.t2), env: p.env, tot: tot0 > 0 ? tot0 : undefined, note: p.why, legs: p.legs.map((L) => ({ sym: L.sym, side: L.side, q: L.q, e: L.ap, x: L.x })) }];
     this.led(this.S.hist[this.S.hist.length - 1]);
     const wl = { TIME: "hết giờ giữ", SL: "chạm cắt lỗ", TP: "chạm chốt lời", X: "tín hiệu thoát", MANUAL: "anh đóng tay", OFF: "anh tắt phương pháp", GONE: "vị thế đã đóng trên Binance", LEG: "1 chân đã đóng trên Binance", EOD: "hết ngày", EOM: "hết tháng" }[why] || why;
     // 🧾 tách lời/lỗ: giá (theo sổ Binance) · phí · funding – lệch nhiều so với (giá ra − giá vào) × số coin thì ghi rõ để kiểm tra (SAPIEN 10/12: giá ra > giá vào mà vẫn lỗ)
@@ -1627,7 +1627,7 @@ export class LiveExec {
       try { let f = 0, c = 0, ok = true; for (const g of p.legs || []) { const I = await this.income({ sym: g.sym, t0: p.t0 }); if (I) { f += I.fund; if (I.com && !I.other) c -= I.com; else ok = false; } else ok = false; } p.fundA = +f.toFixed(4); if (ok && c > 0) p.feeA = +c.toFixed(4); } catch (e) { /* lần sau thử lại */ }
     }
   }
-  led(h) { try { this.core?.io?.onTrade?.({ env: h.env, strat: h.strat || "hook", k: h.k || coin(h.sym) + ":F", side: h.side, q: h.q, e: h.e, x: h.x, t1: h.t1 || h.ts, t2: h.t2, fee: h.fee, fund: h.fund || 0, pnl: h.pnl, why: h.why, lv: h.nl, R: h.R, tot: h.tot, note: h.note, dx: h.dx }); } catch (e) { /* sổ lệnh lỗi không ảnh hưởng giao dịch */ } }
+  led(h) { try { this.core?.io?.onTrade?.({ lab: h.lab || (h.strat === "q_lab" ? this.S.qp?.[h.id]?.lab : undefined), env: h.env, strat: h.strat || "hook", k: h.k || coin(h.sym) + ":F", side: h.side, q: h.q, e: h.e, x: h.x, t1: h.t1 || h.ts, t2: h.t2, fee: h.fee, fund: h.fund || 0, pnl: h.pnl, why: h.why, lv: h.nl, R: h.R, tot: h.tot, note: h.note, dx: h.dx }); } catch (e) { /* sổ lệnh lỗi không ảnh hưởng giao dịch */ } }
   // ➕ VÀO THÊM cho lệnh 🧪 Short coin vừa bơm đang mở (anh bấm trên trang): bán thêm bằng lệnh thị trường (cùng ký quỹ cô lập x1),
   // cộng vào CHÍNH lệnh đó (khối lượng, giá vào bình quân, giá trị, phí) → đóng / lời lỗ / sổ lệnh tính cho cả phần vào thêm. Không mở lệnh mới, không đổi giờ đóng.
   async swAdd(id, usd) {
