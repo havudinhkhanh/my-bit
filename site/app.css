@@ -2075,6 +2075,7 @@ body{touch-action:manipulation}
 .lv-mb>div{grid-template-columns:minmax(0,1fr) minmax(48px,38%) 72px}.lv-mb>div>span{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}.lv-mb>div>span>b{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-mb>div>span>small{flex-basis:100%;padding-left:16px;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){.lv-mb>div{grid-template-columns:minmax(0,1fr) auto;row-gap:5px}.lv-mb>div>span{grid-column:1;grid-row:1}.lv-mb>div>b{grid-column:2;grid-row:1;align-self:start}.lv-mb>div>i{grid-column:1/-1;grid-row:2;height:5px}}      /* điện thoại: tên + số cùng hàng, thanh dưới – mỗi phương pháp gọn 3 dòng thấp (trước: tên xuống 4–5 dòng) */
 .lv-sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.lv-mb>div[data-lvmm]{cursor:pointer;border-radius:8px;padding:4px 6px;margin:0 -6px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:background-color .15s}.lv-mb>div[data-lvmm]:hover,.lv-mb>div[data-lvmm][aria-expanded=true]{background:var(--fill-h,var(--sunk))}.lv-mb>div[data-lvmm]:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .dseg a{border:1px solid var(--bd);background:var(--sunk);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:.84375rem;font-weight:600}
 .dseg a.on{border-color:var(--brand)}
 @media (max-width:640px){.dseg{display:grid}.dseg a{text-align:center}}

@@ -1452,9 +1452,10 @@ async function viewScalp() { const H0 = location.hash;
         const mx = Math.max(1e-9, ...ML.map((m) => Math.abs(m.v))), cN2 = (r) => esc(String(r.k).split(":")[0]);
         const kq = (t, v, c, sub) => `<span><i>${t}</i><b class="${c}">${v}</b>${sub ? `<small>${sub}</small>` : ""}</span>`, best = ML[0], wst = ML[ML.length - 1], wT = TR.reduce((m, r) => ((r.pnl || 0) < (m.pnl || 0) ? r : m), TR[0]);
         const sum4 = `<div class="lv-kp k3">${kq(bi("Lời nhiều nhất", "Top earner"), sg$(best.v), cls(best.v), esc(best.nm))}${kq(bi("Lỗ nhiều nhất", "Biggest drag"), sg$(wst.v), cls(wst.v), esc(wst.nm))}${kq(bi("Lệnh lỗ nặng nhất", "Worst trade"), sg$(wT.pnl || 0), cls(wT.pnl), `${cN2(wT)} ${wT.side > 0 ? "Long" : "Short"} · ${esc(lvMeth(wT)[1])}`)}</div>`;
-        const rows = ML.map((m) => `<div><span><i class="lv-sw" style="background:${m.c}"></i><b>${esc(m.nm)}</b> <small class="faint">${m.n} ${bi("lệnh", "trades")} · ${bi("thắng", "won")} ${nf(m.w / m.n * 100, 0)}% · TB ${sg$(m.v / m.n)}${m.lo && m.lo.pnl < 0 ? ` · ${bi("lỗ nhất", "worst")} ${sg$(m.lo.pnl)} ${cN2(m.lo)}` : ""}</small></span><i><i class="${m.v >= 0 ? "up" : "down"}" style="width:${Math.max(2, Math.abs(m.v) / mx * 100).toFixed(0)}%"></i></i><b class="${cls(m.v)}">${sg$(m.v)}</b></div>`).join("");
+        const mmK = (mk) => (mk.startsWith("lab:") ? mk.slice(4) : mk.startsWith("q_") ? mk.slice(2) : mk);      // khoá của phương pháp trong bảng bật / tắt (LB.MM)
+        const rows = ML.map((m) => `<div${m.k === "lab" ? "" : ` data-lvmm="${esc(mmK(m.k))}" data-lvmn="${esc(m.nm)}" role="button" tabindex="0" aria-haspopup="menu" title="${esc(bi("Bấm (hoặc chuột phải / giữ lâu): bật / tắt, chỉnh thông số", "Click (or right-click / long-press): toggle, settings"))}"`}><span><i class="lv-sw" style="background:${m.c}"></i><b>${esc(m.nm)}</b> <small class="faint">${m.n} ${bi("lệnh", "trades")} · ${bi("thắng", "won")} ${nf(m.w / m.n * 100, 0)}% · TB ${sg$(m.v / m.n)}${m.lo && m.lo.pnl < 0 ? ` · ${bi("lỗ nhất", "worst")} ${sg$(m.lo.pnl)} ${cN2(m.lo)}` : ""}</small></span><i><i class="${m.v >= 0 ? "up" : "down"}" style="width:${Math.max(2, Math.abs(m.v) / mx * 100).toFixed(0)}%"></i></i><b class="${cls(m.v)}">${sg$(m.v)}</b></div>`).join("");
         srcP = segG + segS + sum4 + lineSvg(S4, { h: 220, dec: 2, zero: true, stack: smd === "p" ? 1 : 0, label: bi("Lời/lỗ theo phương pháp", "P/L by method") })
-          + `<p class="lv-sub-h">${bi("Xếp hạng phương pháp", "Methods ranked")} <small class="faint">${bi("– lời nhất trên, lỗ nhất dưới", "– best on top")}</small></p><div class="dbars lv-mb">${rows}</div>`;
+          + `<p class="lv-sub-h">${bi("Xếp hạng phương pháp", "Methods ranked")} <small class="faint">${bi("– lời nhất trên · bấm 1 dòng để bật / tắt hoặc chỉnh thông số", "– best on top · click a row to toggle or edit settings")}</small></p><div class="dbars lv-mb">${rows}</div>`;
         capS = bi("Lời/lỗ đã đóng (sau phí & funding) của từng phương pháp trong khoảng đang xem. Theo kỳ: phần lời chồng trên 0, phần lỗ chồng dưới 0, chấm = tổng kỳ; Cộng dồn: mỗi đường là 1 phương pháp. Lệnh 🔬 trước bản máy chủ ghi mã phương pháp gom chung 1 dòng. Bấm chú thích để ẩn / hiện.", "Closed P/L (after fees & funding) per method in the selected range. Per period: gains stack above 0, losses below, dot = period total; Cumulative: one line per method. Older 🔬 trades without a recorded method are grouped. Click the legend to hide / show.");
       } else {
       let cb = 0, cmn = 0; const PB = [], PM = [], PT = [];
@@ -2375,6 +2376,24 @@ async function viewScalp() { const H0 = location.hash;
   $$("[data-lbclpb]").forEach((h) => (h.onclick = (e) => { if (!e.target.closest("button")) h.querySelector(".lb-clp")?.click(); }));
   $$("[data-lbclp]").forEach((b) => (b.onclick = () => { const k = b.dataset.lbclp, g = b.closest(".lb-sg"), LBC = (window.__lbClp ||= {}); if (!g) return; const c = !g.hasAttribute("data-clp");      // 🗂️ thu gọn / mở 1 nhóm (Đang bật · Chưa bật) – nhớ trên máy
     g.toggleAttribute("data-clp", c); if (c) LBC[k] = 1; else delete LBC[k]; lsSet("lbclp", LBC); b.setAttribute("aria-expanded", String(!c)); b.textContent = c ? bi("Mở ra", "Show") : bi("Thu gọn", "Hide"); }));
+  // 📊 xếp hạng phương pháp (🧩 Lời/lỗ từng phương pháp – Jason 17/12/2026): bấm / chuột phải / giữ lâu 1 dòng → menu ngay tại chỗ:
+  //    bật / tắt Binance (thật luôn trên) & sàn thử – đi qua CÙNG lbLive / lbPaper (bảng xác nhận, gõ TIEN THAT như cũ) · chỉnh thông số = mở ngăn chi tiết của phương pháp
+  const lvmMenu = (row) => {
+    const k = row.dataset.lvmm, m = LB?.MM?.[k], nm = row.dataset.lvmn || k, LVLx = C.lv_env === "live", accN = LVLx ? "Binance thật" : "Binance Demo", it = [];
+    if (k === "man") it.push({ label: "📒 " + bi("Xem sổ lệnh →", "Open trade book →"), go: "j" });
+    else if (m) {
+      if (!m.live.none) it.push({ label: `${LVLx ? "💰" : "🟡"} ${m.live.on ? bi(`Tắt trên ${accN}`, `Turn off on ${accN}`) : bi(`Bật trên ${accN}`, `Turn on on ${accN}`)}`, sub: m.live.on ? (m.nlv ? bi(`đang bật · ${m.nlv} vị thế`, `on · ${m.nlv} positions`) : bi("đang bật", "on")) : bi("đang tắt", "off"), on: !!m.live.on, go: "l" });
+      it.push({ label: `🧪 ${m.paper.on ? bi("Tắt trên sàn thử", "Turn off on paper") : bi("Bật trên sàn thử", "Turn on on paper")}`, sub: m.paper.on ? bi("đang bật", "on") : bi("đang tắt", "off"), on: !!m.paper.on, go: "p" });
+      it.push({ label: "⚙️ " + bi("Chỉnh thông số & xem chi tiết →", "Settings & details →"), go: "d" });
+    } else it.push({ label: "⚙️ " + bi("Mở bảng phương pháp →", "Open methods board →"), go: "b" });
+    pickMenu(row, nm, it, (x) => { if (x.go === "l") lbLive(m, !m.live.on); else if (x.go === "p") lbPaper(m, !m.paper.on); else if (x.go === "d") { window.__lmOpen = k; scTabGo("lab"); } else if (x.go === "b") scTabGo("lab"); else location.hash = `#/bot/journal/${LVE}`; });
+  };
+  { const eb = $("#lvEqBox"); if (eb) {      // gắn 1 lần vào khung (khung vẽ lại bên trong khi đổi khoảng / cách xem vẫn giữ)
+    const rowOf = (e) => e.target.closest?.("[data-lvmm]");
+    eb.onclick = (e) => { const r = rowOf(e); if (r) lvmMenu(r); };
+    eb.oncontextmenu = (e) => { const r = rowOf(e); if (!r) return; e.preventDefault(); if (r.getAttribute("aria-expanded") !== "true") lvmMenu(r); };      // chuột phải · Android giữ lâu
+    eb.onkeydown = (e) => { const r = rowOf(e); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); lvmMenu(r); } };
+  } }
   $$("[data-lbt]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const [w, k] = b.dataset.lbt.split("|"), m = LB?.MM[k]; if (!m) return; if (w === "paper") lbPaper(m, !m.paper.on); else lbLive(m, !m.live.on); }));
   // ngăn kéo chi tiết: bên phải (máy tính) / trượt từ dưới (điện thoại); giữ mở sau khi lưu
   document.querySelectorAll("body > .lb-dr").forEach((x) => x.remove());

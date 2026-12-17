@@ -19,6 +19,15 @@
      "de": "The 🧩 Where the P/L comes from panel gains a Per method view: stacked bars per period or cumulative lines for each method (wick catcher, pump short, manual, each lab method…), a best-to-worst ranking with trades, win rate, average and worst trade, and a Worst trade card naming the coin and method. Real-money lab trades record their method after the private server update; older ones are grouped in one row."
     },
     {
+     "c": "new",
+     "a": "bot",
+     "go": "#/bot/scalp",
+     "t": "Bật / tắt phương pháp ngay từ bảng lời/lỗ",
+     "te": "Toggle methods right from the P/L ranking",
+     "d": "Ở xếp hạng Lời/lỗ từng phương pháp, bấm 1 dòng (hoặc chuột phải / giữ lâu) để mở menu ngay tại chỗ: bật / tắt trên Binance và sàn thử (vẫn qua bảng xác nhận như cũ, tiền thật vẫn gõ xác nhận), hoặc mở ngăn chi tiết để chỉnh thông số.",
+     "de": "In the per-method P/L ranking, click a row (or right-click / long-press) for an in-place menu: turn the method on/off on Binance and paper (same confirmation steps as before), or open its detail drawer to edit settings."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "aud": "admin",
