@@ -2,6 +2,24 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.17",
+   "t": "Danh mục buổi sáng đúng giờ",
+   "te": "Morning portfolios on time",
+   "s": "Phòng thử nghiệm không còn phải chờ số liệu Binance công bố trễ.",
+   "se": "The lab no longer waits for Binance's late data files.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "bot",
+     "aud": "admin",
+     "t": "Danh mục phòng thử nghiệm không còn chờ số liệu Binance công bố trễ",
+     "te": "Lab portfolios no longer wait for Binance's late data files",
+     "d": "Tệp số liệu ngày của Binance thường ra trễ 3–14 tiếng sau nửa đêm (sáng 17/12, 9 giờ vẫn chưa có số liệu ngày 16), nên danh mục ngày mới chưa có và bot chưa vào lệnh buổi sáng. Nay phòng thử nghiệm lấy nến của ngày vừa đóng thẳng từ Binance khi tệp chưa ra, nên danh mục có ngay từ lượt 7:25 sáng.",
+     "de": "Binance's daily data files often land 3–14 hours after midnight UTC (on 17 Dec, the 16th's data was still missing at 9 am), so the new day's portfolio wasn't ready and the bot made no morning entries. The lab now pulls the just-closed day's candles straight from Binance when the file isn't out yet, so the portfolio is ready from the 7:25 am run."
+    }
+   ]
+  },
+  {
    "v": "2026.12.16",
    "t": "Bot không còn ngừng oan vì 1 coin bị hạn chế",
    "te": "No more account-wide halt from one restricted coin",

@@ -16,6 +16,7 @@ import io
 import json
 import os
 import sys
+import threading
 import warnings
 import zipfile
 
@@ -55,6 +56,27 @@ def _k1h(url):
     return None if d is None or not len(d) else d
 
 
+_API_SEM = threading.Semaphore(8)
+_API_N = [0]
+
+
+def _k1h_api(sym, d):
+    """Nến 1 giờ của 1 NGÀY đã đóng lấy thẳng từ API futures Binance (cổng www.binance.com – máy GitHub ở Mỹ bị fapi.binance.com chặn 451).
+    Dùng khi tệp ngày data.binance.vision CHƯA công bố: tệp đó hay ra trễ tới 3–14 giờ sau 00:00 UTC (17/12/2026: 9 giờ sáng VN vẫn chưa có tệp ngày 16)
+    → danh mục ngày mới tới trễ, bot vào lệnh lệch giờ phương pháp được kiểm chứng. Chỉ nhận đủ 24 nến (ngày đã đóng hẳn)."""
+    t0 = int(dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc).timestamp() * 1000)
+    url = f"https://www.binance.com/fapi/v1/klines?symbol={sym}&interval=1h&startTime={t0}&endTime={t0 + 86400000 - 1}&limit=24"
+    with _API_SEM:
+        b = E.get(url)
+    if not b: return None
+    try: r = json.loads(b)
+    except Exception: return None  # noqa: BLE001
+    if not isinstance(r, list) or len(r) != 24: return None
+    a = np.array([[float(x[i]) for i in (0, 1, 2, 3, 4, 7, 10)] for x in r], dtype=np.float64)
+    _API_N[0] += 1
+    return pd.DataFrame({"t": (a[:, 0] // 60000).astype(np.int64), "o": a[:, 1], "h": a[:, 2], "l": a[:, 3], "c": a[:, 4], "qv": a[:, 5], "tbq": a[:, 6]})
+
+
 def _fund(sym, m):
     b = E.get(f"{E.BASE}/monthly/fundingRate/{sym}/{sym}-fundingRate-{m}.zip")
     if not b: return None
@@ -90,7 +112,11 @@ def load_month(m, syms, top=None):
             days = [d0 + dt.timedelta(days=i) for i in range((min(d1, TODAY) - d0).days)]      # tới hết hôm qua
             use = top or syms
             def one(s):
-                L = [x for x in (_k1h(f"{E.BASE}/daily/klines/{s}/1h/{s}-1h-{d}.zip") for d in days) if x is not None]
+                # tệp ngày chưa công bố (3 ngày gần nhất) → lấy thẳng từ API futures; ngày cũ hơn thiếu tệp = mã chưa niêm yết / đã huỷ, bỏ qua
+                def day(d):
+                    x = _k1h(f"{E.BASE}/daily/klines/{s}/1h/{s}-1h-{d}.zip")
+                    return _k1h_api(s, d) if x is None and d >= TODAY - dt.timedelta(days=3) else x
+                L = [x for x in map(day, days) if x is not None]
                 return pd.concat(L) if L else None
             fr = dict(zip(use, ex.map(one, use))); fu = {}
     fr = {s: d for s, d in fr.items() if d is not None}
@@ -344,6 +370,7 @@ def main():
             if p[4]:      # tháng đầy đủ → nhóm 160 mã khối lượng lớn nhất của tháng đó dùng cho các tháng chưa có tệp tháng
                 v = np.nansum(p[1]["q"], 0); top = [p[0][j] for j in np.argsort(-v)[:160]]
             log(f"  {m}: {len(p[0])} mã{'' if p[4] else ' (tệp ngày)'}"); parts.append(p)
+        if _API_N[0]: log(f"  tệp ngày data.binance.vision chưa công bố → lấy {_API_N[0]} mã-ngày nến 1 giờ thẳng từ API futures Binance")
         D = extend(build(parts))
         try: fill_funding(D)
         except Exception as e: log(f"bù funding OKX lỗi: {e}")  # noqa: BLE001
