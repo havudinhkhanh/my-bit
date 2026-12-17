@@ -28,6 +28,15 @@
      "de": "In the per-method P/L ranking, click a row (or right-click / long-press) for an in-place menu: turn the method on/off on Binance and paper (same confirmation steps as before), or open its detail drawer to edit settings."
     },
     {
+     "c": "new",
+     "a": "bot",
+     "go": "#/bot/scalp",
+     "t": "Tách lời/lỗ đã chốt và chưa chốt",
+     "te": "Realised vs unrealised P/L",
+     "d": "Khung Tài sản futures có thêm 2 ô: Đã chốt (tổng các lệnh đã đóng trong khoảng, sau phí & funding) và Chưa chốt (lời/lỗ các vị thế đang mở lúc này). Phần chênh còn lại ghi rõ là \"khác\" ngay dưới Lời/lỗ thật, nên 3 phần cộng lại đúng bằng lời/lỗ thật.",
+     "de": "The Futures equity panel adds Realised (trades closed in range, after fees & funding) and Unrealised (open positions now). Any remainder is shown as \"other\" under Real P/L so the parts add up."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "aud": "admin",
