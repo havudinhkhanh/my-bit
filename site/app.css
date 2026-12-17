@@ -5784,6 +5784,15 @@ pre.cmdl{background:var(--sunk);padding:8px 10px;border-radius:6px;font-size:.78
 .iv-t td.l:first-child{padding-left:8px}
 .iv-sub{padding-left:0}
 .iv-lb{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}.iv-lb>.iv-ic{grid-row:1/3;align-self:start;margin-top:.12em}.iv-lb>.iv-sub{grid-column:2}
+/* ✋ bảng can thiệp trên điện thoại (Jason 17/12 "compact, nhìn trống vắng"): mỗi loại 1 thẻ thấp – tên + dòng phụ cùng hàng, 4 số (Lần · Thực tế · Nếu để bot · Chênh) chung 1 hàng */
+@media (max-width:760px){
+  .sc-body table.rs.iv-t tr,table.rs.iv-t tr{grid-template-columns:minmax(0,.55fr) repeat(3,minmax(0,1fr));column-gap:8px;row-gap:3px;padding:8px 10px;margin:0 0 4px}
+  table.rs.iv-t td{font-size:.8125rem;line-height:1.3}
+  table.rs.iv-t td[data-l]:not(:first-child)::before{font-size:.625rem;margin-bottom:0}
+  table.rs.iv-t td.l:first-child{padding-left:0}
+  table.rs.iv-t .iv-lb{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}table.rs.iv-t .iv-lb>.iv-sub{display:inline;margin:0}
+  table.rs.iv-t tfoot tr{background:none;border-top:1px solid var(--line-2);border-radius:0;padding-top:8px}table.rs.iv-t tfoot td{border-top:0!important;padding-top:1px!important}
+}
 
 
 

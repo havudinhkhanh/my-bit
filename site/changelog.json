@@ -44,6 +44,14 @@
      "te": "Lab portfolios no longer wait for Binance's late data files",
      "d": "Tệp số liệu ngày của Binance thường ra trễ 3–14 tiếng sau nửa đêm (sáng 17/12, 9 giờ vẫn chưa có số liệu ngày 16), nên danh mục ngày mới chưa có và bot chưa vào lệnh buổi sáng. Nay phòng thử nghiệm lấy nến của ngày vừa đóng thẳng từ Binance khi tệp chưa ra, nên danh mục có ngay từ lượt 7:25 sáng.",
      "de": "Binance's daily data files often land 3–14 hours after midnight UTC (on 17 Dec, the 16th's data was still missing at 9 am), so the new day's portfolio wasn't ready and the bot made no morning entries. The lab now pulls the just-closed day's candles straight from Binance when the file isn't out yet, so the portfolio is ready from the 7:25 am run."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Bảng can thiệp tay gọn hơn trên điện thoại",
+     "te": "Compact intervention table on phones",
+     "d": "Mỗi loại (đóng sớm, gia hạn, lệnh tay riêng…) chỉ còn 1 thẻ thấp: tên và ghi chú cùng hàng, 4 số Lần · Thực tế · Nếu để bot · Chênh nằm chung 1 hàng – bảng ngắn còn khoảng một nửa.",
+     "de": "Each type is now one short card: name and note on one line, Count · Actual · If left to bot · Diff on a single row – about half the height."
     }
    ]
   },
