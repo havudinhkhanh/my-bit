@@ -16,6 +16,15 @@
      "te": "Removed 7 duplicate methods",
      "d": "Rà cả 33 phương pháp phòng thử nghiệm theo độ giống lời/lỗ từng ngày và độ trùng vị thế. Bỏ 7 bản gần như y hệt bản khác (đều đang tắt): 2 bản \"tự thu nhỏ lệnh\" của Mạnh mua – yếu bán (giống bản gốc 99%), Short sau ngày tăng ≥ 20% (đúng ngược Mua theo coin vừa tăng ≥ 20%), BTC chỉ giữ khi đà mạnh (nằm trọn trong bản Long + Short), Mua sát đỉnh tuần (giống bản 4 tuần), 2 bản Mẫu hình trang Cơ hội cũ.",
      "de": "Reviewed all 33 lab methods by daily P/L correlation and position overlap and removed 7 near-copies (all switched off)."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "aud": "admin",
+     "t": "Tắt tiền thật 5 phương pháp không có lợi thế",
+     "te": "Real money off for 5 methods without an edge",
+     "d": "Theo yêu cầu: lần mở trang Bot kế tiếp sẽ tắt tiền thật (1 lần) cho Mùa vụ theo thứ, Mua theo coin vừa tăng ≥ 20%, Short theo funding âm, Mẫu hình Cơ hội cỡ lệnh theo rủi ro, Đảo chiều 1 ngày, và 📐 Funding âm → Long nếu đang bật. Sàn thử vẫn chạy; muốn bật lại chỉ cần gạt như cũ.",
+     "de": "On request: the next visit to the Bot page turns real money off (once) for 5 methods without an edge, plus 📐 negative-funding long if on. Paper keeps running; switch back on manually any time."
     }
    ]
   },

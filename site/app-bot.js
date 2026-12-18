@@ -577,6 +577,15 @@ async function viewScalp() { const H0 = location.hash;
   if (!window.__scDays || Date.now() - window.__scDays.t > 300e3) { window.__scDays = { t: Date.now(), data: window.__scDays?.data || null }; Store.get("scalpdays").then((r) => { window.__scDays = { t: Date.now(), data: r.data }; }).catch(() => {}); }      // kết quả theo ngày (thẻ "7 ngày") – 5 phút tải lại 1 lần
   const KEYH = rk.data?.h ? rk.data : null;
   const C = { ...SCALP_DEF, ...scMig(rq.data) }, X0 = rv.data || {}, X = X0.v === 2 ? X0 : { at: X0.at };
+  // 🧹 Jason 18/12/2026 "cái nào nên tắt bạn giúp tôi tắt đi": tắt TIỀN THẬT 1 lần cho 5 phương pháp không có lợi thế trong kiểm chứng + 📐 Funding âm → Long
+  //    chỉ tài khoản quản trị · đi qua đúng đường lưu thiết lập như khi anh gạt tay · sàn thử giữ nguyên · không bật lại gì (bật lại = gạt tay như cũ)
+  if (ME && isAdmin() && rq.data && !C.mig1218) {
+    const NM = { seas20: "Mùa vụ theo thứ", pump20: "Mua theo coin vừa tăng ≥ 20%", fneg: "Short theo funding âm", idsetdk: "Mẫu hình Cơ hội cỡ lệnh theo rủi ro", xrev1: "Đảo chiều 1 ngày" };
+    const OFF = Object.keys(NM).filter((k) => C.lx?.[k]?.live), qf = !!C.lq_fund;
+    OFF.forEach((k) => (C.lx[k] = { ...C.lx[k], live: false })); if (qf) C.lq_fund = false; C.mig1218 = 1;
+    const sv = { ...C }; delete sv.syms;
+    Store.put("scalp", sv).then((ok) => { if (ok && (OFF.length || qf)) toast(`🧹 Đã tắt tiền thật theo yêu cầu 18/12: ${[...OFF.map((k) => NM[k]), ...(qf ? ["📐 Funding âm → Long"] : [])].join(" · ")} – sàn thử vẫn chạy`); });
+  }
   const VW = C.where === "vps", age = X.at ? (Date.now() - Date.parse(X.at + "Z")) / 1000 : null, FD = X.feeds || {}, fl = Object.values(FD);
   const nMk = fl.reduce((a, f) => a + (f.n || 0), 0), rate = fl.reduce((a, f) => a + (f.rate || 0), 0), anyLive = fl.some((f) => f.ws && f.last && (Date.now() - Date.parse(f.last + "Z")) / 1000 < 30);
   const st = !C.enabled ? ["Đang tắt", "", "Bật để bot quét mọi cặp spot & futures USDT, nghe sổ lệnh & khớp lệnh liên tục và tự đánh giá mỗi giây – chạy trên máy chủ kể cả khi anh tắt máy."]
