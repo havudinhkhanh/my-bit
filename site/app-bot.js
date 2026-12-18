@@ -1089,6 +1089,16 @@ async function viewScalp() { const H0 = location.hash;
         [`✋ ${bi("Hôm nay · lệnh tay", "Today · manual")}`, Tm.length ? sg$(sm) + pTag(sm) : "$0", `${Tm.length} ${bi("lệnh đóng", "closed")}${MAN.L.length ? ` · ${MAN.L.length} ${bi("đang mở", "open")} ${sg$(upM)}` : ""}${nz(ptM, 2) ? ` · ✂️ ${bi("đã chốt bớt", "partly closed")} ${sg$(ptM)}` : ""}`, sgn(sm)]];
     })(),
     [bi("7 ngày", "7 days"), l7.length ? sg$(ls7) + pTag(ls7) : "—", l7.length ? bi(`${l7.filter((v) => v > 0).length}/${l7.length} ngày lời`, `${l7.filter((v) => v > 0).length}/${l7.length} winning days`) : bi("chưa có số liệu", "no data yet"), sgn(ls7), "", spark(cum(l7), { w: 150, h: 30 })],
+    // 📅 TUẦN NÀY (Jason 18/12/2026 "mỗi tuần tôi sẽ lời"): từ thứ Hai 00:00 giờ VN – lệnh đã đóng (bot + tay) · số ngày lời · tách theo nguồn · nguồn kéo lỗ nhiều nhất khi tuần đang lỗ
+    (() => { try {
+      const td = vnToday(), dw = (new Date(td + "T00:00:00Z").getUTCDay() + 6) % 7, w0 = new Date(Date.parse(td + "T00:00:00Z") - dw * 864e5).toISOString().slice(0, 10);
+      const W = LH.filter((h) => vnDayOf(h.t2) >= w0); if (!W.length) return null;
+      const SN = { man: "✋ " + bi("tay", "manual"), hook: "🪝 " + bi("bắt râu", "wick"), pump: "🧪 " + bi("short bơm", "pump short"), sec: "⚡ " + bi("lướt giây", "scalp"), q_lab: "🔬 " + bi("phòng thử", "lab"), q: "📐 " + bi("định lượng", "quant") };
+      const G = {}; for (const h of W) { const k = h.strat === "man" ? "man" : !h.strat || h.strat === "hook" ? "hook" : String(h.strat).startsWith("q_") && h.strat !== "q_lab" ? "q" : h.strat; G[k] = (G[k] || 0) + (h.pnl || 0); }
+      const nm = (k) => SN[k] || k, s0 = W.reduce((a, h) => a + (h.pnl || 0), 0), E = Object.entries(G).sort((a, b) => b[1] - a[1]), wst = E[E.length - 1];
+      const D = [...Array(dw + 1)].map((_, i) => { const d = new Date(Date.parse(w0 + "T00:00:00Z") + i * 864e5).toISOString().slice(0, 10); return W.filter((h) => vnDayOf(h.t2) === d).reduce((a, h) => a + (h.pnl || 0), 0); });
+      return [`📅 ${bi("Tuần này", "This week")}`, sg$(s0) + pTag(s0), `${bi("từ thứ Hai", "since Monday")} · ${D.filter((v) => v > 0).length}/${D.length} ${bi("ngày lời", "green days")} · ${E.map(([k, v]) => `${nm(k)} ${sg$(v)}`).join(" · ")}${s0 < 0 && wst && wst[1] < 0 ? ` · <b class="down">⚠️ ${bi("kéo lỗ nhiều nhất", "biggest drag")}: ${nm(wst[0])}</b>` : ""}`, sgn(s0), "", spark(cum(D), { w: 150, h: 30 })];
+    } catch { return null; } })(),
     [bi("Tỉ lệ thắng", "Win rate"), LT.n ? nf(LT.win / LT.n * 100, 0) + "%" : "—", LT.n ? bi(`${LT.n} lệnh · ròng ${sg$(LT.pnl)} · phí ${usd2(LT.fees)}${(() => { const f = LH.reduce((a, h) => a + (isNum(h.fund) ? h.fund : 0), 0); return nz(f, 2) ? ` · funding ${sg$(f)}` : ""; })()}`, `${LT.n} trades · net ${sg$(LT.pnl)} · fees ${usd2(LT.fees)}`) : bi("chưa có lệnh", "no trades yet"), sgn(LT.pnl), "", spark(cum(LHs.map((h) => h.pnl)), { w: 150, h: 30 })],
     // 💸 Funding: trước đây chỉ trừ ngầm trong lời/lỗ → tách riêng: 7 ngày (lệnh đã đóng) + đang mở (đã trả thật, chưa đóng) + lệnh trả nặng nhất
     (() => { try { const lc = (sym) => String(sym || "").replace(/USDT$/, ""), F7 = LH.filter((h) => vnDayOf(h.t2) >= lvD7 && isNum(h.fund) && h.fund), f7 = F7.reduce((a, h) => a + h.fund, 0), fT = F7.filter((h) => vnDayOf(h.t2) === vnToday()).reduce((a, h) => a + h.fund, 0);

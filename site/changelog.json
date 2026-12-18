@@ -25,6 +25,15 @@
      "te": "Real money off for 5 methods without an edge",
      "d": "Theo yêu cầu: lần mở trang Bot kế tiếp sẽ tắt tiền thật (1 lần) cho Mùa vụ theo thứ, Mua theo coin vừa tăng ≥ 20%, Short theo funding âm, Mẫu hình Cơ hội cỡ lệnh theo rủi ro, Đảo chiều 1 ngày, và 📐 Funding âm → Long nếu đang bật. Sàn thử vẫn chạy; muốn bật lại chỉ cần gạt như cũ.",
      "de": "On request: the next visit to the Bot page turns real money off (once) for 5 methods without an edge, plus 📐 negative-funding long if on. Paper keeps running; switch back on manually any time."
+    },
+    {
+     "c": "new",
+     "a": "bot",
+     "go": "#/bot/scalp",
+     "t": "Ô \"Tuần này\" trên Tổng quan",
+     "te": "\"This week\" card on Overview",
+     "d": "Lời/lỗ các lệnh đã đóng từ thứ Hai (bot + lệnh tay), số ngày lời trong tuần, tách theo nguồn (bắt râu, short bơm, định lượng, phòng thử nghiệm, lệnh tay) và cảnh báo nguồn kéo lỗ nhiều nhất khi tuần đang lỗ.",
+     "de": "Closed P/L since Monday (bot + manual), green days this week, split by source, and a warning naming the biggest drag when the week is red."
     }
    ]
   },
