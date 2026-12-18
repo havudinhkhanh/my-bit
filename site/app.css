@@ -9205,3 +9205,10 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
   .tabs.gnav>.nthumb.mthumb:not(#_b){top:5px!important;bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}
   body:not(#_b){padding-bottom:calc(var(--tb-h) + 10px + var(--tb-b))!important}
 }
+/* ◻️ BỚT BO GÓC NÚT (Jason 18/12/2026 "nút bớt bo đi, bo nhiều quá"): nút 6px (nhỏ 5px) · thanh chọn 7px, mục / viên trượt bên trong 5px · thanh dưới 6px – đồng bộ toàn app */
+.btn:not(#_r){border-radius:6px!important}.btn.sm:not(#_r){border-radius:5px!important}
+:is(.bseg,.dseg,.seg,.sc-om,.sc-sub2,.gseg):not(.sc-tabs):not(#_r){border-radius:7px!important}
+:is(.bseg,.dseg,.seg,.gseg):not(#_r)>:is(button,a,label,.gthumb){border-radius:5px!important}
+.sc-tabs:not(#_r){border-radius:8px!important}.sc-tabs:not(#_r)>:is(button,a,.gthumb){border-radius:6px!important}
+.iconbtn:not(#_r){border-radius:7px!important}
+@media (max-width:979px){.tabs:not(#_t):not(#_r)>a,.tabs:not(#_t):not(#_r)>.nav-more,.tabs.gnav>.nthumb.mthumb:not(#_r){border-radius:6px!important}}

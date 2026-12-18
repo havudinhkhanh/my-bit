@@ -51,6 +51,14 @@
      "te": "Bottom navigation bar attached to the screen edge",
      "d": "Trên điện thoại, thanh dưới không còn là thanh lơ lửng bo góc: nay phủ hết bề ngang, bám sát mép dưới và nền liền xuống tận vùng thanh Home như ứng dụng thường.",
      "de": "On phones the bottom bar is no longer a floating rounded pill: it spans the full width and sits flush with the bottom edge, like a standard app tab bar."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Nút bớt bo góc",
+     "te": "Less rounded buttons",
+     "d": "Toàn app: nút 6px (nút nhỏ 5px), nút biểu tượng trên thanh trên 7px, thanh chọn 7px với mục bên trong 5px, thanh điều hướng dưới 6px – vuông vức, gọn hơn.",
+     "de": "App-wide: buttons 6px (small 5px), top-bar icon buttons 7px, segmented controls 7px with 5px items, bottom nav 6px."
     }
    ]
   },
