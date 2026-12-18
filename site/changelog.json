@@ -2,6 +2,24 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.18",
+   "t": "Gọn danh sách phương pháp",
+   "te": "Leaner method list",
+   "s": "Bỏ 7 phương pháp trùng gần y hệt bản khác.",
+   "se": "Removed 7 near-duplicate methods.",
+   "it": [
+    {
+     "c": "imp",
+     "a": "res",
+     "aud": "admin",
+     "t": "Bỏ 7 phương pháp trùng",
+     "te": "Removed 7 duplicate methods",
+     "d": "Rà cả 33 phương pháp phòng thử nghiệm theo độ giống lời/lỗ từng ngày và độ trùng vị thế. Bỏ 7 bản gần như y hệt bản khác (đều đang tắt): 2 bản \"tự thu nhỏ lệnh\" của Mạnh mua – yếu bán (giống bản gốc 99%), Short sau ngày tăng ≥ 20% (đúng ngược Mua theo coin vừa tăng ≥ 20%), BTC chỉ giữ khi đà mạnh (nằm trọn trong bản Long + Short), Mua sát đỉnh tuần (giống bản 4 tuần), 2 bản Mẫu hình trang Cơ hội cũ.",
+     "de": "Reviewed all 33 lab methods by daily P/L correlation and position overlap and removed 7 near-copies (all switched off)."
+    }
+   ]
+  },
+  {
    "v": "2026.12.17",
    "t": "Danh mục buổi sáng đúng giờ",
    "te": "Morning portfolios on time",
