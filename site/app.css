@@ -9193,3 +9193,15 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
 }
 /* 🗑️ danh sách phương pháp (Jason 18/12): nhóm Loại + nhãn đỏ khi tiền thật đang bật mà kiểm chứng lỗ */
 .lbx.v3 .lb-sg.bad .lb-sh>b::before{background:var(--down)}.lb-bad{display:inline-block;margin-left:6px;font-size:.6875rem;font-weight:700;color:var(--down);white-space:nowrap;vertical-align:1px}
+/* 📱 THANH DƯỚI THƯỜNG (Jason 18/12/2026 "tràn xuống dưới như bình thường, không cần 1 thanh lơ lửng"): bám sát mép dưới, phủ hết bề ngang, nền liền xuống
+   tận vùng thanh Home của iPhone, góc vuông, chỉ 1 đường tóc phía trên. Không áp cho điện thoại xoay ngang (vẫn là thanh dọc bên trái). */
+@media (max-width:979px) and (orientation:portrait),(max-width:979px) and (min-height:541px){
+  :root{--tb-h:56px;--tb-b:env(safe-area-inset-bottom,0px)}
+  .tabs:not(#_t):not(#_b){left:0!important;right:0!important;bottom:0!important;height:calc(var(--tb-h) + env(safe-area-inset-bottom,0px))!important;
+    padding:0 4px env(safe-area-inset-bottom,0px)!important;border-radius:0!important;
+    background:color-mix(in srgb,var(--surface) 94%,transparent)!important;
+    box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 16%,transparent)!important}
+  :root:not([data-theme=light]) .tabs:not(#_t):not(#_b){background:color-mix(in srgb,var(--surface) 94%,transparent)!important;box-shadow:0 -.5px 0 rgba(255,255,255,.12)!important}
+  .tabs.gnav>.nthumb.mthumb:not(#_b){top:5px!important;bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}
+  body:not(#_b){padding-bottom:calc(var(--tb-h) + 10px + var(--tb-b))!important}
+}

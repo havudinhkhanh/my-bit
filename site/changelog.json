@@ -43,6 +43,14 @@
      "te": "Method list: separate \"Rejected\" group and red warning",
      "d": "Phương pháp kiểm chứng lỗ mà chưa bật được gom xuống nhóm \"Loại – kiểm chứng lỗ\" cuối danh sách, thu gọn sẵn (vẫn mở ra bật được). Phương pháp nào đang chạy tiền thật mà kiểm chứng lỗ có nhãn đỏ \"⚠️ tiền thật · kiểm chứng lỗ\" ngay cạnh tên.",
      "de": "Methods that lost in testing and are off move to a collapsed \"Rejected\" group at the bottom. Any method running real money despite losing in testing gets a red warning next to its name."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Thanh điều hướng dưới bám sát mép màn hình",
+     "te": "Bottom navigation bar attached to the screen edge",
+     "d": "Trên điện thoại, thanh dưới không còn là thanh lơ lửng bo góc: nay phủ hết bề ngang, bám sát mép dưới và nền liền xuống tận vùng thanh Home như ứng dụng thường.",
+     "de": "On phones the bottom bar is no longer a floating rounded pill: it spans the full width and sits flush with the bottom edge, like a standard app tab bar."
     }
    ]
   },
