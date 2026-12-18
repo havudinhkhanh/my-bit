@@ -34,6 +34,15 @@
      "te": "\"This week\" card on Overview",
      "d": "Lời/lỗ các lệnh đã đóng từ thứ Hai (bot + lệnh tay), số ngày lời trong tuần, tách theo nguồn (bắt râu, short bơm, định lượng, phòng thử nghiệm, lệnh tay) và cảnh báo nguồn kéo lỗ nhiều nhất khi tuần đang lỗ.",
      "de": "Closed P/L since Monday (bot + manual), green days this week, split by source, and a warning naming the biggest drag when the week is red."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "go": "#/bot/scalp/lab",
+     "t": "Danh sách phương pháp: nhóm \"Loại\" riêng và nhãn cảnh báo đỏ",
+     "te": "Method list: separate \"Rejected\" group and red warning",
+     "d": "Phương pháp kiểm chứng lỗ mà chưa bật được gom xuống nhóm \"Loại – kiểm chứng lỗ\" cuối danh sách, thu gọn sẵn (vẫn mở ra bật được). Phương pháp nào đang chạy tiền thật mà kiểm chứng lỗ có nhãn đỏ \"⚠️ tiền thật · kiểm chứng lỗ\" ngay cạnh tên.",
+     "de": "Methods that lost in testing and are off move to a collapsed \"Rejected\" group at the bottom. Any method running real money despite losing in testing gets a red warning next to its name."
     }
    ]
   },

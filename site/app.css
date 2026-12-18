@@ -9191,3 +9191,5 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
   .lbx.v3 .lb-seg .lb-sw::after{width:16px;height:16px}
   .lbx.v3 .lb-seg.on .lb-sw::after{transform:translateX(14px)}
 }
+/* 🗑️ danh sách phương pháp (Jason 18/12): nhóm Loại + nhãn đỏ khi tiền thật đang bật mà kiểm chứng lỗ */
+.lbx.v3 .lb-sg.bad .lb-sh>b::before{background:var(--down)}.lb-bad{display:inline-block;margin-left:6px;font-size:.6875rem;font-weight:700;color:var(--down);white-space:nowrap;vertical-align:1px}
