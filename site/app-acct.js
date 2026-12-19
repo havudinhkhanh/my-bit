@@ -1,0 +1,614 @@
+// Tài khoản & cài đặt, Quản trị, Có gì mới, Định nghĩa, Phím tắt, Công cụ – tách khỏi app.js (12/2026), chỉ tải khi mở các trang này (lazyJs).
+// Dùng chung mọi hàm / biến của app.js; app.js giữ hàm tạm view* cùng tên → tải tệp này rồi gọi lại bản thật khai báo ở đây.
+// Quy tắc: mọi tên khai báo ở đây KHÔNG được dùng từ app.js / tệp khác (tests/split.test.mjs kiểm tra) – cần dùng chung thì để ở app.js.
+
+async function saveSettings(o) { SET = { ...(SET || {}), ...o }; Object.entries(o).forEach(([k, v]) => lsSet(k, v)); let cur = {}; try { cur = (await Store.get("profile")).data || {}; } catch (e) { /* rỗng */ } await Store.put("profile", { ...cur, trade: SET }); }
+
+// 🗂️ DANH MỤC LOẠI LỆNH – 1 NGUỒN DUY NHẤT (Jason 19/12/2026 "phân loại các loại lệnh … cứ lẫn lộn"): mọi chỗ hiện tên / biểu tượng / nhóm của 1 lệnh đọc từ đây
+//    · 🧪 CHỈ dùng cho "Sàn thử" (tài khoản giả lập) – trước đây trùng với Short coin vừa bơm và phòng thử nghiệm → Short coin vừa bơm đổi sang 🚀
+//    · lệnh 📐 định lượng ghi kèm phương pháp con · lệnh 🗂 danh mục theo ngày ghi THẲNG tên phương pháp (Jason 19/12/2026: đã bật thì không gọi là "phòng thử nghiệm" nữa – 🔬 chỉ còn cho Ứng viên mới) · định nghĩa đầy đủ ở trang #/defs (Định nghĩa)
+const TT_GRP = { day: ["🤖", "Bot trong ngày", "Intraday bots"], swing: ["📅", "Bot giữ nhiều ngày", "Multi-day bots"], quant: ["📐", "Định lượng", "Quant"], lab: ["🗂", "Danh mục theo ngày", "Daily portfolios"], man: ["✋", "Lệnh tay", "Manual"] };
+
+// ================================================================ CÔNG CỤ
+async function viewTools(sub) {
+  await coins();
+  const acct = setting("acct", 10000), rk = setting("risk", 1), ml = setting("maxlev", 3), mli = setting("maxlevi", 5);
+  app().innerHTML = `<div class="ph"><h1>Công cụ tính</h1></div>
+  <div class="g g2">
+    ${panel("⚙️ Thông số của anh", `<div class="filters"><div class="field"><label>Vốn giao dịch (USD)</label><input id="tA" type="number" value="${acct}"></div><div class="field"><label>Rủi ro mỗi lệnh (% vốn)</label><input id="tR" type="number" step="0.1" value="${rk}"></div>
+      <button class="btn primary" id="tSave">Lưu</button></div>
+      <p class="faint" style="font-size:.75rem">Rủi ro tối đa 2%/lệnh. <b>Đòn bẩy do hệ thống kiểm soát</b> – xem chi tiết ở <a href="#/portfolio">Danh mục</a>. Khi đã nhập danh mục, hệ thống dùng tổng tài sản thực thay cho vốn giao dịch.</p>`)}
+    ${panel("🧮 Khối lượng lệnh & giá thanh lý", `<div class="filters"><div class="field"><label>Coin (tự điền giá)</label><input id="cS" list="coinlist2" placeholder="SOL"></div><div class="field"><label>Giá vào</label><input id="cE" type="number" step="any"></div><div class="field"><label>Cắt lỗ</label><input id="cSL" type="number" step="any"></div>
+      <div class="field"><label>Đòn bẩy</label><input id="cL" type="number" step="any" value="${ml}"></div><div class="field"><label>Tỉ lệ ký quỹ duy trì (%)</label><input id="cM" type="number" step="0.1" value="0.5"></div></div><div id="cOut"></div>`)}
+    ${panel("🛡️ Phòng hộ spot bằng perp", `<div class="filters"><div class="field"><label>Coin đang giữ</label><input id="hS2" list="coinlist2" placeholder="SOL"></div><div class="field"><label>Giá trị đang giữ (USD)</label><input id="hV" type="number" step="any" value="10000"></div>
+      <div class="field"><label>Tỉ lệ phòng hộ (%)</label><input id="hP" type="number" value="50"></div><div class="field"><label>Phòng hộ bằng</label><select id="hW"><option value="self">Chính coin đó</option><option value="btc">BTC perp (theo beta)</option></select></div></div><div id="hOut"></div>`)}
+    ${panel("📐 Chốt lời / R:R", `<div class="filters"><div class="field"><label>Giá vào</label><input id="rE" type="number" step="any"></div><div class="field"><label>Cắt lỗ</label><input id="rS" type="number" step="any"></div><div class="field"><label>Chốt lời</label><input id="rT" type="number" step="any"></div><div class="field"><label>Phí 1 chiều (%)</label><input id="rF" type="number" step="0.01" value="0.05"></div></div><div id="rOut"></div>`)}
+  </div><datalist id="coinlist2">${COINS.rows.slice(0, 800).map((r) => `<option value="${esc(r.k)}">`).join("")}</datalist>`;
+  $("#tSave").onclick = async () => { const rk = Math.min(2, Math.max(0.1, Number($("#tR").value) || 1)); await saveSettings({ acct: Number($("#tA").value) || 10000, risk: rk }); toast(rk < Number($("#tR").value) ? "Rủi ro tối đa 2%/lệnh – đã giới hạn" : "Đã lưu thông số"); viewTools(); };
+  const calc = () => {
+    const e = Number($("#cE").value), s = Number($("#cSL").value), l = Number($("#cL").value) || 1, m = (Number($("#cM").value) || 0.5) / 100;
+    if (!(e > 0)) { $("#cOut").innerHTML = ""; return; }
+    const liqL = liqPrice("long", e, l, m), liqS = liqPrice("short", e, l, m);
+    let h = kpis([["Thanh lý nếu Long", px(liqL), "", `cách ${nf((e - liqL) / e * 100, 1)}%`], ["Thanh lý nếu Short", px(liqS), "", `cách ${nf((liqS - e) / e * 100, 1)}%`]]);
+    if (s > 0 && s !== e) {
+      const z = sizing(Number(setting("acct", 10000)), Number(setting("risk", 1)), e, s, l);
+      const liq = liqPrice(z.side, e, l, m), bad = z.side === "long" ? liq >= s : liq <= s;
+      h += kpis([["Chiều", z.side === "long" ? '<b class="up">Long</b>' : '<b class="down">Short</b>'], ["Khối lượng", qty(z.q)], ["Giá trị lệnh", usd(z.notional)], ["Ký quỹ", usd(z.margin), z.marginPct > 50 ? "down" : "", `${nf(z.marginPct, 0)}% vốn`], ["Lỗ tối đa", usd(z.riskUsd), "down"], ["Khoảng cắt lỗ", nf(Math.abs(e - s) / e * 100, 2) + "%"]]);
+      if (bad) h += `<p class="down">⚠️ Giá thanh lý ${px(liq)} nằm trước cắt lỗ – giảm đòn bẩy xuống ≤ x${nf(Math.floor(1 / (Math.abs(e - s) / e + m + 0.003)), 0)}.</p>`;
+      if (z.marginPct > 100) h += `<p class="down">Ký quỹ vượt vốn – cắt lỗ quá gần hoặc rủi ro quá lớn so với vốn.</p>`;
+      const rr = BYK[$("#cS").value.trim().toUpperCase()];
+      if (rr) { const G = levGov(rr, z.side, "d", Math.abs(e - s) / e * 100); if (l > G.cap) h += `<p class="down">🚫 Hệ thống chỉ cho tối đa <b>x${G.cap}</b> với ${esc(rr.k)} lúc này (${esc(G.why[G.why.length - 1] || "")}). Đòn bẩy x${nf(l, 0)} sẽ bị đánh dấu vi phạm trong Danh mục.</p>`; else h += `<p class="up">✓ Trong mức hệ thống cho phép (tối đa x${G.cap}).</p>`; }
+    }
+    $("#cOut").innerHTML = h;
+  };
+  ["#cE", "#cSL", "#cL", "#cM"].forEach((id) => $(id).addEventListener("input", calc));
+  $("#cS").addEventListener("change", () => { const r = BYK[$("#cS").value.trim().toUpperCase()]; if (r) { $("#cE").value = r.p; calc(); } });
+  const hcalc = () => {
+    const r = BYK[$("#hS2").value.trim().toUpperCase()], v = Number($("#hV").value) || 0, p = (Number($("#hP").value) || 0) / 100, w = $("#hW").value;
+    if (!r) { $("#hOut").innerHTML = `<p class="muted">Chọn coin.</p>`; return; }
+    const b = BYK.BTC;
+    const n = w === "btc" ? v * p * (r.beta || 1) : v * p, f8 = w === "btc" ? b?.f8 : r.f8;
+    const qn = w === "btc" ? n / (b?.p || 1) : n / r.p;
+    $("#hOut").innerHTML = kpis([["Bán perp", `${qty(qn)} ${w === "btc" ? "BTC" : esc(r.k)}`], ["Giá trị Short", usd(n)], ["Beta dùng", w === "btc" ? nf(r.beta, 2) : "1"], ["Funding", isNum(f8) ? (f8 >= 0 ? `<b class="up">nhận ~${usd(n * f8 / 100 * 3)}/ngày</b>` : `<b class="down">trả ~${usd(-n * f8 / 100 * 3)}/ngày</b>`) : "—"],
+      ["Còn phơi nhiễm", usd(v - (w === "btc" ? n / (r.beta || 1) : n))]]) + (w === "btc" && r.k !== "BTC" ? `<p class="faint" style="font-size:.75rem">Phòng hộ chéo bằng BTC chỉ khử phần biến động chung (tương quan với BTC); phần riêng của ${esc(r.k)} vẫn còn.</p>` : "") +
+      (r.fx ? "" : `<p class="down">${esc(r.k)} không có perp trên các sàn theo dõi – chỉ phòng hộ được bằng BTC.</p>`);
+  };
+  ["#hS2", "#hV", "#hP", "#hW"].forEach((id) => $(id).addEventListener("input", hcalc));
+  const rcalc = () => {
+    const e = Number($("#rE").value), s = Number($("#rS").value), t = Number($("#rT").value), f = (Number($("#rF").value) || 0) / 100;
+    if (!(e > 0 && s > 0 && t > 0)) { $("#rOut").innerHTML = ""; return; }
+    const R = Math.abs(e - s), W = Math.abs(t - e), fee = e * f * 2;
+    const rr = (W - fee) / (R + fee), be = 1 / (1 + rr) * 100;
+    $("#rOut").innerHTML = kpis([["R:R sau phí", nf(rr, 2)], ["Tỉ lệ thắng hoà vốn", nf(be, 0) + "%", "", "Cần thắng ít nhất bằng tỉ lệ này để không lỗ"], ["Lời", pct(W / e * 100, 2)], ["Lỗ", pct(-R / e * 100, 2)]]);
+  };
+  ["#rE", "#rS", "#rT", "#rF"].forEach((id) => $(id).addEventListener("input", rcalc));
+  if (sub === "hedge") $("#hS2").focus();
+}
+
+// ---- trang tài khoản
+// cài đặt chung dùng cho cả web: vốn & rủi ro (Lên lệnh, Tính lệnh, Sàn thử…), giao diện, ngôn ngữ
+function acTradeHtml() {
+  const en = I18N.lang === "en";
+  return `<section class="acp-card" id="acTrade"><h2><span class="st-ic" aria-hidden="true">💹</span>Giao dịch & rủi ro</h2><p class="acp-d">Vốn và mức rủi ro mỗi lệnh – dùng cho Lên kế hoạch lệnh, Tính lệnh, Sàn thử, Bảng phụ.</p>
+    ${acRow("Vốn giao dịch", "USD", `<input id="acA" type="number" min="10" step="any" inputmode="decimal" value="${esc(setting("acct", 10000))}">`)}
+    ${acRow("Rủi ro mỗi lệnh", "% vốn, tối đa 2", `<input id="acR" type="number" min="0.1" max="2" step="0.1" inputmode="decimal" value="${esc(setting("risk", 1))}">`)}
+    <div class="acp-foot"><button class="btn primary" id="acTS">Lưu cài đặt</button><small>Lỗ tối đa mỗi lệnh = vốn × % rủi ro. Đòn bẩy do hệ thống kiểm soát theo đèn thị trường & biến động – xem ở <a href="#/portfolio">Danh mục</a>. Đã nhập danh mục thì hệ thống dùng tổng tài sản thực thay cho vốn giao dịch.</small></div></section>`;
+}
+
+function acTradeBind() {
+  const lg = $("#acLg"); if (lg) lg.onchange = () => { if (lg.value !== I18N.lang) { lsSet("lang", lg.value); toast(lg.value === "en" ? "Switching to English…" : "Đang chuyển sang tiếng Việt…"); setTimeout(() => location.reload(), 500); } };      // ngôn ngữ: đổi là áp dụng ngay (đã chuyển sang nhóm Hiển thị)
+  const b = $("#acTS"); if (!b) return;
+  b.onclick = async () => {
+    const a = Math.max(10, Number($("#acA").value) || 10000), r0 = Number($("#acR").value) || 1, r = Math.min(2, Math.max(0.1, r0));
+    try { await saveSettings({ acct: a, risk: r }); } catch (e) { toast("Chưa lưu được: " + e.message); return; }
+    toast(r < r0 ? "Rủi ro tối đa 2%/lệnh – đã giới hạn" : "Đã lưu cài đặt");
+    $("#pncalc") && ($("#pncalc").innerHTML = "", pcRoute());
+  };
+}
+
+// ---- trang Tài khoản – CÙNG MỘT GIAO DIỆN ở MyBit & VN-Stock: thẻ hồ sơ, các nhóm cài đặt dạng hàng (nhãn + mô tả bên trái, điều khiển bên phải),
+//      cỡ chữ thống nhất, công tắc cho loại thông báo, bảng gói căn giữa. Giữ nguyên id các ô để phần lưu không đổi.
+const acRow = (label, help, ctl, cls = "") => `<div class="acp-row ${cls}"><div class="acp-l"><b>${label}</b>${help ? `<small>${help}</small>` : ""}</div><div class="acp-c">${ctl}</div></div>`;
+
+const ST_SEC = [["st-trade", "💹", "Giao dịch"], ["st-bx", "🔑", "Binance"], ["st-nt", "🔔", "Thông báo"], ["st-ui", "🎨", "Hiển thị"], ["st-deco", "✨", "Trang trí & mùa"], ["st-mun", "🐈‍⬛", "Mèo na"]];
+
+function acPage(o) {
+  const ini = esc(((ME.name || ME.email || "?").trim()[0] || "?").toUpperCase()), pro = ME.eff_plan === "pro";
+  const login = [ME.has_pw ? "Mật khẩu" : "", ME.google ? "Google" : ""].filter(Boolean).join(" + ") || "—";
+  const lv = (k, v) => `<select id="${k}">${[["all", "Tất cả"], ["normal", "Bình thường (bỏ tin nhỏ)"], ["important", "Chỉ việc quan trọng"], ["off", "Tắt"]].map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${b}</option>`).join("")}</select>`;
+  const { N, ps, subs } = o;
+  const push = !can("notify_push") ? `<span class="acp-lock">🔒 Gói Pro</span>` : !ps.ok ? `<span class="acp-warn">${esc(ps.why)}</span>`
+    : `<span class="acp-st ${ps.on ? "on" : ""}">${ps.on ? "● Đang bật" : ps.perm === "denied" ? "Bị chặn trong trình duyệt" : "Chưa bật"}</span>${ps.on ? '<button class="btn" id="puTest">Gửi thử</button><button class="btn" id="puOff">Tắt</button>' : '<button class="btn primary" id="puOn">Bật</button>'}`;
+  const T = window.__acT === "set" ? "set" : "me";
+  return `<div class="acp" data-t="${T}">
+  <nav class="acp-tabs" role="tablist" aria-label="${bi("Tài khoản & cài đặt", "Account & settings")}"><a role="tab" href="#/account" class="${T === "me" ? "on" : ""}" aria-selected="${T === "me"}">👤 ${bi("Hồ sơ & bảo mật", "Profile & security")}</a><a role="tab" href="#/settings" class="${T === "set" ? "on" : ""}" aria-selected="${T === "set"}">⚙️ ${bi("Cài đặt", "Settings")}</a></nav>
+  <header class="acp-hero" data-acg="me"><span class="acp-avw"><button type="button" class="acp-av" id="acAv" aria-haspopup="dialog" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện">${ini}</button><i class="acp-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></span><div class="acp-id"><h1>${esc(ME.name || "Tài khoản")}</h1><p>${esc(ME.email)}</p>
+    <div class="acp-tags"><span class="acp-tag ${pro ? "pro" : ""}">${pro ? "★ " : ""}Gói ${esc(ME.plan_name || ME.eff_plan)}${ME.plan_until ? ` · đến ${esc(ME.plan_until)}` : ""}</span><span class="acp-tag">${ME.role === "admin" ? "Quản trị viên" : "Thành viên"}</span><span class="acp-tag">Đăng nhập: ${esc(login)}</span></div></div></header>
+  <div class="acp-grid">
+  <section class="acp-card" data-acg="me"><h2>Hồ sơ</h2>
+    ${acRow("Tên hiển thị", "Hiện trên đầu trang & trong thông báo", `<input id="acName" value="${esc(ME.name || "")}" placeholder="Tên của anh/chị"><button class="btn" id="acSave">Lưu</button>`)}
+    ${acRow("Email đăng nhập", ME.has_pw ? "Đổi email cần mật khẩu hiện tại · email cũ sẽ nhận thư báo" : "Đặt mật khẩu ở mục Bảo mật trước rồi mới đổi được email", `<span class="acp-v" id="acEmV">${esc(ME.email)}</span>${ME.has_pw ? `<button class="btn" id="acEmEdit">Đổi email</button>` : ""}`)}
+    <div class="acp-row acp-emf" id="acEmF" hidden><div class="acp-l"><b>Email mới</b><small>Sau khi đổi, các thiết bị khác phải đăng nhập lại bằng email mới</small></div><div class="acp-c acp-emc"><input id="acEm" type="email" autocomplete="email" placeholder="email@vidu.com"><input id="acEmPw" type="password" autocomplete="current-password" placeholder="Mật khẩu hiện tại"><button class="btn primary" id="acEmSave">Lưu email</button><button class="btn" id="acEmX">Huỷ</button></div></div>
+  </section>
+  <section class="acp-card" data-acg="me"><h2>Bảo mật</h2>
+    ${ME.has_pw ? acRow("Mật khẩu hiện tại", "", `<input id="pwOld" type="password" autocomplete="current-password" placeholder="••••••••">`) : ""}
+    ${acRow(ME.has_pw ? "Mật khẩu mới" : "Đặt mật khẩu", "Ít nhất 8 ký tự", `<input id="pwNew" type="password" autocomplete="new-password" placeholder="••••••••"><button class="btn" id="pwSave">${ME.has_pw ? "Đổi" : "Đặt"}</button>`)}
+    <h3 class="acp-sub">Thiết bị đang đăng nhập</h3>
+    <div class="acp-dev" id="acDev" aria-live="polite"><div class="acp-dv sk"><span class="acp-di"></span><span class="acp-dt"><b>Đang tải…</b></span></div></div>
+    <div class="acp-foot acp-devf"><button class="btn" id="acOut">Đăng xuất thiết bị này</button><button class="btn" id="acOutOth" hidden>Đăng xuất mọi thiết bị khác</button><button class="btn danger" id="acOutAll">Đăng xuất tất cả</button>
+      <small>Nghi bị lộ mật khẩu: đổi mật khẩu (tự đăng xuất các thiết bị khác) hoặc bấm “Đăng xuất mọi thiết bị khác”. Thiết bị bị đăng xuất không sửa được dữ liệu ngay lập tức và mất quyền xem trong tối đa 10 phút.</small></div>
+  </section>
+  </div>
+  <div class="st-wrap" data-acg="set">
+  <nav class="st-idx" aria-label="${bi("Các nhóm cài đặt", "Settings sections")}">${ST_SEC.map(([k, ic, t]) => `<a href="#" data-hl="${k}" class="st-ix"><span aria-hidden="true">${ic}</span>${t}</a>`).join("")}</nav>
+  ${(o.extra || "").replace('<section class="acp-card" id="acTrade">', '<section class="acp-card st-card" id="acTrade" data-hl="st-trade">').replace('<section class="panel" id="pvBx">', '<section class="panel st-card" id="pvBx" data-hl="st-bx">')}
+  <section class="acp-card st-card" id="st-nt" data-hl="st-nt"><h2><span class="st-ic" aria-hidden="true">🔔</span>Thông báo</h2><p class="acp-d">Chuông trên web luôn bật. Chọn thêm kênh (đẩy, email), mức gửi và loại tin.</p>
+    ${acRow("Thông báo đẩy", `Điện thoại / máy tính này${ps.ok && can("notify_push") ? ` · đang bật trên ${nf((subs?.subs || []).length, 0)} thiết bị · ${o.pushWhen}` : ""}`, push)}
+    ${acRow("Mức gửi đẩy", "", lv("nPush", N.push))}
+    ${acRow("Email", !can("notify_email") ? "🔒 Gói Pro" : "", lv("nEmail", N.email))}
+    ${acRow("Gửi email tới", "Để trống = email đăng nhập", `<input id="nTo" type="email" placeholder="${esc(ME.email)}" value="${esc(N.email_to)}">`)}
+    <h3 class="acp-sub">Loại thông báo</h3>
+    <div class="acp-kinds">${Object.entries(NKIND).map(([k, t]) => `<label class="acp-kind"><span class="acp-ki">${NK[k] || "🔔"}</span><span class="acp-kt">${esc(t)}</span><input type="checkbox" class="acp-sw" data-nk="${k}" ${N.kinds[k] === false ? "" : "checked"}></label>`).join("")}</div>
+    <div class="acp-foot"><button class="btn primary" id="nSave">Lưu cài đặt thông báo</button><small>${o.levels}</small></div>
+  </section>
+  ${(() => { const TR = thPrefRows(); return `<section class="acp-card st-card" id="st-ui" data-hl="st-ui"><h2><span class="st-ic" aria-hidden="true">🎨</span>${bi("Hiển thị", "Display")}</h2><p class="acp-d">Ngôn ngữ, sáng / tối, màu nhấn, cỡ chữ – đồng bộ mọi thiết bị của anh.</p>
+    ${acRow("Ngôn ngữ", "Đổi xong trang tải lại", `<select id="acLg"><option value="vi" ${I18N.lang !== "en" ? "selected" : ""}>Tiếng Việt</option><option value="en" ${I18N.lang === "en" ? "selected" : ""}>English</option></select>`)}
+    ${acRow("Sáng / Tối", "“Hệ thống” = tự đổi theo Sáng/Tối của máy", thSegHtml())}
+    ${TR[0]}${TR[1]}
+    ${uiPrefHtml()}
+    ${acRow("Ánh sáng ấm", "Phủ ánh vàng lên cả trang – dịu mắt khi xem lúc tối, dùng chung với Sáng / Tối", nlHtml())}
+  </section>
+  <section class="acp-card st-card" id="st-deco" data-hl="st-deco"><h2><span class="st-ic" aria-hidden="true">✨</span>${bi("Trang trí & mùa", "Decor & seasons")}</h2><p class="acp-d">Hoạ tiết, nền, không khí lễ hội và thời tiết – chỉ để nhìn cho vui mắt, không ảnh hưởng số liệu.</p>
+    ${TR[2]}${TR[3]}
+    <h3 class="acp-sub">Mùa & thời tiết</h3>
+    ${TR[4]}${TR[5]}${TR[6]}
+    ${wxPlHtml()}
+  </section>
+  <section class="acp-card st-card" id="st-mun" data-hl="st-mun"><h2><span class="st-ic" aria-hidden="true">🐈‍⬛</span>${bi("Mèo na", "na the cat")}</h2><p class="acp-d">Trợ lý mèo ở góc màn hình. Cài đặt của na chỉ áp dụng cho máy đang dùng – máy khác giữ lựa chọn riêng.</p>
+    ${munPrefHtml()}
+  </section>`; })()}
+  </div>
+  <section class="acp-card" data-acg="me">${planTable()}<p class="acp-d" style="margin:10px 0 0">Muốn nâng cấp hoặc gia hạn gói, liên hệ quản trị viên.</p></section>
+  </div>`;
+}
+
+function planTable() {
+  const P = PLANS || { plans: {}, order: [] }, ks = P.order || Object.keys(P.plans);
+  const feats = [...new Set(ks.flatMap((k) => P.plans[k].features))], cur = ME?.eff_plan;
+  const col = (k) => (k === cur ? ' class="cur"' : "");
+  return `<h2>Gói & quyền lợi</h2><div class="acp-pt-w"><table class="acp-pt"><thead><tr><th class="f">Tính năng</th>${ks.map((k) => `<th${col(k)}><span>${esc(P.plans[k].name)}</span>${k === cur ? "<i>Đang dùng</i>" : ""}</th>`).join("")}</tr></thead><tbody>
+    ${feats.map((f) => `<tr><td class="f">${esc(featName(f))}</td>${ks.map((k) => `<td${col(k)}>${P.plans[k].features.includes(f) ? '<span class="ok" aria-label="có">✓</span>' : '<span class="no" aria-label="không">–</span>'}</td>`).join("")}</tr>`).join("")}
+    <tr><td class="f">Danh mục / theo dõi / cảnh báo</td>${ks.map((k) => { const L = P.plans[k].limits || {}; return `<td${col(k)}><span class="lim">${L.holdings} / ${L.watch} / ${L.alerts}</span></td>`; }).join("")}</tr>
+  </tbody></table></div>`;
+}
+
+// khung "Kết nối Binance cho lệnh tay" trong trang Tài khoản; đến từ nút "Cài đặt khoá →" thì cuộn thẳng tới khung
+async function acBx() { await bxPanel(); if (window.__acJump === "bx") { window.__acJump = null; setTimeout(() => $("#pvBx")?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); } }
+
+async function viewAccount(tab) {
+  window.__acT = tab || window.__acT || "me";
+  await Promise.all([plansData(), loadSettings()]);
+  if (!multiUser()) { await loadSettings(); app().innerHTML = `<div class="ph"><h1>${bi("Cài đặt", "Settings")}</h1></div><div class="acp">${acTradeHtml()}<section class="panel" id="pvBx"></section></div><div class="panel"><p>Trang đang chạy chế độ một chủ sở hữu (đăng nhập qua Cloudflare Access). Khi bật chế độ nhiều người dùng (gắn cơ sở dữ liệu D1), mỗi người có tài khoản, danh mục và thông báo riêng.</p></div><section class="panel sec">${planTable()}</section>`; acTradeBind(); acBx(); return; }
+  // đổi qua lại "Hồ sơ & bảo mật" ↔ "Cài đặt": dùng lại số đã tải trong 3 phút (trước mỗi lần đổi tab chờ 2 lượt gọi máy chủ ~2–3 giây – Jason 30/11)
+  const AC = (window.__acC && Date.now() - window.__acC.t < 180e3) ? window.__acC : null;
+  const [np, ps, subs] = AC ? [AC.np, await pushState(), AC.subs] : await Promise.all([api("notify").catch(() => ({})), pushState(), api("push/list").catch(() => ({ subs: [] }))]);
+  if (!AC) window.__acC = { t: Date.now(), np, subs };
+  const N = { push: np?.push || "normal", email: np?.email || "important", email_to: np?.email_to || "", kinds: np?.kinds || {} };
+  const lv = (k, v) => `<select id="${k}">${[["all", "Tất cả"], ["normal", "Bình thường (bỏ tin nhỏ)"], ["important", "Chỉ việc quan trọng"], ["off", "Tắt"]].map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${b}</option>`).join("")}</select>`;
+  app().innerHTML = acPage({ N, ps, subs, extra: acTradeHtml() + '<section class="panel" id="pvBx"></section>', pushWhen: "gửi ngay sau mỗi lượt cập nhật", levels: "“Quan trọng” = vị thế gần thanh lý, chạm cắt lỗ, xu hướng coin đang giữ đảo chiều, cảnh báo giá. “Bình thường” thêm đám đông futures cực đoan, mở khoá token lớn, đèn thị trường." });
+  thSegBind(app()); uiPrefBind(); thPrefBind(); munPrefBind(); wxPlBind(); acBx();
+  if ($("#acEmEdit")) { const F = $("#acEmF");
+    $("#acEmEdit").onclick = () => { F.hidden = false; $("#acEm").value = ""; $("#acEmPw").value = ""; $("#acEm").focus(); };
+    $("#acEmX").onclick = () => { F.hidden = true; };
+    $("#acEmSave").onclick = async () => { const em = $("#acEm").value.trim(), pw = $("#acEmPw").value; if (!em || !pw) { toast(bi("Nhập email mới và mật khẩu hiện tại", "Enter the new email and your current password")); return; }
+      try { const j = await api("auth/email", "POST", { email: em, password: pw }); ME = { ...ME, ...j.me }; $("#acEmV").textContent = ME.email; const hp = $(".acp-id p"); if (hp) hp.textContent = ME.email; F.hidden = true; toast(bi(`Đã đổi email đăng nhập sang ${ME.email}`, `Login email changed to ${ME.email}`)); } catch (e) { toast(e.message); } }; }
+  $("#acSave").onclick = async () => { try { const j = await api("auth/profile", "POST", { name: $("#acName").value }); ME = { ...ME, ...j.me }; toast("Đã lưu"); } catch (e) { toast(e.message); } };
+  $("#pwSave").onclick = async () => { try { await api("auth/password", "POST", { old: $("#pwOld")?.value || "", new: $("#pwNew").value }); toast("Đã đổi mật khẩu"); viewAccount(); } catch (e) { toast(e.message); } };
+  acTradeBind();
+  $("#acOut").onclick = logout;
+  $("#acOutAll").onclick = async () => { if (!confirmIn($("#acOutAll"), bi("Bấm lần nữa để đăng xuất TẤT CẢ", "Click again to log out EVERYWHERE"))) return; await api("auth/logout_all", "POST").catch(() => {}); clearLocal(); await clearCaches(); location.href = "/login"; };
+  acDevLoad();
+  if ($("#puOn")) $("#puOn").onclick = async () => { try { await pushEnable(); toast("Đã bật thông báo đẩy"); window.__acC = null; viewAccount(); } catch (e) { toast(e.message); } };
+  if ($("#puOff")) $("#puOff").onclick = async () => { await pushDisable(); toast("Đã tắt trên thiết bị này"); window.__acC = null; viewAccount(); };
+  if ($("#puTest")) $("#puTest").onclick = async () => { const reg = await navigator.serviceWorker.getRegistration("/"); reg?.showNotification("MyBit", { body: "Thông báo đẩy hoạt động trên thiết bị này.", icon: "/icon.svg" }); };
+  $("#nSave").onclick = async () => {
+    const kinds = Object.fromEntries($$("[data-nk]").map((x) => [x.dataset.nk, x.checked]));
+    __sysP = null; window.__acC = null; try { await api("notify", "PUT", { push: $("#nPush").value, email: $("#nEmail").value, email_to: $("#nTo").value.trim(), kinds, updated: new Date().toISOString() }); toast("Đã lưu cài đặt thông báo"); } catch (e) { toast(e.message); }
+  };
+}
+
+// ---- thiết bị đang đăng nhập (mỗi lần đăng nhập = 1 phiên): xem, đăng xuất từng thiết bị, hoặc mọi thiết bị khác ngoài thiết bị này
+function uaInfo(ua) {
+  ua = String(ua || "");
+  const os = /iPad/.test(ua) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X|Macintosh/.test(ua) ? "macOS"
+    : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "";
+  const br = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /CriOS|Chrome\//.test(ua) ? "Chrome"
+    : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "";
+  const mob = /iPhone|Android.*Mobile|Mobile Safari/.test(ua), tab = /iPad|Android(?!.*Mobile)/.test(ua);
+  return { name: [br || bi("Trình duyệt", "Browser"), os].filter(Boolean).join(" · "), kind: mob ? "phone" : tab ? "tablet" : "desktop" };
+}
+
+const DEV_IC = {
+  phone: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+  tablet: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+  desktop: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg>',
+};
+
+// bấm lần 1 đổi chữ nút thành lời xác nhận (3 giây), bấm lần 2 mới làm – thay hộp thoại confirm() của trình duyệt
+function confirmIn(btn, msg) {
+  if (btn.dataset.cf === "1") { btn.dataset.cf = ""; btn.textContent = btn.dataset.t0; return true; }
+  btn.dataset.t0 = btn.dataset.t0 || btn.textContent; btn.dataset.cf = "1"; btn.textContent = msg;
+  clearTimeout(btn._cf); btn._cf = setTimeout(() => { btn.dataset.cf = ""; btn.textContent = btn.dataset.t0; }, 3000);
+  return false;
+}
+
+async function acDevLoad() {
+  const box = $("#acDev"); if (!box) return;
+  let j;
+  try { j = await api("auth/sessions"); } catch (e) { box.innerHTML = `<p class="acp-d">${bi("Chưa tải được danh sách thiết bị", "Couldn't load the device list")}${e && e.message ? " – " + esc(e.message) : ""}</p>`; return; }
+  const L = j?.sessions || [], oth = L.filter((x) => !x.current), now = Date.now();
+  const ago = (iso) => { const m = Math.max(0, (now - new Date(iso)) / 60000), h = m / 60, d = h / 24;
+    return m < 2 ? bi("vừa xong", "just now") : m < 60 ? bi(`${Math.round(m)} phút trước`, `${Math.round(m)} min ago`) : h < 24 ? bi(`${Math.round(h)} giờ trước`, `${Math.round(h)} h ago`)
+      : d < 30 ? bi(`${Math.round(d)} ngày trước`, `${Math.round(d)} day${Math.round(d) > 1 ? "s" : ""} ago`) : new Date(iso).toLocaleDateString(NLOC); };
+  const live = (x) => x.current || now - new Date(x.last_seen) < 11 * 60000;
+  box.innerHTML = !L.length ? `<p class="acp-d">${bi("Chưa có thiết bị nào được ghi nhận – danh sách bắt đầu từ lần đăng nhập tới.", "No devices recorded yet – the list starts from your next sign-in.")}</p>`
+    : L.map((x) => { const u = uaInfo(x.ua), meta = [x.place, x.ip].filter(Boolean).map(esc).join(" · ");
+      const st = x.current ? bi("đang dùng", "in use") : live(x) ? bi("đang hoạt động", "active now") : bi("hoạt động ", "active ") + ago(x.last_seen);
+      return `<div class="acp-dv ${x.current ? "cur" : ""}"><span class="acp-di" aria-hidden="true">${DEV_IC[u.kind]}</span>
+        <span class="acp-dt"><b>${esc(u.name)}${x.current ? `<i class="acp-dme">${bi("Thiết bị này", "This device")}</i>` : ""}</b><small>${meta ? meta + " · " : ""}<span class="${live(x) ? "on" : ""}">${st}</span> · ${bi("đăng nhập ", "signed in ") + ago(x.created_at)}</small></span>
+        ${x.current ? "" : `<button class="btn sm" data-rv="${esc(x.id)}">${bi("Đăng xuất", "Log out")}</button>`}</div>`; }).join("")
+      + (j?.legacy ? `<div class="acp-dv ghost"><span class="acp-di" aria-hidden="true">?</span><span class="acp-dt"><b>${bi("Thiết bị đăng nhập trước khi có danh sách", "Devices signed in before this list existed")}</b><small>${bi("Máy đã đăng nhập từ trước (vd. máy tính ở công ty) chỉ hiện tên ở đây sau khi mở lại web. Muốn chặn ngay cả những máy chưa hiện: bấm “Đăng xuất mọi thiết bị khác”.", "Devices signed in earlier (e.g. a work laptop) appear here by name only after they open the site again. To cut them off now, even unlisted ones: click “Log out all other devices”.")}</small></span></div>` : "");
+  const bo = $("#acOutOth");
+  if (bo) { bo.hidden = !oth.length && !j?.legacy; bo.textContent = bo.dataset.t0 = !oth.length ? bi("Đăng xuất mọi thiết bị khác", "Log out all other devices") : bi(`Đăng xuất ${oth.length} thiết bị khác`, `Log out ${oth.length} other device${oth.length > 1 ? "s" : ""}`); bo.dataset.cf = "";
+    bo.onclick = async () => { if (!confirmIn(bo, bi("Bấm lần nữa để xác nhận", "Click again to confirm"))) return; bo.disabled = true;
+      try { const r = await api("auth/logout_others", "POST"); toast(r.n ? bi(`Đã đăng xuất ${r.n} thiết bị khác`, `Logged out ${r.n} other device${r.n > 1 ? "s" : ""}`) : bi("Không còn thiết bị nào khác", "No other devices")); } catch (e) { toast(e.message); }
+      bo.disabled = false; acDevLoad(); }; }
+  $$("[data-rv]", box).forEach((b) => { b.onclick = async () => { if (!confirmIn(b, bi("Chắc chắn?", "Sure?"))) return; b.disabled = true;
+    try { await api("auth/revoke", "POST", { id: b.dataset.rv }); b.closest(".acp-dv").classList.add("gone"); toast(bi("Đã đăng xuất thiết bị", "Device logged out")); setTimeout(acDevLoad, 260); }
+    catch (e) { b.disabled = false; toast(e.message); } }; });
+}
+
+// ---- trang quản trị
+async function viewAdmin(sub = "users") {
+  if (!multiUser() || ME.role !== "admin") { app().innerHTML = `<div class="empty">Chỉ quản trị viên (chế độ nhiều người dùng).</div>`; return; }
+  const tabs = [["users", "Người dùng"], ["invites", "Mã mời"], ["config", "Cấu hình"], ["audit", "Nhật ký"]];
+  const st = await api("admin/stats").catch(() => ({}));
+  const head = `<div class="ph"><h1>Quản trị</h1><span class="meta">${nf(st.users, 0)} tài khoản · ${nf(st.active, 0)} hoạt động · <b class="${st.pending ? "ref" : ""}">${nf(st.pending, 0)} chờ duyệt</b> · ${nf(st.pro, 0)} Pro · ${nf(st.active7, 0)} vào web 7 ngày · ${nf(st.push, 0)} thiết bị nhận đẩy · ${nf(st.notif7, 0)} thông báo 7 ngày</span></div>
+    <div class="views" style="margin-top:0">${tabs.map(([k, n]) => `<a class="btn ${k === sub ? "primary" : ""}" href="#/admin/${k}">${n}</a>`).join("")}</div>`;
+  if (sub === "users") {
+    const j = await api("admin/users");
+    const P = j.plans || {};
+    const sel = (id, k, v, opts) => `<select data-u="${id}" data-k="${k}">${opts.map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>`;
+    app().innerHTML = head + `<section class="panel sec"><div class="tw"><table class="admt"><thead><tr><th class="l">Email / tên</th><th>Trạng thái</th><th>Gói</th><th>Hết hạn</th><th>Vai trò</th><th class="l">Ghi chú</th><th>Tạo</th><th>Vào gần nhất</th><th>Đẩy</th><th>${bi("Thao tác", "Actions")}</th></tr></thead><tbody>
+      ${j.users.map((u) => `<tr class="${u.status === "pending" ? "pend" : ""}"><td class="l"><b>${esc(u.email)}</b><br><small class="muted">${esc(u.name || "")}${u.google ? " · Google" : ""}${u.invite ? " · mã " + esc(u.invite) : ""}</small></td>
+        <td>${sel(u.id, "status", u.status, [["active", "Hoạt động"], ["pending", "Chờ duyệt"], ["disabled", "Khoá"]])}</td>
+        <td>${sel(u.id, "plan", u.plan, Object.entries(P))}</td><td><input type="date" data-u="${u.id}" data-k="plan_until" value="${esc(u.plan_until || "")}"></td>
+        <td>${sel(u.id, "role", u.role, [["user", "Thành viên"], ["admin", "Quản trị"]])}</td><td class="l"><input data-u="${u.id}" data-k="note" value="${esc(u.note || "")}" style="width:140px"></td>
+        <td><small>${esc((u.created_at || "").slice(0, 10))}</small></td><td><small>${u.last_seen ? agoShort(u.last_seen) : "—"}</small></td><td>${nf(u.push, 0)}</td>
+        <td><button class="btn" data-save="${u.id}">Lưu</button> <button class="btn sm" data-rst="${u.id}" title="Tạo liên kết đặt lại mật khẩu (72 giờ)">Link đặt MK</button></td></tr>`).join("")}</tbody></table></div>
+      <p class="faint" style="font-size:.75rem;margin-top:4px">Khoá tài khoản hoặc đổi vai trò sẽ đăng xuất người đó khỏi mọi thiết bị. Gói hết hạn tự về Miễn phí.</p><div id="rstOut"></div></section>`;
+    $$("[data-save]").forEach((b) => (b.onclick = async () => {
+      const id = b.dataset.save, body = { id: Number(id) };
+      $$(`[data-u="${id}"]`).forEach((x) => (body[x.dataset.k] = x.value));
+      try { await api("admin/user", "POST", body); toast("Đã lưu"); } catch (e) { toast(e.message); }
+    }));
+    $$("[data-rst]").forEach((b) => (b.onclick = async () => { const r = await api("admin/reset_link", "POST", { id: Number(b.dataset.rst) }); $("#rstOut").innerHTML = `<p class="note">Gửi liên kết này cho người dùng (hết hạn sau ${r.hours} giờ):<br><input readonly value="${esc(r.link)}" style="width:100%" onclick="this.select()"></p>`; }));
+    return;
+  }
+  if (sub === "invites") {
+    const [j, p] = await Promise.all([api("admin/invites"), plansData()]);
+    const base = location.origin + "/login#invite=";
+    app().innerHTML = head + `<section class="panel sec"><div class="ph"><h2>Tạo mã mời</h2></div>
+      <div class="filters"><div class="field"><label>Mã (để trống = tự tạo)</label><input id="ivCode" placeholder="VD: BETA2026"></div>
+        <div class="field"><label>Gói</label><select id="ivPlan">${Object.entries(p.plans).map(([k, v]) => `<option value="${k}" ${k === "pro" ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>Số ngày dùng gói (trống = không hạn)</label><input id="ivDays" type="number" value="30" style="width:90px"></div>
+        <div class="field"><label>Số lượt dùng mã</label><input id="ivMax" type="number" value="5" style="width:80px"></div>
+        <div class="field"><label>Mã hết hạn ngày</label><input id="ivExp" type="date"></div>
+        <div class="field"><label>Ghi chú</label><input id="ivNote" placeholder="nhóm thử nghiệm…"></div><button class="btn primary" id="ivAdd">Tạo</button></div></section>
+      <section class="panel sec"><div class="tw"><table><thead><tr><th class="l">Mã</th><th>Gói</th><th>Ngày dùng</th><th>Đã dùng</th><th>Hết hạn</th><th class="l">Ghi chú</th><th class="l">Liên kết mời</th><th>${bi("Thao tác", "Actions")}</th></tr></thead><tbody>
+        ${j.invites.map((v) => `<tr><td class="l"><b>${esc(v.code)}</b></td><td>${esc((p.plans[v.plan] || {}).name || v.plan)}</td><td>${v.days ? nf(v.days, 0) : "∞"}</td><td>${v.uses}/${v.max_uses}</td><td>${esc(v.expires_at || "—")}</td>
+          <td class="l">${esc(v.note || "")}</td><td class="l"><input readonly value="${esc(base + v.code)}" onclick="this.select()" style="width:260px"></td><td><button class="btn sm" data-ivdel="${esc(v.code)}">Xoá</button></td></tr>`).join("") || '<tr><td colspan="8" class="muted">Chưa có mã mời.</td></tr>'}</tbody></table></div></section>`;
+    $("#ivAdd").onclick = async () => { try { const r = await api("admin/invites", "POST", { code: $("#ivCode").value, plan: $("#ivPlan").value, days: $("#ivDays").value, max_uses: $("#ivMax").value, expires_at: $("#ivExp").value, note: $("#ivNote").value }); toast("Đã tạo mã " + r.code); viewAdmin("invites"); } catch (e) { toast(e.message); } };
+    $$("[data-ivdel]").forEach((b) => (b.onclick = async () => { await api("admin/invites?code=" + enc(b.dataset.ivdel), "DELETE"); viewAdmin("invites"); }));
+    return;
+  }
+  if (sub === "config") {
+    const j = await api("admin/config"), C = j.config;
+    const f = (k, label, hint = "", type = "text") => `<div class="field"><label for="cf_${k}">${label}</label><input id="cf_${k}" type="${type}" value="${esc(C[k] || "")}" placeholder="${esc(hint)}"></div>`;
+    app().innerHTML = head + `<section class="panel sec"><div class="ph"><h2>Đăng ký & đăng nhập</h2></div>
+      <div class="filters"><div class="field"><label for="cf_signup_mode">Đăng ký</label><select id="cf_signup_mode"><option value="invite" ${C.signup_mode !== "open" ? "selected" : ""}>Cần mã mời / chờ duyệt</option><option value="open" ${C.signup_mode === "open" ? "selected" : ""}>Mở tự do (gói Miễn phí)</option></select></div>
+        ${f("google_client_id", "Google OAuth Client ID", "xxxx.apps.googleusercontent.com")}${f("site_url", "Địa chỉ trang", "https://my-bit.pages.dev")}</div>
+      <p class="faint" style="font-size:.75rem">Google Client ID: Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID (Web), thêm “Authorized JavaScript origins” = địa chỉ trang. ${j.env.GOOGLE_CLIENT_ID ? "Đang dùng biến môi trường GOOGLE_CLIENT_ID." : ""}</p></section>
+      <section class="panel sec"><div class="ph"><h2>Email gửi thông báo</h2></div>
+      <div class="filters">${f("mail_from", "Người gửi", "MyBit <ban@gmail.com>")}${f("smtp_host", "Máy chủ SMTP", "smtp.gmail.com")}${f("smtp_port", "Cổng", "465")}${f("smtp_user", "Tài khoản SMTP", "ban@gmail.com")}${f("smtp_pass", "Mật khẩu ứng dụng", "16 ký tự", "password")}${f("resend_key", "Resend API key (tuỳ chọn)", "re_…", "password")}</div>
+      <p class="faint" style="font-size:.75rem">Gmail: bật xác minh 2 bước → myaccount.google.com/apppasswords → tạo “Mật khẩu ứng dụng”, dán vào ô trên (không dùng mật khẩu Gmail thường). Email thông báo gửi từ các lượt chạy; email đặt lại mật khẩu tức thì cần Resend (có tên miền riêng) – nếu chưa có, người dùng bấm “Quên mật khẩu” sẽ tạo yêu cầu để anh gửi liên kết từ trang Người dùng.</p>
+      <p><button class="btn primary" id="cfSave">Lưu cấu hình</button></p></section>`;
+    $("#cfSave").onclick = async () => { const b = {}; $$("[id^=cf_]").forEach((x) => (b[x.id.slice(3)] = x.value)); try { await api("admin/config", "POST", b); toast("Đã lưu cấu hình"); } catch (e) { toast(e.message); } };
+    return;
+  }
+  const j = await api("admin/audit");
+  app().innerHTML = head + `<section class="panel sec"><div class="tw"><table><thead><tr><th>Lúc</th><th class="l">Người</th><th>Việc</th><th class="l">Chi tiết</th></tr></thead><tbody>
+    ${j.audit.map((a) => `<tr><td><small>${esc(new Date(a.at).toLocaleString(LOC))}</small></td><td class="l">${esc(a.email || "—")}</td><td>${esc(a.action)}</td><td class="l wrap"><small>${esc(a.detail || "")}</small></td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+const UI_EMO = ["", "😎", "🦊", "🐯", "🦁", "🐼", "🚀", "💎", "⚡", "🌙"], UI_COL = ["", "#0f766e", "#1d4ed8", "#7c3aed", "#be123c", "#b45309", "#334155"];
+
+const MUN_SK = [["classic", "Cổ điển", 0], ["shades", "Kính râm", 0], ["fedora", "Mũ phớt", 1], ["santa", "Nón Noel", 0]];
+
+const munPro = () => can("mascot_pro") || ME?.eff_plan === "pro";
+
+function munPrefHtml() {
+  const u = munCfg(), md = u.on === false ? "off" : u.talk === "q" ? "q" : "n", pro = munPro(), sk = MUN_SK.find(([k, , p]) => k === (u.skin || "classic") && (!p || pro))?.[0] || "classic";
+  return acRow("Hiện na trên máy này", "Riêng máy đang dùng – máy khác giữ lựa chọn của nó. Không bao giờ khuyên mua / bán",
+    `<div class="bseg" id="munMd">${[["n", "Bật"], ["q", "Ít nói"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-munmd="${k}" class="${md === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row")
+    + acRow("Tiếng kêu", "na thỉnh thoảng kêu “meo” khi máy đang bật loa", `<div class="bseg" id="munSnd">${[["1", "Bật"], ["0", "Tắt"]].map(([k, t]) => `<button type="button" data-munsnd="${k}" class="${(u.snd !== false) === (k === "1") ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row4")
+    + acRow("Cỡ na", "Nhỏ = như bản đầu tiên · Lớn = rõ nhất", `<div class="bseg" id="munSz">${[["s", "Nhỏ"], ["m", "Vừa"], ["l", "Lớn"]].map(([k, t]) => `<button type="button" data-munsz="${k}" class="${(u.size || "l") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row3")
+    + acRow("Chuyển động", "Riêng máy này · Luôn mượt: vẽ đủ khung cả lúc cuộn · Tiết kiệm pin: vẽ thưa hơn", `<div class="bseg" id="munEco">${[["auto", "Tự động"], ["smooth", "Luôn mượt"], ["light", "Tiết kiệm pin"]].map(([k, t]) => `<button type="button" data-muneco="${k}" class="${(u.eco || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row5")
+    + acRow("Bộ đồ của na", pro ? "Gói Pro: mở khoá mọi bộ đồ" : "Mũ phớt dành cho gói Pro", `<div class="mun-sk" role="radiogroup" aria-label="Bộ đồ của na">${MUN_SK.map(([k, t, p]) => `<button type="button" role="radio" data-munsk="${k}" aria-checked="${sk === k}" class="${sk === k ? "on" : ""}${p && !pro ? " lock" : ""}"><i class="mun-pv" data-munpv="${k}"></i><span>${t}${p ? ` <em>${pro ? "★ Pro" : "🔒 Pro"}</em>` : ""}</span></button>`).join("")}</div>`, "mun-row2");
+}
+
+function munPrefBind() {
+  const re = () => { const a = $(".mun-row"), b = $(".mun-row2"), c = $(".mun-row3"), d = $(".mun-row4"), e = $(".mun-row5"); if (!a || !b) return; const tmp = document.createElement("div"); tmp.innerHTML = munPrefHtml(); b.remove(); c?.remove(); d?.remove(); e?.remove(); a.replaceWith(...tmp.children); munPrefBind(); };
+  $$("[data-munsnd]").forEach((b) => (b.onclick = async () => { const on = b.dataset.munsnd === "1"; munPatch({ snd: on }); re(); if (on) window.MUN?.meow(2); }));
+  $$("[data-munsz]").forEach((b) => (b.onclick = async () => { munPatch({ size: b.dataset.munsz }); re(); }));
+  $$("[data-muneco]").forEach((b) => (b.onclick = async () => { munPatch({ eco: b.dataset.muneco }); re(); }));
+  $$("[data-munmd]").forEach((b) => (b.onclick = async () => { const k = b.dataset.munmd; munSetDev(k !== "off", k !== "off" ? k : null); re(); toast(k === "off" ? "Đã cất na trên máy này" : k === "q" ? "na sẽ ít nói trên máy này – chỉ đáp khi anh chạm" : "na đã bật trên máy này"); }));
+  $$("[data-munsk]").forEach((b) => (b.onclick = async () => { const k = b.dataset.munsk; if (b.classList.contains("lock")) { toast("🎩 Mũ phớt dành cho gói Pro – na chỉ đội cho khách VIP", { type: "info" }); return; } munPatch({ skin: k }); re(); }));
+  lazyJs("mascot.js").then(() => $$("[data-munpv]").forEach((i) => { if (i.firstChild) return; const A = window.MUN_ART, k = i.dataset.munpv, old = () => (i.innerHTML = A.preview(k, "sit"));      // xem trước bộ đồ = mèo video (cùng mèo chính)
+    if (!A.mini) return old(); i.innerHTML = '<canvas class="mun-pvc" aria-hidden="true"></canvas>'; A.mini(i.firstChild, k, { still: 1, fail: old }); })).catch(() => {});
+}
+
+// các dòng Giao diện có lớp th-row (vẽ lại bằng VÁ theo THỨ TỰ – giữ đúng thứ tự này trong trang): 0 OLED · 1 Màu nhấn · 2 Hoạ tiết · 3 Nền theo nhịp · 4 Giáng sinh · 5 Tuyết · 6 Thời tiết
+function thPrefRows() {
+  const pro = uiPro(), cur = UIP.acc || "brass";
+  return [acRow("Đen tuyền (OLED)", "Khi đang ở chế độ Tối: nền đen hẳn – sâu hơn, đỡ tốn pin trên màn OLED", `<input type="checkbox" class="acp-sw" id="uiOled" ${UIP.oled ? "checked" : ""} aria-label="Đen tuyền (OLED)">`, "th-row"),
+    acRow("Màu nhấn", pro ? "Màu của mục đang chọn, nút nhấn, viền sáng" : "Màu của mục đang chọn, nút nhấn, viền sáng · ★ Gói Pro mở thêm 4 màu", `<div class="acc-sw" role="radiogroup" aria-label="Màu nhấn">${UI_ACC.map(([k, t, c, p]) => `<button type="button" role="radio" aria-checked="${cur === k}" data-uiacc="${k}" class="${p && !pro ? "lock" : ""}" style="--c:${c}" title="${t}${p && !pro ? " · ★ Pro" : ""}" aria-label="${t}"><i></i>${p && !pro ? "<b>★</b>" : ""}</button>`).join("")}</div>`, "th-row"),
+    acRow("Hoạ tiết thẻ", "Đường nét mảnh mờ dần ở góc mỗi thẻ – không đè lên chữ", `<div class="pat-sw" role="radiogroup" aria-label="Hoạ tiết thẻ">${UI_PAT.map(([k, t, d]) => { const v = k === "season" ? patSeason() : k; return `<button type="button" role="radio" aria-checked="${uiPat(1) === k}" data-uipat="${k}" title="${t} – ${d}"><i style="${v ? `--pat:var(--pat-${v})` : ""}"></i><span>${t}</span></button>`; }).join("")}</div>`, "th-row"),
+    acRow("Nền theo nhịp thị trường", "Phía sau trang ngả xanh khi đèn thị trường xanh, vàng khi lưỡng lự, đỏ khi xấu – rất nhạt, đổi từ từ. Chỉ là màu nền, không phải tín hiệu mua / bán", `<input type="checkbox" class="acp-sw" id="uiMood" ${UIP.mood === false ? "" : "checked"} aria-label="Nền theo nhịp thị trường">`, "th-row"),
+    acRow("Không khí Giáng sinh", "Dây kim tuyến treo quả châu dưới thanh trên, cây thông cạnh chuông, chuông Noel, nón ông già Noel trên ảnh đại diện và mèo na, tuyết rơi nhẹ", `<div class="bseg" id="uiXm">${[["auto", "Tự động tháng 12"], ["on", "Bật"], ["off", "Tắt"]].map(([k, t]) => `<button type="button" data-uixm="${k}" class="${(UIP.xmas || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>
+      <div class="xm-pick" role="group" aria-label="Chọn món trang trí"${xmasOn() ? "" : ' data-off="1"'}><small>${xmasOn() ? "Chọn món muốn hiện:" : "Đang tắt – chọn sẵn món sẽ hiện khi bật:"}</small>${XMD.map(([k, t]) => `<button type="button" class="chip sm${xmd(k) ? " on" : ""}" data-uixd="${k}" aria-pressed="${xmd(k)}">${xmd(k) ? "✓ " : ""}${t}</button>`).join("")}</div>`, "th-row"),
+    acRow("Tuyết rơi", "Bông tuyết nhỏ bay chậm trên toàn trang – không che nút, tự dừng khi ẩn tab hoặc máy bật giảm chuyển động", `<div class="bseg" id="uiSn">${[["auto", "Tự động"], ["off", "Tắt"], ["light", "Nhẹ"], ["mid", "Vừa"], ["more", "Nhiều"]].map(([k, t]) => `<button type="button" data-uisn="${k}" class="${(UIP.snow || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>${snowRm() ? `<small class="sn-rm">⚠️ Máy đang bật Giảm chuyển động nên tuyết không rơi – tắt trong Cài đặt máy › Trợ năng</small>` : ""}`, "th-row"),
+    acRow("Giao diện tuyết", "Tuyết rơi dày, nền ánh băng giá. Hỏi trước / Tự đổi: xem thời tiết (Open-Meteo) ở nơi chọn trong Vị trí thời tiết bên dưới – theo vị trí máy hoặc nơi anh gõ – nơi có tuyết hoặc dưới −2°C (vd Cáp Nhĩ Tân) thì đổi, ấm lên tự trả lại. Luôn bật: bật dù đang ở nơi ấm (vd TP.HCM)", `<div class="bseg" id="uiWx">${[["off", "Tắt"], ["ask", "Hỏi trước"], ["auto", "Tự đổi"], ["on", "Luôn bật"]].map(([k, t]) => `<button type="button" data-uiwx="${k}" class="${(UIP.wx || "off") === k ? "on" : ""}">${t}</button>`).join("")}</div>${wxLine()}`, "th-row")];
+}
+
+function thPrefHtml() { return thPrefRows().join(""); }
+
+function thPrefBind() {
+  // vẽ lại các dòng cài đặt bằng VÁ (morph): chỉ đổi phần khác – trước thay hết các dòng → các thanh chọn (Giáng sinh, Tuyết…) dựng lại, viên sáng trượt từ chỗ sai ("nháy qua Tắt rồi về Bật"),
+  //   chiều cao trang nhảy 1 nhịp → iPhone đẩy thanh tab dưới lên giữa màn hình
+  const re = () => { const R = $$(".th-row"); if (!R.length) return; const tmp = document.createElement("div"); tmp.innerHTML = thPrefHtml(); const N = [...tmp.children];
+    if (N.length === R.length) R.forEach((x, i) => { if (x.className !== N[i].className) x.className = N[i].className; morphHtml(x, N[i].innerHTML); });
+    else { R.slice(1).forEach((x) => x.remove()); R[0].replaceWith(...N); }
+    thPrefBind(); };
+  thPrefBind.re = re;      // hàng Vị trí thời tiết đổi nơi → vẽ lại dòng Giao diện tuyết
+  const o = $("#uiOled"); if (o) o.onchange = async () => { UIP = { ...UIP, oled: o.checked }; await uiSave(); if (o.checked && document.documentElement.dataset.theme === "light") toast("Đen tuyền chỉ hiện khi anh chuyển sang Tối"); };
+  const m = $("#uiMood"); if (m) m.onchange = async () => { UIP = { ...UIP, mood: m.checked }; await uiSave(); };
+  $$("[data-uiacc]").forEach((b) => (b.onclick = async () => { if (b.classList.contains("lock")) { toast("★ Màu này dành cho gói Pro – xem các gói ở Hồ sơ & gói", { type: "info" }); return; } UIP = { ...UIP, acc: b.dataset.uiacc }; await uiSave(); re(); }));
+  $$("[data-uipat]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, pat: b.dataset.uipat }; await uiSave(); re(); }));
+  // 👀 XEM THỬ (máy tính): rê chuột lên 1 ô hoạ tiết / màu nhấn → mọi thẻ trên trang đổi ngay (chưa lưu), dòng chú thích báo đang xem thử; rời hàng → trả lại; bấm mới lưu
+  if (matchMedia("(hover:hover)").matches) {
+    const D = document.documentElement, note = (box, t) => { let n = box.parentElement.querySelector(":scope > .pv-note"); if (!t) { n?.remove(); return; } if (!n) { n = document.createElement("small"); n.className = "pv-note"; box.after(n); } n.textContent = t; };
+    const pv = (box, sel, on, off) => { if (!box) return;
+      box.onpointerover = (e) => { const b = e.target.closest(sel); if (!b || e.pointerType !== "mouse" || b.getAttribute("aria-checked") === "true") { if (b) { off(); note(box, ""); } return; } on(b); };
+      box.onpointerleave = () => { off(); note(box, ""); }; };
+    const patBox = $(".pat-sw");
+    pv(patBox, "[data-uipat]", (b) => { const k = b.dataset.uipat, v = k === "season" ? patSeason() : k; if (v) D.dataset.pat = v; else delete D.dataset.pat; note(patBox, `Đang xem thử “${b.querySelector("span")?.textContent || ""}” trên mọi thẻ của trang – bấm để chọn`); },
+      () => { const pt = uiPat(); if ((D.dataset.pat || "") !== pt) { if (pt) D.dataset.pat = pt; else delete D.dataset.pat; } });
+    const accBox = $(".acc-sw");
+    pv(accBox, "[data-uiacc]", (b) => { const k = b.dataset.uiacc; if (k && k !== "brass") D.dataset.acc = k; else delete D.dataset.acc; note(accBox, `Đang xem thử màu “${b.getAttribute("aria-label") || b.title || k}”${b.classList.contains("lock") ? " – màu của gói Pro" : " – bấm để chọn"}`); },
+      () => { const A = UI_ACC.find(([k]) => k === UIP.acc), acc = A && A[0] !== "brass" && !(A[3] && ME && !uiPro()) ? A[0] : ""; if ((D.dataset.acc || "") !== acc) { if (acc) D.dataset.acc = acc; else delete D.dataset.acc; } });
+  }
+  $$("[data-uixm]").forEach((b) => (b.onclick = async () => { UIP = { ...UIP, xmas: b.dataset.uixm }; await uiSave(); re(); }));
+  $$("[data-uixd]").forEach((b) => (b.onclick = async () => { const k = b.dataset.uixd; UIP = { ...UIP, xmd: { ...(UIP.xmd || {}), [k]: !xmd(k) } }; await uiSave(); re(); }));      // bật / tắt từng món trang trí
+  $$("[data-uisn]").forEach((b) => (b.onclick = () => { UIP = { ...UIP, snow: b.dataset.uisn }; uiSave(); re(); if (b.dataset.uisn !== "off" && snowRm()) toast("Máy đang bật Giảm chuyển động nên tuyết không rơi – tắt trong Cài đặt máy › Trợ năng", { type: "info" }); }));
+  $$("[data-uiwx]").forEach((b) => (b.onclick = async () => { const k = b.dataset.uiwx; UIP = { ...UIP, wx: k }; if (k === "off") lsSet("wx_on", null); uiSave(); re();
+    if (k === "on") toast(snowRm() ? "Đã bật giao diện tuyết – máy đang Giảm chuyển động nên chỉ đổi nền, không có tuyết rơi" : "❄️ Đã bật giao diện tuyết", { type: "info" });
+    else if (k !== "off") { await wxCheck(true, true); re(); } }));      // Hỏi trước / Tự đổi: trình duyệt hỏi quyền vị trí ngay lúc anh bấm (trừ khi đã gõ cố định nơi ở)
+  $("#wxNow")?.addEventListener("click", async () => { await wxCheck(true, true); re(); });
+  $("#wxOff")?.addEventListener("click", () => { wxSet(false, null, true); re(); });
+}
+
+function uiPrefHtml() {      // ảnh đại diện: bấm thẳng vào ảnh trên đầu trang Tài khoản (avPick) – không còn khu vực riêng
+  return `${acRow("Cỡ chữ", "áp dụng cho toàn bộ app, mọi trang cùng một cỡ", `<div class="bseg" id="uiFs">${UI_FS.map(([k, t]) => `<button type="button" data-uifs="${k}" class="${(UIP.fs || "m") === k ? "on" : ""}">${t}</button>`).join("")}</div>`)}`;
+}
+
+// 👤 chọn ảnh đại diện: bấm vào ảnh → bảng nhỏ ngay dưới ảnh: chọn ảnh từ máy / chụp (điện thoại) · biểu tượng · màu nền · bỏ ảnh
+function avCrop(file) {
+  return new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const S = 160, c = document.createElement("canvas"); c.width = c.height = S; const k = Math.min(img.width, img.height), x = (img.width - k) / 2, y = (img.height - k) / 2;      // cắt vuông ở giữa, thu về 160 px (~10 KB)
+      c.getContext("2d").drawImage(img, x, y, k, k, 0, 0, S, S); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.85)); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); }; img.src = url; });
+}
+
+function avPick(anc) {
+  if (document.getElementById("avMenu")) { iosMenuClose(); return; }
+  const ini = esc(((ME?.name || ME?.email || "?").trim()[0] || "?").toUpperCase()), R = anc.getBoundingClientRect(), vw = document.documentElement.clientWidth, W = Math.min(300, vw - 16), left = Math.max(8, Math.min(vw - W - 8, R.left));
+  const m = document.createElement("div"); m.id = "iosMenu"; m.className = "ios-menu av-menu"; m.dataset.av = "1";
+  const draw = () => `<div class="ios-menu-bg" data-x></div><div class="ios-menu-in" id="avMenu" role="dialog" aria-label="Ảnh đại diện" style="left:${left}px;top:${Math.round(R.bottom + 8)}px;width:${W}px;transform-origin:${Math.max(20, R.left + R.width / 2 - left)}px -8px">
+    <div class="ios-menu-h">Ảnh đại diện</div>
+    <button type="button" data-avf><span class="ios-t">📷 Chọn ảnh từ máy…</span></button>${UIP.av ? `<button type="button" data-avdel><span class="ios-t">🗑️ Bỏ ảnh</span></button>` : ""}
+    <div class="av-sec">Biểu tượng</div><div class="uip-row av-row">${UI_EMO.map((e) => `<button type="button" class="uip-e${(UIP.emo || "") === e && !UIP.av ? " on" : ""}" data-uiemo="${e}" aria-label="${e || "Chữ cái đầu"}">${e || ini}</button>`).join("")}</div>
+    <div class="av-sec">Màu nền</div><div class="uip-row av-row">${UI_COL.map((c) => `<button type="button" class="uip-c${(UIP.col || "") === c ? " on" : ""}" data-uicol="${c}" style="${c ? `--sw:${c};background:${c}` : ""}" aria-label="${c || "Màu mặc định"}"></button>`).join("")}</div>
+    <input type="file" accept="image/*" hidden data-avin></div>`;
+  const bind = () => {
+    m.querySelector("[data-x]").onclick = iosMenuClose;
+    const fin = m.querySelector("[data-avin]");
+    m.querySelector("[data-avf]").onclick = () => fin.click();
+    fin.onchange = async () => { const f = fin.files?.[0]; if (!f) return; try { UIP.av = await avCrop(f); delete UIP.emo; await uiSave(); iosMenuClose(); toast("Đã đổi ảnh đại diện"); } catch (e) { toast("Không đọc được ảnh này"); } };
+    const del = m.querySelector("[data-avdel]"); if (del) del.onclick = async () => { delete UIP.av; await uiSave(); re(); };
+    m.querySelectorAll("[data-uiemo]").forEach((b) => (b.onclick = async () => { UIP.emo = b.dataset.uiemo; delete UIP.av; await uiSave(); re(); }));
+    m.querySelectorAll("[data-uicol]").forEach((b) => (b.onclick = async () => { UIP.col = b.dataset.uicol; await uiSave(); re(); }));
+  };
+  const re = () => { m.innerHTML = draw(); m.querySelector(".ios-menu-in").style.animation = "none"; bind(); };      // vẽ lại tại chỗ (không chạy lại hiệu ứng mở)
+  m.innerHTML = draw(); document.body.appendChild(m); anc.setAttribute("aria-expanded", "true"); anc.dataset.iosm = "1"; bind();
+  const k = (e) => { if (!document.getElementById("avMenu")) { removeEventListener("keydown", k, true); return; } if (e.key === "Escape") { iosMenuClose(); anc.focus?.({ preventScroll: true }); } }; addEventListener("keydown", k, true);
+  addEventListener("hashchange", iosMenuClose, { once: true });
+}
+
+function uiPrefBind() {
+  const re = () => { const sec = $("#uiFs")?.closest("section"); if (!sec) return; const row = $("#uiFs").closest(".acp-row"), tmp = document.createElement("div"); tmp.innerHTML = uiPrefHtml(); row.replaceWith(...tmp.children); uiPrefBind(); };
+  $$("[data-uifs]").forEach((b) => (b.onclick = async () => { UIP.fs = b.dataset.uifs; await uiSave(); re(); toast("Đã đổi cỡ chữ cho toàn app"); }));
+  const av = $("#acAv"); if (av) av.onclick = (e) => { e.stopPropagation(); avPick(av); };
+}
+
+const wxDesc = (s) => `${s.city ? esc(s.city) + " · " : ""}${isNum(s.t) ? nf(s.t, 0) + "°C" : ""}${WX_CODE[s.code] ? " · " + WX_CODE[s.code] : ""}`;
+
+function wxLine() { const s = lsGet("wx_st", null), on = wxActive(), md = UIP.wx || "off";
+  if (md === "on") return `<div class="wx-ln"><small><b>❄️ giao diện tuyết đang bật</b> <span class="faint">· luôn bật, không cần vị trí</span></small></div>`;
+  return `<div class="wx-ln"><small>${s ? `📍 ${wxDesc(s)} <span class="faint">· kiểm lúc ${new Date(s.at).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" })}</span>` : (UIP.wx || "off") === "off" ? "" : (lsGet("wx_place", null)?.mode === "city" ? `Theo ${esc(lsGet("wx_place", null).nm || "nơi đã chọn")} – bấm Kiểm tra ngay` : "Chưa kiểm – bấm Kiểm tra ngay (trình duyệt sẽ hỏi quyền vị trí, hoặc gõ nơi anh ở trong Vị trí thời tiết bên dưới)")}${on ? ` · <b>❄️ giao diện tuyết đang bật</b>` : ""}</small>${(UIP.wx || "off") !== "off" ? `<button type="button" class="btn sm" id="wxNow">Kiểm tra ngay</button>` : ""}${on ? `<button type="button" class="btn sm" id="wxOff">Tắt giao diện tuyết</button>` : ""}</div>`; }
+
+// ☁️ NGOÀI TRỜI (wx.js) – cài đặt: tự hiện màn hình thời tiết + VỊ TRÍ (Jason 13/12: "cho option định vị theo vị trí, không thì key input location vào, ở trong settings")
+//   wx_place = { mode: "gps" | "city", lat, lon, nm } – chỉ lưu trên máy này (làm tròn 2 số lẻ ≈ 1 km). Chưa chọn → TP.HCM. Tìm địa điểm: Open-Meteo geocoding (không cần khoá)
+function wxPlHtml() {
+  const p = lsGet("wx_place", null), mode = p?.mode || "city", off = !!lsGet("wx_off", 0);
+  const cur = p ? (p.mode === "gps" ? `📍 ${bi("Theo vị trí máy", "Device location")} (${nf(p.lat, 2)}, ${nf(p.lon, 2)})` : `📍 ${esc(p.nm || "")}`) : `📍 ${bi("TP.HCM (mặc định)", "Ho Chi Minh City (default)")}`;
+  return acRow("☁️ Màn hình thời tiết ngoài trời", "Hiện 1 màn hình minh hoạ đúng thời tiết ngoài trời (mưa nhỏ / mưa to, dông, mưa đá, gió giật, nắng, sương mù…) khi trời đổi và lần mở app đầu tiên trong ngày – tự đóng sau 12 giây",
+      `<div class="wxp-c"><input type="checkbox" class="acp-sw" id="wxAuto" ${off ? "" : "checked"} aria-label="Tự hiện màn hình thời tiết"><button type="button" class="btn sm" id="wxShow">${bi("Xem ngay", "Show now")}</button></div>`, "wxo-row")
+    + acRow("Vị trí thời tiết", "Dùng cho màn hình thời tiết và Giao diện tuyết. Theo vị trí của máy (trình duyệt hỏi quyền một lần) hoặc gõ cố định nơi anh ở. Chỉ lưu trên máy này, không gửi lên máy chủ MyBit",
+      `<div class="wxp"><div class="bseg" id="wxMode">${[["gps", bi("Theo vị trí máy", "Device location")], ["city", bi("Nhập địa điểm", "Enter a place")]].map(([k, t]) => `<button type="button" data-wxm="${k}" class="${mode === k ? "on" : ""}">${t}</button>`).join("")}</div>
+        <div class="wxp-q"${mode === "city" ? "" : " hidden"}><input type="search" id="wxQ" placeholder="${bi("vd Hà Nội, Đà Lạt, Cáp Nhĩ Tân…", "e.g. Hanoi, Da Lat, Harbin…")}" autocomplete="off" aria-label="${bi("Tìm địa điểm", "Search a place")}"><div class="wxp-r" id="wxR" role="listbox"></div></div>
+        <small class="wxp-cur" id="wxCur">${bi("Đang dùng", "Using")}: ${cur}</small></div>`, "wxo-row wxp-row");
+}
+
+function wxPlBind() {
+  const set = (v, msg) => { if (v) lsSet("wx_place", v); else lsSet("wx_place", null); window.WX?.refresh?.(); lsSet("wx_st", null);
+    if (["ask", "auto"].includes(UIP.wx)) wxCheck(true, true).then(() => thPrefBind.re?.()).catch(() => {}); else thPrefBind.re?.();      /* Giao diện tuyết kiểm lại theo nơi mới */
+    const c = $("#wxCur"); if (c) { const tmp = document.createElement("div"); tmp.innerHTML = wxPlHtml(); c.innerHTML = tmp.querySelector("#wxCur").innerHTML; } if (msg) toast(msg); };
+  const au = $("#wxAuto"); if (au) au.onchange = () => { lsSet("wx_off", au.checked ? 0 : 1); toast(au.checked ? "Đã bật tự hiện màn hình thời tiết" : "Đã tắt tự hiện – vẫn mở được bằng nút Xem ngay hoặc lối tắt Thời tiết ngoài trời"); };
+  const nw = $("#wxShow"); if (nw) nw.onclick = () => lazyJs("wx.js").then(() => window.WX?.show()).catch(() => toast("Chưa tải được – thử lại sau", { type: "warn" }));
+  $$("[data-wxm]").forEach((b) => (b.onclick = () => {
+    $$("[data-wxm]").forEach((x) => x.classList.toggle("on", x === b)); const q = $(".wxp-q"); if (q) q.hidden = b.dataset.wxm !== "city";
+    if (b.dataset.wxm === "gps") {
+      if (!navigator.geolocation) { toast("Máy / trình duyệt này không cho lấy vị trí", { type: "warn" }); return; }
+      navigator.geolocation.getCurrentPosition((g) => set({ mode: "gps", lat: +g.coords.latitude.toFixed(2), lon: +g.coords.longitude.toFixed(2) }, "Đã dùng vị trí của máy cho thời tiết"),
+        (e) => toast(e?.code === 1 ? "Anh chưa cho phép vị trí – bật lại trong cài đặt trình duyệt / iPhone (Quyền riêng tư › Dịch vụ định vị)" : "Chưa lấy được vị trí – thử lại sau", { type: "warn" }), { maximumAge: 30 * 60e3, timeout: 15000 });
+    } else $("#wxQ")?.focus();
+  }));
+  const q = $("#wxQ"), R = $("#wxR"); if (!q || !R) return; let tm = 0, seq = 0;
+  q.oninput = () => { clearTimeout(tm); const v = q.value.trim(); if (v.length < 2) { R.innerHTML = ""; return; }
+    tm = setTimeout(async () => { const my = ++seq; let j = null; try { j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=6&language=${LANG === "en" ? "en" : "vi"}&format=json`).then((r) => (r.ok ? r.json() : null)); } catch (e) { /* mạng lỗi */ }
+      if (my !== seq) return; const A = j?.results || [];
+      R.innerHTML = A.length ? A.map((r, i) => `<button type="button" role="option" data-wxi="${i}"><b>${esc(r.name)}</b><small>${esc([r.admin1, r.country].filter(Boolean).join(", "))}</small></button>`).join("") : `<small class="faint">${bi("Không thấy địa điểm này", "No match")}</small>`;
+      R.querySelectorAll("[data-wxi]").forEach((b) => (b.onclick = () => { const r = A[+b.dataset.wxi]; set({ mode: "city", lat: +(+r.latitude).toFixed(2), lon: +(+r.longitude).toFixed(2), nm: r.name }, `Thời tiết theo ${r.name}`); R.innerHTML = ""; q.value = ""; }));
+    }, 320); };
+}
+
+// 🎄 TRANG TRÍ GIÁNG SINH (bật cùng "Không khí Giáng sinh"): dây quả châu + đèn nháy dưới thanh trên, cây thông ở thanh bên (máy tính),
+//    nón ông già Noel trên ảnh đại diện, mèo na đội nón Noel – tất cả không nhận chuột, không che chữ, tắt hiệu ứng nháy khi máy bật giảm chuyển động
+// từng món trang trí bật / tắt riêng (Cài đặt › Không khí Giáng sinh) – mặc định bật hết
+const XMD = [["gar", "Dây kim tuyến & đèn"], ["cap", "Tuyết đọng trên thẻ"], ["tree", "Cây thông"], ["bell", "Chuông Noel"], ["hat", "Nón Noel (ảnh đại diện, mèo na)"]];
+
+// ================================================================ 📖 ĐỊNH NGHĨA (#/defs) – loại lệnh, tài khoản, lý do đóng, cách đo (Jason 19/12/2026 "có trang định nghĩa thế nào là loại lệnh nào")
+// Nguồn: danh mục TT / TT_GRP / TT_Q / TT_WHY ở trên → đổi tên hay biểu tượng 1 chỗ là trang này, thẻ lệnh, bộ lọc, bảng kết quả cùng đổi.
+const DEF_ACC = [
+  ["💰", ["Binance thật", "Binance live"], ["Tiền thật trên tài khoản Binance của anh. Bật luôn phải xác nhận 2 bước. Mọi số trên trang Kết quả là của tài khoản này khi chọn “Binance thật”.", "Real money on your Binance account. Turning on always takes a 2-step confirmation."]],
+  ["🅳", ["Binance Demo", "Binance Demo"], ["Tài khoản tiền ảo của chính Binance: lệnh khớp trên sàn demo của Binance (giá, phí giống thật) nhưng không mất tiền.", "Binance's own demo account: orders fill on Binance's demo exchange, no real money."]],
+  ["🧪", ["Sàn thử", "Paper"], ["Sàn giả lập của MyBit: dùng giá Binance thật nhưng không gửi lệnh nào lên sàn. Biểu tượng 🧪 chỉ dùng cho sàn thử.", "MyBit's simulator: real Binance prices, no orders sent. 🧪 always means paper."]],
+];
+
+const DEF_M = [
+  [["Khoảng đang xem & ngày", "Range & days"], [
+    [["Hôm nay", "Today"], ["Từ 0 giờ sáng giờ Việt Nam tới lúc này. Ô “Binance (từ 7h)” là ngày của Binance (0 giờ UTC = 7 giờ sáng VN) – 2 số có thể khác nhau.", "From midnight Vietnam time. “Binance (from 7am)” is Binance's UTC day – the two can differ."]],
+    [["Tuần này", "This week"], ["Từ thứ Hai 0 giờ giờ VN tới lúc này, chỉ lệnh đã đóng (bot + tay), tách theo loại lệnh.", "From Monday 00:00 Vietnam time, closed trades only (bot + manual), split by trade type."]],
+    [["Lệnh trong khoảng", "Trades in range"], ["Lệnh được tính vào khoảng theo giờ ĐÓNG lệnh, không theo giờ mở.", "A trade belongs to the range by its CLOSE time."]],
+  ]],
+  [["Vốn & tài sản", "Capital & equity"], [
+    [["Vốn gốc", "Initial capital"], ["Số dư futures lúc máy chủ bắt đầu ghi = tiền anh nạp ban đầu. Khoảng xem bắt đầu muộn hơn thì ô này thành “Tài sản đầu kỳ”.", "First recorded futures balance. For a later range it becomes “Opening equity”."]],
+    [["Tổng tiền đầu tư", "Total invested"], ["Vốn gốc + tiền nạp thêm − tiền rút trong khoảng đang xem.", "Initial capital + deposits − withdrawals in range."]],
+    [["Tài sản hiện tại", "Equity now"], ["Số dư futures cộng lời/lỗ của vị thế đang mở, lúc này. Số % bên dưới = Lời/lỗ thật ÷ Tổng tiền đầu tư.", "Futures balance plus open P/L now. The % under it = Real P/L ÷ Total invested."]],
+  ]],
+  [["Lời / lỗ", "Profit / loss"], [
+    [["Lời/lỗ thật", "Real P/L"], ["Tài sản cuối − tài sản đầu − tiền nạp/rút ròng. Luôn bằng Đã chốt + Chưa chốt + Khác.", "End equity − start equity − net transfers. Always = Realised + Unrealised + Other."]],
+    [["Đã chốt", "Realised"], ["Tổng lời/lỗ các lệnh ĐÃ ĐÓNG trong khoảng, sau phí & funding – cả bot lẫn lệnh tay.", "Sum of trades CLOSED in range, after fees & funding – bot and manual."]],
+    [["Chưa chốt", "Unrealised"], ["Lời/lỗ theo giá của các vị thế ĐANG MỞ lúc này (số của Binance), chưa trừ phí đóng lệnh. Chỉ có khi khoảng xem kéo tới hiện tại.", "Price P/L of OPEN positions now (Binance's figure), before exit fees. Only for ranges up to now."]],
+    [["Khác", "Other"], ["Phần còn lại cho khớp: funding & phí vào lệnh của vị thế đang mở, lời/lỗ đang mở lúc ĐẦU khoảng, tiền USDT vào/ra không qua lệnh, làm tròn.", "The remainder: funding & entry fees of open positions, open P/L at range START, non-trade USDT flows, rounding."]],
+    [["% kiểu quỹ", "Time-weighted %"], ["Nối % lời/lỗ của từng đoạn giữa các lần nạp/rút (như quỹ đầu tư) → nạp thêm tiền không làm % đẹp giả. Khác với “% trên tiền đầu tư” khi có nạp/rút.", "Chains the % of each stretch between transfers (fund-style), so deposits don't inflate it. Differs from “% on invested” when you transfer."]],
+    [["Sau phí & funding / trước phí", "After / before fees"], ["Mọi số lời/lỗ của lệnh đều đã trừ phí sàn và cộng/trừ funding. Đường nét đứt “trước phí” cho thấy phí ăn bao nhiêu.", "All trade P/L is after exchange fees and funding. The dashed “before fees” line shows what fees cost."]],
+  ]],
+  [["Rủi ro", "Risk"], [
+    [["Sụt từ đỉnh", "Drawdown"], ["Tài sản (tính kiểu quỹ, bỏ nạp/rút) đang thấp hơn đỉnh cao nhất trước đó bao nhiêu %.", "How far fund-style equity is below its previous peak, in %."]],
+    [["Sụt sâu nhất", "Max drawdown"], ["Mức sụt từ đỉnh tệ nhất trong khoảng đang xem, kèm thời điểm.", "The worst drawdown in range, with its time."]],
+  ]],
+  [["Chất lượng lệnh", "Trade quality"], [
+    [["Tỉ lệ thắng", "Win rate"], ["Số lệnh lời ÷ tổng số lệnh đã đóng (lệnh hoà tính là thua).", "Winning trades ÷ closed trades (break-even counts as a loss)."]],
+    [["TB / lệnh", "Avg / trade"], ["Lời/lỗ trung bình 1 lệnh; số % = lời/lỗ ÷ giá trị lệnh, trung bình các lệnh.", "Average P/L per trade; % = P/L ÷ trade size, averaged."]],
+    [["Trung vị / lệnh", "Median / trade"], ["Lệnh ở giữa khi xếp từ lỗ nhất tới lời nhất – không bị 1 lệnh rất lớn kéo lệch như số trung bình.", "The middle trade – not skewed by one huge trade."]],
+    [["Lệnh thắng TB / thua TB", "Avg win / loss"], ["Lời trung bình 1 lệnh thắng, lỗ trung bình 1 lệnh thua và tỉ lệ giữa 2 số (×).", "Average win, average loss and their ratio (×)."]],
+    [["Hệ số lời", "Profit factor"], ["Tổng lời các lệnh thắng ÷ tổng lỗ các lệnh thua. Trên 1 là có lời; 1,5 trở lên là tốt.", "Gross wins ÷ gross losses. Above 1 is profitable; 1.5+ is good."]],
+    [["Nhịp / ngày", "Trades / day"], ["Số lệnh đóng trung bình mỗi ngày trong khoảng.", "Average closed trades per day in range."]],
+    [["Giữ TB", "Avg hold"], ["Thời gian giữ trung bình từ lúc khớp tới lúc đóng.", "Average time from fill to close."]],
+  ]],
+  [["Can thiệp tay", "Your interventions"], [
+    [["Đóng sớm lệnh bot", "Closed a bot trade early"], ["Anh đóng 1 lệnh của bot trước khi bot tự đóng (trên trang hoặc trên Binance).", "You closed a bot trade before the bot did."]],
+    [["Gia hạn / giữ thêm", "Extended / kept"], ["Anh cho lệnh bot giữ quá giờ đóng gốc.", "You let a bot trade run past its planned exit."]],
+    [["Lệnh tay riêng", "Your own trades"], ["Lệnh anh tự mở – bot không có lệnh tương ứng nên không có số “nếu để bot”.", "Trades you opened yourself – no bot counterpart."]],
+    [["Nếu để bot", "If left to bot"], ["Kết quả của chính tín hiệu đó nếu không ai can thiệp: lấy kết quả thật trên 🧪 sàn thử, không có thì chạy lại luật bot trên nến 1 phút Binance (ước tính).", "What the same signal made untouched: the real 🧪 paper result, else the bot rules re-run on 1-minute candles (estimate)."]],
+    [["Chênh", "Difference"], ["Thực tế − Nếu để bot. Dương là anh can thiệp có lợi.", "Actual − If left to bot. Positive means your call helped."]],
+  ]],
+];
+
+async function viewDefs(focus) {
+  const row = (ic, t, d, x = "") => `<div class="ks-r df-r" data-kst="${esc(fold(bi(...t) + " " + bi(...d) + " " + x))}"><span class="df-i" aria-hidden="true">${ic || "·"}</span><div class="df-b"><b>${esc(bi(...t))}</b><p>${esc(bi(...d))}</p></div></div>`;
+  const grp = (id, t, d, rows, go) => `<section class="ks-g panel df-g" id="df-${id}" data-ksg="${id}"><div class="ks-gh"><h2>${t}</h2>${d ? `<small>${d}</small>` : ""}${go ? `<a class="df-go" href="${go[0]}">${go[1]} →</a>` : ""}</div><div class="ks-rows">${rows}</div></section>`;
+  const tt = Object.entries(TT_GRP).map(([g, G]) => {
+    const R = Object.entries(TT).filter(([, t]) => t.g === g).map(([k, t]) => row(t.ic, t.n, t.d, bi(...t.s)) + (k === "quant" ? row("", ["Phương pháp con", "Sub-methods"], [Object.values(TT_Q).map((q) => q[0]).join(" · ") + ". Tên phương pháp hiện sau dấu “·”, vd “📐 Định lượng · RSI(2) Connors”.", Object.values(TT_Q).map((q) => q[1]).join(" · ") + ". Shown after “·”, e.g. “📐 Quant · RSI(2) Connors”."]) : "")
+      + (k === "lab" ? row("", ["Lệnh cũ chưa ghi phương pháp", "Older trades"], ["Lệnh danh mục mở trước 18/12/2026 chưa ghi tên phương pháp nên hiện chung 1 dòng “🗂 Danh mục theo ngày”.", "Portfolio trades opened before 18 Dec 2026 have no method name and share one line."]) : "")).join("");
+    return R ? grp("t-" + g, `${G[0]} ${bi(G[1], G[2])}`, "", R, g === "lab" ? ["#/bot/methods/perf", bi("Lời/lỗ & bật tắt", "P/L & switches")] : g === "day" ? ["#/bot/scalp", bi("Mở bot", "Open bot")] : null) : "";
+  }).join("");
+  const acc = grp("acc", `🏦 ${bi("Tài khoản", "Accounts")}`, bi("cặp thật / thử luôn xếp: thật bên trái, thử bên phải", "real always left, test right"), DEF_ACC.map(([ic, t, d]) => row(ic, t, d)).join(""));
+  const why = grp("why", `🏁 ${bi("Lý do đóng lệnh", "Why a trade closed")}`, bi("hiện trên thẻ lệnh & sổ lệnh", "shown on trade cards & journal"), Object.entries(TT_WHY).map(([k, v]) => row("", [v[0], v[1]].map((t) => t[0].toUpperCase() + t.slice(1)), [v[2] || "", v[3] || ""], k)).join(""));
+  const met = DEF_M.map(([t, R], i) => grp("m" + i, `📏 ${bi(...t)}`, "", R.map(([a, b]) => row("", a, b)).join(""), i === 2 ? ["#/bot/stats", bi("Xem trang Kết quả", "Open Results")] : null)).join("");
+  app().innerHTML = `<div class="ph"><h1>${bi("Định nghĩa", "Definitions")}</h1><span class="meta">${bi("Loại lệnh, tài khoản, lý do đóng lệnh và cách đo trên trang bot", "Trade types, accounts, exit reasons and metrics used on the bot pages")}</span></div>
+    <nav class="nt-cs df-nav" aria-label="${bi("Mục", "Sections")}"><a class="nt-c" href="#df-t-day">${bi("Loại lệnh", "Trade types")}</a><a class="nt-c" href="#df-acc">${bi("Tài khoản", "Accounts")}</a><a class="nt-c" href="#df-why">${bi("Lý do đóng", "Exit reasons")}</a><a class="nt-c" href="#df-m0">${bi("Cách đo", "Metrics")}</a></nav>
+    <label class="msearch sbx-s ks-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="dfQ" type="search" autocomplete="off" placeholder="${bi("Tìm thuật ngữ, ví dụ: chưa chốt, hệ số lời", "Search a term, e.g. unrealised, profit factor")}" aria-label="${bi("Tìm thuật ngữ", "Search terms")}"></label>
+    <div class="ks-grid df-grid">${tt}${acc}${why}${met}</div><div class="empty df-empty" hidden>${bi("Không có thuật ngữ nào khớp.", "No matching term.")}</div>`;
+  $$("#app .df-nav a").forEach((a) => (a.onclick = (e) => { e.preventDefault(); document.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  const q = $("#dfQ");
+  q.oninput = () => { const t = fold(q.value.trim()); $$("#app .df-r").forEach((r) => (r.hidden = !!t && !r.dataset.kst.includes(t))); $$("#app .df-g").forEach((g) => (g.hidden = !g.querySelector(".df-r:not([hidden])"))); $("#app .df-empty").hidden = !t || !!$("#app .df-r:not([hidden])"); };
+  q.onkeydown = (e) => { if (e.key === "Escape") { q.value = ""; q.oninput(); q.blur(); } };
+  if (focus) requestAnimationFrame(() => document.getElementById("df-" + focus)?.scrollIntoView({ block: "start" }));
+}
+
+// ================================================================ ✨ CÓ GÌ MỚI – nhật ký phiên bản (site/changelog.json, viết tay bằng lời người dùng)
+// Mỗi phiên bản (v = năm.tháng.ngày) có tiêu đề, tóm tắt và các mục: c = new tính năng mới · imp cải tiến · fix sửa lỗi · res nghiên cứu;
+// a = khu vực; f = tính năng theo gói (★ Pro khi gói Miễn phí không có – người chưa có gói thấy nút nâng cấp); aud "admin" = chỉ quản trị viên thấy; go = mở thẳng tính năng.
+// Chưa xem → chấm trên menu "Có gì mới" + nhãn Mới trên phiên bản; vừa tự tải bản app mới → toast mời xem.
+const CHG_C = { new: ["✨", "Tính năng mới", "New"], imp: ["⚡", "Cải tiến", "Improved"], fix: ["🔧", "Sửa lỗi", "Fixed"], res: ["🔬", "Nghiên cứu", "Research"] };
+
+const CHG_A = { bot: ["Bot", "Bots"], live: ["Binance thật", "Live Binance"], chart: ["Biểu đồ", "Charts"], ui: ["Giao diện", "Interface"], notif: ["Thông báo", "Notifications"], port: ["Danh mục & thuế", "Portfolio & tax"], acct: ["Tài khoản", "Account"], perf: ["Tốc độ", "Speed"], mascot: ["Mèo na", "Na"], res: ["Nghiên cứu", "Research"] };
+
+const CHG_PRO = new Set(["bot", "futures", "backtest", "plan_pro", "coin_full", "notify_push", "notify_email", "acct_history", "nlq", "brief", "themes", "wrapped", "sharecard", "pf_pro"]);      // tính năng chỉ có ở gói Pro (functions/_lib/plans.json)
+
+const chgDate = (d) => { const t = new Date(d + "T00:00:00"); return isNaN(t) ? d : t.toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" }); };
+
+async function viewChanges(focusV) {
+  const R0 = await chgLoad();
+  if (!R0.length) { app().innerHTML = `<div class="ph"><h1>${bi("Có gì mới", "What's new")}</h1></div><div class="empty">${bi("Chưa tải được nhật ký phiên bản – thử lại khi có mạng.", "Couldn't load the changelog – try again when online.")}</div>`; return; }
+  const R = R0.map((r) => ({ ...r, it: r.it.filter(chgVis) })).filter((r) => r.it.length), seen = chgSeen(R0), EN = I18N.lang !== "vi";
+  const st = { c: lsGet("chg_c", "all"), a: lsGet("chg_a", "all"), q: "" };
+  const all = R.flatMap((r) => r.it), cnt = (k, v) => all.filter((x) => x[k] === v).length, rd = (r) => Date.parse(r.d || String(r.v || "").replace(/\./g, "-")), days = Math.max(1, Math.round((rd(R[0]) - rd(R[R.length - 1])) / 864e5) + 1) || 1;      // thiếu ngày "d" → lấy từ số phiên bản 2026.11.23
+  const unseen = chgUnseen(R, seen), CS = Object.keys(CHG_C).filter((k) => cnt("c", k)), AS = Object.keys(CHG_A).filter((k) => cnt("a", k));
+  if (!CS.includes(st.c)) st.c = "all"; if (st.a !== "all" && !AS.includes(st.a)) st.a = "all";
+  const tx = (x, k) => (EN && x[k + "e"]) || x[k] || "";
+  const tier = (x) => (x.f && CHG_PRO.has(x.f) ? (can(x.f) ? `<span class="chg-pro">★ Pro</span>` : `<a class="chg-pro lock" href="#/account" title="${bi("Tính năng của gói Pro – xem các gói", "A Pro feature – see plans")}">★ Pro · ${bi("nâng cấp", "upgrade")}</a>`) : "") + (x.aud === "admin" ? `<span class="chg-adm">${bi("Quản trị", "Admin")}</span>` : "");
+  const item = (x) => { const c = CHG_C[x.c] || CHG_C.imp, d = tx(x, "d");
+    return `<li class="chg-i c-${x.c}${x.hi ? " hi" : ""}" data-c="${x.c}" data-a="${x.a}" data-q="${esc(fold([x.t, x.te, x.d, x.de].join(" ")))}"><span class="chg-tag">${c[0]} ${EN ? c[2] : c[1]}</span>
+      <div class="chg-ib"><p class="chg-it"><b>${esc(tx(x, "t"))}</b>${tier(x)}</p>${d ? `<p class="chg-id">${esc(d)}</p>` : ""}<p class="chg-im"><span>${esc(EN ? CHG_A[x.a]?.[1] : CHG_A[x.a]?.[0] || x.a)}</span>${x.go ? `<a href="${esc(x.go)}">${bi("Mở", "Open")} →</a>` : ""}</p></div></li>`; };
+  const rel = (r, i) => { const nw = chgCmp(r.v, seen) > 0, ord = ["new", "imp", "fix", "res"], its = r.it.slice().sort((a, b) => (b.hi || 0) - (a.hi || 0) || ord.indexOf(a.c) - ord.indexOf(b.c));
+    const sm = ord.filter((k) => r.it.some((x) => x.c === k)).map((k) => `<span class="c-${k}">${CHG_C[k][0]} ${r.it.filter((x) => x.c === k).length}</span>`).join("");
+    return `<article class="chg-r${nw ? " nw" : ""}" id="v${r.v.replace(/\./g, "-")}"><div class="chg-when"><b>${esc(chgDate(r.d))}</b><span class="chg-v">v${esc(r.v)}</span>${i === 0 ? `<span class="chg-cur">${bi("Bản đang dùng", "Current")}</span>` : ""}${nw ? `<span class="chg-nw">${bi("Mới", "New")}</span>` : ""}</div>
+      <div class="chg-rb panel"><header><h2>${esc(tx(r, "t"))}</h2><p>${esc(tx(r, "s"))}</p><div class="chg-sm">${sm}</div></header><ul>${its.map(item).join("")}</ul><p class="chg-none faint" hidden>${bi("Không có mục nào khớp bộ lọc trong bản này.", "Nothing in this release matches.")}</p></div></article>`; };
+  app().innerHTML = `<div class="ph"><h1>${bi("Có gì mới", "What's new")}</h1><span class="meta">${bi("Nhật ký phiên bản – tính năng mới, cải tiến và các lần sửa lỗi", "Release notes – new features, improvements and fixes")}</span></div>
+    <section class="chg-hero panel"><div class="chg-hv"><small>${bi("Phiên bản đang dùng", "Current version")}</small><b>v${esc(R[0].v)}</b><span>${esc(chgDate(R[0].d))} · ${esc(tx(R[0], "t"))}</span></div>
+      <div class="chg-hs"><div><b>${cnt("c", "new")}</b><small>${bi("tính năng mới", "new features")}</small></div><div><b>${cnt("c", "imp")}</b><small>${bi("cải tiến", "improvements")}</small></div><div><b>${cnt("c", "fix")}</b><small>${bi("lần sửa lỗi", "fixes")}</small></div><div><b>${R.length}</b><small>${bi(`phiên bản / ${days} ngày`, `releases / ${days} days`)}</small></div></div>
+      ${unseen ? `<p class="chg-un">✨ ${bi(`${unseen} thay đổi mới từ lần trước anh xem`, `${unseen} new changes since your last visit`)}</p>` : ""}</section>
+    <div class="chg-bar"><span class="seg" id="chgC"><button type="button" data-chc="all" class="${st.c === "all" ? "on" : ""}">${bi("Tất cả", "All")}</button>${CS.map((k) => `<button type="button" data-chc="${k}" class="${st.c === k ? "on" : ""}">${CHG_C[k][0]} ${k === "new" && !EN ? `<span class="chg-lg">Tính năng mới</span><span class="chg-sh">Mới</span>` : EN ? CHG_C[k][2] : CHG_C[k][1]}</button>`).join("")}</span>
+      <label class="msearch sbx-s chg-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="chgQ" type="search" autocomplete="off" placeholder="${bi("Tìm thay đổi, ví dụ: biểu đồ", "Search changes, e.g. chart")}"></label></div>
+    <div class="nt-cs chg-as"><button type="button" class="nt-c${st.a === "all" ? " on" : ""}" data-cha="all">${bi("Mọi khu vực", "All areas")}</button>${AS.map((k) => `<button type="button" class="nt-c${st.a === k ? " on" : ""}" data-cha="${k}">${esc(EN ? CHG_A[k][1] : CHG_A[k][0])} <i>${cnt("a", k)}</i></button>`).join("")}</div>
+    <div class="chg-tl">${R.map(rel).join("")}</div><div class="empty chg-empty" hidden>${bi("Không có thay đổi nào khớp.", "No matching changes.")}</div>
+    <p class="faint chg-foot">${bi("MyBit cập nhật liên tục, thường nhiều lần mỗi ngày – app tự nhận bản mới khi anh quay lại.", "MyBit ships continuously, often several times a day – the app picks up new versions when you come back.")}</p>`;
+  const apply = () => { const q = fold(st.q.trim()); let any = 0;
+    $$("#app .chg-r").forEach((r) => { let n = 0; r.querySelectorAll(".chg-i").forEach((li) => { const ok = (st.c === "all" || li.dataset.c === st.c) && (st.a === "all" || li.dataset.a === st.a) && (!q || li.dataset.q.includes(q)); li.hidden = !ok; n += ok; });
+      r.hidden = !n && (st.c !== "all" || st.a !== "all" || !!q); any += n; });
+    $("#app .chg-empty").hidden = !!any; };
+  $$("#chgC [data-chc]").forEach((b) => (b.onclick = () => { st.c = b.dataset.chc; lsSet("chg_c", st.c); $$("#chgC [data-chc]").forEach((x) => x.classList.toggle("on", x === b)); apply(); }));
+  $$("#app [data-cha]").forEach((b) => (b.onclick = () => { st.a = b.dataset.cha; lsSet("chg_a", st.a); $$("#app [data-cha]").forEach((x) => x.classList.toggle("on", x === b)); apply(); }));
+  const q = $("#chgQ"); q.oninput = () => { st.q = q.value; apply(); }; q.onkeydown = (e) => { if (e.key === "Escape") { q.value = ""; st.q = ""; apply(); q.blur(); } };
+  apply();
+  if (focusV) document.getElementById("v" + focusV.replace(/\./g, "-"))?.scrollIntoView({ block: "start" });
+  setTimeout(() => { if (/^#\/changes/.test(location.hash)) { lsSet("chg_seen", R0[0].v); $$("[data-chgn]").forEach((b) => (b.hidden = true)); chgMore(false); } }, 1500);      // xem trang ≥ 1,5 giây = đã xem hết
+}
+
+async function viewKeys() {
+  const touch = matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fine)").matches;
+  app().innerHTML = `<div class="ph"><h1>${bi("Phím tắt", "Keyboard shortcuts")}</h1><span class="meta">${bi("Làm gần như mọi việc trên MyBit mà không cần chuột", "Do almost everything in MyBit without the mouse")}</span></div>
+    ${touch ? `<p class="ks-note">${bi("Phím tắt dùng trên máy tính hoặc iPad có bàn phím rời.", "Shortcuts work on a computer or an iPad with a keyboard.")}</p>` : ""}
+    <div class="ks-top"><div class="ks-tip"><span>${ksKey("?")}</span><p>${bi("Bấm <b>?</b> ở bất kỳ trang nào để xem nhanh danh sách này", "Press <b>?</b> on any page to see this list")}</p></div>
+      <div class="ks-tip"><span>${ksKey("g")}<i class="ks-th">${bi("rồi", "then")}</i>${ksKey("m")}</span><p>${bi("Gõ <b>g</b> sẽ hiện bảng chữ cái để nhảy trang", "Press <b>g</b> to show the page letters")}</p></div>
+      <div class="ks-tip"><span>${ksKey(KS_MAC ? "⌘+K" : "Ctrl+K")}</span><p>${bi("Bảng tìm nhanh – mỗi trang có ghi kèm phím tắt", "Quick palette – every page shows its shortcut")}</p></div></div>
+    <label class="msearch sbx-s ks-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ksQ" type="search" autocomplete="off" placeholder="${bi("Tìm phím tắt, ví dụ: biểu đồ, giao diện, Binance…", "Find a shortcut, e.g. chart, theme, Binance…")}" aria-label="${bi("Tìm phím tắt", "Find a shortcut")}"></label>
+    ${ksHTML(false)}<p class="faint ks-foot">${bi("Phím tắt không chạy khi anh đang gõ trong ô nhập – bấm Esc hoặc bấm ra ngoài ô trước.", "Shortcuts pause while you type in a box – press Esc or click outside first.")}</p>`;
+  const q = $("#ksQ");
+  q.oninput = () => { const t = fold(q.value.trim()); $$("#app .ks-r").forEach((r) => (r.hidden = !!t && !r.dataset.kst.includes(t))); $$("#app .ks-g").forEach((g) => (g.hidden = !g.querySelector(".ks-r:not([hidden])"))); };
+  q.onkeydown = (e) => { if (e.key === "Escape") { q.value = ""; q.oninput(); q.blur(); } };
+}

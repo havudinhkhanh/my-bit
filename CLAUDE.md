@@ -31,3 +31,9 @@
 ## Kiểm tra tự động (tests/)
 - Trước khi đẩy code: `node --test 'tests/*.test.mjs'` phải xanh. GitHub chạy lại ở mỗi PR / lần đẩy (check.yml); web.yml không đăng web nếu lỗi cú pháp.
 - Đổi giới hạn an toàn của bot tiền thật (RISK, công tắc, kiểm khoá API) là việc Jason duyệt – sửa test tương ứng trong CÙNG commit, không nới test cho xanh.
+
+## Mã trang web chia theo tệp (site/)
+- app.js: khung chung, trang Tổng quan, hàm dùng chung. Trang tải khi cần (lazyJs): app-bot.js (bot), app-pf.js (Danh mục, Sàn thử), app-mkt.js (Cơ hội, Coin, Nhóm ngành, Radar, Cặp coin, Phương pháp), app-acct.js (Tài khoản, Quản trị, Có gì mới, Định nghĩa, Phím tắt, Công cụ), app-plan.js, app-tax.js, app-wrap.js.
+- Hàm / biến khai báo trong tệp tải khi cần KHÔNG được gọi từ app.js hay tệp khác (lúc tệp chưa tải sẽ lỗi) – cần dùng chung thì chuyển về app.js. tests/split.test.mjs kiểm tra.
+- Thêm tệp tải khi cần mới: hàm tạm `async function viewX(...a) { await lazyJs("tệp.js"); return viewX(...a); }` trong app.js + JSV + optimize_site.py (thu gọn & gắn phiên bản).
+
