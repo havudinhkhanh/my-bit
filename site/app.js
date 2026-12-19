@@ -232,10 +232,17 @@ const Store = {
   warm(keys) { for (const k of keys) if (!SPEND[k] && !(SCACHE[k] && Date.now() - SCACHE[k].t < 4e3)) SPEND[k] = Store.net(k).catch(() => {}).finally(() => { delete SPEND[k]; }); },
   // 1 khoá chỉ có 1 lần tải đang chạy: nhiều phần trang cùng hỏi (vd. trang Bot hỏi "scalpstate" 3 lần lúc mở) thì dùng chung kết quả – trước tải 3 lần cùng lúc
   net(key) { return (NETP[key] ||= Store.net0(key).finally(() => { delete NETP[key]; })); },
+  // ⚡ gửi kèm ETag bản đã có: dữ liệu chưa đổi → máy chủ trả 304 rỗng (không tải lại cả khối – scalpstate ~0,6–1,5 MB, trang Bot hỏi 3–5 giây/lần).
+  //    Giữ CHUỖI gốc và đọc lại thành đối tượng mới mỗi lần → nơi gọi sửa đối tượng cũ cũng không ảnh hưởng (như khi tải mới).
   async net0(key) {
     try {
-      const r = await fetch(`api/${key}`, { cache: "no-store" });
-      if (r.ok && (r.headers.get("content-type") || "").includes("json")) { const v = { data: await r.json(), remote: true }; SCACHE[key] = { t: Date.now(), v }; return v; }
+      const c = SCACHE[key], e = c && c.e && c.raw != null ? c.e : null;
+      const r = await fetch(`api/${key}`, { cache: "no-store", headers: e ? { "if-none-match": e } : {} });
+      if (r.status === 304 && e) { const v = { data: JSON.parse(c.raw), remote: true }; SCACHE[key] = { ...c, t: Date.now(), v }; return v; }
+      if (r.ok && (r.headers.get("content-type") || "").includes("json")) {
+        const raw = await r.text(), tag = r.headers.get("etag"), v = { data: JSON.parse(raw), remote: true };
+        SCACHE[key] = { t: Date.now(), v, ...(tag ? { e: tag, raw } : {}) }; return v;
+      }
     } catch (e) { /* chạy trên máy: không có API */ }
     if (ME && !ME.legacy) return { data: null, remote: false };
     return { data: lsGet(key, null), remote: false };
@@ -9120,7 +9127,7 @@ function lqCheck(D) {
 }
 async function topupSheet(sym, o = {}) {
   sym = String(sym).toUpperCase(); if (!/USDT$/.test(sym)) sym += "USDT";
-  if (!LVS.d?.live || Date.now() - (LVS.t || 0) > 60e3) { try { const r = await fetch("api/scalpbrief", { cache: "no-store" }); if (r.ok) { LVS.d = await r.json(); LVS.t = Date.now(); } } catch (e) { /* dùng bản cũ */ } }
+  if (!LVS.d?.live || Date.now() - (LVS.t || 0) > 60e3) { try { const r = await lvsFetch(); if (r.status === 304 && LVS.d) LVS.t = Date.now(); else if (r.ok) { LVS.d = await r.json(); LVS.e = r.headers.get("etag"); LVS.t = Date.now(); } } catch (e) { /* dùng bản cũ */ } }
   const L = LVS.d?.live, P = (L?.lq || []).find((x) => x.sym === sym), c0 = sym.replace(/USDT$/, ""), real = (L?.env || "demo") === "live", env = L?.env || "demo";
   if (!P) { toast(bi(`${c0}: không còn vị thế đang mở (đã đóng hoặc chưa đọc được)`, `${c0}: no open position`), { type: "warn" }); return; }
   const sd = P.amt > 0 ? 1 : -1, q = Math.abs(P.amt), m0 = () => lqPx(P), d0 = () => Math.abs(P.liq / m0() - 1) * 100, pr = () => Math.max(0, Math.min(1, lqProg(P)));
@@ -10213,7 +10220,9 @@ addEventListener("scroll", () => { if (scrollX) scrollTo(0, scrollY); }, { passi
 
 // ---- 💵 dải trạng thái Bot Phản Xạ ở góc phải hàng đường dẫn – mọi trang: lệnh đang chờ / đang mở trên Binance, lời/lỗ hôm nay.
 //      Bấm để xem từng lệnh. Lấy bản gọn (api/scalpbrief) 30 giây/lần khi trang đang mở.
-const LVS = { d: null, t: 0, busy: false };
+const LVS = { d: null, t: 0, busy: false, e: null };
+// bản gọn bot: gửi ETag bản đang có → chưa đổi thì máy chủ trả 304 (không tải & không tính lại)
+function lvsFetch() { return fetch("api/scalpbrief", { cache: "no-store", headers: LVS.e && LVS.d ? { "if-none-match": LVS.e } : {} }); }
 const lvsLeft = (ms) => { const s = ms / 1000; return s <= 0 ? bi("sắp hết", "ending") : s < 3600 ? `${Math.max(1, Math.round(s / 60))} ${bi("phút", "min")}` : s < 172800 ? `${Math.round(s / 3600)} ${bi("giờ", "h")}` : `${Math.round(s / 86400)} ${bi("ngày", "days")}`; };
 const lvsT = (v) => (typeof v === "number" ? v : Date.parse(/Z$/.test(String(v)) ? v : v + "Z"));
 function lvsItems(D) {
@@ -10697,7 +10706,7 @@ async function lvwPx() {
 }
 async function lvsPull() {
   if (document.hidden || LVS.busy || !ME || ME.legacy) return; LVS.busy = true;
-  try { const r = await fetch("api/scalpbrief", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) { LVS.d = await r.json(); LVS.t = Date.now(); lvsDraw(); if (LVW.mode === "full" || !LVW.cfg) lvwCfg(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
+  try { const r = await lvsFetch(), same = r.status === 304 && !!LVS.d; if (same || (r.ok && (r.headers.get("content-type") || "").includes("json"))) { if (!same) { LVS.d = await r.json(); LVS.e = r.headers.get("etag"); } LVS.t = Date.now(); lvsDraw(); if (LVW.mode === "full" || !LVW.cfg) lvwCfg(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
   LVS.busy = false;
 }
 setTimeout(lvsPull, 1500); setInterval(() => { if (!LVW.open) lvsPull(); }, 30000); setInterval(() => { if (LVW.open) lvsPull(); }, 10000);      // mở rộng: 10 giây / lần
