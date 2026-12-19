@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "imp",
+     "a": "perf",
+     "t": "Trang Bot Phản Xạ tải nhẹ hơn: số liệu chưa đổi thì không tải lại",
+     "te": "Lighter Reflex Bot page: unchanged data is not downloaded again",
+     "d": "Trang Bot hỏi số liệu vài giây một lần trong khi máy chủ bot khoảng 10 giây mới cập nhật. Giờ lần hỏi nào số liệu chưa đổi chỉ nhận câu trả lời rỗng thay vì cả khối dữ liệu – tốn ít dung lượng 4G hơn, máy chủ trang đỡ tải.",
+     "de": "The Bot page polls every few seconds while the bot server updates about every 10 seconds. Polls that find nothing new now get an empty reply instead of the whole data block – less mobile data, less server load.",
+     "f": "bot"
+    },
+    {
+     "c": "imp",
      "a": "ui",
      "t": "Đầu trang gọn hơn: “Liên quan” chung hàng với mô tả trang",
      "te": "Tighter page header: “Related” shares the description row",

@@ -61,6 +61,16 @@ async function getData(env, uid, key) {
   const r = await env.DB.prepare("SELECT value FROM user_data WHERE user_id = ? AND key = ?").bind(uid, key).first();
   return r ? JSON.parse(r.value) : null;
 }
+// ⚡ dữ liệu riêng gửi thẳng chuỗi đã lưu (không JSON.parse rồi JSON.stringify lại – scalpstate / sổ lệnh tới ~1,5–1,9 MB tốn CPU Worker mỗi lần)
+//    + ETag theo lúc ghi: trang gửi lại If-None-Match → chưa đổi thì trả 304 rỗng. Trang Bot Phản Xạ hỏi scalpstate 3–5 giây/lần
+//    trong khi máy chủ riêng ~10 giây mới ghi 1 lần → phần lớn lần hỏi không còn phải tải lại cả khối.
+async function getRow(env, uid, key) {
+  return await env.DB.prepare("SELECT value, updated_at FROM user_data WHERE user_id = ? AND key = ?").bind(uid, key).first();
+}
+const etagOf = (uid, key, at) => `"${uid}.${key}.${String(at).replace(/[^0-9A-Za-z:.-]/g, "")}"`;
+// Cloudflare nén JSON có thể đổi ETag thành dạng yếu W/"…" → so sánh bỏ tiền tố W/
+const notModified = (request, tag) => (request.headers.get("if-none-match") || "").split(",").some((t) => t.trim().replace(/^W\//, "") === tag);
+const notMod = (tag) => new Response(null, { status: 304, headers: { etag: tag, "cache-control": "no-store" } });
 async function putData(env, uid, key, text) {
   await env.DB.prepare("INSERT INTO user_data(user_id, key, value, updated_at) VALUES(?, ?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at")
     .bind(uid, key, text, nowIso()).run();
@@ -305,7 +315,11 @@ export async function onRequest(ctx) {
       return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
     }
     if (key === "scalpbrief" && m === "GET") {      // trạng thái gọn của Bot Phản Xạ cho dải trạng thái ở mọi trang (không tải cả scalpstate ~600 KB)
-      const X = await getData(env, uid, "scalpstate");
+      const row = await getRow(env, uid, "scalpstate");
+      // bản gọn còn phụ thuộc ngày (lời/lỗ "hôm nay" giờ VN) → ETag gồm cả ngày
+      const tag = row && row.updated_at ? etagOf(uid, "brief-" + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), row.updated_at) : null;
+      if (tag && notModified(request, tag)) return notMod(tag);
+      let X = null; try { X = row ? JSON.parse(row.value) : null; } catch (e) { /* hỏng: coi như chưa có */ }
       if (!X || !X.at) return json({ at: null });
       const L = X.live || null, E = L?.env || "demo";
       const sw = ["pump", "list"].flatMap((k) => (X.sw?.[k]?.pos || []).map((p) => ({ k, sym: p.sym, e: p.e, m: p.m, q: p.q, N: p.N, upnl: p.upnl, t0: p.t0, t1: p.t1, fee: p.fee || 0, fund: p.fund || 0, fr: 0.15 })));      // fr = phí đóng % đúng như lúc sàn thử chốt sổ
@@ -332,14 +346,17 @@ export async function onRequest(ctx) {
               return { sym: p.sym, amt: p.amt, ep: p.ep, mk: p.mk, up: p.up, lev: p.lev, sl, lk: L.man.lk?.[p.sym] || null, fund: Number.isFinite(+p.fund) ? +p.fund : 0, fee0: Number.isFinite(+p.fee0) ? +p.fee0 : null }; });      // fee0 = phí mở thật → ô lệnh nổi trừ đúng như thẻ      // funding đã nhận / trả → ô lệnh nổi tính lời/lỗ ròng khớp thẻ lệnh
             return (L.wal?.[E]?.pos || []).filter((x) => !bot.has(x[0])).map(([sym, amt, ep, mk, lev, up]) => ({ sym, amt, ep, mk, up, lev, sl: null, lk: null }));
           })(),
-          last: [...(L.hist || []).filter((h) => (h.env || "demo") === E), ...(L.mh || []).filter((h) => (h.env || "live") === E)].sort((a, b) => (String(a.t2) < String(b.t2) ? -1 : 1)).slice(-5).reverse().map((h) => ({ sym: h.sym, side: h.side, pnl: h.pnl, net: h.net, t2: h.t2, why: h.why, strat: h.strat || "hook" })) } : null });
+          last: [...(L.hist || []).filter((h) => (h.env || "demo") === E), ...(L.mh || []).filter((h) => (h.env || "live") === E)].sort((a, b) => (String(a.t2) < String(b.t2) ? -1 : 1)).slice(-5).reverse().map((h) => ({ sym: h.sym, side: h.side, pnl: h.pnl, net: h.net, t2: h.t2, why: h.why, strat: h.strat || "hook" })) } : null }, 200, tag ? { etag: tag } : {});
     }
     const tbx = /^taxbook([1-9]|[1-5]\d|6[0-3])$/.exec(key);      // sổ thuế lớn: thêm khoá taxbook6…63 (~24 MB) cho gói có "acct_history" (lịch sử tài khoản đầy đủ); 0…5 cho mọi gói
     if (!USER_KEYS.has(key) && !tbx) return err("Không có API này", 404);
     if (tbx && +tbx[1] >= 6 && m === "PUT" && !can(ses, "acct_history")) return err("Gói hiện tại lưu sổ tối đa ~2 MB – lịch sử đầy đủ có ở gói Pro", 402, { limit: true, feature: "acct_history" });
     if (m === "GET") {
-      const v = await getData(env, uid, key);
-      return json(v ?? (key === "portfolio" ? { holdings: [], cash: 0, capital: null } : {}));
+      const r = await getRow(env, uid, key);
+      if (!r || r.value == null || r.value === "null") return json(key === "portfolio" ? { holdings: [], cash: 0, capital: null } : {});
+      const tag = r.updated_at ? etagOf(uid, key, r.updated_at) : null;
+      if (tag && notModified(request, tag)) return notMod(tag);
+      return new Response(r.value, { status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...(tag ? { etag: tag } : {}) } });
     }
     if (m === "PUT") {
       let body;
