@@ -24,6 +24,8 @@ IDS = os.environ.get("R52_IDS", "seas20,dip10,pump20,fneg,xmom14,idsetdm,idsetdf
 NDAYS = int(os.environ.get("R52_DAYS", "180"))
 T0 = 30      # phút vào lệnh trong ngày (00:30 UTC)
 THR = 0.0002      # giá phải vượt mức chốt 0,02% mới coi là khớp lệnh giới hạn
+ONCE = [("chốt 0,2% rồi đứng ngoài tới mai", 0.002, 10 ** 6, 0.0), ("chốt 0,3% rồi đứng ngoài", 0.003, 10 ** 6, 0.0), ("chốt 0,5% rồi đứng ngoài", 0.005, 10 ** 6, 0.0),
+        ("chốt 1% rồi đứng ngoài", 0.01, 10 ** 6, 0.0), ("chốt 2% rồi đứng ngoài", 0.02, 10 ** 6, 0.0)]      # vòng 52b (19/12): "chớm lời là đóng" như Jason làm tay
 VAR = [("chốt 0,2% · vào lại sau 1 phút", 0.002, 1, 0.0), ("chốt 0,2% · vào lại sau 2 phút", 0.002, 2, 0.0),
        ("chốt 0,3% · vào lại sau 1 phút", 0.003, 1, 0.0), ("chốt 0,3% · vào lại sau 2 phút", 0.003, 2, 0.0),
        ("chốt 0,3% · chờ lùi 0,2% mới vào", 0.003, 0, 0.002), ("chốt 0,5% · chờ lùi 0,3% mới vào", 0.005, 0, 0.003)]
@@ -95,6 +97,7 @@ def main():
             X = np.full((4, 1440), np.nan); X[:, t[a:b] - m0] = A[a:b].T; MIN[(j, d)] = X
         if n_ % 50 == 0: L.log(f"  nến phút {n_}/{len(need)}")
     sl = slice(d0, NR); idx = pd.DatetimeIndex(D.dates[sl]).normalize()
+    if os.environ.get("R52_ONCE"): VAR[:] = ONCE
     print(f"\n#### Vòng 52 – chốt 0,2–0,3% rồi vào lại nhanh (nến 1 phút) · {idx[0].date()} → {idx[-1].date()} ({NDAYS} ngày) · đã trừ phí, trượt, funding")
     print(f"{'phương pháp':<9} {'cách':<34} {'180 ngày':>9} {'Sharpe':>7} {'sụt':>6} {'thắng ngày':>10} {'chốt/vị thế-ngày':>16} {'phí thêm/vị thế-ngày':>20}")
     ALL = {}
