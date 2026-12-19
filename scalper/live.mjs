@@ -1504,6 +1504,10 @@ export class LiveExec {
       }
       if (c.pz_on || this.S.halt || !this.enabled() || !this.st.ok) continue;      // chưa sẵn sàng → lượt sau thử lại
       const B = this.base(), cap = B * Math.max(10, Math.min(300, +c.lx[k].lsz || 100)) / 100, want = new Map(Object.entries(tg.w).filter(([, w]) => Math.abs(w) >= LXW));
+      // 🏅 CHỈ VÀO K COIN MẠNH NHẤT mỗi phương pháp (Jason 19/12/2026 "tìm phương án ranking, vào vài lệnh thôi" – vòng 58/58b): xếp theo |tỉ trọng|, giữ nguyên cỡ lệnh từng coin
+      //    K = 2: Sharpe 1,62 (mọi coin 1,69) · sụt 15,8% (30,7%) · 7,5 vị thế (35) · 2,3 lệnh mới/ngày (5,0). Vùng đệm "giữ nếu còn top 2K" làm KÉM hơn (1,43) → không dùng · lx_topk = 0 → như cũ
+      { const K = Math.max(0, Math.min(10, Math.round(+c.lx_topk || 0)));
+        if (K > 0 && want.size > K) { const pick = [...want].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, K); want.clear(); for (const [sym, w] of pick) want.set(sym, w); } }
       for (const p of mine) { const L = p.legs[0], w = want.get(L.sym); if (!w || Math.sign(w) !== L.side) { try { await this.qClose(p, "X"); } catch (e) { this.err(`🔬 đóng ${L.sym}`, e); } } }
       // 🕙 danh mục tới trễ (sau 10:00 VN) mà phương pháp giữ ~1 ngày → đã đóng lệnh hết tín hiệu ở trên, KHÔNG mở lệnh mới hôm nay (vào lệch giờ kiểm chứng – vòng 48)
       if (lxLate(T, now) && !lxLateOk(tg, k)) { A[k] = key; this.save(); const n1 = this.qOpen().filter((p) => p.lab === k).length;

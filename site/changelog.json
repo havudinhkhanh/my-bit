@@ -9,6 +9,26 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "f": "bot",
+     "go": "#/bot/scalp/set",
+     "t": "🏅 Chỉ vào vài coin mạnh nhất mỗi phương pháp danh mục",
+     "te": "🏅 Only the strongest few coins per portfolio method",
+     "d": "Thiết lập → “🏅 Số coin tối đa mỗi phương pháp danh mục”: Tất cả · 1 · 2 · 3. Kiểm chứng 2023→nay với 2 coin: Sharpe 1,62 (vào hết 1,69), sụt 15,8% (30,7%), ~7 vị thế thay vì ~35, ~2 lệnh mới/ngày thay vì 5. Mặc định vẫn “Tất cả”; áp từ lần đổi danh mục sáng kế tiếp. Cần cập nhật máy chủ riêng.",
+     "de": "Settings → max coins per portfolio method: All · 1 · 2 · 3. Backtest with 2: Sharpe 1.62 (all 1.69), drawdown 15.8% (30.7%), ~7 positions instead of ~35. Default stays All. Needs the private server update."
+    },
+    {
+     "c": "res",
+     "a": "res",
+     "aud": "admin",
+     "t": "Vòng 58: xếp hạng để vào ít lệnh hơn",
+     "te": "Round 58: ranking to trade fewer positions",
+     "d": "So 19 cách chọn: mỗi phương pháp giữ 2 coin tỉ trọng lớn nhất là tốt nhất; gộp chung rồi lấy top 3–8 sụt 35–74%; vùng đệm và bỏ dip10 đều làm kém hơn.",
+     "de": "Top-2 per method wins; pooled top-K draws down 35–74%; buffers and dropping dip10 both hurt."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "hi": 1,
