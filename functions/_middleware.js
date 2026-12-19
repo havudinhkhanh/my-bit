@@ -7,9 +7,26 @@ const PUBLIC = [/^\/login(\.html)?$/, /^\/login\.js$/, /^\/auth\.css$/, /^\/app\
 const RULES = PLANS.paths.map((r) => ({ ...r, rx: new RegExp(r.re) }));
 const STRIP = PLANS.strip.map((r) => ({ ...r, rx: new RegExp(r.re) }));
 
+// 🛡️ header bảo mật cho MỌI phản hồi (trang, dữ liệu, API): không cho trang khác nhúng MyBit vào khung (chống lừa bấm nút lệnh
+//    qua trang giả), trình duyệt không đoán kiểu tệp, không gửi đường dẫn đầy đủ sang trang khác, không xin camera / micro.
+//    (_headers của Cloudflare Pages không áp cho phản hồi đi qua Functions → đặt ở đây.)
+const SEC = {
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "content-security-policy": "frame-ancestors 'self'",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), payment=(), usb=()",
+  "strict-transport-security": "max-age=31536000",
+};
+export function secure(res) {
+  const r = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SEC)) if (!r.headers.has(k)) r.headers.set(k, v);
+  return r;
+}
 const wantsHtml = (request, p) => p === "/" || p.endsWith(".html") || !/\.[a-z0-9]+$/i.test(p) || (request.headers.get("accept") || "").includes("text/html");
 
-export async function onRequest(ctx) {
+export async function onRequest(ctx) { return secure(await gate(ctx)); }
+async function gate(ctx) {
   const { request, env, next } = ctx;
   const url = new URL(request.url), p = url.pathname;
   if (!env.DB) {
