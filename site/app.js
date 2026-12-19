@@ -1210,12 +1210,12 @@ if (LANG === "en" && $("#navMore span")) $("#navMore span").textContent = "More"
 // nhóm Bot: 1 cửa vào (Bot của tôi) → từng bot → báo cáo chung. Giám sát rủi ro & sổ lệnh vẫn có trang riêng nhưng đi vào từ trang tổng / trang kết quả.
 const BOTSEG = [["bothome", "#/bot/home", "🤖", "Tổng quan bot"], ["botscalp", "#/bot/scalp", "⚡", "Bot Phản Xạ"], ["botdays", "#/bot/days", "📒", "Kết quả & sổ lệnh"], ["botbin", "#/bot/binance", "💵", "Tài khoản Binance"], ["bot", "#/bot", "📈", "Bot xu hướng · thử nghiệm"]];
 // ---------------------------------------------------------------- điện thoại: nút thứ 6 TUỲ CHỌN trên thanh dưới (giữ lâu để đổi) – chọn bất kỳ trang nào, kể cả tab con của Bot Phản Xạ
-const CUS_SUB = [["ov", "Tổng quan · Sàn thử"], ["ord", "Lệnh"], ["pm", "Phương pháp"], ["log", "Hoạt động"], ["set", "Thiết lập"]];
+const CUS_SUB = [["ov", "Tổng quan · Sàn thử"], ["ord", "Lệnh"], ["pm", "Phương pháp"], ["perf", "Lời/lỗ từng phương pháp"], ["log", "Hoạt động"], ["set", "Thiết lập"]];
 const CUS_SHORT = { "#/portfolio": "Danh mục", "#/live": "Bảng giá", "#/futures": "Phái sinh", "#/sectors": "Ngành", "#/radar": "Radar", "#/coins": "Coin", "#/pairs": "Cùng nhịp", "#/tools": "Công cụ", "#/paper": "Sàn thử tay", "#/bot/scalp": "Phản Xạ", "#/bot/sup": "Giám sát", "#/bot/days": "Kết quả", "#/bot/journal": "Sổ lệnh", "#/bot/home": "Tổng quan bot", "#/bot/binance": "Binance", "#/tax": "Sổ thuế", "#/methods": "Cẩm nang", "#/backtest": "Kiểm chứng", "#/bot": "Xu hướng", "#/": "Thị trường", "#/ideas": "Cơ hội", "#/plan": "Lên lệnh", "#/plan/saved": "KH đã lưu", "#/plan/log": "Nhật ký KH", "#/notifications": "Thông báo", "#/account": "Tài khoản", "#/settings": "Cài đặt" };
 // icon riêng cho từng tab con của Bot Phản Xạ trên thanh dưới (trước dùng chung tia sét của nút Bot → nút "Lệnh" trông y hệt nút "Bot")
 const SVG0 = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const SC_SVG = { ov: SVG0('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'), ord: SVG0('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'), pm: SVG0('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'), log: SVG0('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'), set: SVG0('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>') };
-const SC_ICON = { ov: "📊", live: "💵", ord: "🧾", pm: "🎯", log: "📜", set: "⚙️", hook: "🪝", sec: "⚡", lab: "🔬", learn: "🧠", ev: "📜", man: "✋" };
+const SC_SVG = { perf: SVG0('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'), ov: SVG0('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'), ord: SVG0('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'), pm: SVG0('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'), log: SVG0('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'), set: SVG0('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>') };
+const SC_ICON = { ov: "📊", perf: "📈", live: "💵", ord: "🧾", pm: "🎯", log: "📜", set: "⚙️", hook: "🪝", sec: "⚡", lab: "🔬", learn: "🧠", ev: "📜", man: "✋" };
 function cusOpts() {
   const out = []; let g = "";
   for (const n of $("#tabs").children) {
@@ -1371,7 +1371,7 @@ function autoMenu(anchor) {
   addEventListener("hashchange", iosMenuClose, { once: true });
 }
 // lối tắt tới 1 tab của Bot Phản Xạ chỉ sáng khi đúng tab ĐÓ (và đúng sàn với Tổng quan: "ov" = sàn thử, "live" = Binance)
-function scOn(sc) { if (!location.hash.startsWith("#/bot/scalp")) return false; const t = window.__scTab, live = window.__scEnv === "live"; return sc === "live" ? t === "ov" && live : sc === "ov" ? t === "ov" && !live : t === sc; }
+function scOn(sc) { if (!location.hash.startsWith("#/bot/scalp")) return false; const t = window.__scTab, live = window.__scEnv === "live"; return sc === "live" ? t === "ov" && live : sc === "ov" ? t === "ov" && !live : sc === "perf" ? t === "pm" && window.__scPm === "perf" : sc === "pm" ? t === "pm" && window.__scPm !== "perf" : t === sc; }
 function scShortEnv(sc) { if (sc === "ov" || sc === "live") { window.__scEnv = sc === "live" ? "live" : "paper"; lsSet("scenv", window.__scEnv); } }
 function cusBind(a) {
   let t = 0, long = false;
@@ -7653,8 +7653,8 @@ function pfBotMap(LV) {
 }
 // 🗂️ DANH MỤC LOẠI LỆNH – 1 NGUỒN DUY NHẤT (Jason 19/12/2026 "phân loại các loại lệnh … cứ lẫn lộn"): mọi chỗ hiện tên / biểu tượng / nhóm của 1 lệnh đọc từ đây
 //    · 🧪 CHỈ dùng cho "Sàn thử" (tài khoản giả lập) – trước đây trùng với Short coin vừa bơm và phòng thử nghiệm → Short coin vừa bơm đổi sang 🚀
-//    · lệnh 📐 định lượng & 🔬 phòng thử nghiệm ghi kèm tên phương pháp cụ thể · định nghĩa đầy đủ ở trang #/defs (Định nghĩa)
-const TT_GRP = { day: ["🤖", "Bot trong ngày", "Intraday bots"], swing: ["📅", "Bot giữ nhiều ngày", "Multi-day bots"], quant: ["📐", "Định lượng", "Quant"], lab: ["🔬", "Phòng thử nghiệm", "Lab"], man: ["✋", "Lệnh tay", "Manual"] };
+//    · lệnh 📐 định lượng ghi kèm phương pháp con · lệnh 🗂 danh mục theo ngày ghi THẲNG tên phương pháp (Jason 19/12/2026: đã bật thì không gọi là "phòng thử nghiệm" nữa – 🔬 chỉ còn cho Ứng viên mới) · định nghĩa đầy đủ ở trang #/defs (Định nghĩa)
+const TT_GRP = { day: ["🤖", "Bot trong ngày", "Intraday bots"], swing: ["📅", "Bot giữ nhiều ngày", "Multi-day bots"], quant: ["📐", "Định lượng", "Quant"], lab: ["🗂", "Danh mục theo ngày", "Daily portfolios"], man: ["✋", "Lệnh tay", "Manual"] };
 const TT = {
   hook: { ic: "🪝", g: "day", n: ["Bắt râu sập", "Wick Catcher"], s: ["Râu sập", "Wick"],
     d: ["Bot vào ngược 1 cú giật giá mạnh trong 1 phút (râu nến) – chờ giá giật thêm 1,25–1,5 lần rồi khớp, giữ tối đa 60 phút, lời ≥ 1,5% thì cắt lỗ đuổi, cắt lỗ thảm hoạ 35%.", "Fades a sharp 1-minute spike (a wick): waits for 1.25–1.5× more, holds up to 60 minutes, trails once up 1.5%, 35% disaster stop."] },
@@ -7666,8 +7666,8 @@ const TT = {
     d: ["Bán khống coin vừa lên sàn futures, giữ vài ngày (coin mới thường giảm sau đợt đầu).", "Shorts newly listed futures coins for a few days (new listings tend to fade)."] },
   quant: { ic: "📐", g: "quant", n: ["Định lượng", "Quant"], s: ["Định lượng", "Quant"],
     d: ["Lệnh theo 1 công thức cố định trong ngày (funding âm, RSI(2), cặp coin O-U…), vào / ra theo luật của công thức đó.", "Formula-driven intraday trades (negative funding, RSI(2), O-U pairs…), in and out by that formula's rules."] },
-  lab: { ic: "🔬", g: "lab", n: ["Phòng thử nghiệm", "Lab"], s: ["Phòng thử", "Lab"],
-    d: ["Danh mục theo ngày của 1 phương pháp đã kiểm chứng: 7g30 sáng mỗi ngày bot chỉnh vị thế cho khớp danh mục mới, coin rời danh mục hoặc đổi chiều thì đóng.", "Daily portfolio of a tested method: at 7:30 am VN the bot rebalances to the new portfolio, closing coins that leave it or flip."] },
+  lab: { ic: "🗂", g: "lab", n: ["Danh mục theo ngày", "Daily portfolio"], s: ["Danh mục", "Portfolio"],
+    d: ["Phương pháp giữ 1 danh mục coin, đổi theo ngày: 7g30 sáng bot chỉnh vị thế cho khớp danh mục mới, coin rời danh mục hoặc đổi chiều thì đóng. Lệnh ghi thẳng tên phương pháp, vd “🗂 Mạnh mua – yếu bán, 2 tuần”.", "Holds a coin portfolio that changes daily: at 7:30 am VN the bot rebalances, closing coins that leave or flip. Trades show the method name directly."] },
   man: { ic: "✋", g: "man", n: ["Lệnh tay", "Manual"], s: ["Tay", "Manual"],
     d: ["Lệnh anh tự đặt trên Binance (hoặc trên trang). Bot không tự đụng tới, trừ lưới an toàn 🛡️ khi anh bật.", "Orders you place yourself on Binance (or on the page). The bot never touches them except the 🛡️ safety net when you turn it on."] },
 };
@@ -7684,8 +7684,8 @@ const TT_WHY = {
   EXT: ["hết giờ gia hạn", "extension over", "Hết phần thời gian gia hạn thêm.", "The extra time ran out."],
   REV: ["tín hiệu đảo chiều", "reversal signal", "Phương pháp phát tín hiệu ngược chiều lệnh đang giữ.", "The method signalled the other way."],
   BTC: ["BTC sốc ngược chiều", "BTC shock", "BTC giật mạnh ngược chiều lệnh → đóng để tránh kéo theo.", "BTC jolted against the trade."],
-  X: ["rời danh mục / đổi chiều", "left portfolio / flipped", "🔬 Danh mục ngày mới (7g30) không còn coin này, hoặc đổi chiều Long ↔ Short.", "🔬 The new daily portfolio dropped the coin or flipped its side."],
-  REBAL: ["chỉnh danh mục hằng ngày", "daily rebalance", "🔬 Sàn thử chỉnh vị thế cho khớp danh mục mới mỗi sáng.", "🔬 Paper rebalance to the new daily portfolio."],
+  X: ["rời danh mục / đổi chiều", "left portfolio / flipped", "🗂 Danh mục ngày mới (7g30) không còn coin này, hoặc đổi chiều Long ↔ Short.", "🗂 The new daily portfolio dropped the coin or flipped its side."],
+  REBAL: ["chỉnh danh mục hằng ngày", "daily rebalance", "🗂 Sàn thử chỉnh vị thế cho khớp danh mục mới mỗi sáng.", "🗂 Paper rebalance to the new daily portfolio."],
   OFF: ["anh tắt phương pháp", "method turned off", "Anh gạt tắt phương pháp → bot đóng các vị thế của nó.", "You turned the method off, so its positions closed."],
   EOD: ["hết ngày", "end of day", "📐 Phương pháp trong ngày đóng hết lệnh cuối ngày.", "📐 Intraday method flat at day end."],
   EOM: ["hết tháng", "end of month", "📐 Cặp coin O-U đóng khi hết tháng giao dịch.", "📐 O-U pair closed at month end."],
@@ -7706,7 +7706,7 @@ function ttKey(h) { const s = String(h?.strat || "hook"); if (s === "pump" && h?
 function ttName(h, o = {}) {
   const k = ttKey(h), t = TT[k]; let n = bi(...(o.short ? t.s : t.n)); const q = String(h?.strat || "").replace(/^q[_:]/, "");
   if (k === "quant" && TT_Q[q]) n += " · " + bi(...TT_Q[q]);
-  if (k === "lab" && h?.lab) n += " · " + ((typeof window !== "undefined" && window.__LABN?.[h.lab]) || h.lab);
+  if (k === "lab" && h?.lab) n = (typeof window !== "undefined" && window.__LABN?.[h.lab]) || h.lab;      // đã bật thì là 1 phương pháp như mọi phương pháp khác → tên thẳng, không thêm nhãn nhóm
   return (o.ic ? t.ic + " " : "") + n;
 }
 /** liên kết nhỏ có chữ tới trang Định nghĩa – đặt cuối chú thích của bảng / biểu đồ */
@@ -10956,6 +10956,7 @@ const KS = [
     { k: ["g", "o"], t: ["Trang thông báo", "Notifications page"], h: "#/notifications" },
     { k: ["g", "a"], t: ["Hồ sơ & gói", "Profile & plan"], h: "#/account" },
     { k: ["g", ","], t: ["Cài đặt", "Settings"], h: "#/settings" },
+    { k: ["g", "p"], t: ["Lời/lỗ từng phương pháp · bật/tắt", "P/L per method · switches"], h: "#/bot/scalp/perf" },
     { k: ["g", "w"], t: ["Có gì mới – nhật ký phiên bản", "What's new – release notes"], h: "#/changes" },
     { k: ["g", "q"], t: ["Định nghĩa – loại lệnh & cách đo", "Definitions – trade types & metrics"], h: "#/defs" },
     { k: ["g", "?"], t: ["Trang phím tắt này", "This shortcuts page"], h: "#/keys" },
@@ -11063,8 +11064,8 @@ async function viewDefs(focus) {
   const grp = (id, t, d, rows, go) => `<section class="ks-g panel df-g" id="df-${id}" data-ksg="${id}"><div class="ks-gh"><h2>${t}</h2>${d ? `<small>${d}</small>` : ""}${go ? `<a class="df-go" href="${go[0]}">${go[1]} →</a>` : ""}</div><div class="ks-rows">${rows}</div></section>`;
   const tt = Object.entries(TT_GRP).map(([g, G]) => {
     const R = Object.entries(TT).filter(([, t]) => t.g === g).map(([k, t]) => row(t.ic, t.n, t.d, bi(...t.s)) + (k === "quant" ? row("", ["Phương pháp con", "Sub-methods"], [Object.values(TT_Q).map((q) => q[0]).join(" · ") + ". Tên phương pháp hiện sau dấu “·”, vd “📐 Định lượng · RSI(2) Connors”.", Object.values(TT_Q).map((q) => q[1]).join(" · ") + ". Shown after “·”, e.g. “📐 Quant · RSI(2) Connors”."]) : "")
-      + (k === "lab" ? row("", ["Tên phương pháp", "Method name"], ["Lệnh 🔬 ghi kèm phương pháp đã mở nó, vd “🔬 Phòng thử · Đà 14 ngày”. Lệnh cũ trước 18/12/2026 chưa ghi phương pháp.", "🔬 trades carry the method that opened them. Trades before 18 Dec 2026 have none."]) : "")).join("");
-    return R ? grp("t-" + g, `${G[0]} ${bi(G[1], G[2])}`, "", R, g === "lab" ? ["#/bot/scalp/lab", bi("Danh sách phương pháp", "Methods")] : g === "day" ? ["#/bot/scalp", bi("Mở bot", "Open bot")] : null) : "";
+      + (k === "lab" ? row("", ["Lệnh cũ chưa ghi phương pháp", "Older trades"], ["Lệnh danh mục mở trước 18/12/2026 chưa ghi tên phương pháp nên hiện chung 1 dòng “🗂 Danh mục theo ngày”.", "Portfolio trades opened before 18 Dec 2026 have no method name and share one line."]) : "")).join("");
+    return R ? grp("t-" + g, `${G[0]} ${bi(G[1], G[2])}`, "", R, g === "lab" ? ["#/bot/scalp/perf", bi("Lời/lỗ & bật tắt", "P/L & switches")] : g === "day" ? ["#/bot/scalp", bi("Mở bot", "Open bot")] : null) : "";
   }).join("");
   const acc = grp("acc", `🏦 ${bi("Tài khoản", "Accounts")}`, bi("cặp thật / thử luôn xếp: thật bên trái, thử bên phải", "real always left, test right"), DEF_ACC.map(([ic, t, d]) => row(ic, t, d)).join(""));
   const why = grp("why", `🏁 ${bi("Lý do đóng lệnh", "Why a trade closed")}`, bi("hiện trên thẻ lệnh & sổ lệnh", "shown on trade cards & journal"), Object.entries(TT_WHY).map(([k, v]) => row("", [v[0], v[1]].map((t) => t[0].toUpperCase() + t.slice(1)), [v[2] || "", v[3] || ""], k)).join(""));

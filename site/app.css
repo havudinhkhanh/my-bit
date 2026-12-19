@@ -9225,3 +9225,48 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
 /* ✂️ bỏ / đặt lại cắt lỗ lệnh 📐/🔬: nút có chữ + chú thích cùng hàng, chú thích canh trái */
 .sc-oc .r4.sc-qsl{display:flex!important;align-items:center;gap:8px;justify-content:flex-start!important;text-align:left!important}
 .sc-oc .r4.sc-qsl small{text-align:left!important;flex:1 1 160px;min-width:0;margin:0!important}
+/* 📊 Lời/lỗ từng phương pháp (Bot Phản Xạ › Phương pháp › Lời/lỗ): khoảng thời gian · tổng quan · xếp hạng · bảng có cần gạt (THẬT trái, THỬ phải) */
+.pf-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.pf-note{font-size:.75rem}
+.pf-t td,.pf-t th{vertical-align:middle}
+.pf-t .pf-nm{min-width:0;max-width:300px}
+.pf-nb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+span.pf-nb{cursor:default}.pf-nb:hover{color:var(--brand)}
+.pf-sub{display:block;font-size:.7rem;margin-top:1px}
+.pf-p small{display:block;font-size:.7rem}
+.pf-t th.pf-s,.pf-t td.pf-s{width:56px;text-align:center;padding-left:2px;padding-right:2px}
+.pf-t .lb-seg{display:inline-flex;height:30px;padding:0 6px;background:none;border:0}.pf-t .lb-st{display:none}
+.pf-hi{display:none;font-style:normal}
+.pf-t tr.pf-g td{padding-top:12px}
+.pf-t tr.pf-hit td{animation:pfHit 1.4s ease}
+@keyframes pfHit{0%,40%{background:color-mix(in srgb,var(--brand) 14%,transparent)}100%{background:transparent}}
+.pf-more{margin:8px 0}.pf-more>summary{cursor:pointer;font-size:.8125rem;color:var(--ink-2);padding:6px 0}
+.dbars>div[data-pfgo]{cursor:pointer;border-radius:8px}.dbars>div[data-pfgo]:hover{background:var(--fill)}
+@media (max-width:719px){
+  .pf-t .pf-x{display:none}
+  .pf-hl{display:none}.pf-hi{display:inline}
+  .pf-t .pf-nm{max-width:none}
+  .pf-t td,.pf-t th{padding-left:4px;padding-right:4px}
+}
+.pf-t tr.pf-G td{padding:14px 8px 4px;font-size:.875rem;color:var(--ink);border-bottom:1px solid var(--line)}
+.pf-t tr.pf-G:first-child td{padding-top:4px}
+.pf-subp,.pf-gi{display:none}
+/* 📱 điện thoại: mỗi phương pháp 1 hàng (tên · đã chốt · 💰 · 🧪) – không đổi thành thẻ như bảng thường (Jason 15/12/2026: 1 mục = 1 dòng) */
+@media (max-width:760px){
+  table.rs.pf-t thead{display:none}
+  table.rs.pf-t tr{display:grid!important;grid-template-columns:minmax(0,1fr) 64px 44px 44px;gap:0 4px;align-items:center;margin:0;padding:6px 2px;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+  table.rs.pf-t td{display:block;padding:0!important;border:0!important;margin:0!important;grid-column:auto!important;font-weight:400}
+  table.rs.pf-t td::before{display:none!important}
+  table.rs.pf-t td.pf-x,table.rs.pf-t td.pf-p{display:none!important}
+  table.rs.pf-t td.pf-nm{grid-column:1!important;min-width:0;font-size:.8125rem}
+  table.rs.pf-t td.pf-nm .pf-nb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex}
+  table.rs.pf-t td.pf-nm .pf-sub{display:inline;margin-right:6px}
+  table.rs.pf-t td.pf-nm .pf-subp{display:inline;font-size:.7rem;color:var(--ink-3)}
+  table.rs.pf-t td:nth-child(4){text-align:right;font-size:.8125rem;font-variant-numeric:tabular-nums}
+  table.rs.pf-t td.pf-s{width:auto;display:flex!important;justify-content:center}
+  table.rs.pf-t tr.pf-g,table.rs.pf-t tr.pf-G{display:block!important;border:0;padding:10px 2px 2px}
+  table.rs.pf-t tr.pf-G td{display:flex!important;align-items:baseline;gap:6px;font-size:.875rem}
+  table.rs.pf-t tr.pf-g td{font-size:.6875rem}
+  .pf-gi{display:grid!important;grid-template-columns:64px 44px 44px;gap:0 4px;margin-left:auto;font-size:.6875rem;color:var(--ink-3);text-align:center}
+  .pf-gi i{font-style:normal}.pf-gi i:first-child{text-align:right}
+}
+.pf-t tr.pf-G td>small{margin-left:6px}

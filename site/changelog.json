@@ -12,27 +12,46 @@
      "c": "new",
      "a": "bot",
      "hi": 1,
+     "go": "#/bot/scalp/perf",
+     "f": "bot",
+     "t": "📈 Trang Lời/lỗ từng phương pháp – bật / tắt ngay tại chỗ",
+     "te": "📈 P/L per method page – switch on / off right there",
+     "d": "Bot Phản Xạ › Phương pháp › Lời/lỗ từng phương pháp: tổng quan (đã chốt, chưa chốt, hệ số lời, số phương pháp đang bật), xếp hạng lời/lỗ thật, và bảng từng phương pháp (lệnh, thắng, đã chốt, đang mở, TB/lệnh, hệ số lời, sàn thử, kiểm chứng) có cần gạt Binance thật / Sàn thử ở mỗi hàng. Chọn 24 giờ → Từ đầu; không tính lệnh tay. Phím tắt g rồi p, ghim được lên thanh dưới.",
+     "de": "Reflex Bot › Methods › P/L per method: summary, real-P/L ranking and a per-method table with live / paper switches on every row. Ranges 24h → all; manual trades excluded. Shortcut g then p."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "t": "Phương pháp đã bật không còn gọi là “Phòng thử nghiệm”",
+     "te": "Switched-on methods are no longer called “Lab”",
+     "d": "Lệnh và danh sách ghi thẳng tên phương pháp (vd “🗂 Mạnh mua – yếu bán, 2 tuần”), nhóm gọi là “Danh mục theo ngày”. 🔬 chỉ còn dùng cho Ứng viên mới đang nghiên cứu.",
+     "de": "Trades and lists show the method name directly; the group is “Daily portfolios”. 🔬 is kept only for research candidates."
+    },
+    {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
      "go": "#/bot/scalp/ord",
-     "t": "✂️ Bỏ / đặt lại cắt lỗ lệnh 🔬 ngay trên thẻ lệnh",
-     "te": "✂️ Remove / restore the stop on 🔬 trades from the card",
-     "d": "Thẻ lệnh 📐 / 🔬 trên Binance có nút “Bỏ cắt lỗ” (luôn hỏi xác nhận, ghi rõ lỗ tối đa = ký quỹ của lệnh) và “Đặt lại cắt lỗ”. Trong Thiết lập có thêm mức “🔬 Cắt lỗ thảm hoạ lệnh Phòng thử nghiệm” cho lệnh mở mới: Không đặt · 15% · 20% (mặc định, như trước) · 30%. Cần cập nhật máy chủ riêng.",
-     "de": "📐 / 🔬 cards on Binance get “Remove stop” (always confirmed, shows the max loss) and “Restore stop”. Settings add a disaster-stop level for new Lab trades: none · 15% · 20% (default) · 30%. Needs the private server update."
+     "t": "✂️ Bỏ / đặt lại cắt lỗ lệnh 🗂 ngay trên thẻ lệnh",
+     "te": "✂️ Remove / restore the stop on 🗂 trades from the card",
+     "d": "Thẻ lệnh 📐 / 🗂 trên Binance có nút “Bỏ cắt lỗ” (luôn hỏi xác nhận, ghi rõ lỗ tối đa = ký quỹ của lệnh) và “Đặt lại cắt lỗ”. Trong Thiết lập có thêm mức “🗂 Cắt lỗ thảm hoạ lệnh danh mục theo ngày” cho lệnh mở mới: Không đặt · 15% · 20% (mặc định, như trước) · 30%. Cần cập nhật máy chủ riêng.",
+     "de": "📐 / 🗂 cards on Binance get “Remove stop” (always confirmed, shows the max loss) and “Restore stop”. Settings add a disaster-stop level for new portfolio trades: none · 15% · 20% (default) · 30%. Needs the private server update."
     },
     {
      "c": "fix",
      "a": "bot",
-     "t": "Lệnh 📐 / 🔬 đã đóng trên Binance biến khỏi trang nhanh hơn",
-     "te": "📐 / 🔬 trades closed on Binance disappear sooner",
+     "t": "Lệnh 📐 / 🗂 đã đóng trên Binance biến khỏi trang nhanh hơn",
+     "te": "📐 / 🗂 trades closed on Binance disappear sooner",
      "d": "Máy chủ kiểm tra vị thế mỗi 1 phút (trước 5 phút); trong lúc chờ, thẻ ghi rõ “Vị thế đã đóng trên Binance”. Lệnh bị sàn cắt lỗ giờ ghi lý do “cắt lỗ” thay vì “đã đóng trên sàn”.",
      "de": "The server checks every minute (was 5); meanwhile the card says the position is already closed on Binance. Exchange stops are now booked as “stop loss”."
     },
     {
      "c": "fix",
      "a": "bot",
-     "t": "Lệnh 🔬 không còn hiện “tự đóng sau 399 ngày”",
-     "te": "🔬 trades no longer show “closes in 399 days”",
-     "d": "Lệnh phòng thử đóng khi coin rời danh mục lúc 7g30, không có giờ tự đóng – bỏ khỏi khung “sắp tự đóng” và thanh thời gian; thẻ hiện 🔬 và tên phương pháp.",
-     "de": "Lab trades close when the coin leaves the 7:30 portfolio, so they're out of the “closing soon” box; cards show 🔬 and the method name."
+     "t": "Lệnh 🗂 danh mục không còn hiện “tự đóng sau 399 ngày”",
+     "te": "🗂 trades no longer show “closes in 399 days”",
+     "d": "Lệnh danh mục đóng khi coin rời danh mục lúc 7g30, không có giờ tự đóng – bỏ khỏi khung “sắp tự đóng” và thanh thời gian; thẻ hiện 🗂 và tên phương pháp.",
+     "de": "Portfolio trades close when the coin leaves the 7:30 portfolio, so they're out of the “closing soon” box; cards show 🗂 and the method name."
     },
     {
      "c": "new",
@@ -41,7 +60,7 @@
      "go": "#/defs",
      "t": "📖 Trang Định nghĩa",
      "te": "📖 Definitions page",
-     "d": "Giải thích từng loại lệnh (🪝 Bắt râu sập, ⚡ Lướt giây, 🚀 Short coin vừa bơm, 🆕 Short coin mới niêm yết, 📐 Định lượng, 🔬 Phòng thử nghiệm, ✋ Lệnh tay), 3 loại tài khoản, mọi lý do đóng lệnh và cách tính từng con số (Đã chốt, Chưa chốt, Khác, % kiểu quỹ, Sụt từ đỉnh, Hệ số lời…). Có ô tìm nhanh; mở từ menu tài khoản, phím g rồi q, hoặc liên kết “Định nghĩa các số →” dưới các biểu đồ kết quả.",
+     "d": "Giải thích từng loại lệnh (🪝 Bắt râu sập, ⚡ Lướt giây, 🚀 Short coin vừa bơm, 🆕 Short coin mới niêm yết, 📐 Định lượng, 🗂 Danh mục theo ngày, ✋ Lệnh tay), 3 loại tài khoản, mọi lý do đóng lệnh và cách tính từng con số (Đã chốt, Chưa chốt, Khác, % kiểu quỹ, Sụt từ đỉnh, Hệ số lời…). Có ô tìm nhanh; mở từ menu tài khoản, phím g rồi q, hoặc liên kết “Định nghĩa các số →” dưới các biểu đồ kết quả.",
      "de": "Explains every trade type, the 3 account kinds, every exit reason and how each number is computed. Searchable; open it from the account menu, g then q, or the “What these mean →” links under the result charts."
     },
     {
@@ -49,15 +68,15 @@
      "a": "bot",
      "t": "Một tên, một biểu tượng cho mỗi loại lệnh",
      "te": "One name, one icon per trade type",
-     "d": "🧪 giờ chỉ có nghĩa là Sàn thử. Short coin vừa bơm đổi sang 🚀, lệnh Phòng thử nghiệm dùng 🔬 kèm tên phương pháp, lệnh Định lượng ghi rõ phương pháp con thay vì “Cặp coin”. Thẻ lệnh, sổ lệnh, bảng tuần, bảng nguồn lời/lỗ và nhật ký cùng đọc 1 danh mục.",
-     "de": "🧪 now only means Paper. Pumped-coin short is 🚀, Lab trades use 🔬 with the method name, Quant trades show their sub-method instead of “Pair”. Cards, journal, weekly and source tables share one catalog."
+     "d": "🧪 giờ chỉ có nghĩa là Sàn thử. Short coin vừa bơm đổi sang 🚀, lệnh danh mục theo ngày ghi thẳng tên phương pháp, lệnh Định lượng ghi rõ phương pháp con thay vì “Cặp coin”. Thẻ lệnh, sổ lệnh, bảng tuần, bảng nguồn lời/lỗ và nhật ký cùng đọc 1 danh mục.",
+     "de": "🧪 now only means Paper. Pumped-coin short is 🚀, portfolio trades show the method name, Quant trades show their sub-method instead of “Pair”. Cards, journal, weekly and source tables share one catalog."
     },
     {
      "c": "imp",
      "a": "bot",
      "go": "#/bot/scalp/ord",
-     "t": "Bộ lọc tab Lệnh tách Short bơm / Định lượng / Phòng thử",
-     "te": "Orders filter splits Pump shorts / Quant / Lab",
+     "t": "Bộ lọc tab Lệnh tách Short bơm / Định lượng / Danh mục theo ngày",
+     "te": "Orders filter splits Pump shorts / Quant / Daily portfolios",
      "d": "Trước đây 3 loại này gộp chung thành “Thử nghiệm”; giờ lọc riêng từng loại.",
      "de": "These used to share one “Experimental” filter; now each has its own."
     },
