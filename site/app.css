@@ -9222,3 +9222,6 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
 .df-g{scroll-margin-top:72px}
 .df-r[hidden],.df-g[hidden]{display:none}
 .sc-defl{white-space:nowrap;font-weight:500}
+/* ✂️ bỏ / đặt lại cắt lỗ lệnh 📐/🔬: nút có chữ + chú thích cùng hàng, chú thích canh trái */
+.sc-oc .r4.sc-qsl{display:flex!important;align-items:center;gap:8px;justify-content:flex-start!important;text-align:left!important}
+.sc-oc .r4.sc-qsl small{text-align:left!important;flex:1 1 160px;min-width:0;margin:0!important}

@@ -10,6 +10,32 @@
    "it": [
     {
      "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "go": "#/bot/scalp/ord",
+     "t": "✂️ Bỏ / đặt lại cắt lỗ lệnh 🔬 ngay trên thẻ lệnh",
+     "te": "✂️ Remove / restore the stop on 🔬 trades from the card",
+     "d": "Thẻ lệnh 📐 / 🔬 trên Binance có nút “Bỏ cắt lỗ” (luôn hỏi xác nhận, ghi rõ lỗ tối đa = ký quỹ của lệnh) và “Đặt lại cắt lỗ”. Trong Thiết lập có thêm mức “🔬 Cắt lỗ thảm hoạ lệnh Phòng thử nghiệm” cho lệnh mở mới: Không đặt · 15% · 20% (mặc định, như trước) · 30%. Cần cập nhật máy chủ riêng.",
+     "de": "📐 / 🔬 cards on Binance get “Remove stop” (always confirmed, shows the max loss) and “Restore stop”. Settings add a disaster-stop level for new Lab trades: none · 15% · 20% (default) · 30%. Needs the private server update."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "t": "Lệnh 📐 / 🔬 đã đóng trên Binance biến khỏi trang nhanh hơn",
+     "te": "📐 / 🔬 trades closed on Binance disappear sooner",
+     "d": "Máy chủ kiểm tra vị thế mỗi 1 phút (trước 5 phút); trong lúc chờ, thẻ ghi rõ “Vị thế đã đóng trên Binance”. Lệnh bị sàn cắt lỗ giờ ghi lý do “cắt lỗ” thay vì “đã đóng trên sàn”.",
+     "de": "The server checks every minute (was 5); meanwhile the card says the position is already closed on Binance. Exchange stops are now booked as “stop loss”."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "t": "Lệnh 🔬 không còn hiện “tự đóng sau 399 ngày”",
+     "te": "🔬 trades no longer show “closes in 399 days”",
+     "d": "Lệnh phòng thử đóng khi coin rời danh mục lúc 7g30, không có giờ tự đóng – bỏ khỏi khung “sắp tự đóng” và thanh thời gian; thẻ hiện 🔬 và tên phương pháp.",
+     "de": "Lab trades close when the coin leaves the 7:30 portfolio, so they're out of the “closing soon” box; cards show 🔬 and the method name."
+    },
+    {
+     "c": "new",
      "a": "ui",
      "hi": 1,
      "go": "#/defs",

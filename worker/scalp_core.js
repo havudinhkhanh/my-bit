@@ -50,6 +50,8 @@ export const SCALP_DEF = { enabled: false, capital: 1000, fut: true, spot: true,
   //    → máy chủ riêng đặt 1 lệnh cắt lỗ trên sàn ở giá vào × (1 + lv_mslP %). Chi tiết & các trường hợp không đụng: scalper/live.mjs → mSafe.
   //    Mức lv_mslP CHƯA có kiểm chứng – chọn bằng bảng "Nếu lệnh tay Short có cắt lỗ" ở trang Kết quả (mức lỗ sâu nhất thật của từng lệnh tay).
   lv_msl: false, lv_mslP: 50,
+  // 🔬 cắt lỗ thảm hoạ cho lệnh Phòng thử nghiệm trên Binance (% giá đi ngược so với giá vào; 0 = không đặt – lỗ tối đa = ký quỹ cô lập). Mặc định 20 = như trước 19/12/2026
+  lx_dsl: 20,
   // 💵 TÀI KHOẢN BINANCE THẬT (chỉ máy chủ riêng, chỉ Bắt râu sập): khoá nằm trong scalper/.env trên máy chủ – xem scalper/live.mjs
   lv_on: false, lv_env: "demo", lv_cap: 100, lv_all: false, lv_lev: 2, lv_daily: 10, lv_daily_on: true, lv_small: "near", sw_lv_pump: false, sw_lv_list: false, sw_lv_sz: 5, sw_lv_max: 2,
   // 📐 ĐỊNH LƯỢNG (worker/quant.js): q_on = cả nhóm trên sàn thử; q_<k> = từng phương pháp trên sàn thử (mặc định bật);
@@ -109,7 +111,7 @@ function norm(c) {
   c.where = c.where === "vps" ? "vps" : "cf";
   n("max_side", 1, 30); n("bx_z", 2, 20); n("bx_r", 5, 500); n("bx_min", 10, 500); c.bx_mode = ["auto", "on", "off"].includes(c.bx_mode) ? c.bx_mode : "auto"; n("burst", 1, 60); n("hk_f6", 0, 48); n("hk_r15", 0, 5000); n("hk_fund", 0, 1000); n("hk_knife", 0, 100); n("hk_size", 0.5, 50); n("hk_z", 2, 30); n("hk_r", 50, 5000); n("hk_v", 1, 50); n("hk_d1", 0, 5); n("hk_d2", 0, 5); n("hk_mk15", 50, 5000); n("hk_mkS", 0, 20); n("hk_w", 1, 120); n("hk_h", 1, 600); n("hk_stop", 0, 95); n("hk_max", 1, 30); n("hk_tra", 0, 5000); n("hk_trg", 10, 5000); n("hk_gmax", 0, 30); c.hk_trm = c.hk_trm === 0 || c.hk_trm === false ? 0 : 1; n("hk_u40", 0, 600); n("hk_uw", 5, 15); n("hk_ub", 0, 3000); if (c.hk_ag > 0 && c.hk_ag <= 1) c.hk_ag *= 100; if (c.hk_ag > 0 && c.hk_ag <= 1) c.hk_ag *= 100; n("hk_ag", 0, 100);      /* bản lưu cũ dùng tỷ lệ 0–1 → % */ n("hk_agX", 1, 3);
   c.hk_ad = !!c.hk_ad; n("hk_adH", 0, 23); n("hk_adD1", 0, 4); n("hk_adD2", 0, 4); c.hk_on = c.hk_on !== false; c.sec_on = c.sec_on !== false; c.lv_hk = c.lv_hk !== false; c.lq_sec = !!c.lq_sec; c.hk_spot = !!c.hk_spot; c.hk_r15L = !!c.hk_r15L; c.hk_mk = c.hk_mk !== false;
-  n("lv_cap", 10, 1e7); n("lv_lev", 1, 5); n("lv_daily", 1, 50); c.lv_daily_on = c.lv_daily_on !== false; c.lv_on = !!c.lv_on; c.lv_all = !!c.lv_all; c.lv_u40 = !!c.lv_u40; c.lv_ag = !!c.lv_ag; c.lv_msl = !!c.lv_msl; n("lv_mslP", 5, 95); c.sw_lv_pump = !!c.sw_lv_pump; c.sw_lv_list = !!c.sw_lv_list; n("sw_lv_sz", 1, 25); n("sw_lv_max", 1, 5); c.lv_env = c.lv_env === "live" ? "live" : "demo"; c.lv_small = c.lv_small === "far" ? "far" : "near";
+  n("lv_cap", 10, 1e7); n("lv_lev", 1, 5); n("lv_daily", 1, 50); c.lv_daily_on = c.lv_daily_on !== false; c.lv_on = !!c.lv_on; c.lv_all = !!c.lv_all; c.lv_u40 = !!c.lv_u40; c.lv_ag = !!c.lv_ag; c.lv_msl = !!c.lv_msl; n("lv_mslP", 5, 95); n("lx_dsl", 0, 50); c.sw_lv_pump = !!c.sw_lv_pump; c.sw_lv_list = !!c.sw_lv_list; n("sw_lv_sz", 1, 25); n("sw_lv_max", 1, 5); c.lv_env = c.lv_env === "live" ? "live" : "demo"; c.lv_small = c.lv_small === "far" ? "far" : "near";
   c.q_on = c.q_on !== false; for (const k of ["ou", "rsi2", "fund", "orb", "vwap", "liq"]) { c["q_" + k] = c["q_" + k] !== false; c["lq_" + k] = !!c["lq_" + k]; } n("lq_sz", 1, 25); n("lq_max", 1, 5); for (const k of ["qx", "swx", "lx"]) c[k] = c[k] && typeof c[k] === "object" && !Array.isArray(c[k]) ? c[k] : {};      // tham số từng phương pháp thử nghiệm (kiểm tra ở quant.js / swing.js)
   if (!c.fut && !c.spot) c.fut = true;
   return pzApply(c);
@@ -450,7 +452,7 @@ export class ScalpCore {
         if (P) { if (+pxs > 0) { P.ux = { px: +pxs, dir: +ds >= 0 ? 1 : -1, at: now }; this.say(now, `🏁 Sàn thử ${id.split(":")[0]}: hẹn đóng khi giá ${P.ux.dir > 0 ? "lên tới" : "xuống tới"} ${+pxs}`, "info"); } else if (P.ux) { delete P.ux; this.say(now, `🏁 Sàn thử ${id.split(":")[0]}: bỏ hẹn đóng theo giá`, "info"); } } }
       // ✋ mọi lệnh "m…:" (lệnh tay trên Binance) chuyển hết sang phần tiền thật – trước liệt kê từng loại, thiếu madd / mtq / mco → "Vào thêm", chốt 1 phần, bỏ 1 lệnh
       //   gửi từ trang mà máy chủ lặng lẽ bỏ qua (Jason 03/12 "đặt 2/3 với 1/3 vẫn không lên sàn"). Phần tiền thật tự bỏ qua loại nó không biết.
-      else if (/^(lv|swp|swa|lq|ux|m[a-z]{1,4}):/.test(k)) this.io.onManual?.(k, at);      // mlo/mlc: 📍 lệnh chờ giá đặt / huỷ từ biểu đồ      // mx/mst/mtp/mw: ✋ lệnh tay anh tự mở trên Binance (đóng · cắt lỗ · chốt lời · đọc lại)
+      else if (/^(lv|swp|swa|lq|qsl|ux|m[a-z]{1,4}):/.test(k)) this.io.onManual?.(k, at);      // mlo/mlc: 📍 lệnh chờ giá đặt / huỷ từ biểu đồ      // mx/mst/mtp/mw: ✋ lệnh tay anh tự mở trên Binance (đóng · cắt lỗ · chốt lời · đọc lại)
     } catch (e) { this.err((act === "enter" ? "vào ngay " : "đóng tay ") + k + ": " + e.message); }
     return true;
   }
