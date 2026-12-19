@@ -9,6 +9,14 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "imp",
+     "a": "perf",
+     "t": "Mở web nhanh hơn: phần Danh mục, Cơ hội, trang Coin, Tài khoản tách riêng, tải sẵn khi máy rảnh",
+     "te": "Faster start: Portfolio, Opportunities, Coin and Account pages split out and preloaded when idle",
+     "d": "Lần mở đầu tải ít hơn khoảng 85 KB (nén). Các trang tách riêng được tải sẵn vài giây sau khi trang đầu hiện xong nên mở vẫn ngay.",
+     "de": "About 85 KB (compressed) less on first open. The split pages are preloaded a few seconds after the first page appears, so they still open instantly."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Thanh điều hướng dưới (điện thoại) cân đối: 2 nút ngoài cùng không còn sát mép",
