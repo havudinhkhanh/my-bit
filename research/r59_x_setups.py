@@ -81,9 +81,12 @@ def run(name, sigs, sim, D, idx_days):
     """sigs: list (giờ vào, mã, chiều, giá vào, cắt lỗ, chốt lời|None, số giờ tối đa, flag) – đã có thứ tự ưu tiên trong cùng giờ.
     → mô phỏng danh mục 1% rủi ro, tối đa MAXN lệnh."""
     sigs = sorted(sigs, key=lambda z: (z[0], D.rank[min(z[0] // 24, D.nd - 1), z[1]]))
-    openL = []; eq = 1.0; T = []; daypnl = np.zeros(D.nd)
+    openL = []; eq = 1.0; T = []; daypnl = np.zeros(D.nd); pend = []      # pend: (giờ ra, tiền lời/lỗ) – chỉ cộng vào tài sản khi lệnh ĐÃ ĐÓNG (sửa vòng 59b: trước cộng ngay lúc vào → lệnh sau dùng lời chưa có)
     for (h, j, side, e, sl, tp, maxh, flag, *lim) in sigs:
         openL = [o for o in openL if o[0] > h]
+        for g_ in [p_ for p_ in pend if p_[0] <= h]: eq += g_[1]
+        pend = [p_ for p_ in pend if p_[0] > h]
+        if eq <= 0: break      # cháy tài khoản
         if len(openL) >= MAXN or any(o[1] == j for o in openL): continue
         d = h // 24
         if d >= D.nd or not np.isfinite(e) or e <= 0: continue
@@ -95,8 +98,8 @@ def run(name, sigs, sim, D, idx_days):
         fd = np.nansum(D.F[d:dx + 1, j]) * max(1, hx - h) / (24 * (dx - d + 1)) if dx >= d else 0.0
         ret = side * (px / e - 1) - 2 * c - side * fd
         f = min(1.0, CAPX / (RISK / slp))      # đòn bẩy trần: lệnh cắt lỗ quá gần thì cỡ bị chặn → rủi ro < 1%
-        R = ret / slp; gain = RISK * f * R * eq
-        T.append((d, dx, R * f, why, j, side)); daypnl[dx] += gain; eq += gain
+        R = ret / slp; gain = max(-eq, RISK * f * R * eq)
+        T.append((d, dx, R * f, why, j, side)); daypnl[dx] += gain; pend.append((hx, gain))
         openL.append((hx, j))
     if not T: return dict(name=name, n=0)
     Rr = np.array([t[2] for t in T]); x = daypnl / np.maximum(1e-9, 1 + np.concatenate([[0], np.cumsum(daypnl)[:-1]]))
@@ -105,7 +108,7 @@ def run(name, sigs, sim, D, idx_days):
     gw, gl = Rr[Rr > 0].sum(), -Rr[Rr < 0].sum(); months = (D.nd - D.ev0) / 30.4
     eqc = np.cumprod(1 + x[sl]); cagr = eqc[-1] ** (365 / len(eqc)) - 1
     why = pd.Series([t[3] for t in T]).value_counts(normalize=True).round(2).to_dict()
-    return dict(name=name, n=len(T), pm=len(T) / months, win=(Rr > 0).mean() * 100, R=Rr.mean(), pf=gw / gl if gl > 0 else np.inf, cagr=cagr * 100, dd=st["dd"], sh=st["sharpe"],
+    return dict(x=x[sl], name=name, n=len(T), pm=len(T) / months, win=(Rr > 0).mean() * 100, R=Rr.mean(), pf=gw / gl if gl > 0 else np.inf, cagr=cagr * 100, dd=st["dd"], sh=st["sharpe"],
                 s1=a.get("sharpe", np.nan), s2=b.get("sharpe", np.nan), d365=st["d365"], d90=st["d90"], by=st["by"], why=why, long=np.mean([t[5] > 0 for t in T]) * 100)
 
 
