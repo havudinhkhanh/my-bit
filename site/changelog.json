@@ -2,6 +2,67 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.19",
+   "t": "Trang Định nghĩa & gọi tên loại lệnh thống nhất",
+   "te": "Definitions page & consistent trade-type names",
+   "s": "Mỗi loại lệnh giờ có 1 tên, 1 biểu tượng ở mọi nơi; trang mới giải thích loại lệnh, tài khoản, lý do đóng và từng con số.",
+   "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
+   "it": [
+    {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "go": "#/defs",
+     "t": "📖 Trang Định nghĩa",
+     "te": "📖 Definitions page",
+     "d": "Giải thích từng loại lệnh (🪝 Bắt râu sập, ⚡ Lướt giây, 🚀 Short coin vừa bơm, 🆕 Short coin mới niêm yết, 📐 Định lượng, 🔬 Phòng thử nghiệm, ✋ Lệnh tay), 3 loại tài khoản, mọi lý do đóng lệnh và cách tính từng con số (Đã chốt, Chưa chốt, Khác, % kiểu quỹ, Sụt từ đỉnh, Hệ số lời…). Có ô tìm nhanh; mở từ menu tài khoản, phím g rồi q, hoặc liên kết “Định nghĩa các số →” dưới các biểu đồ kết quả.",
+     "de": "Explains every trade type, the 3 account kinds, every exit reason and how each number is computed. Searchable; open it from the account menu, g then q, or the “What these mean →” links under the result charts."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "t": "Một tên, một biểu tượng cho mỗi loại lệnh",
+     "te": "One name, one icon per trade type",
+     "d": "🧪 giờ chỉ có nghĩa là Sàn thử. Short coin vừa bơm đổi sang 🚀, lệnh Phòng thử nghiệm dùng 🔬 kèm tên phương pháp, lệnh Định lượng ghi rõ phương pháp con thay vì “Cặp coin”. Thẻ lệnh, sổ lệnh, bảng tuần, bảng nguồn lời/lỗ và nhật ký cùng đọc 1 danh mục.",
+     "de": "🧪 now only means Paper. Pumped-coin short is 🚀, Lab trades use 🔬 with the method name, Quant trades show their sub-method instead of “Pair”. Cards, journal, weekly and source tables share one catalog."
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "go": "#/bot/scalp/ord",
+     "t": "Bộ lọc tab Lệnh tách Short bơm / Định lượng / Phòng thử",
+     "te": "Orders filter splits Pump shorts / Quant / Lab",
+     "d": "Trước đây 3 loại này gộp chung thành “Thử nghiệm”; giờ lọc riêng từng loại.",
+     "de": "These used to share one “Experimental” filter; now each has its own."
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "t": "Lý do đóng lệnh không còn hiện mã thô",
+     "te": "Exit reasons no longer show raw codes",
+     "d": "Lệnh 🔬 đóng vì rời danh mục / đổi chiều, chỉnh danh mục hằng ngày, tắt phương pháp, hết ngày, hết tháng… trước hiện “X”, “REBAL”, “OFF”; giờ ghi bằng lời (tiếng Việt / tiếng Anh).",
+     "de": "Closes like “left portfolio / flipped”, “daily rebalance”, “method turned off”, “end of day” used to show X / REBAL / OFF; now in words."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Ghi rõ “% kiểu quỹ” cạnh Lời/lỗ thật",
+     "te": "“TWR” label next to Real P/L",
+     "d": "Thẻ Lời/lỗ thật và thẻ Tài sản hiện tại có 2 số % khác nhau (kiểu quỹ và trên tiền đầu tư) – giờ có nhãn để không lẫn.",
+     "de": "The two different % figures are now labelled so they aren't confused."
+    },
+    {
+     "c": "imp",
+     "a": "notif",
+     "aud": "admin",
+     "t": "Thông báo Short bơm tiền thật dùng 🚀",
+     "te": "Live pump-short alerts use 🚀",
+     "d": "Có hiệu lực sau khi cập nhật máy chủ riêng.",
+     "de": "Takes effect after the private server update."
+    }
+   ]
+  },
+  {
    "v": "2026.12.18",
    "t": "Gọn danh sách phương pháp",
    "te": "Leaner method list",

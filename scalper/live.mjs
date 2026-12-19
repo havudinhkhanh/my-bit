@@ -339,7 +339,7 @@ export class LiveExec {
     const am9 = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate(), 2), until = slot === "am" ? now + 24 * 3600e3 : am9 + 24 * 3600e3;      // 09:00 VN = 02:00 UTC
     const L = this.expList(now).filter((x) => x.end <= until); if (!L.length) return;
     const hm = (t) => { const z = new Date(t + 7 * 3600e3).toISOString(); return z.slice(11, 16) + (z.slice(0, 10) !== d ? ` ${z.slice(8, 10)}/${z.slice(5, 7)}` : ""); };
-    const tot = L.reduce((a, x) => a + x.u, 0), NM = { lv: "🪝", swp: "🧪", lq: "📐" };
+    const tot = L.reduce((a, x) => a + x.u, 0), NM = { lv: "🪝", swp: "🚀", lq: "📐" };
     const body = L.slice(0, 8).map((x) => `${NM[x.kind] || ""} ${coin(x.sym)} ${x.u.toFixed(2)} USDT (${x.pr.toFixed(1)}%) · tự đóng ${hm(x.end)}`).join("\n") + (L.length > 8 ? `\n… và ${L.length - 8} lệnh nữa` : "") + "\nCân nhắc gia hạn hoặc chờ về hoà vốn – bấm để xem và gia hạn từng lệnh.";
     this.note(`xd:${d}:${slot}`, 2, `${LTAG(this.env())} · ⏰ ${L.length} lệnh sẽ tự đóng ${slot === "am" ? "trong 24 giờ tới" : "trong đêm nay"} mà còn lỗ ${tot.toFixed(2)} USDT`, body, null, "#/bot/scalp?do=exp");
     this.say(`⏰ Bản tin ${slot === "am" ? "9 giờ sáng" : "22 giờ"}: ${L.length} lệnh sẽ tự đóng mà còn lỗ (${tot.toFixed(2)} USDT) – đã gửi thông báo`, "info");
@@ -668,7 +668,7 @@ export class LiveExec {
     await this.cancelStop(ev);
     await this.finish(ev, why, px, q > 0 ? "" : "vị thế đã đóng trước đó");
   }
-  // ---------------------------------------------------------------- 🧪 SHORT COIN VỪA BƠM bằng tiền thật (bật riêng: sw_lv_pump)
+  // ---------------------------------------------------------------- 🚀 SHORT COIN VỪA BƠM bằng tiền thật (bật riêng: sw_lv_pump)
   // Tín hiệu từ phòng thử nghiệm (00:00 UTC, coin +≥100%/24h, khối lượng ≥ 10 triệu USD). Short lệnh thị trường, ký quỹ CÔ LẬP x1,
   // giữ 7 ngày, KHÔNG cắt lỗ (kiểm chứng: cắt lỗ +15/+30% làm mất lợi thế). Giá ×2 → sàn thanh lý = mất đúng phần tiền của lệnh, không hơn.
   // Cỡ: sw_lv_sz % vốn (tối thiểu = lệnh nhỏ nhất của sàn), ≤ 25% vốn/lệnh, tổng ≤ 60% vốn, tối đa sw_lv_max lệnh cùng lúc.
@@ -979,7 +979,7 @@ export class LiveExec {
     if (t === "q") return !!S.q?.[a]?.pos?.[b];
     return true;
   }
-  pkName(pk) { const [t, a, b] = String(pk).split(":"); return t === "pp" ? `🧪 ${coin(a)} (sàn thử)` : t === "sw" ? `🧪 ${a === "pump" ? "Short coin vừa bơm" : "Short coin mới niêm yết"}` : t === "q" ? `🧪 ${QNAME[a] || a}` : pk; }      // tên kiểu chơi cho người đọc – không in mã nội bộ của lệnh (trước: "định lượng fund #fund694463184")
+  pkName(pk) { const [t, a, b] = String(pk).split(":"); return t === "pp" ? `🧪 ${coin(a)} (sàn thử)` : t === "sw" ? `🚀 ${a === "pump" ? "Short coin vừa bơm" : "Short coin mới niêm yết"}` : t === "q" ? `🧪 ${QNAME[a] || a}` : pk; }      // tên kiểu chơi cho người đọc – không in mã nội bộ của lệnh (trước: "định lượng fund #fund694463184")
   mLink(sym, sd, exp, pk) {
     const L = (this.S.mlk ||= {});
     if (!exp && !pk) { if (L[sym]) { delete L[sym]; this.say(`⏱ Huỷ hẹn đóng lệnh tay ${coin(sym)}`, "info"); } return; }
@@ -1410,7 +1410,7 @@ export class LiveExec {
   async swPlace(s) {
     // 11/2026 (Jason): 🆕 Short coin MỚI NIÊM YẾT cũng đánh được bằng tiền thật (công tắc riêng sw_lv_list) – cùng luật an toàn, cùng cỡ & số lệnh tối đa với Short bơm
     const LST = s.k === "list", NM = LST ? "Short niêm yết" : "Short bơm", HOLD = s.hold || (LST ? 336 : 168);
-    const c = this.cfg(), env = this.env(), base = coin(s.sym), skip = (w) => { this.say(`🧪 ${NM} ${base} (${s.why}): bỏ qua – ${w}`, "skip"); };
+    const c = this.cfg(), env = this.env(), base = coin(s.sym), skip = (w) => { this.say(`🚀 ${NM} ${base} (${s.why}): bỏ qua – ${w}`, "skip"); };
     if (!(LST ? c.sw_lv_list : c.sw_lv_pump)) return;
     if (!this.enabled()) return skip("tài khoản Binance của bot đang tắt");
     // 📏 / 🔥 tuỳ chọn theo biến động (worker/swing.js SWVOL) – dùng chung công tắc với sàn thử, MẶC ĐỊNH TẮT
@@ -1439,8 +1439,8 @@ export class LiveExec {
     (this.S.swp ||= {})[id] = { id, k: LST ? "list" : "pump", sym: s.sym, env, side: -1, q: fq, ap, N: +(fq * ap).toFixed(4), t0: now, exp: now + HOLD * 3600e3, why: s.why + (vm < 1 ? ` · 📏 cỡ ×${vm} (biến động 24 giờ ${s.rng})` : ""), chg: s.chg, vm, done: false, fees: fq * ap * c.fee_t / 100, chk: 0 };
     this.S.errs = 0; this.save();
     const SL = XO.sl === true; if (SL) await this.swStop(this.S.swp[id]);
-    this.say(`🧪 ${NM} ${base} (${s.why}) → BÁN ${fq} @ ${+ap.toPrecision(8)} (${(fq * ap).toFixed(2)} USDT, ký quỹ cô lập x1, ${SL ? `🛡️ cắt lỗ bảo vệ ${SWSL}× = ${this.S.swp[id].sl?.px}` : "không cắt lỗ"}) – tự đóng ${iso(now + HOLD * 3600e3).replace("T", " ")} UTC`, "win");
-    this.note(`swo:${id}`, 2, `${LTAG(env)} · 🧪 Short ${base} (${LST ? "coin mới niêm yết" : "coin vừa bơm"})`, `${s.why} · bán ${fq} @ ${+ap.toPrecision(8)} = ${(fq * ap).toFixed(2)} USDT, x1 cô lập, giữ ${Math.round(HOLD / 24)} ngày, ${SL ? `🛡️ cắt lỗ bảo vệ khi giá lên ${SWSL}× (mất tối đa ~${((SWSL - 1) * 100).toFixed(0)}% lệnh = ${(fq * ap * (SWSL - 1)).toFixed(2)} USDT)` : `không cắt lỗ (giá ×2 sàn thanh lý – mất tối đa ${(fq * ap).toFixed(2)} USDT)`}.`, `lv:${id}`);
+    this.say(`🚀 ${NM} ${base} (${s.why}) → BÁN ${fq} @ ${+ap.toPrecision(8)} (${(fq * ap).toFixed(2)} USDT, ký quỹ cô lập x1, ${SL ? `🛡️ cắt lỗ bảo vệ ${SWSL}× = ${this.S.swp[id].sl?.px}` : "không cắt lỗ"}) – tự đóng ${iso(now + HOLD * 3600e3).replace("T", " ")} UTC`, "win");
+    this.note(`swo:${id}`, 2, `${LTAG(env)} · 🚀 Short ${base} (${LST ? "coin mới niêm yết" : "coin vừa bơm"})`, `${s.why} · bán ${fq} @ ${+ap.toPrecision(8)} = ${(fq * ap).toFixed(2)} USDT, x1 cô lập, giữ ${Math.round(HOLD / 24)} ngày, ${SL ? `🛡️ cắt lỗ bảo vệ khi giá lên ${SWSL}× (mất tối đa ~${((SWSL - 1) * 100).toFixed(0)}% lệnh = ${(fq * ap * (SWSL - 1)).toFixed(2)} USDT)` : `không cắt lỗ (giá ×2 sàn thanh lý – mất tối đa ${(fq * ap).toFixed(2)} USDT)`}.`, `lv:${id}`);
   }
   // 🛡️ cắt lỗ bảo vệ Short bơm (vòng 40): lệnh dừng mua lại đóng cả vị thế khi giá đánh dấu lên SWSL × giá vào – trước mức sàn thanh lý; sàn không nhận → máy chủ tự canh
   async swStop(p) {
@@ -1633,7 +1633,7 @@ export class LiveExec {
   async swAdd(id, usd) {
     const c = this.cfg(), p = this.S.swp?.[id];
     if (!p || p.done || p.env !== this.env()) { this.say(`➕ Vào thêm Short bơm: không còn lệnh ${id}`, "no"); return; }
-    const base = coin(p.sym), tag = `➕ Vào thêm 🧪 Short bơm ${base}`;
+    const base = coin(p.sym), tag = `➕ Vào thêm 🚀 Short bơm ${base}`;
     if (!this.enabled()) { this.say(`${tag}: tài khoản Binance của bot đang tắt`, "no"); return; }
     if (this.mPendSyms().has(p.sym)) { this.say(`${tag}: đang có 📍 lệnh chờ giá trên mã này – không vào thêm`, "no"); return; }
     const F = await this.filters(p.sym); if (!F) { this.say(`${tag}: mã không giao dịch được`, "no"); return; }
@@ -1648,11 +1648,11 @@ export class LiveExec {
     p.q = +(q0 + fq).toFixed(10); p.ap = (q0 * e0 + fq * ap) / p.q; p.N = +(p.q * p.ap).toFixed(4); p.fees = (p.fees || 0) + fq * ap * c.fee_t / 100; p.ichk = 0; delete p.feeA; p.adds = [...(p.adds || []), { t: Date.now(), q: fq, px: ap }];
     this.save();
     this.say(`${tag}: BÁN thêm ${fq} @ ${+ap.toPrecision(8)} (~${(fq * ap).toFixed(2)} USDT) · khối lượng ${+q0.toFixed(F.sd)} → ${+p.q.toFixed(F.sd)} · giá vào ${+e0.toPrecision(6)} → ${+p.ap.toPrecision(6)} · mất trắng khi giá ≥ ${+(p.ap * 2).toPrecision(6)}`, "win");
-    this.note(`swa:${id}:${p.adds.length}`, 2, `${LTAG(p.env)} · ➕ 🧪 ${base} vào thêm ${(fq * ap).toFixed(2)} USDT`, `Short coin vừa bơm · bán thêm ${fq} @ ${+ap.toPrecision(8)} · giá vào bình quân ${+e0.toPrecision(6)} → ${+p.ap.toPrecision(6)} · giá trị ${p.N.toFixed(2)} USDT · giờ đóng giữ nguyên.`, `lv:${id}`);
+    this.note(`swa:${id}:${p.adds.length}`, 2, `${LTAG(p.env)} · ➕ 🚀 ${base} vào thêm ${(fq * ap).toFixed(2)} USDT`, `Short coin vừa bơm · bán thêm ${fq} @ ${+ap.toPrecision(8)} · giá vào bình quân ${+e0.toPrecision(6)} → ${+p.ap.toPrecision(6)} · giá trị ${p.N.toFixed(2)} USDT · giờ đóng giữ nguyên.`, `lv:${id}`);
   }
   async swClose(p, why) {
     const c = this.cfg(), pr = await this.pos(p.sym), q0 = Math.abs(pr.amt), mix = q0 > p.q * 1.02, q = mix ? p.q : q0;      // trên sàn nhiều hơn phần của bot (anh vào thêm tay ngoài app) → chỉ đóng phần của bot
-    if (mix) this.say(`⚠️ 🧪 ${coin(p.sym)}: vị thế trên Binance ${q0} coin > phần của bot ${p.q} – chỉ đóng phần của bot, lời/lỗ tính theo giá vào/ra của bot`, "info");
+    if (mix) this.say(`⚠️ 🚀 ${coin(p.sym)}: vị thế trên Binance ${q0} coin > phần của bot ${p.q} – chỉ đóng phần của bot, lời/lỗ tính theo giá vào/ra của bot`, "info");
     let px = null;
     if (q > 0 && pr.amt < 0) { const F = await this.filters(p.sym), o = await this.req("POST", "/fapi/v1/order", { symbol: p.sym, side: "BUY", type: "MARKET", quantity: q.toFixed(F.sd), reduceOnly: "true", newOrderRespType: "RESULT" }); px = (await this.fillOf(p.sym, o, 0)).px || null; }
     if (!px) { try { px = +(await this.req("GET", "/fapi/v1/premiumIndex", { symbol: p.sym }, false)).markPrice; } catch (e) { px = p.ap; } }
@@ -1672,8 +1672,8 @@ export class LiveExec {
     this.S.hist = [...this.S.hist.slice(-199), { id: p.id, strat: "pump", kk: p.k === "list" ? "list" : undefined, sym: p.sym, side: -1, q: p.q, e: p.ap, x: px, pnl: p.pnl, fee: +fee.toFixed(4), fund: p.fund || undefined, k: coin(p.sym) + ":F", ts: iso(p.t0), nl: 1, net: +bps.toFixed(1), why, t1: iso(p.t0), t2: iso(p.t2), env: p.env, tot: tot0 > 0 ? tot0 : undefined, note: p.why }];
     this.led(this.S.hist[this.S.hist.length - 1]);      // 📒 sổ giao dịch đầy đủ (máy chủ giữ mãi, trang "Sổ lệnh" đọc)
     const wl = { TIME: `hết ${Math.round((p.exp - p.t0) / 864e5)} ngày giữ`, MANUAL: "anh đóng tay", LIQ: "giá ×2 – sàn thanh lý (mất phần tiền của lệnh)", SL: `🛡️ cắt lỗ bảo vệ ${SWSL}× (trước mức thanh lý)`, GONE: "vị thế đã đóng trên Binance" }[why] || why;
-    this.say(`${pnl >= 0 ? "💰" : "🔻"} 🧪 Đóng ${p.k === "list" ? "Short niêm yết" : "Short bơm"} ${coin(p.sym)} – ${wl}: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}% phần lệnh, funding ${fund >= 0 ? "+" : ""}${fund.toFixed(3)})`, pnl >= 0 ? "win" : "loss");
-    this.note(`swc:${p.id}`, 2, `${LTAG(p.env)} · ${pnl >= 0 ? "🟢" : "🔴"} 🧪 ${coin(p.sym)} ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT${tot0 > 0 ? ` (${pnl >= 0 ? "+" : ""}${(pnl / tot0 * 100).toFixed(2)}% tổng tài sản)` : ""}`, `Short coin vừa bơm · ${wl} · ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}% phần lệnh`, `lv:${p.id}`);
+    this.say(`${pnl >= 0 ? "💰" : "🔻"} 🚀 Đóng ${p.k === "list" ? "Short niêm yết" : "Short bơm"} ${coin(p.sym)} – ${wl}: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}% phần lệnh, funding ${fund >= 0 ? "+" : ""}${fund.toFixed(3)})`, pnl >= 0 ? "win" : "loss");
+    this.note(`swc:${p.id}`, 2, `${LTAG(p.env)} · ${pnl >= 0 ? "🟢" : "🔴"} 🚀 ${coin(p.sym)} ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} USDT${tot0 > 0 ? ` (${pnl >= 0 ? "+" : ""}${(pnl / tot0 * 100).toFixed(2)}% tổng tài sản)` : ""}`, `Short coin vừa bơm · ${wl} · ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}% phần lệnh`, `lv:${p.id}`);
     for (const [k, v] of Object.entries(this.S.swp)) if (v.done && Date.now() - v.t2 > 30 * 864e5) delete this.S.swp[k];
     if (this.dayLoss(c) && !this.S.halt) { this.S.halt = `lỗ ${this.S.day.pnl.toFixed(2)} USDT hôm nay – ngừng mở mới tới hết ngày`; this.say(`⛔ ${this.S.halt}`, "stop"); }
     this.save();

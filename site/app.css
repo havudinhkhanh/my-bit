@@ -9212,3 +9212,13 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
 .sc-tabs:not(#_r){border-radius:8px!important}.sc-tabs:not(#_r)>:is(button,a,.gthumb){border-radius:6px!important}
 .iconbtn:not(#_r){border-radius:7px!important}
 @media (max-width:979px){.tabs:not(#_t):not(#_r)>a,.tabs:not(#_t):not(#_r)>.nav-more,.tabs.gnav>.nthumb.mthumb:not(#_r){border-radius:6px!important}}
+/* 📖 trang Định nghĩa (#/defs): dùng khung nhóm của trang Phím tắt; mỗi dòng = biểu tượng · thuật ngữ đậm · giải thích */
+.df-nav{margin:0 0 6px;padding:2px 0 8px}.df-nav a{text-decoration:none}
+.df-r{align-items:flex-start;padding:7px 8px}
+.df-i{flex:none;width:22px;text-align:center;font-size:1rem;line-height:1.35;color:var(--ink-3)}
+.df-b{flex:1;min-width:0}.df-b b{display:block;font-size:.8125rem;color:var(--ink);line-height:1.35}
+.df-b p{margin:2px 0 0;font-size:.78rem;color:var(--ink-2);line-height:1.45}
+.df-go{margin-left:auto;font-size:.75rem;white-space:nowrap}
+.df-g{scroll-margin-top:72px}
+.df-r[hidden],.df-g[hidden]{display:none}
+.sc-defl{white-space:nowrap;font-weight:500}
