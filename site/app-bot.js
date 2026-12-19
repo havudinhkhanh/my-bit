@@ -4062,7 +4062,10 @@ function scatterSvg(P, o = {}) {
     return s;
   }, { h: o.h || 220 });
 }
-const MFE_C = (window.__mfeC ||= lsGet("mfe", {}) || {});      // đỉnh lời / sụt sâu nhất (bps) của lệnh tay, đọc từ nến Binance – lưu trên máy để lần sau khỏi đọc lại
+const MFE_C = (window.__mfeC ||= lsGet("mfe", {}) || {});
+// ⏭ giá đi tiếp ra sao SAU lúc anh đóng lệnh tay (Jason 19/12/2026 "theo dõi coin sau khi tôi đóng tay – đóng sớm sai hay đúng"): bps so với GIÁ ĐÓNG, theo chiều của lệnh
+//    [sau 1 giờ, sau 4 giờ, sau 24 giờ, đi có lợi xa nhất, đi ngược xa nhất, số phút đã có nến] – đọc nến 15 phút của Binance, lưu trên máy; chỉ lưu hẳn khi đủ 24 giờ
+const AF_C = (window.__afC ||= lsGet("afc", {}) || {});      // đỉnh lời / sụt sâu nhất (bps) của lệnh tay, đọc từ nến Binance – lưu trên máy để lần sau khỏi đọc lại
 async function viewStats(envArg) { const H0 = location.hash;
   const [rl, rs] = await Promise.all([Store.get("scalpledger"), Store.get("scalpstate")]);
   const X = rs.data || {}, LG = rl.data || null, A = jRows(LG, X), J = (window.__J ||= { R: 30, st: "all", res: "all", q: "", lim: 100 });
@@ -4134,6 +4137,43 @@ async function viewStats(envArg) { const H0 = location.hash;
       + `<p class="sc-cap"><a class="btn sm" href="#/bot/scalp" data-stset="1">${bi("⚙️ Bật / chỉnh lưới an toàn ở Thiết lập →", "⚙️ Safety-net setting →")}</a></p>`;
   };
   const mslBind = () => $$("[data-stset]").forEach((a) => (a.onclick = () => { window.__scTab = "set"; lsSet("sctab", "set"); }));
+  // ---- ④c ⏭ Sau khi anh đóng tay – đóng sớm hay đóng đúng? (Jason 19/12/2026): mỗi lệnh tay đã đóng → giá đi tiếp trong 24 giờ sau lúc đóng (theo chiều lệnh, so với giá đóng).
+  //      Đóng sớm = sau đó giá còn đi tiếp có lợi ≥ 3% và 24 giờ sau vẫn ≥ +1%; đóng đúng = 24 giờ sau giá đã quay ngược ≥ 1%. Chỉ là số liệu để anh tự rút kinh nghiệm.
+  const afMan = () => F.filter((r) => stGrp(r) === "man" && /:F$/.test(r.k) && r.x > 0 && Date.now() - jT(r.t2) >= 3600e3);
+  const afOf = (r) => { const a = AF_C[mKey(r)]; return Array.isArray(a) && a.length >= 6 ? { p1: a[0], p4: a[1], p24: a[2], best: a[3], worst: a[4], mins: a[5] } : null; };
+  const afV = (a) => (a.mins < 1440 ? "wait" : a.best >= 300 && a.p24 >= 100 ? "early" : a.p24 <= -100 ? "right" : "flat");
+  const afHtml = () => {
+    const S0 = afMan(), M = S0.map((r) => ({ r, a: afOf(r) })).filter((x) => x.a), todo = S0.length - M.length;
+    if (!M.length) return `<p class="muted">${todo ? bi(`Đang đọc nến Binance sau lúc đóng cho ${todo} lệnh tay…`, `Reading Binance candles after close for ${todo} manual trades…`) : bi("Chưa có lệnh tay đã đóng hơn 1 giờ trong khoảng này.", "No manual trade closed more than 1 hour ago in this range.")}</p>`;
+    const D = M.filter((x) => x.a.mins >= 1440), N = (x) => x.r.q * x.r.x, usd = (x, b) => b / 1e4 * N(x);
+    const E = D.filter((x) => afV(x.a) === "early"), R = D.filter((x) => afV(x.a) === "right"), miss = sum(D, (x) => usd(x, x.a.p24));
+    const pc0 = (a, n) => (n ? nf(a.length / n * 100, 0) + "%" : "—"), avg = (f) => (D.length ? sum(D, f) / D.length : null);
+    const top = D.slice().sort((x, y) => usd(y, y.a.p24) - usd(x, x.a.p24)), lst = [...top.slice(0, 6), ...top.slice(-4).reverse().filter((x) => !top.slice(0, 6).includes(x))];
+    const vTxt = { early: [bi("đóng sớm", "early"), "up"], right: [bi("đóng đúng", "right"), "down"], flat: [bi("trung tính", "neutral"), ""], wait: [bi("chưa đủ 24 giờ", "< 24 h"), "faint"] };
+    return stg([[bi("Lệnh tay có số liệu 24 giờ", "Manual trades with 24 h data"), `${D.length}`, "", `${M.length - D.length ? bi(`${M.length - D.length} lệnh chưa đủ 24 giờ`, `${M.length - D.length} under 24 h`) : ""}${todo ? ` · ${bi(`đang đọc ${todo} lệnh`, `reading ${todo}`)}` : ""}`],
+        [bi("Đóng sớm", "Closed early"), pc0(E, D.length), E.length ? "up" : "", bi(`${E.length} lệnh: sau đó giá còn đi có lợi ≥ 3%, 24 giờ sau vẫn ≥ +1%`, `${E.length} trades: price ran on ≥ 3% your way and was still ≥ +1% after 24 h`)],
+        [bi("Đóng đúng", "Closed right"), pc0(R, D.length), R.length ? "down" : "", bi(`${R.length} lệnh: 24 giờ sau giá đã quay ngược ≥ 1%`, `${R.length} trades: 24 h later price had turned ≥ 1% against`)],
+        [bi("Nếu giữ thêm 24 giờ", "If held 24 h more"), D.length ? j$(miss) : "—", cls(miss), bi(`trên ${D.length} lệnh, trước phí · TB sau 1 giờ ${pctB(avg((x) => x.a.p1))}, sau 4 giờ ${pctB(avg((x) => x.a.p4))}, sau 24 giờ ${pctB(avg((x) => x.a.p24))}`, `over ${D.length} trades, before fees · avg after 1 h ${pctB(avg((x) => x.a.p1))}, 4 h ${pctB(avg((x) => x.a.p4))}, 24 h ${pctB(avg((x) => x.a.p24))}`)]])
+      + tb([bi("Lệnh tay", "Manual trade"), bi("Sau 1 giờ", "+1 h"), bi("Sau 4 giờ", "+4 h"), bi("Sau 24 giờ", "+24 h"), bi("Có lợi xa nhất", "Best"), bi("Nhận xét", "Verdict")],
+        (lst.length ? lst : M.slice(0, 8)).map((x) => { const v = vTxt[afV(x.a)]; return `<tr><td class="l"><b>${esc(String(x.r.k).split(":")[0])}</b> <span class="${x.r.side > 0 ? "up" : "down"}">${x.r.side > 0 ? "L" : "S"}</span> <small class="faint">${bi("đóng", "closed")} ${jTm(x.r.t2)}</small></td><td class="${cls(x.a.p1)}">${pctB(x.a.p1)}</td><td class="${cls(x.a.p4)}">${pctB(x.a.p4)}</td><td class="${cls(x.a.p24)}">${x.a.mins >= 1440 ? pctB(x.a.p24) : "—"}</td><td class="up">${pctB(x.a.best)}</td><td class="${v[1]}">${v[0]}</td></tr>`; }))
+      + note(bi("% = giá đi tiếp sau lúc anh đóng, so với giá đóng, theo chiều của lệnh (dương = giá còn đi có lợi cho lệnh đó, tức là đóng sớm; âm = giá quay ngược, tức là đóng đúng). Đọc nến 15 phút của Binance – ước tính, trước phí. Số lệnh ít thì chưa đủ để kết luận.",
+        "% = how price moved after you closed, from the exit price, in the trade's direction (positive = it kept going your way, you closed early; negative = it turned, you closed right). Binance 15-minute candles – estimate, before fees. Small samples aren't conclusive."));
+  };
+  const p4c = afMan().length ? `<div id="stAf" class="st-full">${panel(bi("⏭ Sau khi anh đóng tay – đóng sớm hay đúng?", "⏭ After you closed – early or right?"), afHtml(), bi("24 giờ sau lúc đóng", "24 h after close"))}</div>` : "";
+  async function afPull() {      // tối đa 80 lệnh mỗi lần mở trang, 3 lệnh cùng lúc; xong thì vẽ lại riêng khung ⏭
+    const Q = afMan().filter((r) => { const a = afOf(r); return !a || a.mins < 1440; }).slice(-80); if (!Q.length) return;
+    const me = location.hash; let k = 0;
+    const one = async (r) => { const t2 = jT(r.t2), end = Math.min(t2 + 864e5, Date.now()), sym = String(r.k).split(":")[0] + "USDT";
+      try { const K = (await fetchJ(`https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(sym)}&interval=15m&startTime=${t2}&endTime=${end}&limit=97`, 9000) || []).filter((x) => +x[0] >= t2 - 9e5 && +x[2] > 0);
+        if (!K.length) return;
+        const b = (v) => Math.round(r.side * (v / r.x - 1) * 1e4), at = (h) => { const c = K.filter((x) => +x[0] + 9e5 <= t2 + h * 3600e3).pop(); return c ? b(+c[4]) : b(+K[K.length - 1][4]); };
+        const mins = Math.round((Math.min(+K[K.length - 1][0] + 9e5, end) - t2) / 6e4), hi = Math.max(...K.map((x) => +x[2])), lo = Math.min(...K.map((x) => +x[3]));
+        AF_C[mKey(r)] = [at(1), at(4), at(24), Math.max(0, r.side > 0 ? b(hi) : b(lo)), Math.min(0, r.side > 0 ? b(lo) : b(hi)), mins]; } catch (e) { /* bỏ qua – lần sau đọc lại */ } };
+    const run = async () => { while (k < Q.length) await one(Q[k++]); };
+    await Promise.all([run(), run(), run()]);
+    { const ks = Object.keys(AF_C); if (ks.length > 600) ks.slice(0, ks.length - 600).forEach((x) => delete AF_C[x]); lsSet("afc", AF_C); }
+    if (location.hash !== me) return; const box = $("#stAf"); if (box) { box.innerHTML = panel(bi("⏭ Sau khi anh đóng tay – đóng sớm hay đúng?", "⏭ After you closed – early or right?"), afHtml(), bi("24 giờ sau lúc đóng", "24 h after close")); cbMount?.(box); }
+  }
   const p4b = mslShorts().length ? `<div id="stMsl" class="st-full">${panel(bi("🛡️ Nếu lệnh tay Short có cắt lỗ", "🛡️ If manual shorts had a stop"), mslHtml(), bi("số liệu thật của anh", "your own trades"))}</div>` : "";
   // ---- ⑤ Bảng xếp hạng coin
   const CO = {}; for (const r of F) { const c = String(r.k).split(":")[0], o = (CO[c] ||= { c, n: 0, w: 0, s: 0, L: 0, Sh: 0, nL: 0, nS: 0 }); o.n++; if (r.pnl > 0) o.w++; o.s += r.pnl; if (r.side > 0) { o.L += r.pnl; o.nL++; } else { o.Sh += r.pnl; o.nS++; } }
@@ -4166,7 +4206,8 @@ async function viewStats(envArg) { const H0 = location.hash;
   const p10 = !HK.length ? "" : panel(bi("🪝 Bot Bắt râu sập theo độ lớn cú sốc", "🪝 Wick Catcher by shock size"), lineSvg([{ name: bi("TB / lệnh", "Avg / trade"), bars: true, pts: RB.map((x) => ({ x: x.t, y: +(x.av / 100).toFixed(3), tip: `${x.n} ${bi("lệnh", "trades")} · ${bi("thắng", "won")} ${x.w}/${x.n} · ${j$(x.s)}`, tc: x.av >= 0 ? "up" : "down" })) }], { h: 140, dec: 2, zero: true, fmt: (v) => nf(v, 1) + "%" })
     + tb([bi("Cú sốc", "Shock"), bi("Lệnh", "Trades"), "Long / Short", bi("Thắng", "Won"), bi("TB / lệnh", "Avg / trade"), bi("Tổng", "Total")], RB.map((x) => `<tr><td class="l">${x.t}</td><td>${x.n}</td><td>${x.nL} / ${x.n - x.nL}</td><td>${nf(x.w / x.n * 100, 0)}%</td><td class="${cls(x.av)}">${pctB(x.av)}</td><td class="${cls(x.s)}">${j$(x.s)}</td></tr>`))
     + note(bi("Cú sốc = mức sập / vọt trong 1 phút lúc bot phát hiện. Số lệnh ít thì chưa đủ để kết luận – chỉ đổi ngưỡng bot khi anh quyết định.", "Shock = the 1-minute crash / spike when the bot fired. Small samples aren't conclusive – thresholds change only when you decide.")), `${HK.length} ${bi("lệnh", "trades")}`);
-  { if (rStale(H0)) return; } app().innerHTML = head + `<div class="st-wrap">${p6}${p3}${p4}${p4b}${p5}${p7}${p8}${p10}</div>`; bind(); mslBind(); cbMount?.(app());
+  { if (rStale(H0)) return; } app().innerHTML = head + `<div class="st-wrap">${p6}${p3}${p4}${p4c}${p4b}${p5}${p7}${p8}${p10}</div>`; bind(); mslBind(); cbMount?.(app());
+  afPull();      // ⏭ đọc nến SAU lúc đóng của lệnh tay (chạy song song với đọc đỉnh lời bên dưới)
   // đọc đỉnh lời / sụt sâu nhất của lệnh tay từ nến Binance (tối đa 60 lệnh mỗi lần mở, 3 lệnh cùng lúc), xong thì vẽ lại riêng khung Lời bỏ lỡ
   const Q0 = F.filter((r) => !pkOf(r) && /:F$/.test(r.k) && r.hold >= 60 && r.hold <= 7 * 86400), isMS = (r) => stGrp(r) === "man" && r.side < 0;
   const Q = [...Q0.filter(isMS).slice(-90), ...Q0.filter((r) => !isMS(r)).slice(-60)].slice(0, 120); if (!Q.length) return;      // lệnh tay Short trước (bảng 🛡️ cần mức lỗ sâu nhất của chúng)

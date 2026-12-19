@@ -9,6 +9,16 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "new",
+     "a": "port",
+     "t": "Kết quả: mục ⏭ “Sau khi anh đóng tay – đóng sớm hay đúng?”",
+     "te": "Results: ⏭ “After you closed – early or right?”",
+     "d": "Mỗi lệnh tay đã đóng: giá đi tiếp ra sao sau 1 giờ, 4 giờ, 24 giờ so với giá đóng. Đếm số lệnh đóng sớm (giá còn chạy tiếp có lợi) và đóng đúng (giá quay ngược), và lời/lỗ nếu giữ thêm 24 giờ.",
+     "de": "For each closed manual trade: how price moved 1 h, 4 h and 24 h after your exit. Counts trades closed early (price kept going your way) and closed right (price turned), plus the P/L if held 24 h more.",
+     "go": "#/bot/stats/live",
+     "f": "bot"
+    },
+    {
      "c": "imp",
      "a": "perf",
      "t": "Mở web nhanh hơn: phần Danh mục, Cơ hội, trang Coin, Tài khoản tách riêng, tải sẵn khi máy rảnh",
