@@ -9273,3 +9273,7 @@ span.pf-nb{cursor:default}.pf-nb:hover{color:var(--brand)}
 /* 🎯 trang Phương pháp riêng (#/bot/methods): các nút con làm thanh tab chính, cùng hàng với Binance thật | Sàn thử */
 .sc-tbar-m{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sc-tbar-m .sc-sub2-m{flex:1 1 auto;min-width:0;margin:0}
+/* 🧩 hàng Liên quan nằm chung hàng mô tả trang (máy tính, tiêu đề trang ở thanh trên) – không còn 2 hàng thưa */
+.ph>.ctx.ctx-ph{margin:0;flex:1 1 auto;min-width:0;order:0}
+.ph.ph-ctx{align-items:center;gap:12px;flex-wrap:nowrap}
+.ph>.ctx-ph~.meta{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

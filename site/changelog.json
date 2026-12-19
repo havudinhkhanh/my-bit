@@ -9,6 +9,14 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Đầu trang gọn hơn: “Liên quan” chung hàng với mô tả trang",
+     "te": "Tighter page header: “Related” shares the description row",
+     "d": "Trên máy tính, tên trang đã nằm ở thanh trên nên dòng mô tả và hàng Liên quan giờ gộp làm 1 hàng – bỏ khoảng trống ở đầu các trang (vd Tài khoản Binance).",
+     "de": "On desktop the related chips and the page description now share one row."
+    },
+    {
      "c": "new",
      "a": "bot",
      "hi": 1,
