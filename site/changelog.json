@@ -9,6 +9,15 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "res",
+     "a": "res",
+     "aud": "admin",
+     "t": "Vòng 59: kiểm các cách chơi Futures đang bàn trên X",
+     "te": "Round 59: futures setups popular on X",
+     "d": "Bám xu hướng 4H, phá + retest, đánh trong biên, funding cực đoan đều lỗ khi tính đủ phí & funding với khung 1% rủi ro / tối đa 5 lệnh. Chỉ “bám xu hướng ngày, hồi về EMA20” có lời mỏng (Sharpe 0,77, sụt 39%, nhạy tham số) – thấp hơn nhiều 6 phương pháp đang chạy (1,69).",
+     "de": "4H trend, breakout + retest, range and funding-extreme setups all lose after costs. Only daily EMA20 pullback is marginally positive (Sharpe 0.77) – far below the live book (1.69)."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Đầu trang gọn hơn: “Liên quan” chung hàng với mô tả trang",
