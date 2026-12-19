@@ -27,3 +27,7 @@
 - Tên trang nằm trên thanh trên (điện thoại lẫn máy tính) → không lặp tiêu đề lớn trong trang.
 - Jason 15/12/2026: danh sách dài (phương pháp…) → mục ĐANG BẬT gom lên đầu, CHƯA BẬT xuống dưới, trong mỗi nhóm vẫn chia theo loại; mỗi mục 1 dòng (điện thoại cũng 1 hàng: tên + cần gạt cùng hàng) – không để 1 mục chiếm 3–4 dòng.
 - Jason 04/12/2026: mọi cặp THẬT / THỬ (công tắc, nút đổi sàn, cột bảng, danh sách xếp dọc) → THẬT luôn bên trái (hoặc trên), THỬ bên phải (hoặc dưới). Tên tài khoản thống nhất: "Binance thật" / "Binance Demo" / "Sàn thử".
+
+## Kiểm tra tự động (tests/)
+- Trước khi đẩy code: `node --test 'tests/*.test.mjs'` phải xanh. GitHub chạy lại ở mỗi PR / lần đẩy (check.yml); web.yml không đăng web nếu lỗi cú pháp.
+- Đổi giới hạn an toàn của bot tiền thật (RISK, công tắc, kiểm khoá API) là việc Jason duyệt – sửa test tương ứng trong CÙNG commit, không nới test cho xanh.

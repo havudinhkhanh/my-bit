@@ -30,6 +30,12 @@ jobs:
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      # chặn đăng web nếu code giao diện / API có lỗi cú pháp (tests/syntax.test.mjs) – trang cũ vẫn chạy bình thường
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Kiểm cú pháp trước khi đăng
+        run: node --test tests/syntax.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

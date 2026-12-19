@@ -1,0 +1,99 @@
+// 🔐 Test phần lõi tài khoản của web (functions/_lib/core.js): mật khẩu, cookie phiên, tạm dừng bot, gói hội viên.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+
+// Cloudflare cho `import PLANS from "./plans.json"` – Node cần khai báo kiểu JSON → thêm tự động khi chạy test
+registerHooks({
+  resolve(spec, ctx, next) {
+    const r = next(spec, ctx);
+    return r.url.endsWith(".json") ? { ...r, importAttributes: { type: "json" }, format: "json" } : r;
+  },
+});
+const C = await import("../functions/_lib/core.js");
+
+// D1 giả: đủ cho cookie phiên (config đọc khoá ký từ env.SESSION_SECRET nên không chạm bảng nào)
+const env = { SESSION_SECRET: "test-secret-không-dùng-thật" };
+const user = { id: 7, role: "user", plan: "pro", plan_until: null, sv: 1 };
+const reqWith = (cookie, method = "GET") => new Request("https://example.test/api/x", { method, headers: cookie ? { cookie } : {} });
+
+test("mật khẩu: băm rồi kiểm đúng / sai", async () => {
+  const h = await C.hashPassword("mat-khau-dai-123");
+  assert.match(h, /^pbkdf2\$\d+\$/);
+  assert.equal(await C.verifyPassword("mat-khau-dai-123", h), true);
+  assert.equal(await C.verifyPassword("mat-khau-dai-124", h), false);
+  assert.equal(await C.verifyPassword("x", null), false);
+  assert.equal(await C.verifyPassword("x", "md5$abc"), false);
+});
+test("mật khẩu: cùng mật khẩu băm 2 lần ra 2 chuỗi khác nhau (có muối)", async () => {
+  assert.notEqual(await C.hashPassword("abcdefgh"), await C.hashPassword("abcdefgh"));
+});
+
+test("cookie phiên: ký đúng thì đọc được", async () => {
+  const ck = (await C.makeCookie(env, user, "https://example.test/")).split(";")[0];
+  const s = await C.getSession(reqWith(ck), env);
+  assert.ok(s, "phải đọc được phiên");
+  assert.equal(s.ses.u, 7); assert.equal(s.ses.p, "pro");
+});
+test("cookie phiên: có HttpOnly, Secure, SameSite", async () => {
+  const ck = await C.makeCookie(env, user, "https://example.test/");
+  assert.match(ck, /HttpOnly/); assert.match(ck, /Secure/); assert.match(ck, /SameSite=Lax/);
+});
+test("cookie phiên: sửa nội dung (tự nâng lên admin) → bị từ chối", async () => {
+  const ck = (await C.makeCookie(env, user, "https://example.test/")).split(";")[0];
+  const [name, v] = ck.split("="); const [payload, sig] = v.split(".");
+  const o = JSON.parse(new TextDecoder().decode(C.unb64u(payload))); o.r = "admin";
+  const forged = `${name}=${C.b64u(new TextEncoder().encode(JSON.stringify(o)))}.${sig}`;
+  assert.equal(await C.getSession(reqWith(forged), env), null);
+});
+test("cookie phiên: ký bằng khoá khác → bị từ chối", async () => {
+  const ck = (await C.makeCookie({ SESSION_SECRET: "khoá-khác" }, user, "https://example.test/")).split(";")[0];
+  assert.equal(await C.getSession(reqWith(ck), env), null);
+});
+test("cookie phiên: không có / hỏng → không đăng nhập", async () => {
+  assert.equal(await C.getSession(reqWith(null), env), null);
+  assert.equal(await C.getSession(reqWith("vs=abc"), env), null);
+  assert.equal(await C.getSession(reqWith("vs=abc.def"), env), null);
+});
+
+test("gói: hết hạn thì về Miễn phí; admin có mọi tính năng", () => {
+  assert.equal(C.effPlan({ plan: "pro", plan_until: "2000-01-01" }), "free");
+  assert.equal(C.effPlan({ plan: "pro", plan_until: null }), "pro");
+  assert.equal(C.effPlan({ plan: "gói-lạ" }), "free");
+  assert.equal(C.can({ r: "user", p: "free" }, "bot"), false);
+  assert.equal(C.can({ r: "user", p: "pro" }, "bot"), true);
+  assert.equal(C.can({ r: "admin", p: "free" }, "bot"), true);
+  assert.equal(C.can(null, "market"), false);
+});
+
+// ⏸ tạm dừng bot: máy chủ riêng nhận thiết lập đã TẮT mọi đường mở lệnh mới
+test("tạm dừng bot: tắt mọi công tắc mở lệnh mới, kể cả tiền thật", () => {
+  const on = { pz_until: Date.now() + 3600e3, hk_on: true, sec_on: true, q_on: true, lv_hk: true, lq_sec: true, sw_lv_pump: true, sw_lv_list: true,
+    lq_ou: true, lq_rsi2: true, lq_fund: true, lq_orb: true, lq_vwap: true, lq_liq: true, lv_on: true };
+  const o = C.scalpPause(on);
+  for (const k of ["hk_on", "sec_on", "q_on", "lv_hk", "lq_sec", "sw_lv_pump", "sw_lv_list", "lq_ou", "lq_rsi2", "lq_fund", "lq_orb", "lq_vwap", "lq_liq"]) assert.equal(o[k], false, k);
+  assert.equal(o.pz_on, true, "pz_on bật → phòng thử nghiệm tiền thật (live.mjs lxSync, labx.js) cũng ngừng đổi danh mục");
+  assert.equal(on.hk_on, true, "không sửa thiết lập gốc");
+});
+test("tạm dừng bot: bản trên web (scalpPause) và bản trong lõi bot (pzApply) tắt CÙNG các công tắc", async () => {
+  const { pzApply } = await import("../worker/scalp_core.js");
+  const on = { pz_until: Date.now() + 3600e3 };
+  for (const k of ["hk_on", "sec_on", "q_on", "lv_hk", "lq_sec", "sw_lv_pump", "sw_lv_list", "lq_ou", "lq_rsi2", "lq_fund", "lq_orb", "lq_vwap", "lq_liq", "lv_on", "enabled"]) on[k] = true;
+  const a = C.scalpPause({ ...on }), b = pzApply({ ...on });
+  const off = (o) => Object.keys(o).filter((k) => o[k] === false).sort();
+  assert.deepEqual(off(a), off(b));
+  assert.equal(a.pz_on, true); assert.equal(b.pz_on, true);
+});
+test("tạm dừng bot: hết giờ / không đặt thì giữ nguyên thiết lập", () => {
+  const c = { pz_until: Date.now() - 1000, hk_on: true };
+  assert.equal(C.scalpPause(c), c);
+  assert.equal(C.scalpPause({ hk_on: true }).hk_on, true);
+  assert.equal(C.scalpPause(null), null);
+});
+test("tạm dừng bot: mọi công tắc lq_* của định lượng (QNAME) đều bị tắt", async () => {
+  // thêm phương pháp định lượng mới mà quên đưa vào scalpPause → test này đỏ
+  const src = (await import("node:fs")).readFileSync(new URL("../scalper/live.mjs", import.meta.url), "utf8");
+  const keys = Object.keys(eval("(" + src.match(/const QNAME = (\{[^}]*\})/)[1] + ")"));
+  const o = C.scalpPause({ pz_until: Date.now() + 1e6, ...Object.fromEntries(keys.map((k) => ["lq_" + k, true])) });
+  for (const k of keys) assert.equal(o["lq_" + k], false, "lq_" + k);
+});
