@@ -12,9 +12,19 @@ assert.ok(i > 0 && j > i, "không tìm thấy hàm kpiCards trong app-bot.js");
 const nf = (v, d) => Number(v).toFixed(d);
 const env = {
   isNum: (v) => typeof v === "number" && Number.isFinite(v), nf, bi: (vi) => vi, nz: (v, d) => +Number(v || 0).toFixed(d),
-  usd2: (v) => "$" + nf(v, 2), sg$: (v) => (v < 0 ? "-$" : "+$") + nf(Math.abs(v), 2), sgn: (v) => (v > 0 ? 1 : v < 0 ? -1 : 0),
+  usd2: (v) => `${v <= -0.005 ? "−" : ""}$${nf(Math.abs(v), 2)}`, sgn: (v) => (v > 0 ? 1 : v < 0 ? -1 : 0),
   spark: () => "<svg/>", ddmm: (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`, vnDayOf: (t) => new Date(Date.parse(t + "Z") + 7 * 36e5).toISOString().slice(0, 10), vnToday: () => "2026-12-19",
 };
+env.sg$ = (v) => (env.nz(v, 2) > 0 ? "+" : "") + env.usd2(v);      // y như app.js
+
+// 🛡️ Trang Bot trắng 19/12/2026: kpiCards gọi sg$ – lúc đó sg$ chỉ có BÊN TRONG viewScalp, hàm ở cấp ngoài cùng không với tới.
+//    Mọi tên kpiCards dùng (các hàm giả ở trên) phải là tên khai báo ở cấp ngoài cùng của app.js / app-bot.js.
+const TOP = ["app.js", "app-bot.js"].map((f) => fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site", f), "utf8")).join("\n");
+const esc = (n) => n.replace(/[$]/g, "\\$");
+test("kpiCards chỉ dùng hàm có ở cấp ngoài cùng của app.js / app-bot.js", () => {
+  const miss = Object.keys(env).filter((n) => !new RegExp(`^(?:const|let|var|(?:async )?function)\\s+${esc(n)}(?![\\w$])|^(?:const|let|var)\\s[^\\n]*,\\s*${esc(n)}\\s*=`, "m").test(TOP));
+  assert.deepEqual(miss, [], `kpiCards dùng tên không có ở cấp ngoài cùng: ${miss.join(", ")}`);
+});
 const kpiCards = new Function(...Object.keys(env), SRC.slice(i, j + 2) + "\nreturn kpiCards;")(...Object.values(env));
 
 // 8 lệnh: thắng 1, 2, 3 · thua −1, −4, −2, −1 · hoà 0 (tính là thua)
@@ -46,7 +56,7 @@ test("hệ số lời = lời gộp ÷ lỗ gộp, tách bot / tay, phí so vớ
 });
 test("kỳ vọng, lời TB / lỗ TB, R:R, tỉ lệ thắng hoà vốn", () => {
   const c = by("Kỳ vọng");
-  assert.equal(c[1], "-$0.25");                // −2 ÷ 8
+  assert.equal(c[1], "−$0.25");                // −2 ÷ 8
   assert.match(c[2], /lời TB \+\$2\.00 · lỗ TB −\$1\.60 · R:R 1\.25/);
   assert.match(c[2], /cần thắng ≥44%/);        // 1 ÷ (1 + 1,25)
   assert.match(c[2], /class="down">38%/);      // 3 / 8
@@ -60,7 +70,7 @@ test("sụt lớn nhất trên đường lời/lỗ cộng dồn", () => {
 test("chuỗi thua dài nhất (hoà tính là thua) và chuỗi đang thua", () => {
   const c = by("Chuỗi thua");                 // −1, −4, 0 → 3 lệnh, mất 5
   assert.equal(c[1], "3 lệnh");
-  assert.match(c[2], /mất -\$5\.00/);
+  assert.match(c[2], /mất −\$5\.00/);
   assert.match(c[2], /đang thua <b class="down">2<\/b>/);
 });
 test("thời gian giữ lệnh: trung vị, lệnh thua giữ lâu hơn", () => {
@@ -71,6 +81,6 @@ test("thời gian giữ lệnh: trung vị, lệnh thua giữ lâu hơn", () => 
 });
 test("ngày tốt / tệ nhất chỉ trong 30 ngày", () => {
   const c = by("Ngày tốt");
-  assert.equal(c[1], "+$3.00 / -$5.00");
+  assert.equal(c[1], "+$3.00 / −$5.00");
   assert.match(c[2], /2\/4 ngày lời/);
 });
