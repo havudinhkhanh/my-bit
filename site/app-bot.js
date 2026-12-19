@@ -4072,6 +4072,7 @@ const AF_C = (window.__afC ||= lsGet("afc", {}) || {});      // đỉnh lời / 
 // 📐 CHỈ SỐ QUAN TRỌNG cho thẻ số Bot Phản Xạ (Binance): A = lệnh đã đóng xếp theo giờ đóng ({pnl, fee, t1|ts, t2, strat}), DD = { "YYYY-MM-DD": { usd } } theo ngày giờ VN.
 // Trả về mảng thẻ [nhãn, số, dòng phụ, dấu, giải thích, sparkline] cho stc(); ít hơn 5 lệnh thì không có thẻ nào.
 function kpiCards(A0, DD, today) {
+  const sg$ = (v) => (nz(v, 2) > 0 ? "+" : "") + usd2(v);      // hàm ở NGOÀI viewScalp – sg$ của viewScalp không với tới (lỗi "Can't find variable: sg$" làm trang Bot / Lệnh trắng, Jason 19/12/2026)
   const A = (A0 || []).filter((h) => h && isNum(h.pnl) && h.t2);
   if (A.length < 5) return [];
   const n = A.length, sum = (X) => X.reduce((a, h) => a + h.pnl, 0), W = A.filter((h) => h.pnl > 0), L = A.filter((h) => h.pnl <= 0);
