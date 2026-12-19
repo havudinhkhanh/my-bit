@@ -165,7 +165,7 @@ export async function getSession(request, env) {
   const raw = parseCookies(request.headers.get("cookie"))[COOKIE];
   if (!raw || !raw.includes(".")) return null;
   const [payload, sig] = raw.split(".");
-  if (sig !== await hmac(env, payload)) return null;
+  if (!eqBytes(enc.encode(String(sig)), enc.encode(await hmac(env, payload)))) return null;      // so sánh thời gian hằng (không lộ chữ ký qua thời gian phản hồi)
   let ses;
   try { ses = JSON.parse(new TextDecoder().decode(unb64u(payload))); } catch (e) { return null; }
   const now = Math.floor(Date.now() / 1000);

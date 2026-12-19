@@ -126,11 +126,12 @@ export async function auth(ctx, action) {
   }
   if (action === "login") {
     const email = String(b.email || "").trim().toLowerCase(), pw = String(b.password || "");
-    const k = "login:" + email;
-    if (await tooMany(env, k)) return err("Sai quá nhiều lần – thử lại sau 15 phút", 429);
+    const k = "login:" + email, kip = "loginip:" + ip(request);
+    // chặn theo email (8 lần sai / 15 phút) VÀ theo máy (30 lần sai / 15 phút, kể cả thử nhiều email khác nhau)
+    if (await tooMany(env, k) || await tooMany(env, kip)) return err("Sai quá nhiều lần – thử lại sau 15 phút", 429);
     const u = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
     if (!u || !u.pw || !(await verifyPassword(pw, u.pw))) {
-      await failAttempt(env, k);
+      await failAttempt(env, k); await failAttempt(env, kip, 30, 15);
       return err(u && !u.pw ? "Tài khoản này đăng nhập bằng Google" : "Sai email hoặc mật khẩu", 401);
     }
     await clearAttempts(env, k);
