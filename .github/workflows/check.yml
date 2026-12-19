@@ -1,0 +1,47 @@
+name: Kiểm tra tự động
+# Mỗi lần đẩy code / mở PR: kiểm cú pháp mọi file JavaScript, HTML, JSON, Python, config.yaml
+# + test giới hạn an toàn của bot đặt lệnh thật (scalper/live.mjs) và phần đăng nhập (functions/_lib/core.js).
+# Không gọi sàn, không cần khoá bí mật nào. Chạy tay: node --test 'tests/*.test.mjs'
+run-name: "Kiểm tra tự động"
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    name: JavaScript & bot an toàn
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test
+        run: node --test 'tests/*.test.mjs'
+
+  py:
+    name: Python & config.yaml
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cú pháp Python
+        run: python -m compileall -q run.py app research scripts
+      - name: config.yaml đọc được
+        run: |
+          pip install -q "pyyaml>=6"
+          python -c "import yaml; c = yaml.safe_load(open('config.yaml', encoding='utf-8')); assert isinstance(c, dict) and c, 'config.yaml rỗng'; print('config.yaml OK:', ', '.join(c))"
