@@ -623,11 +623,12 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
                 last = max((str(x[8]) for x in rows if isinstance(x, list) and len(x) > 11), default="")
                 cut = (datetime.fromisoformat(last[:19]) - timedelta(days=30)).isoformat() if last else ""
                 cut45 = (datetime.fromisoformat(last[:19]) - timedelta(days=45)).isoformat() if last else ""
-                out["ledger_live"] = [x[:15] + [None] + x[16:17] for x in rows if isinstance(x, list) and len(x) > 11 and x[0] != "paper" and str(x[8]) >= cut45]      # lệnh Binance 45 ngày gần nhất (nhánh status là kho riêng tư)
+                out["ledger_live"] = [x[:15] + [None] + x[16:19] for x in rows if isinstance(x, list) and len(x) > 11 and x[0] != "paper" and str(x[8]) >= cut45]      # lệnh Binance 45 ngày gần nhất (nhánh status là kho riêng tư) – giữ cả [17] đỉnh lời / lỗ sâu nhất và [18] mã phương pháp 🔬 để báo cáo hằng ngày tách theo phương pháp
                 for x in rows:
                     if not isinstance(x, list) or len(x) < 12:
                         continue
-                    k = f"{x[0]}|{x[1]}" + (f"|{str(x[16])[:40]}" if x[1] == "q_lab" and len(x) > 16 and x[16] else "")
+                    lab = x[18] if len(x) > 18 and x[18] else (x[16] if len(x) > 16 and x[16] else None)      # 🔬 mã phương pháp (máy chủ ghi từ 17/12/2026); lệnh cũ: ghi chú
+                    k = f"{x[0]}|{x[1]}" + (f"|{str(lab)[:40]}" if x[1] == "q_lab" and lab else "")
                     for kk, ok in ((k, True), (k + "|30d", str(x[8]) >= cut)):
                         if not ok:
                             continue
