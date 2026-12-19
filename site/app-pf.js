@@ -555,11 +555,56 @@ async function viewPortfolio() {
     <p class="faint pf-cap">${JB.length ? "Lệnh bot: lời/lỗ ròng sau phí & funding (tiền thật, ~200 lệnh gần nhất) – chi tiết ở <a href=\"#/bot/days\">Kết quả & sổ lệnh</a>. " : ""}Lệnh ghi tay: bấm "Đóng & ghi sổ" / "Bán hết & ghi sổ" ở vị thế – hệ thống dùng để tính lỗ trong ngày và chuỗi thua.</p>`, `<a href="#/plan/log">✍️ lý do & bài học ở Nhật ký →</a>`).replace("<section ", '<section data-hl="pfjr" ');
   const planA = (PF.plans || []).filter((p) => !p.done), planD = (PF.plans || []).filter((p) => p.done);
   const planPanel = !planA.length ? "" : panel("🧾 Kế hoạch đang chờ", `<div class="rows">${planA.slice(0, 6).map((p) => { const cur = BYK[p.k]?.p, L = p.side !== "short"; return `<div class="kh-mini"><span>${coinLink(p.k, "/plan")} <span class="pill ${L ? "buy" : "sell"}">${p.m === "dca" ? "Spot" : L ? "Long" : "Short"}</span></span><small>vào ${px(p.e)} · cắt lỗ <span class="down">${px(p.s)}</span> · MT1 <span class="up">${px(p.t1)}</span>${isNum(cur) ? ` · giá ${px(cur)}` : ""}</small></div>`; }).join("")}</div><p class="faint">${planA.length > 6 ? `+${planA.length - 6} kế hoạch · ` : ""}<a href="#/plan/saved">Xem trạng thái từng kế hoạch ở Kế hoạch › Đã lưu →</a>${planD.length ? ` · <a href="#/plan/log">${planD.length} kế hoạch đã xong ở Nhật ký</a>` : ""}</p>`, `${planA.length}`);
+  // 🧯 BÁO CÁO RỦI RO TỔNG (#/risk – Jason 19/12/2026 "thêm báo cáo rủi ro tổng"): cùng số liệu với Danh mục (vị thế Binance thật + spot + bot), gom thành 1 trang để nhìn rủi ro cả tài khoản
+  //    Long / Short · đòn bẩy thực · theo nhóm ngành · theo nguồn (phương pháp bot / lệnh tay) · từng vị thế: cách thanh lý, cách cắt lỗ, mất bao nhiêu nếu chạm · kịch bản thị trường
+  if (window.__pfMode === "risk") {
+    const srcOf = (x) => (x.B && x.B.length ? `${x.B[0].ic} ${x.B[0].t}` : "✋ Lệnh tay");
+    const FU = FUD.filter((x) => isNum(x.n));
+    const lossAtSl = (x) => (x.f.stop && isNum(x.toSl) ? x.toSl : null), lossMax = (x) => (x.f.stop ? lossAtSl(x) : -(x.margin || 0) + Math.min(0, x.pnl || 0) * 0);
+    const nNo = FU.filter((x) => !x.f.stop).length, nNear = FU.filter((x) => isNum(x.dist) && x.dist < 20).length;
+    const worstAll = FU.reduce((a, x) => a + (x.f.stop ? (lossAtSl(x) || 0) : -(x.margin || 0) - Math.max(0, x.pnl || 0)), 0);      // chạm hết cắt lỗ + vị thế không cắt lỗ bị thanh lý (mất ký quỹ + phần lời đang có)
+    const kq = (t, v, c, sub, tip) => `<span${tip ? ` title="${esc(tip)}"` : ""}><i>${t}</i><b class="${c || ""}">${v}</b>${sub ? `<small>${sub}</small>` : ""}</span>`;
+    const kp1 = `<div class="lv-kp">${[
+      kq("Tổng danh nghĩa", usd2(futN + spotV), "", `${eq > 0 ? "x" + nf((futN + spotV) / eq, 2) + " tài sản" : ""}`, "Tổng giá trị các vị thế futures (Long + Short) và spot – đo độ lớn tiền đang chịu biến động"),
+      kq("Đòn bẩy ròng", `x${nf(eff, 2)}`, eff > pcap ? "down" : "", `Long ${usd2(lgN + spotV)} · Short ${usd2(shN)}`, `(Long + spot − Short) ÷ tài sản · trần hệ thống x${nf(pcap, 1)} khi đèn ${LIGHT_VI[light] || ""}`),
+      kq("Lời/lỗ đang mở", sg$(upnl), cls(upnl), eq > 0 ? pct(upnl / eq * 100, 2) + " tài sản" : ""),
+      kq("Lỗ tối đa nếu xấu nhất", FU.length ? sg$(worstAll) : "—", FU.length ? cls(worstAll) : "", nNo ? `<span class="down">${nNo} vị thế không cắt lỗ → tính tới thanh lý</span>` : eq > 0 && FU.length ? pct(worstAll / eq * 100, 1) + " tài sản" : "", "Mỗi vị thế có cắt lỗ: lỗ thêm nếu giá đi tới cắt lỗ (đã trừ phí ra); vị thế chưa có cắt lỗ: tới khi thanh lý – mất ký quỹ và phần đang lời")].join("")}</div>
+      <div class="lv-kp k3">${[kq("Vị thế futures", `${FU.length}`, FU.length > GOV.maxPos ? "down" : "", `tối đa ${GOV.maxPos} · ${FU.filter((x) => x.s > 0).length} Long / ${FU.filter((x) => x.s < 0).length} Short`),
+        kq("Chưa có cắt lỗ", `${nNo}`, nNo ? "down" : "up", nNo ? usd2(FU.filter((x) => !x.f.stop).reduce((a, x) => a + x.n, 0)) + " danh nghĩa" : "mọi vị thế đã có"),
+        kq("Gần thanh lý (< 20%)", `${nNear}`, nNear ? "down" : "up", (() => { const z = FU.filter((x) => isNum(x.dist)).sort((a, b) => a.dist - b.dist)[0]; return z ? `gần nhất ${esc(z.f.symbol)} ${z.s > 0 ? "giảm" : "tăng"} ${nf(z.dist, 0)}%` : ""; })())].join("")}</div>`;
+    // theo nhóm ngành & theo nguồn
+    const grp = (keyOf) => { const G = {}; for (const x of FU) { const k = keyOf(x), o = (G[k] ||= { k, lg: 0, sh: 0, n: 0, pnl: 0, no: 0, mg: 0 }); if (x.s > 0) o.lg += x.n; else o.sh += x.n; o.n++; o.pnl += x.pnl || 0; o.no += x.f.stop ? 0 : 1; o.mg += x.margin || 0; }
+      for (const y of SPD) if (isNum(y.v) && !keyOf.noSpot) { const k = keyOf({ f: { symbol: y.h.symbol }, spot: 1 }), o = (G[k] ||= { k, lg: 0, sh: 0, n: 0, pnl: 0, no: 0, mg: 0 }); o.lg += y.v; o.n++; o.pnl += y.pnlD || 0; o.no += y.h.stop ? 0 : 1; }
+      return Object.values(G).sort((a, b) => Math.abs(b.lg - b.sh) - Math.abs(a.lg - a.sh)); };
+    const tbl = (title, A, col) => { const mx = Math.max(1e-9, ...A.map((o) => Math.abs(o.lg - o.sh)));
+      return `<div class="tw"><table class="rs rk-t"><thead><tr><th class="l">${col}</th><th>Long</th><th>Short</th><th class="l">Ròng</th><th>% tài sản</th><th>Lời/lỗ mở</th><th>Vị thế</th><th>Chưa cắt lỗ</th></tr></thead><tbody>${A.map((o) => { const net = o.lg - o.sh;
+        return `<tr><td class="l"><b>${esc(o.k)}</b></td><td>${o.lg ? usd2(o.lg) : "—"}</td><td>${o.sh ? usd2(o.sh) : "—"}</td><td class="l"><span class="rk-bar"><i class="${net >= 0 ? "l" : "s"}" style="width:${Math.max(2, Math.abs(net) / mx * 100).toFixed(0)}%"></i></span> <b class="${net >= 0 ? "up" : "down"}">${net >= 0 ? "+" : "−"}${usd2(Math.abs(net))}</b></td><td>${eq > 0 ? nf(Math.abs(net) / eq * 100, 0) + "%" : "—"}</td><td class="${cls(o.pnl)}">${sg$(o.pnl)}</td><td>${o.n}</td><td class="${o.no ? "down" : "faint"}">${o.no || "—"}</td></tr>`; }).join("")}</tbody></table></div>`; };
+    const secK = (x) => BYK[x.f.symbol]?.g || "Khác"; const srcK = (x) => (x.spot ? "💼 Spot" : srcOf(x));
+    const bySec = grp(secK), bySrc = grp(srcK), topSec = bySec[0], conc = topSec && eq > 0 ? Math.abs(topSec.lg - topSec.sh) / eq * 100 : 0;
+    // từng vị thế – xếp theo rủi ro: chưa cắt lỗ trước, rồi gần thanh lý
+    const PR = FU.slice().sort((a, b) => (!!a.f.stop - !!b.f.stop) || ((a.dist ?? 999) - (b.dist ?? 999)));
+    const posT = PR.length ? `<div class="tw"><table class="rs rk-t"><thead><tr><th class="l">Coin</th><th class="l">Nguồn</th><th>Danh nghĩa</th><th>Lời/lỗ</th><th>Cách cắt lỗ</th><th>Nếu chạm cắt lỗ</th><th>Cách thanh lý</th><th>Ký quỹ</th><th class="l">Xem lại</th></tr></thead><tbody>${PR.map((x) => {
+      const dz = isNum(x.dist) ? x.dist : null;
+      return `<tr class="${!x.f.stop ? "rk-ns" : ""}"><td class="l">${coinLink(x.f.symbol)} <span class="pill ${x.s > 0 ? "buy" : "sell"}">${x.s > 0 ? "Long" : "Short"}</span> <small class="faint">x${nf(x.f.lev || 1, 0)}${x.lqx ? " · " + (x.lqx === "iso" ? "cô lập" : "chung") : ""}</small></td><td class="l"><small>${esc(srcOf(x))}</small></td>
+        <td>${usd2(x.n)}<small>${eq > 0 ? nf(x.n / eq * 100, 0) + "% tài sản" : ""}</small></td><td class="${cls(x.pnl)}">${isNum(x.pnl) ? sg$(x.pnl) : "—"}<small>${isNum(x.roe) ? pct(x.roe, 0) + " ký quỹ" : ""}</small></td>
+        <td>${x.f.stop ? (isNum(x.slD) ? (x.slD > 0 ? nf(x.slD, 1) + "%" : '<span class="down">đã vượt</span>') : "—") : '<b class="down">chưa đặt</b>'}</td><td class="${x.f.stop ? cls(x.toSl) : "down"}">${x.f.stop ? (isNum(x.toSl) ? sg$(x.toSl) : "—") : `tới thanh lý: −${usd2((x.margin || 0) + Math.max(0, x.pnl || 0))}`}</td>
+        <td class="${dz != null && dz < 20 ? "down" : ""}">${dz != null ? (x.liq ? nf(dz, 1) + "%" : "—") : "—"}<small>${x.liq ? px(x.liq) : "ví đủ ký quỹ"}</small></td><td>${usd2(x.margin || 0)}</td><td class="l"><a href="#/portfolio" data-hl="pfpos" data-back>${x.f.stop ? "Danh mục" : "Đặt cắt lỗ"} →</a></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="faint">Không có vị thế futures nào.</p>`;
+    app().innerHTML = `<div class="ph"><h1>Báo cáo rủi ro</h1><span class="meta">Toàn bộ tài khoản Binance thật · ${BW ? `số dư lúc ${esc(new Date(BW.at + "Z").toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" }))}` : "chưa đọc ví Binance"} · <a href="#/portfolio" data-back>Danh mục →</a></span></div>
+      ${panel("Tổng quan rủi ro", kp1)}
+      ${flags.length ? panel("⚠️ Cần xử lý", `<ul class="alerts">${flags.map(([k, t]) => `<li>${k ? coinLink(k) : ""} ${esc(t)}</li>`).join("")}</ul>`, `${flags.length}`) : ""}
+      ${panel("Từng vị thế · rủi ro cao trước", posT, PR.length ? `${PR.length} vị thế · chưa cắt lỗ xếp đầu` : "")}
+      <div class="g g2w">${panel("Theo nhóm ngành", bySec.length ? tbl("", bySec, "Nhóm") + (conc >= 30 ? `<p class="pf-cap down">Nhóm <b>${esc(topSec.k)}</b> chiếm ${nf(conc, 0)}% tài sản – các coin cùng nhóm hay cùng lên / xuống.</p>` : "") : `<p class="faint">—</p>`)}
+        ${panel("Theo nguồn lệnh", bySrc.length ? tbl("", bySrc, "Nguồn") : `<p class="faint">—</p>`)}</div>
+      ${mixPanel}
+      ${govBox.replace(/<button([^>]*?)\sdata-sl[fs]="\d+"([^>]*)>([^<]*)<\/button>/g, '<a$1$2 href="#/portfolio" data-hl="pfpos" data-back>$3</a>')}
+      <p class="faint pf-cap">Số liệu từ ví Binance thật (máy chủ đọc 5 phút/lần) + giá trực tiếp. Ước tính tuyến tính, chưa tính trượt giá khi thị trường giật mạnh. Dữ kiện để tự đánh giá – trang này không đặt / sửa lệnh nào.${defL("m2")}</p>`;
+    return;
+  }
   app().innerHTML = `<div class="ph"><h1>Danh mục</h1></div>
     ${hero}
     ${flags.length ? panel("⚠️ Cần chú ý", `<ul class="alerts">${flags.map(([k, t]) => `<li>${k ? coinLink(k) : ""} ${esc(t)}</li>`).join("")}</ul>`, `${flags.length}`) : ""}
     ${PG("Vị thế đang giữ")}${posPanel}
-    ${PG("Rủi ro")}${mixPanel}
+    ${PG("Rủi ro")}<p class="pf-cap"><a href="#/risk">🧯 Báo cáo rủi ro tổng – theo nhóm ngành, nguồn lệnh, từng vị thế →</a></p>${mixPanel}
     ${govBox}
     ${manPanel}
     ${PG(planPanel || jPanel ? "Kế hoạch & nhật ký" : "Theo dõi")}${planPanel}

@@ -1,5 +1,8 @@
 # Ghi chú làm việc cho Claude
 
+## App dùng riêng (Jason 19/12/2026)
+- "Bỏ pro free đi, giờ app này tôi tự dùng thôi": KHÔNG còn gói Free / Standard / Pro – `can()` luôn đúng, không thêm khoá gói, nhãn ★ Pro, bảng giá hay nút nâng cấp mới. Trường `f` trong changelog không còn hiện.
+
 ## Nhật ký phiên bản ("Có gì mới", trang #/changes)
 - Mỗi thay đổi người dùng thấy được (tính năng mới, cải tiến, sửa lỗi) → thêm 1 mục vào `site/changelog.json` trong CÙNG commit.
 - Phiên bản = ngày theo giờ VN (`2026.11.17`); thêm mục vào phiên bản của ngày đó, chưa có thì tạo phiên bản mới ở ĐẦU mảng `rel` (mới nhất trước), kèm tiêu đề `t`/`te` và tóm tắt `s`/`se`.

@@ -103,7 +103,7 @@ function acPage(o) {
   return `<div class="acp" data-t="${T}">
   <nav class="acp-tabs" role="tablist" aria-label="${bi("Tài khoản & cài đặt", "Account & settings")}"><a role="tab" href="#/account" class="${T === "me" ? "on" : ""}" aria-selected="${T === "me"}">👤 ${bi("Hồ sơ & bảo mật", "Profile & security")}</a><a role="tab" href="#/settings" class="${T === "set" ? "on" : ""}" aria-selected="${T === "set"}">⚙️ ${bi("Cài đặt", "Settings")}</a></nav>
   <header class="acp-hero" data-acg="me"><span class="acp-avw"><button type="button" class="acp-av" id="acAv" aria-haspopup="dialog" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện">${ini}</button><i class="acp-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></span><div class="acp-id"><h1>${esc(ME.name || "Tài khoản")}</h1><p>${esc(ME.email)}</p>
-    <div class="acp-tags"><span class="acp-tag ${pro ? "pro" : ""}">${pro ? "★ " : ""}Gói ${esc(ME.plan_name || ME.eff_plan)}${ME.plan_until ? ` · đến ${esc(ME.plan_until)}` : ""}</span><span class="acp-tag">${ME.role === "admin" ? "Quản trị viên" : "Thành viên"}</span><span class="acp-tag">Đăng nhập: ${esc(login)}</span></div></div></header>
+    <div class="acp-tags"><span class="acp-tag">${ME.role === "admin" ? "Quản trị viên" : "Thành viên"}</span><span class="acp-tag">Đăng nhập: ${esc(login)}</span></div></div></header>
   <div class="acp-grid">
   <section class="acp-card" data-acg="me"><h2>Hồ sơ</h2>
     ${acRow("Tên hiển thị", "Hiện trên đầu trang & trong thông báo", `<input id="acName" value="${esc(ME.name || "")}" placeholder="Tên của anh/chị"><button class="btn" id="acSave">Lưu</button>`)}
@@ -148,7 +148,6 @@ function acPage(o) {
     ${munPrefHtml()}
   </section>`; })()}
   </div>
-  <section class="acp-card" data-acg="me">${planTable()}<p class="acp-d" style="margin:10px 0 0">Muốn nâng cấp hoặc gia hạn gói, liên hệ quản trị viên.</p></section>
   </div>`;
 }
 
@@ -324,7 +323,7 @@ function munPrefHtml() {
     + acRow("Tiếng kêu", "na thỉnh thoảng kêu “meo” khi máy đang bật loa", `<div class="bseg" id="munSnd">${[["1", "Bật"], ["0", "Tắt"]].map(([k, t]) => `<button type="button" data-munsnd="${k}" class="${(u.snd !== false) === (k === "1") ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row4")
     + acRow("Cỡ na", "Nhỏ = như bản đầu tiên · Lớn = rõ nhất", `<div class="bseg" id="munSz">${[["s", "Nhỏ"], ["m", "Vừa"], ["l", "Lớn"]].map(([k, t]) => `<button type="button" data-munsz="${k}" class="${(u.size || "l") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row3")
     + acRow("Chuyển động", "Riêng máy này · Luôn mượt: vẽ đủ khung cả lúc cuộn · Tiết kiệm pin: vẽ thưa hơn", `<div class="bseg" id="munEco">${[["auto", "Tự động"], ["smooth", "Luôn mượt"], ["light", "Tiết kiệm pin"]].map(([k, t]) => `<button type="button" data-muneco="${k}" class="${(u.eco || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row5")
-    + acRow("Bộ đồ của na", pro ? "Gói Pro: mở khoá mọi bộ đồ" : "Mũ phớt dành cho gói Pro", `<div class="mun-sk" role="radiogroup" aria-label="Bộ đồ của na">${MUN_SK.map(([k, t, p]) => `<button type="button" role="radio" data-munsk="${k}" aria-checked="${sk === k}" class="${sk === k ? "on" : ""}${p && !pro ? " lock" : ""}"><i class="mun-pv" data-munpv="${k}"></i><span>${t}${p ? ` <em>${pro ? "★ Pro" : "🔒 Pro"}</em>` : ""}</span></button>`).join("")}</div>`, "mun-row2");
+    + acRow("Bộ đồ của na", "Chọn bộ đồ cho na", `<div class="mun-sk" role="radiogroup" aria-label="Bộ đồ của na">${MUN_SK.map(([k, t, p]) => `<button type="button" role="radio" data-munsk="${k}" aria-checked="${sk === k}" class="${sk === k ? "on" : ""}${p && !pro ? " lock" : ""}"><i class="mun-pv" data-munpv="${k}"></i><span>${t}${p ? ` <em>${pro ? "★ Pro" : "🔒 Pro"}</em>` : ""}</span></button>`).join("")}</div>`, "mun-row2");
 }
 
 function munPrefBind() {
@@ -570,7 +569,7 @@ async function viewChanges(focusV) {
   const unseen = chgUnseen(R, seen), CS = Object.keys(CHG_C).filter((k) => cnt("c", k)), AS = Object.keys(CHG_A).filter((k) => cnt("a", k));
   if (!CS.includes(st.c)) st.c = "all"; if (st.a !== "all" && !AS.includes(st.a)) st.a = "all";
   const tx = (x, k) => (EN && x[k + "e"]) || x[k] || "";
-  const tier = (x) => (x.f && CHG_PRO.has(x.f) ? (can(x.f) ? `<span class="chg-pro">★ Pro</span>` : `<a class="chg-pro lock" href="#/account" title="${bi("Tính năng của gói Pro – xem các gói", "A Pro feature – see plans")}">★ Pro · ${bi("nâng cấp", "upgrade")}</a>`) : "") + (x.aud === "admin" ? `<span class="chg-adm">${bi("Quản trị", "Admin")}</span>` : "");
+  const tier = (x) => (false && x.f && CHG_PRO.has(x.f) ? (can(x.f) ? `<span class="chg-pro">★ Pro</span>` : `<a class="chg-pro lock" href="#/account" title="${bi("Tính năng của gói Pro – xem các gói", "A Pro feature – see plans")}">★ Pro · ${bi("nâng cấp", "upgrade")}</a>`) : "") + (x.aud === "admin" ? `<span class="chg-adm">${bi("Quản trị", "Admin")}</span>` : "");
   const item = (x) => { const c = CHG_C[x.c] || CHG_C.imp, d = tx(x, "d");
     return `<li class="chg-i c-${x.c}${x.hi ? " hi" : ""}" data-c="${x.c}" data-a="${x.a}" data-q="${esc(fold([x.t, x.te, x.d, x.de].join(" ")))}"><span class="chg-tag">${c[0]} ${EN ? c[2] : c[1]}</span>
       <div class="chg-ib"><p class="chg-it"><b>${esc(tx(x, "t"))}</b>${tier(x)}</p>${d ? `<p class="chg-id">${esc(d)}</p>` : ""}<p class="chg-im"><span>${esc(EN ? CHG_A[x.a]?.[1] : CHG_A[x.a]?.[0] || x.a)}</span>${x.go ? `<a href="${esc(x.go)}">${bi("Mở", "Open")} →</a>` : ""}</p></div></li>`; };

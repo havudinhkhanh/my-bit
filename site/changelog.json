@@ -9,6 +9,52 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "new",
+     "a": "port",
+     "hi": 1,
+     "go": "#/risk",
+     "t": "🧯 Báo cáo rủi ro tổng",
+     "te": "🧯 Total risk report",
+     "d": "Trang mới ở mục Tài sản (ngay dưới Danh mục): tổng danh nghĩa, đòn bẩy ròng Long / Short, lời/lỗ đang mở, lỗ tối đa nếu xấu nhất (chạm hết cắt lỗ, vị thế chưa cắt lỗ tính tới thanh lý), số vị thế chưa có cắt lỗ / gần thanh lý; bảng từng vị thế xếp rủi ro cao trước (cách cắt lỗ, mất bao nhiêu nếu chạm, cách thanh lý, ký quỹ); gom theo nhóm ngành và theo nguồn lệnh (từng phương pháp bot / lệnh tay); kịch bản thị trường ±10–20% và kiểm soát rủi ro. Chỉ để xem – không đặt / sửa lệnh.",
+     "de": "New page under Assets: notional, net leverage, worst-case loss, positions without a stop or near liquidation, per-position risk table, by sector and by source, market scenarios. View only."
+    },
+    {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "go": "#/bot/methods/perf",
+     "t": "🚩 Cờ “lệch kiểm chứng 30 ngày” cho từng phương pháp",
+     "te": "🚩 30-day “off vs backtest” flag per method",
+     "d": "Trang Phương pháp › Lời/lỗ từng phương pháp có cột “So kiểm chứng 30 ngày”: phương pháp danh mục so lời/lỗ 30 ngày với kỳ vọng & độ dao động của kiểm chứng; phương pháp khác so lời/lỗ TB mỗi lệnh với chính nó trên sàn thử. Tệ hơn mức thường gặp → 🚩 và băng cảnh báo đầu trang. Chỉ gắn cờ để anh quyết – bot không tự tắt.",
+     "de": "Methods › P/L per method compares the last 30 days with the backtest (portfolio methods) or the method's own paper record; badly off → 🚩 and a banner. Flags only – the bot never switches anything off."
+    },
+    {
+     "c": "new",
+     "a": "notif",
+     "hi": 1,
+     "t": "☀️ Bản tin sáng 8 giờ + 🔔 nhắc lệnh tay nguy hiểm",
+     "te": "☀️ 8 am briefing + 🔔 manual-trade danger alerts",
+     "d": "Mỗi sáng 8 giờ gửi về điện thoại: hôm qua bot / lệnh tay lời lỗ bao nhiêu, sáng nay danh mục mở / đóng gì, số vị thế đang mở, vị thế chưa có cắt lỗ, gần thanh lý nhất. Lệnh tay lỗ ≥ 40% ký quỹ (lỗ sâu thêm mỗi 25% nhắc tiếp), cách thanh lý < 15% hoặc giữ quá 48 giờ → gửi thông báo. Chỉ nhắc – bot không đụng lệnh tay. Chỉnh mức / tắt ở Thiết lập › Lệnh tay. Cần cập nhật máy chủ riêng.",
+     "de": "Every 8 am: yesterday's P/L, this morning's portfolio changes, open positions without a stop. Manual trades losing ≥ 40% of margin, < 15% from liquidation or held > 48 h trigger an alert. Alerts only. Needs the private server update."
+    },
+    {
+     "c": "new",
+     "a": "res",
+     "aud": "admin",
+     "t": "🧪 Chạy thử “Bám xu hướng khung ngày” trên sàn thử",
+     "te": "🧪 Paper-trading the daily trend setup",
+     "d": "Cách chơi bám xu hướng ngày (chờ hồi về EMA20) từ vòng 59 thành phương pháp danh mục, sàn thử tự bật theo yêu cầu, tiền thật vẫn tắt. Xuất hiện sau lượt cập nhật phòng thử nghiệm sáng mai.",
+     "de": "The daily EMA20-pullback setup now runs on paper only."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Bỏ gói Free / Pro – app dùng riêng",
+     "te": "No more Free / Pro plans – personal app",
+     "d": "Mọi tính năng mở, bỏ nhãn ★ Pro, bảng gói và lời mời nâng cấp.",
+     "de": "Everything unlocked; plan badges and upsells removed."
+    },
+    {
      "c": "fix",
      "a": "bot",
      "t": "Sửa lỗi trang Bot trắng “Can't find variable: sg$”",

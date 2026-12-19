@@ -9279,3 +9279,16 @@ span.pf-nb{cursor:default}.pf-nb:hover{color:var(--brand)}
 .ph>.ctx.ctx-ph{margin:0;flex:1 1 auto;min-width:0;order:0}
 .ph.ph-ctx{align-items:center;gap:12px;flex-wrap:nowrap}
 .ph>.ctx-ph~.meta{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 🧯 Báo cáo rủi ro tổng (#/risk) */
+.rk-t td small{display:block;font-size:.7rem;color:var(--ink-3)}
+.rk-t tr.rk-ns td:first-child{box-shadow:inset 3px 0 0 var(--down)}
+.rk-bar{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--fill);vertical-align:middle;overflow:hidden}
+.rk-bar i{display:block;height:100%;border-radius:3px}.rk-bar i.l{background:var(--up)}.rk-bar i.s{background:var(--down)}
+/* 🚩 lệch kiểm chứng 30 ngày (trang Phương pháp › Lời/lỗ) */
+.pf-dev{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 7px;border-radius:5px;white-space:nowrap;cursor:help}
+.pf-dev.bad{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)}
+.pf-dev.warn{color:var(--warn,#c98a00);background:color-mix(in srgb,var(--warn,#c98a00) 12%,transparent)}
+.pf-dev.ok{color:var(--ink-3)}
+.pf-dvm{display:none;color:var(--down);font-size:.7rem}
+.pf-red{border-left:3px solid var(--down);margin:0 0 10px}.pf-red p{margin:0}
+@media (max-width:760px){table.rs.pf-t td.pf-dv{display:none!important}.pf-dvm{display:block}}

@@ -2172,7 +2172,7 @@ function pfLive() {
   if (ps) { const t = sD + fD, dd = ps.querySelector("dd"); if (dd) { setC(dd, cls(+t.toFixed(2))); setT(dd, sg(t)); } setT(ps.querySelector("small"), [ps.dataset.spc ? `spot ${sg(sD)}` : "", ps.dataset.fu ? `futures ${sg(fD)}` : ""].filter(Boolean).join(" · ")); }
 }
 function sclApply() {
-  if (!/^#\/(bot\/scalp|bot\/methods|portfolio)$/.test(location.hash) || !document.getElementById("app")) { sclStop(); return; }
+  if (!/^#\/(bot\/scalp|bot\/methods|portfolio|risk)$/.test(location.hash) || !document.getElementById("app")) { sclStop(); return; }
   if (document.hidden) return;
   const now = Date.now(), up = css("--up"), dn = css("--down");
   document.querySelectorAll("[data-lpx]").forEach((el) => {
@@ -2573,7 +2573,8 @@ async function route() {
     else if (r === "plan") { setTab("plan"); await viewPlan(arg[0] || ""); }
     else if (r === "ideas") { setTab("ideas"); await viewIdeas(arg[0]); }
     else if (r === "futures") { setTab("futures"); await viewFutures(arg[0]); }
-    else if (r === "portfolio") { setTab("portfolio"); await viewPortfolio(); }
+    else if (r === "portfolio") { setTab("portfolio"); window.__pfMode = null; await viewPortfolio(); }
+    else if (r === "risk") { setTab("risk"); window.__pfMode = "risk"; try { await viewPortfolio(); } finally { window.__pfMode = null; } }      // 🧯 Báo cáo rủi ro tổng – cùng số liệu Danh mục
     else if (r === "tools") { setTab("tools"); await viewTools(arg[0]); }
     else if (r === "backtest") { setTab("backtest"); await viewBacktest(); }
     else if (r === "help") { window.__openHelp = true; Store.fast = false; location.replace("#/methods"); return; }      // Hướng dẫn đã gộp vào Phương pháp
@@ -4877,7 +4878,7 @@ function ticketCard(t, opts = {}) {
 // 📌 KẾ HOẠCH ĐÃ LƯU (PF.plans – máy chủ đọc để nhắc: tới điểm vào / mục tiêu / cắt lỗ / hết thời gian)
 //    kế hoạch đang chờ = chưa có .done · thay kế hoạch cũ cùng coin + chiều + cách đánh · gói Miễn phí giữ tối đa 3 kế hoạch đang chờ
 const PLAN_LIM = { plans: [3, 200], lists: [2, 30], notes: [20, 3000] };
-const planLim = (k) => { const L = ME?.limits || {}; return isNum(L[k]) ? L[k] : (can("plan_pro") ? PLAN_LIM[k][1] : PLAN_LIM[k][0]); };
+const planLim = (k) => { const L = ME?.limits || {}; return isNum(L[k]) ? L[k] : PLAN_LIM[k][1]; };      // 🔓 không còn gói: luôn dùng mức rộng nhất
 const planM = (p) => p.m || p.tf || "d";
 async function planSave(x) {
   await pfLoad();
@@ -4911,6 +4912,8 @@ async function viewPlan(...a) { await lazyJs("app-plan.js"); return viewPlan(...
 // ================================================================ PHIẾU LỆNH TRỰC TIẾP – giá từng giây, trạng thái vào lệnh đổi theo giá
 const FEE_SPOT = 0.001, FEE_FUT_T = 0.0005, FEE_FUT_M = 0.0002;
 const usd2 = (x) => (isNum(x) && Math.abs(x) < 100 ? `${x <= -0.005 ? "−" : ""}$${nf(Math.abs(x), 2)}` : usd(x));      // dấu trừ "−" (U+2212) như mọi số tiền khác trên trang (trước gạch nối "-")
+/** số tiền có dấu: +$1,23 / −$0,45 – dùng chung mọi trang (kpiCards ở app-bot.js nằm ngoài viewScalp từng lỗi "Can't find variable: sg$" vì chỉ có bản cục bộ) */
+const sg$ = (v) => (nz(v, 2) > 0 ? "+" : "") + usd2(v);
 // 🔒 1 MẪU KHOÁ GÓI duy nhất (giống khối khoá ở trang Lên lệnh): tên tính năng · ★ Pro · mô tả · nút xem gói
 // 🖥️ lệnh cập nhật máy chủ riêng: chỉ quản trị viên thấy câu lệnh; người dùng khác thấy lời nhắn chung (không lộ đường dẫn máy chủ)
 const SRV = (a = "", raw = 0) => (isAdmin() ? (raw ? `sudo bash /opt/my-bit/scalper/install.sh${a}` : `<code>sudo bash /opt/my-bit/scalper/install.sh${a}</code>`) : bi("bản cập nhật máy chủ – quản trị viên sẽ cài", "a server update – the admin will install it"));
@@ -5866,7 +5869,7 @@ async function viewSup(...a) { await lazyJs("app-bot.js"); return viewSup(...a);
 // ================================================================ BOT LƯỚT GIÂY (scalping) – quét toàn thị trường spot + futures, chạy liên tục trên máy chủ (Durable Object); trang này chỉ hiển thị & cài đặt
 const SCALP_DEF = { enabled: false, sec_on: true, lv_hk: true, lq_sec: false, where: "cf", capital: 1000, fut: true, spot: true, min_vol: 2, max_mk: 800, lev: 5, risk: 0.25, max_pos: 6, mode: "auto", fee_m: 0.02, fee_t: 0.05, fee_ms: 0.1, fee_ts: 0.1, min_net: 1.0, k: 1.3, min_n: 300, warm: 60, hmax: 60, cool: 20, sh_min: 30, day_target: 2, day_lock: true, daily_stop: 3, max_h: 120, spread_max: 10, max_side: 3, burst: 4, bx_mode: "auto", bx_z: 4, bx_r: 30, bx_min: 30,
   hk_on: true, hk_trm: 1, hk_gmax: 5, hk_size: 5, hk_z: 4, hk_r: 300, hk_v: 8, hk_d1: 1.25, hk_d2: 1.5, hk_ad: false, hk_adH: 12, hk_adD1: 0.75, hk_adD2: 1.0, hk_w: 8, hk_h: 60, hk_stop: 35, hk_max: 6, hk_spot: false, hk_f6: 6, hk_knife: 10, hk_r15: 100, hk_r15L: false, hk_fund: 50, hk_rev: 3, hk_mk: true, hk_mk15: 300, hk_mkS: 2, hk_tra: 150, hk_trg: 100, hk_u40: 40, hk_uw: 9, hk_ub: 300, hk_ag: 72.5, hk_agX: 2, lv_u40: false, lv_ag: false,
-  lv_on: false, lv_env: "demo", lv_cap: 100, lv_all: false, lv_lev: 2, lv_daily: 10, lv_daily_on: true, lv_small: "near", lv_msl: false, lv_mslP: 50, lx_dsl: 20, lx_topk: 0, sw_lv_pump: false, sw_lv_list: false, sw_lv_sz: 5, sw_lv_max: 2,
+  lv_on: false, lv_env: "demo", lv_cap: 100, lv_all: false, lv_lev: 2, lv_daily: 10, lv_daily_on: true, lv_small: "near", lv_msl: false, lv_mslP: 50, lx_dsl: 20, lx_topk: 0, lv_mal: true, lv_malL: 40, lv_malQ: 15, lv_malH: 48, lv_mb: true, sw_lv_pump: false, sw_lv_list: false, sw_lv_sz: 5, sw_lv_max: 2,
   q_on: true, q_ou: true, q_rsi2: true, q_fund: true, q_orb: true, q_vwap: true, q_liq: true, lq_ou: false, lq_rsi2: false, lq_fund: false, lq_orb: false, lq_vwap: false, lq_liq: false, lq_sz: 5, lq_max: 2 };
 // thiết lập cũ (chưa có hk_rev) → nâng lên bản kiểm chứng vòng 5 đúng như máy chủ làm (worker/scalp_core.js hkMigrate)
 const scMig = (c) => { c = { ...(c || {}) }; if (!(+c.hk_rev >= 2)) { c.hk_v = Math.max(+c.hk_v || 8, 8); c.hk_w = Math.min(+c.hk_w || 8, 8); if (c.hk_r15 == null) c.hk_r15 = 100; c.hk_rev = 2; } if (!(+c.hk_rev >= 3)) { if (+c.hk_d1 === 1.5 && +c.hk_d2 === 2) { c.hk_d1 = 1.25; c.hk_d2 = 1.5; } c.hk_rev = 3; } return c; };
@@ -6667,7 +6670,7 @@ function pfBotMap(LV) {
   const add = (sym, o) => (M[sym] ||= []).push(o);
   for (const e of LV.ev || []) if (e.pos?.q > 0) add(e.sym, { ic: "🪝", t: bi("Bắt râu sập", "Wick Catcher"), q: +e.pos.q, fees: (+e.fees || 0) - (+e.prp || 0), fund: +e.fund || 0 });      // phần đã chốt trước (prp) = tiền đã về ví → trừ ngược vào phí cho khớp số chốt sổ
   for (const p of LV.swp?.open || []) add(p.sym, { ic: p.k === "list" ? "🆕" : "🚀", t: p.k === "list" ? bi("Short coin mới niêm yết", "New-listing short") : bi("Short coin vừa bơm", "Pumped-coin short"), q: +p.q || 0, fees: +(p.fees ?? 0) || 0, fund: +p.fund || 0 });
-  for (const p of LV.qp?.open || []) { const n = (p.legs || []).length || 1; for (const L of p.legs || []) add(L.sym, { ic: p.k === "lab" ? "🔬" : "⚖️", t: p.k === "lab" ? p.name || bi("Phòng thử phương pháp", "Method lab") : bi("Cặp coin", "Pair trade"), q: +L.q || 0, fees: (+p.fees || 0) / n, fund: (+p.fund || 0) / n }); }
+  for (const p of LV.qp?.open || []) { const n = (p.legs || []).length || 1; for (const L of p.legs || []) add(L.sym, { ic: p.k === "lab" || p.lab ? TT.lab.ic : TT.quant.ic, t: p.k === "lab" || p.lab ? (window.__LABN?.[p.lab] || p.name || ttName({ strat: "q_lab" })) : ttName({ strat: "q_" + p.k }), q: +L.q || 0, fees: (+p.fees || 0) / n, fund: (+p.fund || 0) / n }); }
   if (LV.man && (LV.man.env || "live") === "live") for (const p of LV.man.pos || []) if (+p.amt && !p.bot && !M[p.sym]) add(p.sym, { ic: "✋", t: bi("Lệnh tay", "Manual trade"), q: Math.abs(+p.amt), fees: isNum(p.fee0) && p.fee0 >= 0 ? +p.fee0 : Math.abs(+p.amt) * (+p.ep || 0) * FEE1, fund: +p.fund || 0, man: 1 });      // phí mở thật (fee0) – trước đọc nhầm p.fees (không có) = 0
   return M;
 }
@@ -7163,7 +7166,7 @@ async function drawTicker() {
 // ================================================================ TÀI KHOẢN, THÔNG BÁO, QUẢN TRỊ (dùng chung hạ tầng với vn-stock)
 let ME = null, PLANS = null, PERSONAL;
 const multiUser = () => !!ME && !ME.legacy;
-const can = (f) => !ME || ME.legacy || (ME.features || []).includes("*") || (ME.features || []).includes(f);
+const can = (f) => true;      // 🔓 Jason 19/12/2026 "bỏ pro free đi, giờ app này tôi tự dùng thôi": không còn khoá theo gói – mọi tính năng mở. Giữ tên hàm để các chỗ gọi cũ không phải sửa
 const isAdmin = () => !ME || ME.legacy || ME.role === "admin";
 async function fetchMe() {
   try {
@@ -8205,7 +8208,7 @@ function initAccountUI() {
   const tabs = document.getElementById("tabs"), pin = document.getElementById("railPin");
   if (tabs && pin && !document.getElementById("navMe")) {
     const nm = document.createElement("button"); nm.type = "button"; nm.id = "navMe"; nm.className = "nav-me"; nm.setAttribute("aria-haspopup", "menu"); nm.title = `${ME.name || ME.email} · Hồ sơ & gói`;
-    nm.innerHTML = `<span class="nav-av" id="navMeAv" aria-hidden="true"></span><span class="nav-t"><b>${esc(ME.name || ME.email)}</b><small>Gói ${esc(ME.plan_name || ME.eff_plan || "")}</small></span><svg class="nav-me-g" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5-5 5 5"/></svg>`;
+    nm.innerHTML = `<span class="nav-av" id="navMeAv" aria-hidden="true"></span><span class="nav-t"><b>${esc(ME.name || ME.email)}</b><small>${ME.role === "admin" ? "Quản trị viên" : "Thành viên"}</small></span><svg class="nav-me-g" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5-5 5 5"/></svg>`;
     // ⚙️ CÀI ĐẶT là 1 dòng riêng NGAY TRÊN hàng tài khoản, biểu tượng thẳng cột với ảnh đại diện (không phải mở hồ sơ rồi mới tìm).
     // Bọc trong .nav-me-row để không lẫn vào danh sách "trang tuỳ chọn" (cusOpts chỉ duyệt con trực tiếp của #tabs); data-r → setTab tự sáng như mục menu khác
     const row = document.createElement("div"); row.className = "nav-me-row"; tabs.insertBefore(row, pin);

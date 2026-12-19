@@ -402,6 +402,33 @@ def fade20(D):
     return _after(D, -1, hi=0.20)      # hôm qua tăng ≥ 20% → Short 1 ngày
 
 
+def trend1d(D):
+    """Vòng 59 (Jason 19/12/2026 "nghiên cứu cho tôi" – các cách chơi trên X): bám xu hướng khung NGÀY, chờ giá hồi về EMA20.
+    Xu hướng tăng: giá đóng > EMA50 > EMA200 và EMA50 đi lên 3 ngày → hôm qua giá thấp nhất chạm EMA20 (±0,2%) mà đóng trên EMA20 → sáng nay Long.
+    Giữ tới khi giá ĐÓNG cửa dưới EMA20 hoặc thủng đáy 10 ngày (cắt lỗ) → sáng hôm sau đóng. Xu hướng giảm: ngược lại (Short).
+    30 coin khối lượng lớn nhất, tối đa 5 coin, mỗi coin 20% vốn. Vòng 59b (nến 1 giờ, rủi ro 1%/lệnh): Sharpe 0,77, sụt 39% – YẾU, nhạy tham số
+    (EMA30 → lỗ) → chỉ để chạy thử trên sàn thử xem ngoài giai đoạn đã kiểm có giữ được không. Bản ngày này cắt lỗ theo giá ĐÓNG cửa (không dò nến giờ)."""
+    import pandas as pd
+    C = D.C; ema = lambda n: pd.DataFrame(C).ewm(span=n, adjust=False, min_periods=n).mean().values  # noqa: E731
+    E20, E50, E200 = ema(20), ema(50), ema(200)
+    up = (C > E50) & (E50 > E200) & (E50 > np.vstack([E50[:3], E50[:-3]])); dn = (C < E50) & (E50 < E200) & (E50 < np.vstack([E50[:3], E50[:-3]]))
+    tL = up & (D.L <= E20 * 1.002) & (C > E20); tS = dn & (D.H >= E20 * 0.998) & (C < E20)
+    lo10 = pd.DataFrame(D.L).rolling(10, min_periods=10).min().values; hi10 = pd.DataFrame(D.H).rolling(10, min_periods=10).max().values
+    W = np.zeros((D.nd, D.S)); held = {}      # mã → (chiều, mức cắt lỗ)
+    for d in range(1, D.nd):
+        y = d - 1      # tín hiệu từ nến ngày hôm qua (đã đóng)
+        for j, (s, sl) in list(held.items()):
+            c = C[y, j]
+            if not np.isfinite(c) or not np.isfinite(D.O[d, j]) or (s > 0 and (c < E20[y, j] or c < sl)) or (s < 0 and (c > E20[y, j] or c > sl)): del held[j]
+        if len(held) < 5:
+            cand = [j for j in np.nonzero((tL[y] | tS[y]) & (D.rank[d] < 30))[0] if j not in held and np.isfinite(D.O[d, j])]
+            for j in sorted(cand, key=lambda j: D.rank[d, j])[:5 - len(held)]:
+                s = 1 if tL[y, j] else -1; sl = lo10[y, j] * 0.998 if s > 0 else hi10[y, j] * 1.002
+                if np.isfinite(sl): held[j] = (s, sl)
+        for j, (s, _) in held.items(): W[d, j] = s * 0.2
+    return _out(D, W)
+
+
 def pump20(D):
     """Rút ra từ nhìn lại tuần 30/11/2026: nhóm lời nhất tuần đó trong research/week_scan.py là chiều NGƯỢC của `fade20` – coin hôm qua tăng ≥ 20% thì hôm nay Long, giữ 1 ngày
     (cùng ngưỡng 20% đã đặt từ tuần 23/11, không dò). Lưu ý chọn lọc: lúc thêm đã biết `fade20` (chiều Short) lỗ nặng trên lịch sử dài chủ yếu vì TRẢ funding – nên bản Long
@@ -735,6 +762,11 @@ METHODS = [
          desc="Mỗi ngày, trong 40 coin lớn (bỏ hợp đồng cổ phiếu, vàng, dầu): xem 20 tuần qua từng coin lời lỗ trung bình bao nhiêu vào đúng THỨ hôm nay; mua 8 coin có trung bình cao nhất, bán khống 8 coin thấp nhất, giữ 1 ngày. Nghiên cứu gốc (151 coin giao ngay, 2016–2019, CHƯA trừ phí) thấy nhóm cao hơn nhóm thấp ~0,31%/ngày – nhưng danh mục đổi gần hết mỗi ngày nên phí ăn phần lớn; ở đây trừ đủ phí, trượt và funding.",
          desc_en="Each day, among the top 40 coins (stock, gold and oil contracts excluded): look at each coin's average return on this same weekday over the past 20 weeks; long the 8 highest, short the 8 lowest, held one day. The source (151 spot coins, 2016–2019, BEFORE costs) found the high group beat the low one by ~0.31%/day – but the book turns over almost fully every day, so costs eat most of it; here full fees, slippage and funding are charged.", src=[SRC["seas"]],
          warn="Bằng chứng gốc yếu (t ≈ 2), mẫu dừng 2019, chưa trừ phí; phí đổi danh mục mỗi ngày rất lớn.", warn_en="Weak original evidence (t ≈ 2), sample ends 2019, before costs; daily turnover is very costly."),
+    dict(id="trend1d", fn=trend1d, name="Bám xu hướng khung ngày – chờ hồi về EMA20", name_en="Daily trend – buy the pullback to EMA20", hold="giữ tới khi đóng cửa cắt EMA20 · Long & Short", hold_en="holds until a close through EMA20 · long & short",
+         desc="Cách chơi đang được bàn nhiều trên X (Jason gửi 19/12/2026). Trong 30 coin lớn: xu hướng tăng (giá > EMA50 > EMA200, EMA50 đi lên) mà hôm qua giá hồi chạm EMA20 rồi đóng trên → sáng nay Long; xu hướng giảm thì ngược lại. Giữ tới khi giá đóng cửa vượt ngược EMA20 hoặc thủng đáy / đỉnh 10 ngày. Tối đa 5 coin, mỗi coin 20% vốn.",
+         desc_en="A setup widely discussed on X. Among the top 30 coins: in an uptrend (price > EMA50 > EMA200, EMA50 rising), if yesterday's low touched EMA20 and closed above it, go long this morning; mirror for downtrends. Hold until a close back through EMA20 or the 10-day low/high. Max 5 coins, 20% each.",
+         src=[dict(t="MyBit – vòng 59/59b: các cách chơi Futures đang bàn trên X (research/r59_note.md)", u="#/bot/methods")],
+         warn="Vòng 59b: Sharpe 0,77, sụt 39%, đổi EMA30 thì lỗ – yếu và nhạy tham số. Chỉ chạy thử trên sàn thử để xem ngoài giai đoạn đã kiểm có giữ được lời không.", warn_en="Round 59b: Sharpe 0.77, 39% drawdown, loses with EMA30 – weak and parameter-sensitive. Paper only, to see whether it holds out of sample."),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên

@@ -332,6 +332,49 @@ export class LiveExec {
   }
   // 📰 BẢN TIN 2 LẦN / NGÀY (giờ VN, lúc anh còn thức): 09:00 → lệnh sẽ tự đóng trong 24 giờ tới mà còn lỗ · 22:00 → lệnh sẽ tự đóng trong đêm (tới 09:00 sáng mai)
   //   1 lần / mốc / ngày (ghi S.xd), cửa sổ 30 phút đầu giờ (máy chủ khởi động lại giữa chừng vẫn gửi). Bấm thông báo → trang "Sắp tự đóng" gia hạn từng lệnh.
+  // ☀️ BẢN TIN SÁNG (Jason 19/12/2026 "bản tin sau 7g30 gửi về điện thoại"): 08:00–08:59 giờ VN, 1 lần / ngày (S.mb) – sau lượt đổi danh mục 7g30
+  //    hôm qua bot / tay lời lỗ bao nhiêu · sáng nay danh mục mở / đóng gì · đang mở bao nhiêu, lệnh nào CHƯA có cắt lỗ, gần thanh lý nhất · CHỈ gửi thông báo
+  morningBrief() {
+    const c = this.cfg(); if (c.lv_mb === false) return;
+    const now = Date.now(), vn = new Date(now + 7 * 3600e3); if (vn.getUTCHours() !== 8) return;
+    const d = vnDay(now), env = this.env(); if (this.S.mb === d) return;
+    const M = this.S.man; if (!M || M.env !== env || now - Date.parse(M.at + "Z") > 10 * 60e3) return;      // chờ có vị thế mới đọc (≤ 10 phút) rồi mới gửi
+    this.S.mb = d; this.save();
+    const yd = vnDay(now - 864e5), t7 = Date.parse(d + "T00:00:00Z") - 7 * 3600e3 + 7 * 3600e3;      // 07:00 VN hôm nay (= 00:00 UTC)
+    const B = this.S.hist.filter((h) => (h.env || env) === env && h.t2 && vnDay(Date.parse(h.t2 + "Z")) === yd), Hm = Object.values(this.S.mh?.[env]?.L || {}).filter((h) => h.t2 && vnDay(Date.parse(h.t2 + "Z")) === yd);
+    const sum = (A) => A.reduce((a, h) => a + (+h.pnl || 0), 0), f2 = (v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
+    const cl = this.S.hist.filter((h) => (h.env || env) === env && h.strat === "q_lab" && h.t2 && Date.parse(h.t2 + "Z") >= t7), op = this.qOpen().filter((p) => (p.env || env) === env && p.lab && +p.t0 >= t7);
+    const pos = M.pos || [], ord = M.ord || {}, bot = this.botSyms();
+    const noSl = pos.filter((p) => { if (p.bot || bot.has(p.sym)) { const q = this.qOpen().find((x) => x.legs?.some((L) => L.sym === p.sym)); return !!q && !q.legs.some((L) => L.stop); } return !(ord[p.sym] || []).some((o) => /STOP|TRAILING/.test(String(o.type)) && o.side === (p.amt > 0 ? "SELL" : "BUY")); });
+    const dist = (p) => (p.liq > 0 && p.mk > 0 ? (p.amt > 0 ? (p.mk - p.liq) / p.mk : (p.liq - p.mk) / p.mk) * 100 : null), nr = pos.filter((p) => dist(p) != null).sort((a, b) => dist(a) - dist(b))[0];
+    const up = pos.reduce((a, p) => a + (+p.up || 0), 0);
+    const L = [`Hôm qua: bot ${B.length} lệnh ${f2(sum(B))} USDT · lệnh tay ${Hm.length} lệnh ${f2(sum(Hm))} USDT`,
+      cl.length || op.length ? `Sáng nay danh mục: mở ${op.length}${op.length ? ` (${op.slice(0, 6).map((p) => coin(p.legs[0].sym) + (p.legs[0].side > 0 ? "↑" : "↓")).join(" ")})` : ""} · đóng ${cl.length}${cl.length ? ` ${f2(sum(cl))} USDT` : ""}` : "Sáng nay danh mục: không đổi",
+      `Đang mở ${pos.length} vị thế · lời/lỗ tạm ${f2(up)} USDT${nr ? ` · gần thanh lý nhất ${coin(nr.sym)} còn ${dist(nr).toFixed(0)}%` : ""}`,
+      noSl.length ? `⚠️ Chưa có cắt lỗ: ${noSl.map((p) => `${coin(p.sym)} ${p.amt > 0 ? "Long" : "Short"}`).join(", ")}` : "Mọi vị thế đã có cắt lỗ"];
+    this.note(`mb:${d}`, noSl.length ? 2 : 1, `${LTAG(env)} · ☀️ Bản tin sáng: hôm qua ${f2(sum(B) + sum(Hm))} USDT · ${pos.length} vị thế đang mở`, L.join("\n"), null, "#/risk");
+    this.say(`☀️ Bản tin sáng đã gửi: ${L.join(" · ")}`, "info");
+  }
+  // 🔔 NHẮC LỆNH TAY NGUY HIỂM (Jason 19/12/2026): lệnh tay lỗ ≥ X% ký quỹ · cách thanh lý < Y% · giữ quá Z giờ → gửi thông báo.
+  //    CHỈ NHẮC – không đặt / sửa / huỷ / đóng lệnh nào (nguyên tắc bot không đụng lệnh tay). Mỗi mốc nhắc 1 lần / vị thế; lỗ sâu thêm mỗi 25% ký quỹ nhắc tiếp.
+  mWatch(env, pos) {
+    const c = this.cfg(); if (c.lv_mal === false) return;
+    const X = Math.max(10, Math.min(95, +c.lv_malL || 40)), Y = Math.max(3, Math.min(50, +c.lv_malQ || 15)), Z = Math.max(1, Math.min(720, +c.lv_malH || 48)), now = Date.now(), bot = this.botSyms();
+    const W = ((this.S.mal ||= {})[env] ||= {}), live = new Set();
+    for (const p of pos) {
+      if (p.bot || bot.has(p.sym) || !+p.amt) continue;
+      const key = `${p.sym}:${p.amt > 0 ? "L" : "S"}:${p.t1 || ""}`; live.add(key); const R = (W[key] ||= {});
+      const mg = p.im > 0 ? p.im : Math.abs(p.amt) * p.ep / Math.max(1, p.lev), lossP = mg > 0 ? -(+p.up || 0) / mg * 100 : 0;
+      const dist = p.liq > 0 && p.mk > 0 ? (p.amt > 0 ? (p.mk - p.liq) / p.mk : (p.liq - p.mk) / p.mk) * 100 : null, held = p.t1 ? (now - Date.parse(p.t1 + "Z")) / 3600e3 : null;
+      const nm = `${coin(p.sym)} ${p.amt > 0 ? "Long" : "Short"} x${p.lev}`, url = `#/bot/scalp?man=${encodeURIComponent(p.sym)}`;
+      const lv = lossP >= X ? Math.floor((lossP - X) / 25) + 1 : 0;
+      if (lv > (R.loss || 0)) { R.loss = lv; this.note(`mal:${key}:loss${lv}`, 2, `${LTAG(env)} · 🔔 Lệnh tay ${nm} đang lỗ ${lossP.toFixed(0)}% ký quỹ`, `Lời/lỗ tạm ${(+p.up).toFixed(2)} USDT trên ký quỹ ${mg.toFixed(2)} USDT. Bot không tự đóng lệnh tay – anh xem có cần cắt lỗ / giảm vị thế không.`, null, url); }
+      if (dist != null && dist < Y && !R.liq) { R.liq = 1; this.note(`mal:${key}:liq`, 3, `${LTAG(env)} · 🔔 Lệnh tay ${nm} chỉ còn cách thanh lý ${dist.toFixed(1)}%`, `Giá đánh dấu ${p.mk} · giá thanh lý ${p.liq}. Bot không tự đóng lệnh tay – nạp thêm ký quỹ, giảm vị thế hoặc cắt lỗ.`, null, url); }
+      if (dist != null && dist >= Y * 1.5 && R.liq) R.liq = 0;      // đã xa lại → lần sau áp sát thì nhắc tiếp
+      if (held != null && held >= Z && !R.hold) { R.hold = 1; this.note(`mal:${key}:hold`, 1, `${LTAG(env)} · 🔔 Lệnh tay ${nm} đã giữ ${held.toFixed(0)} giờ`, `Lời/lỗ tạm ${(+p.up).toFixed(2)} USDT. Nhắc để anh xem lại – bot không tự đóng lệnh tay.`, null, url); }
+    }
+    for (const k of Object.keys(W)) if (!live.has(k)) delete W[k];
+  }
   expDigest() {
     const now = Date.now(), vn = new Date(now + 7 * 3600e3), h = vn.getUTCHours(), d = vn.toISOString().slice(0, 10);
     const slot = h === 9 ? "am" : h === 22 ? "pm" : null; if (!slot || vn.getUTCMinutes() >= 30) return;
@@ -461,6 +504,7 @@ export class LiveExec {
   async tick() {
     try { this.remindKept(); } catch (e) { /* bỏ qua */ }
     try { this.expDigest(); } catch (e) { /* bỏ qua */ }
+    try { this.morningBrief(); } catch (e) { /* bỏ qua */ }
     if (this.busy) { this.again = true; return; } this.busy = true; this.again = false;
     try { await this.fast(); } catch (e) { /* đường nhanh lỗi → cách cũ vẫn chạy */ }
     try {
@@ -782,9 +826,10 @@ export class LiveExec {
     }
     this.lqWatch(env, pos);
     // "mfw": bộ chuyển lệnh (worker/scalp_core.js) đã chuyển MỌI lệnh m…: – trang chỉ cho Vào thêm / chốt 1 phần / bỏ 1 lệnh khi có cờ này
-    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd", "mtq", "mco", "mfw", "msl", "qsl"],
+    this.S.man = { env, at: iso(Date.now()), pos, ord, lim, lk: this.S.mlk || {}, fx, cap: ["mlo", "swa", "mln", "cres", "madd", "mtq", "mco", "mfw", "msl", "qsl", "mal"],
       pend: Object.values(this.S.mo || {}).filter((m) => !m.done && m.env === env).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, q: m.q, usd: m.usd, lev: m.lev, sl: m.sl, tp: m.tp, kind: m.kind, avg: !!m.avg, t0: m.t0, vd: m.vd, eh: m.eh })),
       pdone: Object.values(this.S.mo || {}).filter((m) => m.done && m.env === env && Date.now() - (m.t2 || 0) < 86400e3).slice(-10).map((m) => ({ id: m.id, sym: m.sym, sd: m.sd, px: m.px, st: m.st, t2: m.t2 })) };
+    try { this.mWatch(env, pos); } catch (e) { /* bỏ qua – chỉ là nhắc */ }
     try { const g = await this.mSafe(env, pos, ord); if (g && this.S.man) this.S.man.msl = g; }
     catch (e) { if (!this.msErrAt || Date.now() - this.msErrAt > 900e3) { this.msErrAt = Date.now(); this.say(`⚠️ 🛡️ lưới an toàn lệnh tay: ${String(e?.message || e).slice(0, 120)}`, "warn"); } }      // KHÔNG this.err: lỗi ở đây không được tính vào bộ đếm lỗi làm bot ngừng mở lệnh
   }
