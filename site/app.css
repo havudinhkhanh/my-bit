@@ -3739,7 +3739,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .lvt-t th.l,.lvt-t td.l{text-align:left}
 .lvt-t td{padding:6px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--line-2) 60%,transparent);white-space:nowrap;font-size:var(--fs-base)}
 .lvt-t td small{font-size:var(--fs-xs)}
-.lvt-t tbody tr:not(.lvt-dh):not(.lvt-cr):hover td{background:color-mix(in srgb,var(--brand) 5%,transparent)}
+.lvt-t tbody tr:not(.lvt-dh):not(.lvt-cr):hover td{background:color-mix(in srgb,var(--brand) 5%,var(--surface))}      /* nền ĐẶC (không trong suốt): cột dính Xem lại / cột đầu dính không để chữ bên dưới lộ ra khi rê chuột (Jason 19/12/2026 "hover thì bị đè chữ") */
 .lvt-t .lvt-pl b{font-size:var(--fs-md)}
 .lvt-t .lvt-c{width:28px;height:28px}
 .lvt-t tr.lvt-dh td{background:var(--sunk);padding:7px 10px;border-bottom:1px solid var(--line-2);position:sticky;top:29px;z-index:1}
@@ -6135,7 +6135,7 @@ body.lvw-mf .pnfab{opacity:0!important;pointer-events:none!important;transition:
 .cmp-t td.cmp-nt{white-space:normal;max-width:240px}
 .cmp-t td.up{color:var(--up)}.cmp-t td.down{color:var(--down)}
 @media (max-width:700px){.cmp-t thead th{position:static}}
-@media (min-width:701px){.cmp-t tr.cmp-r{display:table-row;padding:0;gap:0;border-radius:0;background:none}.cmp-t tr.cmp-r:hover>td{background:color-mix(in srgb,var(--ink) 3%,transparent)}}
+@media (min-width:701px){.cmp-t tr.cmp-r{display:table-row;padding:0;gap:0;border-radius:0;background:none}.cmp-t tr.cmp-r:hover>td{background:color-mix(in srgb,var(--ink) 3%,var(--surface))}}
 @media (max-width:700px){.cmp-t tr.cmp-r.w{box-shadow:inset 3px 0 0 var(--up)}.cmp-t tr.cmp-r.l{box-shadow:inset 3px 0 0 var(--down)}.cmp-t td.cmp-nt{grid-column:1/-1}}
 /* điện thoại: mỗi cú sốc = thẻ 2 dòng gọn – dòng 1: lúc · coin · sốc · chênh; dòng 2: sàn thử | Binance; ghi chú (nếu có) dòng 3 */
 @media (max-width:700px){
@@ -9270,3 +9270,6 @@ span.pf-nb{cursor:default}.pf-nb:hover{color:var(--brand)}
   .pf-gi i{font-style:normal}.pf-gi i:first-child{text-align:right}
 }
 .pf-t tr.pf-G td>small{margin-left:6px}
+/* 🎯 trang Phương pháp riêng (#/bot/methods): các nút con làm thanh tab chính, cùng hàng với Binance thật | Sàn thử */
+.sc-tbar-m{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc-tbar-m .sc-sub2-m{flex:1 1 auto;min-width:0;margin:0}

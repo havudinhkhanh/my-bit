@@ -838,7 +838,7 @@ const autoOff = (k) => { try { return localStorage.getItem("mybit_auto_" + k) ==
 //   thuộc tính đổi → ghi thuộc tính · chữ đổi → ghi chữ · khác loại thẻ → thay đúng nút đó. Ô không đổi giữ nguyên (không bị gỡ ra / gắn lại) → không tính lại bố cục,
 //   giữ cuộn, con trỏ, biểu đồ đang mở. Khối có data-sig trùng → bỏ qua cả khối.
 //   Ô do giá trực tiếp cập nhật (giá, lời/lỗ, thang giá, đồng hồ…) chỉ thay khi thuộc tính của chính nó đổi – không trả về số cũ của lần vẽ rồi mới nhảy lại.
-const SR_MORPH = [/^#\/bot\/scalp/];
+const SR_MORPH = [/^#\/bot\/(scalp|methods)/];
 const MO_LIVE = "[data-ocsum],[data-ldst],[data-lpx],[data-lpnl],[data-lad],[data-held],[data-fnt],[data-lt0],[data-lgap],[data-lsd],[data-fnx],[data-mal]";
 const MO_LIVE_K = MO_LIVE.replace(/[[\]]/g, "").split(",");
 const MO_MARK = new Set(["data-occ", "data-ux", "data-pc", "data-lm", "data-one", "data-l", "data-nil", "data-dl", "autocomplete"]);
@@ -1208,7 +1208,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#msh
 if (LANG === "en" && $("#navMore span")) $("#navMore span").textContent = "More";
 // trang Bot (màn hình chưa có thanh dọc): thanh chuyển nhanh Đội bot / Giám sát / Lướt giây ngay đầu trang
 // nhóm Bot: 1 cửa vào (Bot của tôi) → từng bot → báo cáo chung. Giám sát rủi ro & sổ lệnh vẫn có trang riêng nhưng đi vào từ trang tổng / trang kết quả.
-const BOTSEG = [["bothome", "#/bot/home", "🤖", "Tổng quan bot"], ["botscalp", "#/bot/scalp", "⚡", "Bot Phản Xạ"], ["botdays", "#/bot/days", "📒", "Kết quả & sổ lệnh"], ["botbin", "#/bot/binance", "💵", "Tài khoản Binance"], ["bot", "#/bot", "📈", "Bot xu hướng · thử nghiệm"]];
+const BOTSEG = [["bothome", "#/bot/home", "🤖", "Tổng quan bot"], ["botscalp", "#/bot/scalp", "⚡", "Bot Phản Xạ"], ["botmethods", "#/bot/methods", "🎯", "Phương pháp"], ["botdays", "#/bot/days", "📒", "Kết quả & sổ lệnh"], ["botbin", "#/bot/binance", "💵", "Tài khoản Binance"], ["bot", "#/bot", "📈", "Bot xu hướng · thử nghiệm"]];
 // ---------------------------------------------------------------- điện thoại: nút thứ 6 TUỲ CHỌN trên thanh dưới (giữ lâu để đổi) – chọn bất kỳ trang nào, kể cả tab con của Bot Phản Xạ
 const CUS_SUB = [["ov", "Tổng quan · Sàn thử"], ["ord", "Lệnh"], ["pm", "Phương pháp"], ["perf", "Lời/lỗ từng phương pháp"], ["log", "Hoạt động"], ["set", "Thiết lập"]];
 const CUS_SHORT = { "#/portfolio": "Danh mục", "#/live": "Bảng giá", "#/futures": "Phái sinh", "#/sectors": "Ngành", "#/radar": "Radar", "#/coins": "Coin", "#/pairs": "Cùng nhịp", "#/tools": "Công cụ", "#/paper": "Sàn thử tay", "#/bot/scalp": "Phản Xạ", "#/bot/sup": "Giám sát", "#/bot/days": "Kết quả", "#/bot/journal": "Sổ lệnh", "#/bot/home": "Tổng quan bot", "#/bot/binance": "Binance", "#/tax": "Sổ thuế", "#/methods": "Cẩm nang", "#/backtest": "Kiểm chứng", "#/bot": "Xu hướng", "#/": "Thị trường", "#/ideas": "Cơ hội", "#/plan": "Lên lệnh", "#/plan/saved": "KH đã lưu", "#/plan/log": "Nhật ký KH", "#/notifications": "Thông báo", "#/account": "Tài khoản", "#/settings": "Cài đặt" };
@@ -1271,7 +1271,7 @@ function uxStrip(root) {
     const t = n.textContent, m = t.match(UX_EMO); if (m && m[0].length < t.length) n.textContent = t.slice(m[0].length);
   });
 }
-const PC_SKIP = /^(t\/|bot\/scalp|bot\/days|bot\/journal|bot\/miss|bot\/stats|bot\/binance|c\/|methods|notifications|account|admin)/;
+const PC_SKIP = /^(t\/|bot\/scalp|bot\/methods|bot\/days|bot\/journal|bot\/miss|bot\/stats|bot\/binance|c\/|methods|notifications|account|admin)/;
 function pcKey(p) { return (location.hash.replace(/^#\/?/, "").split("/").slice(0, 2).join("/") || "home") + "|" + (p.firstElementChild?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40); }
 function pcOpen(p, v = true) {
   p.classList.toggle("pc-shut", !v); p.firstElementChild?.setAttribute("aria-expanded", v);
@@ -1404,8 +1404,8 @@ function cusPick(anchor) {
   addEventListener("hashchange", iosMenuClose, { once: true });
 }
 // menu chọn trang bot kiểu iOS: chạm nút "Bot" ở thanh dưới → menu bật lên ngay trên nút; trên trang bot, chạm tiêu đề (có dấu ⌄) → menu kéo xuống
-const BOTSUB = { bothome: "Mọi bot ở một chỗ: đang chạy, lời/lỗ hôm nay, lệnh mở", bot: "Khung ngày / 4 giờ · sàn thử · đang thử nghiệm", botscalp: "Bắt râu sập + lướt giây · sàn thử & tiền thật", botsup: "Giới hạn rủi ro chung, khám nghiệm lệnh", botdays: "Lời/lỗ từng ngày · sổ mọi lệnh · bài học", botjournal: "Mọi lệnh: giá vào/ra, khối lượng, phí, funding · bài học tổng hợp", botbin: "Số dư, ví, giới hạn an toàn, khoá API" };
-const botCur = (h = location.hash) => (h.startsWith("#/bot/home") ? "bothome" : h.startsWith("#/bot/binance") ? "botbin" : (h.startsWith("#/bot/journal") || h.startsWith("#/bot/miss") || h.startsWith("#/bot/stats")) ? "botdays" : h.startsWith("#/bot/sup") ? "bothome" : h.startsWith("#/bot/scalp") ? "botscalp" : h.startsWith("#/bot/days") ? "botdays" : h.startsWith("#/bot/journal") ? "botjournal" : /^#\/bot(\/|$)/.test(h) ? "bot" : "");
+const BOTSUB = { bothome: "Mọi bot ở một chỗ: đang chạy, lời/lỗ hôm nay, lệnh mở", bot: "Khung ngày / 4 giờ · sàn thử · đang thử nghiệm", botscalp: "Bắt râu sập + lướt giây · sàn thử & tiền thật", botmethods: "Lời/lỗ từng phương pháp · bật / tắt Binance thật & sàn thử", botsup: "Giới hạn rủi ro chung, khám nghiệm lệnh", botdays: "Lời/lỗ từng ngày · sổ mọi lệnh · bài học", botjournal: "Mọi lệnh: giá vào/ra, khối lượng, phí, funding · bài học tổng hợp", botbin: "Số dư, ví, giới hạn an toàn, khoá API" };
+const botCur = (h = location.hash) => (h.startsWith("#/bot/home") ? "bothome" : h.startsWith("#/bot/binance") ? "botbin" : (h.startsWith("#/bot/journal") || h.startsWith("#/bot/miss") || h.startsWith("#/bot/stats")) ? "botdays" : h.startsWith("#/bot/sup") ? "bothome" : h.startsWith("#/bot/scalp") ? "botscalp" : h.startsWith("#/bot/methods") ? "botmethods" : h.startsWith("#/bot/days") ? "botdays" : h.startsWith("#/bot/journal") ? "botjournal" : /^#\/bot(\/|$)/.test(h) ? "bot" : "");
 // bảng xác nhận kiểu iOS (action sheet ở đáy màn hình, máy tính thì giữa màn hình) → Promise<true/false>.
 // body: HTML hoặc hàm trả HTML (vẽ lại mỗi giây – số liệu sống); ok: chữ nút hoặc hàm trả [chữ, đỏ?] (cũng vẽ lại mỗi giây); wait: nút xác nhận chỉ bấm được sau bấy nhiêu ms (chống bấm nhầm)
 // ---- HỘP XÁC NHẬN của MyBit (dùng cho mọi xác nhận: đóng lệnh, bật phương pháp, chép lệnh…) – nhận diện riêng của app:
@@ -2158,7 +2158,7 @@ function pfLive() {
   if (ps) { const t = sD + fD, dd = ps.querySelector("dd"); if (dd) { setC(dd, cls(+t.toFixed(2))); setT(dd, sg(t)); } setT(ps.querySelector("small"), [ps.dataset.spc ? `spot ${sg(sD)}` : "", ps.dataset.fu ? `futures ${sg(fD)}` : ""].filter(Boolean).join(" · ")); }
 }
 function sclApply() {
-  if (!/^#\/(bot\/scalp|portfolio)$/.test(location.hash) || !document.getElementById("app")) { sclStop(); return; }
+  if (!/^#\/(bot\/scalp|bot\/methods|portfolio)$/.test(location.hash) || !document.getElementById("app")) { sclStop(); return; }
   if (document.hidden) return;
   const now = Date.now(), up = css("--up"), dn = css("--down");
   document.querySelectorAll("[data-lpx]").forEach((el) => {
@@ -2546,7 +2546,9 @@ async function route() {
     else if (r === "c" && arg[0]) { setTab("coins"); await viewCoin(arg[0].toUpperCase(), arg[1]); }
     else if (r === "live") { setTab("live"); await viewLive(); }
     else if (r === "radar") { setTab("radar"); await viewRadar(); }
-    else if (r === "bot") { window.__scMode = null; if (arg[0] === "home") { setTab("bothome"); await viewBotHome(); } else if (arg[0] === "sup") { setTab("bothome"); await viewBotHome("sup"); } else if (arg[0] === "scalp") { setTab("botscalp"); if (arg[1]) { await lazyJs("app-bot.js").catch(() => {}); try { window.__scTab = scNormTab(arg[1]); lsSet("sctab", window.__scTab); history.replaceState(history.state, "", "#/bot/scalp"); } catch (e) { /* bỏ qua */ } } await viewScalp(); } /* #/bot/scalp/<tab>: thông báo mở thẳng tab con, vd /cand */ else if (arg[0] === "binance") { setTab("botbin"); window.__scMode = "acct"; await viewScalp(); } else if (arg[0] === "days") { setTab("botdays"); await viewDays(arg[1], arg[2]); } else if (arg[0] === "journal") { setTab("botjournal"); await viewJournal(arg[1]); } else if (arg[0] === "miss") { setTab("botjournal"); await viewJournal(arg[1], "miss"); } else if (arg[0] === "stats") { setTab("botjournal"); await viewStats(arg[1]); } else { setTab("bot"); await viewBot(arg[0]); } }
+    else if (r === "bot") { window.__scMode = null; if (arg[0] === "home") { setTab("bothome"); await viewBotHome(); } else if (arg[0] === "sup") { setTab("bothome"); await viewBotHome("sup"); } else if (arg[0] === "methods" || (arg[0] === "scalp" && /^(pm|lab|perf|hook|sec|cand|sw|q)$/.test(arg[1] || ""))) {      // 🎯 PHƯƠNG PHÁP – trang riêng ở thanh bên (Jason 19/12/2026 "bỏ hẳn cái phương pháp ra đây"); link cũ #/bot/scalp/lab|perf|cand… chuyển sang đây
+      setTab("botmethods"); await lazyJs("app-bot.js").catch(() => {}); window.__scMode = "meth"; const sub = arg[0] === "methods" ? arg[1] : arg[1]; if (sub) { try { scNormTab(sub); } catch (e) { /* bỏ qua */ } } if (arg[1] || arg[0] !== "methods") history.replaceState(history.state, "", "#/bot/methods"); await viewScalp(); }
+    else if (arg[0] === "scalp") { setTab("botscalp"); if (arg[1]) { await lazyJs("app-bot.js").catch(() => {}); try { window.__scTab = scNormTab(arg[1]); lsSet("sctab", window.__scTab); history.replaceState(history.state, "", "#/bot/scalp"); } catch (e) { /* bỏ qua */ } } await viewScalp(); } /* #/bot/scalp/<tab>: thông báo mở thẳng tab con, vd /cand */ else if (arg[0] === "binance") { setTab("botbin"); window.__scMode = "acct"; await viewScalp(); } else if (arg[0] === "days") { setTab("botdays"); await viewDays(arg[1], arg[2]); } else if (arg[0] === "journal") { setTab("botjournal"); await viewJournal(arg[1]); } else if (arg[0] === "miss") { setTab("botjournal"); await viewJournal(arg[1], "miss"); } else if (arg[0] === "stats") { setTab("botjournal"); await viewStats(arg[1]); } else { setTab("bot"); await viewBot(arg[0]); } }
     else if (r === "paper") { setTab("paper"); await viewPaper(arg[0] ? arg[0].toUpperCase() : ""); }
     else if (r === "pairs") { setTab("pairs"); await viewPairs(); }
     else if (r === "sectors") { setTab("sectors"); await viewSectors(); }
@@ -10505,7 +10507,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("#lvw [data-lvb]"); if (!b) return; e.stopPropagation(); e.preventDefault(); if (b.disabled) return; b.disabled = true; navigator.vibrate?.(5);
   try { await lazyJs("app-bot.js"); const C = await scCfgNow(), t = b.dataset.lvb;
     const ok = t === "on" ? await scToggleOn(C) : t === "pz" ? await scPauseAsk(C) : await scResumeNow(C);
-    if (ok) { LVW.cfg = C; lvwBot(); if (location.hash.startsWith("#/bot/scalp")) softRender(() => viewScalp(), /^#\/bot\/scalp/).catch(() => {}); }
+    if (ok) { LVW.cfg = C; lvwBot(); if (/^#\/bot\/(scalp|methods)/.test(location.hash)) softRender(() => viewScalp(), /^#\/bot\/(scalp|methods)/).catch(() => {}); }
   } catch (err) { toast(bi("Chưa lưu được – thử lại.", "Couldn't save – try again."), { type: "warn" }); } finally { b.disabled = false; }
 }, true);
 function lvsDraw() {
@@ -10956,7 +10958,7 @@ const KS = [
     { k: ["g", "o"], t: ["Trang thông báo", "Notifications page"], h: "#/notifications" },
     { k: ["g", "a"], t: ["Hồ sơ & gói", "Profile & plan"], h: "#/account" },
     { k: ["g", ","], t: ["Cài đặt", "Settings"], h: "#/settings" },
-    { k: ["g", "p"], t: ["Lời/lỗ từng phương pháp · bật/tắt", "P/L per method · switches"], h: "#/bot/scalp/perf" },
+    { k: ["g", "p"], t: ["Lời/lỗ từng phương pháp · bật/tắt", "P/L per method · switches"], h: "#/bot/methods/perf" },
     { k: ["g", "w"], t: ["Có gì mới – nhật ký phiên bản", "What's new – release notes"], h: "#/changes" },
     { k: ["g", "q"], t: ["Định nghĩa – loại lệnh & cách đo", "Definitions – trade types & metrics"], h: "#/defs" },
     { k: ["g", "?"], t: ["Trang phím tắt này", "This shortcuts page"], h: "#/keys" },
@@ -11065,7 +11067,7 @@ async function viewDefs(focus) {
   const tt = Object.entries(TT_GRP).map(([g, G]) => {
     const R = Object.entries(TT).filter(([, t]) => t.g === g).map(([k, t]) => row(t.ic, t.n, t.d, bi(...t.s)) + (k === "quant" ? row("", ["Phương pháp con", "Sub-methods"], [Object.values(TT_Q).map((q) => q[0]).join(" · ") + ". Tên phương pháp hiện sau dấu “·”, vd “📐 Định lượng · RSI(2) Connors”.", Object.values(TT_Q).map((q) => q[1]).join(" · ") + ". Shown after “·”, e.g. “📐 Quant · RSI(2) Connors”."]) : "")
       + (k === "lab" ? row("", ["Lệnh cũ chưa ghi phương pháp", "Older trades"], ["Lệnh danh mục mở trước 18/12/2026 chưa ghi tên phương pháp nên hiện chung 1 dòng “🗂 Danh mục theo ngày”.", "Portfolio trades opened before 18 Dec 2026 have no method name and share one line."]) : "")).join("");
-    return R ? grp("t-" + g, `${G[0]} ${bi(G[1], G[2])}`, "", R, g === "lab" ? ["#/bot/scalp/perf", bi("Lời/lỗ & bật tắt", "P/L & switches")] : g === "day" ? ["#/bot/scalp", bi("Mở bot", "Open bot")] : null) : "";
+    return R ? grp("t-" + g, `${G[0]} ${bi(G[1], G[2])}`, "", R, g === "lab" ? ["#/bot/methods/perf", bi("Lời/lỗ & bật tắt", "P/L & switches")] : g === "day" ? ["#/bot/scalp", bi("Mở bot", "Open bot")] : null) : "";
   }).join("");
   const acc = grp("acc", `🏦 ${bi("Tài khoản", "Accounts")}`, bi("cặp thật / thử luôn xếp: thật bên trái, thử bên phải", "real always left, test right"), DEF_ACC.map(([ic, t, d]) => row(ic, t, d)).join(""));
   const why = grp("why", `🏁 ${bi("Lý do đóng lệnh", "Why a trade closed")}`, bi("hiện trên thẻ lệnh & sổ lệnh", "shown on trade cards & journal"), Object.entries(TT_WHY).map(([k, v]) => row("", [v[0], v[1]].map((t) => t[0].toUpperCase() + t.slice(1)), [v[2] || "", v[3] || ""], k)).join(""));

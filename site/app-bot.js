@@ -13,6 +13,8 @@ function scNormTab(k) {
 }
 async function scTabGo(k) {
   k = scNormTab(k);
+  if (k === "pm" && window.__scMode !== "meth") { location.hash = "#/bot/methods"; return; }      // 🎯 Phương pháp là trang riêng ở thanh bên
+  if (k !== "pm" && window.__scMode === "meth") { window.__scTab = k; lsSet("sctab", k); location.hash = "#/bot/scalp"; return; }
   if (k === window.__scTab) { await viewScalp(); try { cusDraw(); } catch (e) { /* bỏ qua */ } return; }
   const ORD = ["ov", "ord", "pm", "log", "set"], dir = Math.sign(ORD.indexOf(k) - ORD.indexOf(window.__scTab)) || 1;
   $$("[data-sctab]").forEach((x) => { const on = x.dataset.sctab === k; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
@@ -86,7 +88,7 @@ async function scCmd(act, k, at) {
 }
 function mCondRedraw(k) {
   const sym = k.split(":")[1];
-  if (location.hash.startsWith("#/bot/scalp") && window.__scCache) { window.__scUseCache = true; window.__scCache.t = Math.max(window.__scCache.t, Date.now() - 170e3); softRender(() => viewScalp(), /^#\/bot\/scalp/).then(() => ocRefresh(sym)).catch(() => {}); }
+  if (/^#\/bot\/(scalp|methods)/.test(location.hash) && window.__scCache) { window.__scUseCache = true; window.__scCache.t = Math.max(window.__scCache.t, Date.now() - 170e3); softRender(() => viewScalp(), /^#\/bot\/scalp/).then(() => ocRefresh(sym)).catch(() => {}); }
   else ocRefresh(sym);
 }
 function ocRefresh(sym) {      // biểu đồ lệnh đang mở đúng mã này → lấy lại mốc từ thẻ vừa vẽ, giữ nguyên khung đang xem
@@ -589,7 +591,10 @@ async function viewScalp() { const H0 = location.hash;
     Store.put("scalp", sv).then((ok) => { if (ok && (OFF.length || qf)) toast(`🧹 Đã tắt tiền thật theo yêu cầu 18/12: ${[...OFF.map((k) => NM[k]), ...(qf ? ["📐 Funding âm → Long"] : [])].join(" · ")} – sàn thử vẫn chạy`); });
   }
   const VW = C.where === "vps", age = X.at ? (Date.now() - Date.parse(X.at + "Z")) / 1000 : null, FD = X.feeds || {}, fl = Object.values(FD);
-  const nMk = fl.reduce((a, f) => a + (f.n || 0), 0), rate = fl.reduce((a, f) => a + (f.rate || 0), 0), anyLive = fl.some((f) => f.ws && f.last && (Date.now() - Date.parse(f.last + "Z")) / 1000 < 30);
+  const nMk = fl.reduce((a, f) => a + (f.n || 0), 0), rate = fl.reduce((a, f) => a + (f.rate || 0), 0), anyLive0 = fl.some((f) => f.ws && f.last && (Date.parse((X.at || f.last) + "Z") - Date.parse(f.last + "Z")) / 1000 < 30);
+  // 📶 Jason 19/12/2026 "nhấp nháy liên tục": trước đo tuổi luồng giá so với GIỜ MÁY ANH – bản lưu đọc qua bộ nhớ đệm có thể trễ 10–60 giây nên cứ vài lượt làm mới lại nhảy "Mất kết nối dữ liệu" ↔ "Đang chạy".
+  //    Giờ: so với lúc máy chủ chụp bản lưu (X.at; bản lưu cũ thì đã có nhánh "Đang khởi động / chờ máy chủ" lo) + phải mất 2 lượt liền mới báo mất kết nối.
+  const anyLive = anyLive0 || (window.__scFeedOk = window.__scFeedOk && (window.__scFeedMiss = (window.__scFeedMiss || 0) + 1) < 2); if (anyLive0) { window.__scFeedOk = true; window.__scFeedMiss = 0; }
   const st = !C.enabled ? ["Đang tắt", "", "Bật để bot quét mọi cặp spot & futures USDT, nghe sổ lệnh & khớp lệnh liên tục và tự đánh giá mỗi giây – chạy trên máy chủ kể cả khi anh tắt máy."]
     : VW && (X.where !== "vps" || age > 90) ? ["Đang chờ máy chủ riêng", "warn", "chưa nhận được tin từ máy chủ riêng trong 90 giây qua – kiểm tra chương trình trên VPS đang chạy và đã dán đúng khoá (xem Thiết lập → 🖥️ Máy chủ)"]
     : !X.at || age > 90 || !X.feeds || (X.where || "cf") !== (VW ? "vps" : "cf") ? ["Đang khởi động", "warn", "máy chủ đánh thức bot trong vòng 1 phút sau khi bật"]
@@ -696,9 +701,10 @@ async function viewScalp() { const H0 = location.hash;
   // 🧪 Thử nghiệm gộp 2 nhóm phương pháp chạy song song trên sàn thử (giữ nhiều ngày + 📐 6 phương pháp định lượng), chọn bằng nút con.
   // 5 tab: Tổng quan · Binance (tiền thật) · 🎯 Phương pháp (nút con: Bắt râu sập / Lướt giây / Giữ nhiều ngày / Định lượng) · 📜 Nhật ký (Sự kiện / Học & kiểm chứng) · Thiết lập
   // 11/2026: tab = CHỨC NĂNG; sàn thử / Binance là BỘ LỌC (công tắc trên đầu Tổng quan & Lệnh), không còn tab "Binance thật" riêng.
-  const TABS = [["ov", bi("Tổng quan", "Overview")], ["ord", bi("Lệnh", "Trades")], ["pm", bi("Phương pháp", "Methods")], ["log", bi("Hoạt động", "Activity")], ["set", bi("Thiết lập", "Settings")]];      // 11/2026: Lệnh lên thứ 2 (dùng nhiều nhất); "Nhật ký" → "Hoạt động" (sự kiện bot) cho khỏi lẫn với Sổ lệnh
+  const METH = window.__scMode === "meth";      // 🎯 trang Phương pháp riêng (#/bot/methods, Jason 19/12/2026 "bỏ hẳn cái phương pháp ra đây") – Bot Phản Xạ không còn tab Phương pháp
+  const TABS = [["ov", bi("Tổng quan", "Overview")], ["ord", bi("Lệnh", "Trades")], ...(METH ? [["pm", bi("Phương pháp", "Methods")]] : []), ["log", bi("Hoạt động", "Activity")], ["set", bi("Thiết lập", "Settings")]];      // 11/2026: Lệnh lên thứ 2 (dùng nhiều nhất); "Nhật ký" → "Hoạt động" (sự kiện bot) cho khỏi lẫn với Sổ lệnh
   const ENV = (window.__scEnv ?? (C.lv_on ? "live" : "paper")) === "live" ? "live" : "paper"; window.__scEnv = ENV;      // mở app: có tài khoản Binance thì luôn xem Binance trước; chọn tay giữ trong phiên
-  let TOP = scNormTab(window.__scTab ?? lsGet("sctab", "ov")); if (!TABS.some(([k]) => k === TOP)) TOP = "ov"; window.__scTab = TOP; if (window.__scNavT !== TOP) { window.__scNavT = TOP; setTimeout(() => { try { cusDraw(); } catch (e) { /* bỏ qua */ } }, 0); }      // thanh dưới: nút lối tắt trỏ đúng tab con này sáng lên ngay lần vào đầu
+  let TOP = METH ? "pm" : scNormTab(window.__scTab ?? lsGet("sctab", "ov")); if (!TABS.some(([k]) => k === TOP)) TOP = "ov"; window.__scTab = TOP; if (window.__scNavT !== TOP) { window.__scNavT = TOP; setTimeout(() => { try { cusDraw(); } catch (e) { /* bỏ qua */ } }, 0); }      // thanh dưới: nút lối tắt trỏ đúng tab con này sáng lên ngay lần vào đầu
   const PMS0 = window.__scPm ?? lsGet("scpm", "lab"), PMS = PMS0 === "hook" ? "hook" : PMS0 === "sec" ? "sec" : PMS0 === "cand" ? "cand" : PMS0 === "perf" ? "perf" : "lab", LOGS = (window.__scLog ?? lsGet("sclog", "ev")) === "learn" ? "learn" : "ev";
   const TB = TOP === "pm" ? PMS : TOP === "log" ? LOGS : TOP;
   let LB = null;      // 🧪 bảng thử nghiệm: danh sách phương pháp (để các nút / kéo-thả bên dưới dùng)
@@ -755,7 +761,7 @@ async function viewScalp() { const H0 = location.hash;
       <td>${m.live.none ? `<span class="faint">—</span>` : `<span class="lm-dot${m.live.on ? " on real" : ""}">${m.live.on ? "bật" : "tắt"}</span>`}</td><td><span class="lm-dot${m.paper.on ? " on" : ""}">${m.paper.on ? "bật" : "tắt"}</span></td>
       <td>${m.res}</td><td class="l">${m.verdict}</td></tr>`).join("")}</tbody></table></div>`;
   // ---------------------------------------------------------------- (B) thanh trạng thái 1 dòng – đèn xanh / vàng / đỏ
-  const dataOk = anyLive && age != null && age < 30;
+  const dataOk = anyLive && age != null && age < 90;      // cùng ngưỡng với nhánh "Đang khởi động" (bản lưu đọc qua bộ nhớ đệm có thể trễ tới ~60 giây) – trước 30 giây làm đèn Dữ liệu nhấp nháy xanh ↔ vàng
   const lt = (c, lab, val, tip) => `<span class="sc-li ${c}"${tip ? ` title="${esc(tip)}"` : ""}><i></i><b>${lab}</b><span>${val}</span></span>`;
   const lights = [
     lt(st[1] === "buy" ? "ok" : st[1] === "sell" ? "bad" : st[1] === "warn" ? "warn" : "off", "Bot", esc(String(st[0]).replace(/^[●⏸]\s*/, "")), st[2]),
@@ -1286,7 +1292,7 @@ async function viewScalp() { const H0 = location.hash;
     return A;
   };
   // mọi lệnh đã đóng của tài khoản này: sổ lưu mãi trên máy chủ (tải nền) + lệnh vừa đóng trong trạng thái trực tiếp
-  if (!window.__scLed || Date.now() - window.__scLed.t > 300e3) { window.__scLed = { t: Date.now(), data: window.__scLed?.data || null }; Store.get("scalpledger").then((r) => { window.__scLed = { t: Date.now(), data: r.data }; window.__lvEqRedraw?.(); if (window.__scTab === "pm" && window.__scPm === "perf" && /^#\/bot\/scalp/.test(location.hash)) { window.__scUseCache = true; viewScalp(); } }).catch(() => {}); }
+  if (!window.__scLed || Date.now() - window.__scLed.t > 300e3) { window.__scLed = { t: Date.now(), data: window.__scLed?.data || null }; Store.get("scalpledger").then((r) => { window.__scLed = { t: Date.now(), data: r.data }; window.__lvEqRedraw?.(); if (window.__scTab === "pm" && window.__scPm === "perf" && /^#\/bot\/methods/.test(location.hash)) { window.__scUseCache = true; viewScalp(); } }).catch(() => {}); }
   const lvTrAll = () => (typeof jRows === "function" ? jRows(window.__scLed?.data || null, X).filter((r) => r.env === LVE) : []).map((r) => ({ ...r, tm: jT(r.t2) })).filter((r) => isNum(r.tm)).sort((p, q) => p.tm - q.tm);
   // 📊 PHƯƠNG PHÁP của 1 lệnh đã đóng (Jason 17/12/2026 "ghi lời lỗ từng phương pháp"): lệnh tay · bắt râu · lướt giây · short bơm · 📐 định lượng · 🔬 từng phương pháp phòng thử nghiệm
   //    lệnh 🔬 cũ (trước bản máy chủ ghi kèm mã phương pháp) → gom chung 1 dòng "chưa ghi phương pháp"
@@ -1506,7 +1512,7 @@ async function viewScalp() { const H0 = location.hash;
       }
     }
     return `${bar}<div class="sc-g2">${panel(bi("Tài sản futures", "Futures equity"), `${eqP}<p class="faint sc-cap">${bi("Gồm lời/lỗ đang mở · chấm = lúc đóng lệnh (rê chuột để xem coin & lời/lỗ). <b>Lời/lỗ thật</b> = tài sản thay đổi trừ tiền nạp/rút ví futures; <b>%</b> và <b>Sụt từ đỉnh</b> tính kiểu quỹ đầu tư (nối % từng đoạn giữa các lần nạp/rút) nên nạp thêm tiền không làm số đẹp giả.", "Includes unrealized P/L · dots = trade closes (hover for coin & P/L). <b>Real P/L</b> = equity change minus futures-wallet transfers; <b>%</b> and <b>Drawdown</b> are time-weighted, so deposits don't flatter the numbers.")}${defL("m2")}</p>`)}${panel(bi("⚖️ Lời/lỗ cộng dồn", "⚖️ Cumulative P/L"), cumP, `${TR.length} ${bi("lệnh trong khoảng", "trades in range")}`)}
-      ${panel(sgm === "m" ? bi("🧩 Lời/lỗ từng phương pháp", "🧩 P/L per method") : bi("🧩 Lời/lỗ đến từ đâu", "🧩 Where the P/L comes from"), `${srcP}<p class="faint sc-cap">${capS || bi("Lời/lỗ đã đóng (sau phí & funding) tách theo nguồn: " + EIC.bot + "lệnh bot tự mở · " + EIC.hand + "lệnh anh tự mở hoặc can thiệp (đóng tay / giữ thêm). Phần lời chồng lên trên 0, phần lỗ chồng xuống dưới 0; chấm = tổng của kỳ (cộng dồn: mép trên = tổng). Bấm chú thích để ẩn / hiện từng nguồn.", "Closed P/L (after fees & funding) by source: " + EIC.bot + "bot-opened trades · " + EIC.hand + "trades you opened or intervened in. Gains stack above 0, losses below; dot = period total. Click the legend to hide / show a source.")}${defL("t-day", bi("Các loại lệnh", "Trade types"))} <a class="sc-defl" href="#/bot/scalp/perf">${bi("Trang lời/lỗ từng phương pháp", "P/L per method page")} →</a></p>`, `${bi("theo", "by")} ${(() => { const s0 = b - Math.max(a || 0, TR[0]?.tm || b); return s0 <= 45 * 864e5 ? bi("ngày", "day") : s0 <= 220 * 864e5 ? bi("tuần", "week") : bi("tháng", "month"); })()}`, "sc-span")}</div>`;
+      ${panel(sgm === "m" ? bi("🧩 Lời/lỗ từng phương pháp", "🧩 P/L per method") : bi("🧩 Lời/lỗ đến từ đâu", "🧩 Where the P/L comes from"), `${srcP}<p class="faint sc-cap">${capS || bi("Lời/lỗ đã đóng (sau phí & funding) tách theo nguồn: " + EIC.bot + "lệnh bot tự mở · " + EIC.hand + "lệnh anh tự mở hoặc can thiệp (đóng tay / giữ thêm). Phần lời chồng lên trên 0, phần lỗ chồng xuống dưới 0; chấm = tổng của kỳ (cộng dồn: mép trên = tổng). Bấm chú thích để ẩn / hiện từng nguồn.", "Closed P/L (after fees & funding) by source: " + EIC.bot + "bot-opened trades · " + EIC.hand + "trades you opened or intervened in. Gains stack above 0, losses below; dot = period total. Click the legend to hide / show a source.")}${defL("t-day", bi("Các loại lệnh", "Trade types"))} <a class="sc-defl" href="#/bot/methods/perf">${bi("Trang lời/lỗ từng phương pháp", "P/L per method page")} →</a></p>`, `${bi("theo", "by")} ${(() => { const s0 = b - Math.max(a || 0, TR[0]?.tm || b); return s0 <= 45 * 864e5 ? bi("ngày", "day") : s0 <= 220 * 864e5 ? bi("tuần", "week") : bi("tháng", "month"); })()}`, "sc-span")}</div>`;
   };
   const lvEqChart = `<div id="lvEqBox">${lvEqHtml()}</div>`;
   window.__lvEqRedraw = () => { const b2 = $("#lvEqBox"); if (b2) { b2.style.minHeight = b2.offsetHeight + "px"; b2.innerHTML = lvEqHtml(); lvEqBind(); setTimeout(() => { b2.style.minHeight = ""; }, 600); } };      // giữ chiều cao trong lúc vẽ lại biểu đồ → trang không co rồi giãn (giật)
@@ -2139,8 +2145,10 @@ async function viewScalp() { const H0 = location.hash;
     ahPanel();
     return;
   }
-  { if (rStale(H0)) return; } app().innerHTML = `<div class="ph ph-bot"><h1>Bot Phản Xạ</h1><span class="meta">Bắt râu sập · Lướt giây · <a href="#/bot/days">Kết quả & sổ lệnh →</a></span></div>
-    ${hero}<div class="sc-tbar">${tabBar}<span class="sc-tmeta"><a href="#/bot/days">${bi("Kết quả & sổ lệnh →", "Results & trade log →")}</a></span>${envSeg ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(TABS.find(([k]) => k === TOP)[1])}${subSeg}${labBar}${body}</div>`;      // Binance thật | Sàn thử nằm cùng hàng với các tab (đỡ tốn 1 dòng)
+  if (METH) { { if (rStale(H0)) return; } app().innerHTML = `<div class="ph ph-bot"><h1>${bi("Phương pháp", "Methods")}</h1><span class="meta">${bi("Lời/lỗ từng phương pháp · bật / tắt Binance thật & sàn thử", "P/L per method · switch live & paper")}</span></div>
+    <div class="sc-tbar sc-tbar-m">${subSeg.replace('class="sc-sub2"', 'class="sc-sub2 sc-sub2-m"')}${envSeg ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(bi("Phương pháp", "Methods"))}${labBar}${body}</div>`; }
+  else { { if (rStale(H0)) return; } app().innerHTML = `<div class="ph ph-bot"><h1>Bot Phản Xạ</h1><span class="meta">Bắt râu sập · Lướt giây · <a href="#/bot/days">Kết quả & sổ lệnh →</a></span></div>
+    ${hero}<div class="sc-tbar">${tabBar}<span class="sc-tmeta"><a href="#/bot/days">${bi("Kết quả & sổ lệnh →", "Results & trade log →")}</a></span>${envSeg ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(TABS.find(([k]) => k === TOP)[1])}${subSeg}${labBar}${body}</div>`; }      // Binance thật | Sàn thử nằm cùng hàng với các tab (đỡ tốn 1 dòng)
   try { if (typeof ctxPlace === "function") ctxPlace(); } catch (e) { /* bỏ qua */ }
   try { window.__stkChk?.(); } catch (e) { /* bỏ qua */ }      // vẽ lại / đổi thẻ → đo lại vị trí dính của 2 thanh ngay      // hàng "Liên quan" luôn nằm ngay dưới thanh thẻ / hàng lọc dính (đổi thẻ thì dời theo)
   try { if (typeof CUR_TAB !== "undefined" && CUR_TAB && !$("#app .crumb[data-nd]")) navDecor(CUR_TAB); } catch (e) { /* bỏ qua */ }      // đường dẫn trang vẽ NGAY cùng nội dung – không chèn trễ làm cả trang nhảy xuống
@@ -2281,7 +2289,7 @@ async function viewScalp() { const H0 = location.hash;
     // mục lục bên trái: tô mục đang xem
     try { const io = obsGC(new IntersectionObserver((es) => { for (const en of es) if (en.isIntersecting) $$("#scForm .sc-snav a").forEach((a) => a.classList.toggle("on", "scs-" + a.dataset.scjump === en.target.id)); }, { rootMargin: "-40% 0px -55% 0px" }), document.getElementById("scForm")); $$("#scForm .sc-sbody > section[id]").forEach((s) => io.observe(s)); } catch (e) { /* bỏ qua */ }
     $$("#scForm [data-scp]").forEach((b) => (b.onclick = () => { rd(); Object.assign(C, PRE[b.dataset.scp].v); dirty(); f(); toast(bi(`Đã chọn ${PRE[b.dataset.scp].n} – bấm 💾 Lưu để áp dụng`, `${PRE[b.dataset.scp].n} selected – press 💾 Save to apply`)); }));
-    $("#scStd").onclick = () => { rd(); for (const k of Object.keys(SCALP_DEF)) if (/^hk_/.test(k) || ["daily_stop", "day_target"].includes(k)) C[k] = SCALP_DEF[k]; dirty(); f(); toast("Đã đưa Bắt râu sập & giới hạn ngày về mức chuẩn – bấm 💾 Lưu"); };
+    if ($("#scStd")) $("#scStd").onclick = () => { rd(); for (const k of Object.keys(SCALP_DEF)) if (/^hk_/.test(k) || ["daily_stop", "day_target"].includes(k)) C[k] = SCALP_DEF[k]; dirty(); f(); toast("Đã đưa Bắt râu sập & giới hạn ngày về mức chuẩn – bấm 💾 Lưu"); };
     $$("#scForm [data-scl]").forEach((b) => (b.onclick = () => { rd(); C.day_lock = C.day_lock === false; dirty(); f(); }));
     $$("#scForm [data-scb]").forEach((b) => (b.onclick = () => { rd(); C.bx_mode = b.dataset.scb; dirty(); f(); }));
     $$("#scForm [data-scv]").forEach((b) => (b.onclick = () => { rd(); C.lv_on = !C.lv_on; dirty(); f(); }));
@@ -2334,9 +2342,9 @@ async function viewScalp() { const H0 = location.hash;
       const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)))].map((x) => x.toString(16).padStart(2, "0")).join("");
       await Store.put("scalpkey", { h, at: new Date().toISOString() });
       $("#scKeyOut").innerHTML = `<div class="sc-kv"><p><b>Khoá (chỉ hiện lần này):</b></p><code id="scKv" data-noi18n>MYBIT_SCALP_KEY=${k}</code><button type="button" class="btn" id="scCopy">📋 Chép</button><p class="faint">Dán nguyên dòng trên vào tệp <code>.env</code> trên máy chủ riêng.</p></div>`;
-      $("#scCopy").onclick = () => navigator.clipboard?.writeText($("#scKv").textContent).then(() => toast("Đã chép khoá"));
+      if ($("#scCopy")) $("#scCopy").onclick = () => navigator.clipboard?.writeText($("#scKv").textContent).then(() => toast("Đã chép khoá"));
     };
-    $("#scSave").onclick = async () => {
+    if ($("#scSave")) $("#scSave").onclick = async () => {
       rd(); delete C.syms;
       // tiền thật: thay đổi làm TĂNG rủi ro phải xác nhận rõ
       if (C.lv_env === "live") {
@@ -2539,7 +2547,7 @@ async function viewScalp() { const H0 = location.hash;
   if ($("#scPz")) $("#scPz").onclick = async () => { if (await scPauseAsk(C)) viewScalp(); };
   if ($("#scPzOff")) $("#scPzOff").onclick = async () => { if (await scResumeNow(C)) viewScalp(); };
   if ($("#scRes")) $("#scRes").onclick = async () => { C.resume_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Bot sẽ chạy tiếp trong ≤ 30 giây"); viewScalp(); };
-  $("#scAuto").onclick = () => { const off = !autoOff("scalp"); try { localStorage.setItem("mybit_auto_scalp", off ? "0" : "1"); } catch (e) { /* bỏ qua */ } toast(off ? "Đã dừng tự cập nhật – bấm lại để chạy tiếp" : "Trang tự cập nhật lại"); if (off) $("#scAuto").textContent = "▶ Tự cập nhật"; else softRender(() => viewScalp()); };
+  if ($("#scAuto")) $("#scAuto").onclick = () => { const off = !autoOff("scalp"); try { localStorage.setItem("mybit_auto_scalp", off ? "0" : "1"); } catch (e) { /* bỏ qua */ } toast(off ? "Đã dừng tự cập nhật – bấm lại để chạy tiếp" : "Trang tự cập nhật lại"); if (off) $("#scAuto").textContent = "▶ Tự cập nhật"; else softRender(() => viewScalp()); };
   lvEqBind(); cmpMark(); fdPlace();
   $$("[data-menter]").forEach((b0) => (b0.onclick = async () => {      // ✋ VÀO NGAY lệnh chờ Bắt râu sập
     let b = b0; const key = b.dataset.menter, real = b.dataset.mreal === "1", k = key.slice(3), nm = b.dataset.mname;
@@ -2566,8 +2574,8 @@ async function viewScalp() { const H0 = location.hash;
     else { b.disabled = false; b.classList.remove("busy"); b.innerHTML = bi("❌ Đóng lệnh", "❌ Close"); }
   })); if (window.__hzInfo) { const d = $(".hz2 > .sc-i"); if (d) d.open = true; }
   hzTop();
-  $("#scOn").onclick = async () => { if (await scToggleOn(C)) viewScalp(); };
-  $("#scReset").onclick = async () => { if (!(await askOk(`Làm lại tài khoản sàn thử với ${usd(C.capital)} (xoá lịch sử lệnh)? Bộ nhớ học được GIỮ nguyên.`))) return; C.reset_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Bot làm lại tài khoản trong ≤ 30 giây"); viewScalp(); };
+  if ($("#scOn")) $("#scOn").onclick = async () => { if (await scToggleOn(C)) viewScalp(); };
+  if ($("#scReset")) $("#scReset").onclick = async () => { if (!(await askOk(`Làm lại tài khoản sàn thử với ${usd(C.capital)} (xoá lịch sử lệnh)? Bộ nhớ học được GIỮ nguyên.`))) return; C.reset_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Bot làm lại tài khoản trong ≤ 30 giây"); viewScalp(); };
   if ($("#scWipe")) $("#scWipe").onclick = async () => { if (!(await askOk("Xoá TOÀN BỘ bộ nhớ học (cả bản lưu dùng chung)? Bot sẽ học lại từ đầu và phải chờ thời gian học tối thiểu."))) return; C.wipe_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Bot xoá bộ nhớ học trong ≤ 30 giây"); viewScalp(); };
   if ($("#scDl")) $("#scDl").onclick = async () => { const r = await Store.get("scalpbrain"); if (!r.data) { toast("Chưa có bộ nhớ học được lưu"); return; } const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(r.data)], { type: "application/json" })); a.download = `mybit-scalp-brain-${String(r.data.at || "").slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   // ✋ lệnh tay: mở / đóng khung cắt lỗ – chốt lời, nút % nhanh, gửi lệnh (đường nhanh ~1 giây tới máy chủ riêng)
@@ -2873,7 +2881,7 @@ async function viewScalp() { const H0 = location.hash;
   window.__scFull = Date.now(); window.__scSigV = scSig(X, window.__scTab);
   clearInterval(window.__scT);
   window.__scT = setInterval(async () => {
-    if (location.hash !== "#/bot/scalp") { clearInterval(window.__scT); document.body.classList.remove("sc-set-on"); return; }
+    if (location.hash !== "#/bot/scalp" && location.hash !== "#/bot/methods") { clearInterval(window.__scT); document.body.classList.remove("sc-set-on"); return; }
     // 📲 vừa mở lại app sau khi thu nhỏ (≥ 15 giây): số liệu trên trang đã cũ → tải mới & vẽ lại NGAY, không chờ anh ngừng chạm / vuốt
     //    (trước: chạm, cuộn liên tục ngay khi mở lại thì trang hoãn làm mới → lệnh chờ anh đã huỷ vẫn nằm đó tới khi để yên đủ lâu)
     const resume = Date.now() - (window.__resumeAt || 0) < 30e3;
@@ -2887,7 +2895,7 @@ async function viewScalp() { const H0 = location.hash;
       const sig = scSig(r.data, window.__scTab), age = Date.now() - (window.__scFull || 0), cap = (window.__scTab === "ord" ? 60e3 : 20e3) * (innerWidth < 980 ? 1.5 : 1);
       window.__scLast = Date.now();
       if (sig === window.__scSigV && age < cap && !fast && !resume) return;
-      await softRender(() => viewScalp(), /^#\/bot\/scalp$/); } } catch (e) { /* bỏ qua */ }
+      await softRender(() => viewScalp(), /^#\/bot\/(scalp|methods)$/); } } catch (e) { /* bỏ qua */ }
   }, 1000);
 }
 

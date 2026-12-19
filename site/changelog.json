@@ -9,15 +9,41 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "go": "#/bot/methods",
+     "t": "🎯 Phương pháp thành trang riêng trên thanh bên",
+     "te": "🎯 Methods is now its own page in the sidebar",
+     "d": "Mục Bot có thêm “Phương pháp” (ngay dưới Bot Phản Xạ): Tất cả · bật/tắt, Lời/lỗ từng phương pháp, Bắt râu sập, Lướt giây, Ứng viên mới. Bot Phản Xạ bỏ tab Phương pháp; liên kết cũ tự chuyển sang trang mới.",
+     "de": "The Bot section gets “Methods” right under Reflex Bot. Reflex Bot drops its Methods tab; old links redirect."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Trạng thái bot không còn nhấp nháy “Mất kết nối dữ liệu”",
+     "te": "Bot status no longer flickers “Data connection lost”",
+     "d": "Trước đây trang so tuổi luồng giá với giờ máy anh nên bản lưu đọc trễ vài chục giây là nhảy sang “Mất kết nối dữ liệu” rồi lại “Đang chạy”. Giờ so với lúc máy chủ lưu và phải mất 2 lượt liền mới báo.",
+     "de": "Feed freshness is now measured against the server's save time and needs 2 misses in a row."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Rê chuột trên bảng lệnh đã đóng không còn đè chữ",
+     "te": "Hovering the closed-trades table no longer overlaps text",
+     "d": "Cột Biểu đồ / Clip dính mép phải bị trong suốt khi rê chuột nên chữ cột Lý do đóng lộ ra bên dưới.",
+     "de": "The sticky Chart / Clip column turned see-through on hover."
+    },
+    {
      "c": "new",
      "a": "bot",
      "hi": 1,
-     "go": "#/bot/scalp/perf",
+     "go": "#/bot/methods/perf",
      "f": "bot",
      "t": "📈 Trang Lời/lỗ từng phương pháp – bật / tắt ngay tại chỗ",
      "te": "📈 P/L per method page – switch on / off right there",
-     "d": "Bot Phản Xạ › Phương pháp › Lời/lỗ từng phương pháp: tổng quan (đã chốt, chưa chốt, hệ số lời, số phương pháp đang bật), xếp hạng lời/lỗ thật, và bảng từng phương pháp (lệnh, thắng, đã chốt, đang mở, TB/lệnh, hệ số lời, sàn thử, kiểm chứng) có cần gạt Binance thật / Sàn thử ở mỗi hàng. Chọn 24 giờ → Từ đầu; không tính lệnh tay. Phím tắt g rồi p, ghim được lên thanh dưới.",
-     "de": "Reflex Bot › Methods › P/L per method: summary, real-P/L ranking and a per-method table with live / paper switches on every row. Ranges 24h → all; manual trades excluded. Shortcut g then p."
+     "d": "Phương pháp › Lời/lỗ từng phương pháp: tổng quan (đã chốt, chưa chốt, hệ số lời, số phương pháp đang bật), xếp hạng lời/lỗ thật, và bảng từng phương pháp (lệnh, thắng, đã chốt, đang mở, TB/lệnh, hệ số lời, sàn thử, kiểm chứng) có cần gạt Binance thật / Sàn thử ở mỗi hàng. Chọn 24 giờ → Từ đầu; không tính lệnh tay. Phím tắt g rồi p, ghim được lên thanh dưới.",
+     "de": "Methods › P/L per method: summary, real-P/L ranking and a per-method table with live / paper switches on every row. Ranges 24h → all; manual trades excluded. Shortcut g then p."
     },
     {
      "c": "imp",
