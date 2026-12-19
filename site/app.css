@@ -9199,6 +9199,8 @@ html.pls.xm-on .nb:not(#_x){top:8px!important}
   :root{--tb-h:56px;--tb-b:env(safe-area-inset-bottom,0px)}
   .tabs:not(#_t):not(#_b){left:0!important;right:0!important;bottom:0!important;height:calc(var(--tb-h) + env(safe-area-inset-bottom,0px))!important;
     padding:0 4px env(safe-area-inset-bottom,0px)!important;border-radius:0!important;
+    /* Jason 19/12/2026 "2 nút ngoài rìa sát rìa quá, mất cân đối": chia khoảng trống ĐỀU cả 2 mép lẫn giữa các nút (trước: space-between → mép ~4px, giữa ~18px) */
+    justify-content:space-evenly!important;
     background:color-mix(in srgb,var(--surface) 94%,transparent)!important;
     box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 16%,transparent)!important}
   :root:not([data-theme=light]) .tabs:not(#_t):not(#_b){background:color-mix(in srgb,var(--surface) 94%,transparent)!important;box-shadow:0 -.5px 0 rgba(255,255,255,.12)!important}

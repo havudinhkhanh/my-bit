@@ -9,6 +9,12 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thanh điều hướng dưới (điện thoại) cân đối: 2 nút ngoài cùng không còn sát mép",
+     "te": "Bottom navigation bar (phone) balanced: the two outer buttons no longer hug the edges"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Đầu trang gọn hơn: “Liên quan” chung hàng với mô tả trang",
