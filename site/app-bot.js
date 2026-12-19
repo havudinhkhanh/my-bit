@@ -1121,6 +1121,9 @@ async function viewScalp() { const H0 = location.hash;
     (() => { const M = [...(LV?.mh || []).filter((h) => (h.env || LVE) === LVE), ...LH.filter((h) => h.ivE)], td = vnToday(), mt = M.filter((h) => vnDayOf(String(h.t2).slice(0, 19)) === td), s0 = M.reduce((a, h) => a + (h.pnl || 0), 0), st = mt.reduce((a, h) => a + (h.pnl || 0), 0), up = MAN.L.reduce((a, p) => a + manNet(p, C.fee_t ?? 0.05).up, 0), pt = MAN.L.reduce((a, p) => a + (p.part?.n ? p.part.pnl || 0 : 0), 0);
       if (!M.length && !MAN.L.length) return null;
       return ["✋ " + bi("Lệnh tay", "Manual trades"), M.length ? sg$(s0) : sg$(up), `${M.length ? `${M.length} ${bi("đã đóng", "closed")} · ${bi("thắng", "won")} ${M.filter((h) => h.pnl > 0).length}` : bi("chưa có lệnh đóng", "none closed yet")} · ${bi("hôm nay", "today")} ${sg$(st)}${MAN.L.length ? ` · ${MAN.L.length} ${bi("đang mở", "open")} ${sg$(up)}` : ""}${nz(pt, 2) ? ` · ✂️ ${bi("đã chốt bớt", "partly closed")} ${sg$(pt)}` : ""}`, sgn(M.length ? s0 : up), "", M.length > 1 ? spark(cum(M.map((h) => h.pnl || 0)), { w: 150, h: 30 }) : ""]; })(),
+    // 📐 CHỈ SỐ QUAN TRỌNG (Jason 19/12/2026 "thêm các chỉ số quan trọng nữa"): tính từ các lệnh đã đóng có trong danh sách (bot + tay, lời/lỗ ròng sau phí & funding)
+    //    hệ số lời · kỳ vọng mỗi lệnh (lời TB / lỗ TB / R:R / tỉ lệ thắng hoà vốn) · sụt lớn nhất · chuỗi thua · thời gian giữ lệnh · ngày tốt / tệ nhất
+    ...kpiCards(LHs, LDD),
   ].filter(Boolean).map((x) => stc(x)).join("")}</dl>`;
   const lvk = (e) => e.k || e.sym.replace(/USDT$/, "") + ":F";
   const lvOpen = (LV?.ev || []).map(lvCard).join("");
@@ -4066,6 +4069,48 @@ const MFE_C = (window.__mfeC ||= lsGet("mfe", {}) || {});
 // ⏭ giá đi tiếp ra sao SAU lúc anh đóng lệnh tay (Jason 19/12/2026 "theo dõi coin sau khi tôi đóng tay – đóng sớm sai hay đúng"): bps so với GIÁ ĐÓNG, theo chiều của lệnh
 //    [sau 1 giờ, sau 4 giờ, sau 24 giờ, đi có lợi xa nhất, đi ngược xa nhất, số phút đã có nến] – đọc nến 15 phút của Binance, lưu trên máy; chỉ lưu hẳn khi đủ 24 giờ
 const AF_C = (window.__afC ||= lsGet("afc", {}) || {});      // đỉnh lời / sụt sâu nhất (bps) của lệnh tay, đọc từ nến Binance – lưu trên máy để lần sau khỏi đọc lại
+// 📐 CHỈ SỐ QUAN TRỌNG cho thẻ số Bot Phản Xạ (Binance): A = lệnh đã đóng xếp theo giờ đóng ({pnl, fee, t1|ts, t2, strat}), DD = { "YYYY-MM-DD": { usd } } theo ngày giờ VN.
+// Trả về mảng thẻ [nhãn, số, dòng phụ, dấu, giải thích, sparkline] cho stc(); ít hơn 5 lệnh thì không có thẻ nào.
+function kpiCards(A0, DD, today) {
+  const A = (A0 || []).filter((h) => h && isNum(h.pnl) && h.t2);
+  if (A.length < 5) return [];
+  const n = A.length, sum = (X) => X.reduce((a, h) => a + h.pnl, 0), W = A.filter((h) => h.pnl > 0), L = A.filter((h) => h.pnl <= 0);
+  const gw = sum(W), gl = -sum(L), net = gw - gl, wr = (W.length / n) * 100;
+  const pfOf = (X) => { if (X.length < 3) return null; const g = X.filter((h) => h.pnl > 0).reduce((a, h) => a + h.pnl, 0), l = -X.filter((h) => h.pnl <= 0).reduce((a, h) => a + h.pnl, 0); return l > 0 ? g / l : g > 0 ? Infinity : null; };
+  const pfT = (v) => (v == null ? "—" : v === Infinity ? "∞" : nf(v, 2)), pf = pfOf(A), pfB = pfOf(A.filter((h) => h.strat !== "man")), pfM = pfOf(A.filter((h) => h.strat === "man"));
+  const fees = A.reduce((a, h) => a + (isNum(h.fee) ? h.fee : 0), 0), d0 = vnDayOf(String(A[0].t2).slice(0, 19));
+  const aw = W.length ? gw / W.length : 0, al = L.length ? gl / L.length : 0, rr = al > 0 ? aw / al : null, be = rr != null ? 100 / (1 + rr) : null, exp = net / n;
+  // sụt lớn nhất trên đường lời/lỗ cộng dồn của lệnh đã đóng (không lẫn tiền nạp / rút như đường tài sản)
+  let c = 0, pk = 0, mdd = 0, pkD = d0, fD = "", tD = "";
+  const ddS = A.map((h) => { c += h.pnl; if (c > pk) { pk = c; pkD = h.t2; } if (pk - c > mdd) { mdd = pk - c; fD = pkD; tD = h.t2; } return c - pk; });
+  const now = pk - c, day = (t) => ddmm(vnDayOf(String(t).slice(0, 19)));
+  // chuỗi thua liên tiếp (lệnh hoà tính là thua, như tỉ lệ thắng)
+  let run = 0, rs = 0, mx = 0, mxS = 0;
+  for (const h of A) { if (h.pnl <= 0) { run++; rs += h.pnl; if (run > mx || (run === mx && rs < mxS)) { mx = run; mxS = rs; } } else { run = 0; rs = 0; } }
+  // thời gian giữ lệnh: trung vị (vài lệnh giữ nhiều ngày làm số trung bình vô nghĩa)
+  const mins = (h) => (Date.parse(String(h.t2).slice(0, 19) + "Z") - Date.parse(String(h.t1 || h.ts || "").slice(0, 19) + "Z")) / 6e4;
+  const med = (X) => { const m = X.map(mins).filter((v) => isFinite(v) && v >= 0).sort((a, b) => a - b); return m.length ? m[m.length >> 1] : null; };
+  const fm = (m) => (m == null ? "—" : m < 60 ? bi(`${nf(m, 0)} phút`, `${nf(m, 0)} min`) : m < 1440 ? bi(`${nf(m / 60, 1)} giờ`, `${nf(m / 60, 1)} h`) : bi(`${nf(m / 1440, 1)} ngày`, `${nf(m / 1440, 1)} d`));
+  const hA = med(A), hW = med(W), hL = med(L);
+  // ngày tốt / tệ nhất trong 30 ngày (giờ VN)
+  const td = today || vnToday(), d30 = new Date(Date.parse(td + "T00:00:00Z") - 29 * 864e5).toISOString().slice(0, 10);
+  const D = Object.entries(DD || {}).filter(([d, v]) => d >= d30 && isNum(v?.usd) && nz(v.usd, 2)).sort((a, b) => a[1].usd - b[1].usd), dB = D[D.length - 1], dW = D[0];
+  const base = bi(`${n} lệnh đã đóng từ ${ddmm(d0)}`, `${n} closed trades since ${ddmm(d0)}`);
+  return [
+    [`⚖️ ${bi("Hệ số lời", "Profit factor")}`, pfT(pf), `${bi("lời gộp", "gross win")} ${usd2(gw)} ÷ ${bi("lỗ gộp", "gross loss")} ${usd2(gl)} · ${bi("bot", "bot")} ${pfT(pfB)} · ${bi("tay", "manual")} ${pfT(pfM)}${gw > 0 && fees > 0 ? ` · ${bi("phí", "fees")} ${nf((fees / gw) * 100, 0)}% ${bi("lời gộp", "of gross win")}` : ""}`, pf == null ? 0 : pf >= 1 ? 1 : -1,
+      bi(`Tổng tiền lời của lệnh thắng chia tổng tiền lỗ của lệnh thua (đã trừ phí & funding). Trên 1 là có lãi; dưới 1 là lỗ. Tính trên ${base}.`, `Gross profit of winners ÷ gross loss of losers, after fees & funding. Above 1 = profitable. Based on ${base}.`)],
+    [`🎯 ${bi("Kỳ vọng mỗi lệnh", "Expectancy per trade")}`, sg$(exp), `${bi("lời TB", "avg win")} +${usd2(aw)} · ${bi("lỗ TB", "avg loss")} −${usd2(al)} · R:R ${rr != null ? nf(rr, 2) : "—"}${be != null ? ` · ${bi("cần thắng", "needs")} ≥${nf(be, 0)}% (${bi("đang", "now")} <b class="${wr >= be ? "up" : "down"}">${nf(wr, 0)}%</b>)` : ""}`, sgn(exp),
+      bi(`Trung bình mỗi lệnh lời/lỗ bao nhiêu. R:R = lời TB ÷ lỗ TB. Với R:R này, tỉ lệ thắng phải đạt ít nhất mức "cần thắng" mới không lỗ. Tính trên ${base}.`, `Average result per trade. R:R = average win ÷ average loss; the win rate must reach the "needs" level to break even. Based on ${base}.`)],
+    [`📉 ${bi("Sụt lớn nhất", "Max drawdown")}`, mdd > 0 ? "−" + usd2(mdd) : "$0", mdd > 0 ? `${bi("từ đỉnh lời cộng dồn", "from peak cumulative P/L")} · ${day(fD)} → ${day(tD)} · ${now > 0.005 ? `${bi("hiện dưới đỉnh", "now below peak")} <b class="down">−${usd2(now)}</b>` : bi("đang ở đỉnh", "at the peak now")}` : bi("chưa từng sụt", "no drawdown yet"), mdd > 0 ? -1 : 0,
+      bi(`Lần giảm lớn nhất của tổng lời/lỗ các lệnh đã đóng tính từ mức cao nhất trước đó – cho biết đợt thua tệ nhất anh đã chịu. Không gồm lời/lỗ tạm tính của lệnh đang mở và tiền nạp / rút. Tính trên ${base}.`, `Largest fall of cumulative closed-trade P/L from a prior high. Excludes open positions and deposits / withdrawals. Based on ${base}.`), spark(ddS, { w: 150, h: 30 })],
+    [`🔻 ${bi("Chuỗi thua dài nhất", "Longest losing streak")}`, bi(`${mx} lệnh`, `${mx} trades`), `${mx ? `${bi("mất", "lost")} ${sg$(mxS)} · ` : ""}${run ? `${bi("đang thua", "current streak")} <b class="down">${run}</b> ${bi("lệnh liên tiếp", "in a row")}` : bi("lệnh gần nhất thắng", "last trade won")}`, run ? -1 : 0,
+      bi(`Số lệnh thua liên tiếp nhiều nhất (lệnh hoà tính là thua) và tổng tiền mất trong chuỗi đó. Tính trên ${base}.`, `Most losing trades in a row (break-even counts as a loss) and the total lost. Based on ${base}.`)],
+    [`⏱️ ${bi("Giữ lệnh (trung vị)", "Holding time (median)")}`, fm(hA), `${bi("lệnh thắng", "winners")} ${fm(hW)} · ${bi("lệnh thua", "losers")} ${fm(hL)}${hW != null && hL != null && hL > hW * 1.5 ? ` · <b class="down">${bi("lệnh thua giữ lâu hơn", "losers held longer")}</b>` : ""}`, 0,
+      bi(`Thời gian từ lúc vào tới lúc đóng, lấy trung vị (lệnh ở giữa) để vài lệnh giữ nhiều ngày không làm lệch số. Lệnh thua giữ lâu hơn hẳn lệnh thắng thường là dấu hiệu cắt lỗ chậm. Tính trên ${base}.`, `Entry-to-close time, median so a few multi-day holds don't skew it. Losers held much longer than winners usually means late stop-losses. Based on ${base}.`)],
+    D.length ? [`📆 ${bi("Ngày tốt / tệ nhất · 30 ngày", "Best / worst day · 30 days")}`, `${sg$(dB[1].usd)} / ${sg$(dW[1].usd)}`, `${ddmm(dB[0])} · ${ddmm(dW[0])} · ${D.filter(([, v]) => v.usd > 0).length}/${D.length} ${bi("ngày lời", "green days")}`, sgn(D.reduce((a, [, v]) => a + v.usd, 0)),
+      bi("Ngày (giờ VN) có tổng lời/lỗ các lệnh đóng cao nhất và thấp nhất trong 30 ngày gần nhất.", "Days (VN time) with the highest and lowest closed-trade P/L in the last 30 days.")] : null,
+  ].filter(Boolean);
+}
 async function viewStats(envArg) { const H0 = location.hash;
   const [rl, rs] = await Promise.all([Store.get("scalpledger"), Store.get("scalpstate")]);
   const X = rs.data || {}, LG = rl.data || null, A = jRows(LG, X), J = (window.__J ||= { R: 30, st: "all", res: "all", q: "", lim: 100 });

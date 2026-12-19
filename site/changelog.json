@@ -11,6 +11,16 @@
     {
      "c": "new",
      "a": "port",
+     "t": "Bot Phản Xạ · Tổng quan: thêm 6 thẻ chỉ số quan trọng",
+     "te": "Reflex Bot · Overview: 6 new key-metric cards",
+     "d": "Hệ số lời (tách bot / lệnh tay, phí so với lời gộp), kỳ vọng mỗi lệnh (lời TB, lỗ TB, R:R, tỉ lệ thắng cần để hoà vốn), sụt lớn nhất, chuỗi thua dài nhất, thời gian giữ lệnh thắng / thua, ngày tốt và tệ nhất 30 ngày. Bấm giữ hoặc rê chuột lên thẻ để xem giải thích.",
+     "de": "Profit factor (bot vs manual, fees vs gross win), expectancy per trade (avg win, avg loss, R:R, break-even win rate), max drawdown, longest losing streak, holding time of winners vs losers, best and worst day in 30 days. Hover a card for the explanation.",
+     "go": "#/bot/scalp",
+     "f": "bot"
+    },
+    {
+     "c": "new",
+     "a": "port",
      "t": "Kết quả: mục ⏭ “Sau khi anh đóng tay – đóng sớm hay đúng?”",
      "te": "Results: ⏭ “After you closed – early or right?”",
      "d": "Mỗi lệnh tay đã đóng: giá đi tiếp ra sao sau 1 giờ, 4 giờ, 24 giờ so với giá đóng. Đếm số lệnh đóng sớm (giá còn chạy tiếp có lợi) và đóng đúng (giá quay ngược), và lời/lỗ nếu giữ thêm 24 giờ.",
