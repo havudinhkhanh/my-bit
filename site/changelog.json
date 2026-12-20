@@ -11,6 +11,14 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Chip lọc đang chọn: dấu ✓ nằm bên trái thay chỗ chấm màu",
+     "te": "Selected filter chip: check mark sits on the left, in place of the dot",
+     "d": "Trước đây chấm màu ở bên trái còn dấu ✓ ở bên phải chữ. Giờ biểu tượng luôn ở bên trái chữ, số đếm luôn ở bên phải.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Điện thoại: 2 hàng dính (Liên quan + tài khoản, chip lọc) nền đặc phủ kín – nội dung không còn lộ qua",
      "te": "Phones: sticky rows fully opaque",
      "go": "#/bot/scalp"
