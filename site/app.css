@@ -9965,3 +9965,4 @@ html:not(#v4):not(#v5) .sc-oc>.r1s .oc-why{white-space:nowrap}html:not(#v4):not(
 html:not(#v4):not(#v5) .kh-mc.on{background:color-mix(in srgb,var(--brand) 9%,var(--surface))!important;color:var(--ink)!important;box-shadow:inset 0 0 0 2px var(--brand)!important;border-color:transparent!important}
 html:not(#v4):not(#v5) .kh-mc.on :is(b,strong){color:var(--brand)!important}
 html:not(#v4):not(#v5) .kh-mc.on :is(small,span,i,em){color:var(--ink-2)!important;opacity:1!important}
+html:not(#v4):not(#v5) :is(.chip,.mchip,.ext-c,.sc-qf):is(.on,[aria-pressed="true"],[aria-selected="true"]) *{color:inherit!important;opacity:1!important}      /* chip đang chọn nền màu chủ đạo: chữ con (số xanh / đỏ, chữ phụ xám) theo màu chữ trắng → luôn đọc được */
