@@ -13,7 +13,7 @@ const nf = (v, d) => Number(v).toFixed(d);
 const env = {
   isNum: (v) => typeof v === "number" && Number.isFinite(v), nf, bi: (vi) => vi, nz: (v, d) => +Number(v || 0).toFixed(d),
   usd2: (v) => `${v <= -0.005 ? "−" : ""}$${nf(Math.abs(v), 2)}`, sgn: (v) => (v > 0 ? 1 : v < 0 ? -1 : 0),
-  spark: () => "<svg/>", ddmm: (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`, vnDayOf: (t) => new Date(Date.parse(t + "Z") + 7 * 36e5).toISOString().slice(0, 10), vnToday: () => "2026-12-19",
+  spark: () => "<svg/>", esc: (v) => String(v ?? ""), ttName: (h) => String(h?.strat || ""), ddmm: (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`, vnDayOf: (t) => new Date(Date.parse(t + "Z") + 7 * 36e5).toISOString().slice(0, 10), vnToday: () => "2026-12-19",
 };
 env.sg$ = (v) => (env.nz(v, 2) > 0 ? "+" : "") + env.usd2(v);      // y như app.js
 
