@@ -9049,10 +9049,62 @@ const PIN_FN = [
   { k: "fn:panel", t: "Bật / tắt bảng phụ", short: "Bảng phụ", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>', run: () => pnOpen(!document.body.classList.contains("pn-on")) },
   { k: "fn:wx", t: "Thời tiết ngoài trời", short: "Thời tiết", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18Z"/></svg>', run: () => lazyJs("wx.js").then(() => window.WX?.show()).catch(() => {}) },
   { k: "fn:theme", t: "Đổi giao diện sáng / tối", short: "Sáng / tối", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>', run: () => $("#theme")?.click() },
+  { k: "fn:live", t: "Mở bảng Lệnh bot · trực tiếp", short: "Lệnh trực tiếp", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>', run: () => lvwMode(LVW.mode === "full" ? LVW.rest || "mini" : "full") },
+  { k: "fn:attn", t: "Cần để ý (lệnh chưa cắt lỗ, cảnh báo…)", short: "Cần để ý", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>', run: () => attnPop(true) },
+  { k: "fn:refresh", t: "Làm mới số liệu", short: "Làm mới", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>', run: () => $("#rfBtn")?.click() },
+  { k: "fn:goal", t: "Đặt mục tiêu lời mỗi ngày", short: "Mục tiêu ngày", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>', run: (a) => goalPick(a || $("#navPins") || document.body, () => pinDraw()) },
+  { k: "fn:lang", t: "Đổi ngôn ngữ Việt / English", short: "VI / EN", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 7-6 8"/><path d="m13 21 4-9 4 9M14.5 18h5"/></svg>', run: () => $("#lang")?.click() },
 ];
-const pinList = () => { const L = lsGet("navpins", null); return (Array.isArray(L) ? L : [lsGet("navcus", "#/portfolio")]).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 12); };
-const pinSave = (L) => { lsSet("navpins", L.slice(0, 12)); try { UIP = { ...UIP, pins: L.slice(0, 12) }; uiSave(); } catch (e) { /* bỏ qua */ } pinDraw(); };      // lưu cả lên tài khoản → máy khác cũng thấy
-function pinOpt(k) { if (k.startsWith("fn:")) return PIN_FN.find((f) => f.k === k) || null; return cusOpts().find((o) => cusKey(o) === k) || (typeof navOpt === "function" ? navOpt(k) : null); }
+const PIN_MAX = 16;
+const pinList = () => { const L = lsGet("navpins", null); return (Array.isArray(L) ? L : [lsGet("navcus", "#/portfolio")]).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, PIN_MAX); };
+const pinSave = (L) => { lsSet("navpins", L.slice(0, PIN_MAX)); try { UIP = { ...UIP, pins: L.slice(0, PIN_MAX) }; uiSave(); } catch (e) { /* bỏ qua */ } pinDraw(); };      // lưu cả lên tài khoản → máy khác cũng thấy
+function pinOpt(k) { if (k.startsWith("fn:")) return PIN_FN.find((f) => f.k === k) || null; if (/^(coin|kpi|view):/.test(k)) return pinXOpt(k); return cusOpts().find((o) => cusKey(o) === k) || (typeof navOpt === "function" ? navOpt(k) : null); }
+// ✨ LỐI TẮT 2.0 (Jason 20/12 "không chỉ là trang – revamp toàn diện, sáng tạo, làm tôi wow"): ngoài trang / chức năng còn ghim được
+//   🪙 COIN (giá trực tiếp + % 24h ngay trên thanh bên) · 📈 CHỈ SỐ SỐNG (lời/lỗ hôm nay, số dư, trạng thái bot, cần để ý, tiến độ mục tiêu – tự cập nhật)
+//   🧭 GÓC NHÌN (trang + tab + bộ lọc + tài khoản đang xem – bấm là về đúng chỗ đó). Tối đa 16, kéo-thả để xếp lại như cũ.
+const PIN_PX = {};
+const pinFmtP = (p) => (!isNum(p) ? "—" : nf(p, p >= 1000 ? 0 : p >= 10 ? 2 : p >= 1 ? 3 : p >= 0.01 ? 4 : 6));
+const pinLvs = () => LVS.d?.live || null;
+const PIN_KPI = {
+  day: { t: "Hôm nay · Binance", s: "Hôm nay", ic: "📈", pv: () => { const L = pinLvs(); return L && isNum(+L.day) ? `<b class="${+L.day > 0.004 ? "up" : +L.day < -0.004 ? "down" : ""}">${sg$(+L.day)}</b>` : "—"; } },
+  bal: { t: "Số dư futures", s: "Số dư", ic: "💰", pv: () => { const L = pinLvs(); return L && +L.bal > 0 ? `<b>${usd2(+L.bal)}</b>` : "—"; } },
+  bot: { t: "Trạng thái bot", s: "Bot", ic: "🤖", pv: () => { const L = pinLvs(); if (!L) return "—"; const st = !L.on ? ["off", bi("Tắt", "Off")] : L.halt ? ["halt", bi("Dừng", "Halted")] : ["on", bi("Chạy", "Running")]; return `<i class="pin-dot ${st[0]}"></i><b>${st[1]}</b>`; } },
+  attn: { t: "Cần để ý", s: "Cần để ý", ic: "⚠️", pv: () => { let n = 0; try { n = attnItems().length; } catch (e) { /* bỏ qua */ } return `<b class="${n ? "down" : "up"}">${n || "✓"}</b>`; } },
+  goal: { t: "Tiến độ mục tiêu ngày", s: "Mục tiêu ngày", ic: "🏁", pv: () => { const L = pinLvs(); if (!L || !(+L.bal > 0)) return "—"; let d = 0.5; try { d = goalGet().d; } catch (e) { /* bỏ qua */ } const tg = (+L.bal * d) / 100, pc = tg > 0 ? ((+L.day || 0) / tg) * 100 : 0; return `<b class="${pc >= 100 ? "up" : pc < 0 ? "down" : ""}">${nf(pc, 0)}%</b>`; } },
+};
+const PIN_COINS = ["BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "HYPE", "SUI", "ADA", "LINK"];
+function pinCoinPv(c) { const r = PIN_PX[c] || {}, b = (typeof BYK !== "undefined" && BYK?.[c]) || {}, p = isNum(r.p) ? r.p : b.p, ch = isNum(r.r) ? r.r : b.r1;
+  return `<b>${pinFmtP(p)}</b>${isNum(ch) ? ` <small class="${ch > 0 ? "up" : ch < 0 ? "down" : ""}">${ch > 0 ? "+" : ""}${nf(ch, 1)}%</small>` : ""}`; }
+function pinXOpt(k) {
+  const [ty, ...rest] = k.split(":"), v = rest.join(":");
+  if (ty === "coin") return { t: `${v} · giá trực tiếp`, tn: v, href: `#/c/${enc(v)}`, emo: "🪙", pv: () => pinCoinPv(v) };
+  if (ty === "kpi") { const o = PIN_KPI[v]; return o ? { t: o.t, tn: o.s || o.t, href: "#/bot/scalp", emo: o.ic, pv: o.pv, kpi: 1 } : null; }
+  if (ty === "view") { let o = null; try { o = JSON.parse(decodeURIComponent(v)); } catch (e) { return null; } return { t: `Góc nhìn · ${o.t}`, tn: o.t, href: o.h || "#/", emo: "🧭", view: o }; }
+  return null;
+}
+function pinViewNow() {
+  const h = location.hash || "#/", pg = ($("#tabs a.on:not([data-sc]) .nav-t") || $("#tabs a.on .nav-t"))?.textContent.trim() || document.title.split(" · ")[0] || "Trang", o = { h, t: pg };
+  if (/^#\/bot\/scalp/.test(h)) { const tb = $("#tabs .sx-grp > .sx-i.on .sx-t, #app .sx-grp > .sx-i.on .sx-t")?.textContent.trim(), ol = $('[data-scol].on')?.textContent.replace(/\d+/g, "").replace(/[✓·]/g, "").trim(), om = $(".sc-omdd span")?.textContent.trim(), en = $(".sc-env > button.on .et")?.textContent.trim();
+    Object.assign(o, { tab: window.__scTab, ol: window.__scOl || "all", om: window.__scOm || "all", env: window.__scEnv || lsGet("scenv", "live") });
+    o.t = [pg, tb, ol && o.ol !== "all" ? ol : "", om && o.om !== "all" ? om : "", en].filter(Boolean).join(" · "); }
+  return "view:" + encodeURIComponent(JSON.stringify(o));
+}
+function pinViewGo(o) {
+  if (o.tab) { window.__scTab = o.tab; lsSet("sctab", o.tab); }
+  if (o.env) { window.__scEnv = o.env; lsSet("scenv", o.env); }
+  window.__scOl = o.ol || "all"; window.__scOm = o.om || "all";
+  if (location.hash === o.h) route(); else location.hash = o.h;
+}
+let PIN_WS = null, PIN_WSK = "";
+function pinWs() {
+  const C = pinList().filter((k) => k.startsWith("coin:")).map((k) => k.slice(5)), key = C.join(",");
+  if (key === PIN_WSK) return; PIN_WSK = key; try { PIN_WS?.close(); } catch (e) { /* bỏ qua */ } PIN_WS = null; if (!C.length) return;
+  const sp = (c) => ((typeof BYK !== "undefined" && BYK?.[c]?.sp) || c + "USDT"), by = Object.fromEntries(C.map((c) => [sp(c), c]));
+  try { PIN_WS = BWS("wss://stream.binance.com:9443/stream?streams=" + C.map((c) => sp(c).toLowerCase() + "@miniTicker").join("/"));
+    PIN_WS.onmessage = (ev) => { try { const d = JSON.parse(ev.data).data, c = by[d?.s]; if (!c) return; PIN_PX[c] = { p: +d.c, r: (+d.c / +d.o - 1) * 100 }; } catch (e) { /* bỏ qua */ } }; } catch (e) { /* bỏ qua */ }
+}
+function pinTick() { if (document.hidden) return; for (const el of $$("#navPins [data-pv]")) { const o = pinOpt(el.dataset.pv); if (!o?.pv) continue; const h = o.pv(); if (el.__h !== h) { el.__h = h; el.innerHTML = h; el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); } } }
+setInterval(pinTick, 2500);
 const RAILQ = matchMedia("(min-width:980px)");      // thanh bên từ 980px (980–1179px luôn thu gọn)
 function pinDraw() {
   const nav = $("#tabs"); if (!nav) return;
@@ -9069,35 +9121,57 @@ function pinDraw() {
   }
   box.hidden = false;
   const L = pinList();
-  box.innerHTML = L.map((k) => { const o = pinOpt(k); if (!o) return ""; const fn = k.startsWith("fn:");
-    return `<a class="nav-pin" draggable="true" data-pin="${esc(k)}" href="${fn ? "#" : esc(o.href)}" ${!fn && o.r ? `data-r="${esc(o.r)}"` : ""} ${!fn && o.sc ? `data-sc="${esc(o.sc)}"` : ""} title="${esc(o.t)} · kéo để xếp lại">${o.nsvg || o.svg || `<span class="nav-emo">${o.emo || "★"}</span>`}<span class="nav-t">${esc(o.tn || o.t)}</span><button type="button" class="nav-unpin" data-unpin="${esc(k)}" title="Bỏ ghim" aria-label="Bỏ ghim">✕</button></a>`; }).join("")
+  box.innerHTML = L.map((k) => { const o = pinOpt(k); if (!o) return ""; const fn = k.startsWith("fn:") || k.startsWith("view:");
+    return `<a class="nav-pin" draggable="true" data-pin="${esc(k)}" href="${fn ? "#" : esc(o.href)}" ${!fn && o.r ? `data-r="${esc(o.r)}"` : ""} ${!fn && o.sc ? `data-sc="${esc(o.sc)}"` : ""} title="${esc(o.t)} · kéo để xếp lại">${o.nsvg || o.svg || `<span class="nav-emo">${o.emo || "★"}</span>`}<span class="nav-t">${esc(o.tn || o.t)}</span>${o.pv ? `<span class="pin-v" data-pv="${esc(k)}">${o.pv()}</span>` : ""}<button type="button" class="nav-unpin" data-unpin="${esc(k)}" title="Bỏ ghim" aria-label="Bỏ ghim">✕</button></a>`; }).join("")
     + (L.length ? "" : `<button type="button" class="nav-addpin" data-addpin title="Ghim trang / chức năng bất kỳ"><span>＋</span><span class="nav-t">Ghim lối tắt</span></button>`);
   const gh = nav.querySelector(".nav-scg"); if (gh && !gh.querySelector(".nav-addpin2")) { const bt = document.createElement("button"); bt.type = "button"; bt.className = "nav-addpin2"; bt.title = "Ghim trang / chức năng bất kỳ lên Lối tắt (chuột phải lên mục bất kỳ cũng ghim được)"; bt.setAttribute("aria-label", "Ghim lối tắt"); bt.textContent = "＋"; bt.onclick = (e) => { e.preventDefault(); pinPick(bt); }; gh.appendChild(bt); }
   const r = typeof CUR_TAB !== "undefined" ? CUR_TAB : "";
   $$("a[data-pin]", box).forEach((a) => a.classList.toggle("on", a.dataset.sc ? scOn(a.dataset.sc) : !!a.dataset.r && a.dataset.r === r && !(a.dataset.r === "botscalp" && pinList().some((k) => k.startsWith("#/bot/scalp|")) && false)));
   const g = nav.querySelector(".nav-scg em"); if (g) g.textContent = "📌 ghim · ↻ hay vào";
+  box.classList.toggle("has-live", L.some((k) => /^(coin|kpi):/.test(k))); pinWs();
 }
 function pinClick(e) {
   const un = e.target.closest("[data-unpin]"); if (un) { e.preventDefault(); e.stopPropagation(); pinSave(pinList().filter((k) => k !== un.dataset.unpin)); return; }
   if (e.target.closest("[data-addpin]")) { e.preventDefault(); pinPick(e.target.closest("[data-addpin]")); return; }
   const a = e.target.closest("a[data-pin]"); if (!a) return; const k = a.dataset.pin;
-  if (k.startsWith("fn:")) { e.preventDefault(); PIN_FN.find((f) => f.k === k)?.run(); return; }
+  if (k.startsWith("fn:")) { e.preventDefault(); PIN_FN.find((f) => f.k === k)?.run(a); return; }
+  if (k.startsWith("view:")) { e.preventDefault(); const o = pinOpt(k); if (o?.view) pinViewGo(o.view); return; }
   const sc = a.dataset.sc; if (!sc) return;
   scShortEnv(sc); window.__scTab = sc === "live" ? "ov" : sc; lsSet("sctab", window.__scTab);
   if (location.hash.startsWith("#/bot/scalp")) { e.preventDefault(); if (typeof scTabGo === "function") scTabGo(sc); else route(); }
 }
 function pinPick(anchor) {
   if ($("#iosMenu")) iosMenuClose();
-  const cur = new Set(pinList()), L = [...cusOpts(), ...PIN_FN.map((f) => ({ ...f, g: "Chức năng" }))], r = anchor.getBoundingClientRect(), W = 300;
-  let g = "", rows = "";
-  for (const o of L) { if (o.g !== g) { g = o.g; rows += `<div class="ios-menu-h">${esc(g)}</div>`; } const k = o.k || cusKey(o);
-    rows += `<button type="button" role="menuitemcheckbox" aria-checked="${cur.has(k)}" data-pk="${esc(k)}" class="${o.sc ? "cus-sub" : ""}"><span class="ios-ck">${cur.has(k) ? "📌" : ""}</span><span class="ios-t">${esc(o.t)}</span><span class="ios-ic">${o.emo || o.svg || ""}</span></button>`; }
+  const r = anchor.getBoundingClientRect(), W = 340, cur = () => new Set(pinList());
+  const row = (k, t, ic, extra = "", cls = "") => `<button type="button" role="menuitemcheckbox" aria-checked="${cur().has(k)}" data-pk="${esc(k)}" data-q="${esc((t + " " + k).toLowerCase())}" class="${cls}"><span class="ios-ck">${cur().has(k) ? "📌" : ""}</span><span class="ios-t">${esc(t)}</span>${extra ? `<span class="pk-v">${extra}</span>` : `<span class="ios-ic">${ic || ""}</span>`}</button>`;
+  const H = (t) => `<div class="ios-menu-h pk-h">${t}</div>`;
+  const build = () => {
+    let h = H("📈 Chỉ số sống – tự cập nhật trên thanh bên");
+    for (const [k, o] of Object.entries(PIN_KPI)) h += row("kpi:" + k, `${o.ic} ${o.t}`, "", o.pv());
+    h += H("🪙 Coin – giá trực tiếp & % 24 giờ") + `<div class="pk-add"><input type="text" id="pkCoin" placeholder="Gõ mã coin bất kỳ (vd PEPE) rồi Enter" autocomplete="off" spellcheck="false"></div>`;
+    const cs = [...new Set([...pinList().filter((k) => k.startsWith("coin:")).map((k) => k.slice(5)), ...PIN_COINS])];
+    for (const c of cs) h += row("coin:" + c, c, "", pinCoinPv(c));
+    const vk = pinViewNow(), vo = pinXOpt(vk);
+    h += H("🧭 Góc nhìn – trang + tab + bộ lọc + tài khoản") + row(vk, `＋ Lưu góc nhìn đang xem: ${vo?.tn || ""}`, "🧭", "", "pk-save");
+    for (const k of pinList().filter((x) => x.startsWith("view:") && x !== vk)) { const o = pinXOpt(k); if (o) h += row(k, o.tn, "🧭"); }
+    h += H("⚡ Hành động");
+    for (const f of PIN_FN) h += row(f.k, f.t, f.svg);
+    let g = ""; for (const o of cusOpts()) { if (o.g !== g) { g = o.g; h += H(esc(g)); } h += row(cusKey(o), o.t, o.emo || o.svg || "", "", o.sc ? "cus-sub" : ""); }
+    return h;
+  };
   const m = document.createElement("div"); m.id = "iosMenu"; m.className = "ios-menu";
-  const top = Math.max(8, Math.min(innerHeight - 480, r.top - 40));
-  m.innerHTML = `<div class="ios-menu-bg" data-x></div><div class="ios-menu-in cus-menu pin-menu" role="menu" aria-label="Ghim lối tắt" style="left:${Math.round(r.right + 8)}px;width:${W}px;top:${top}px;max-height:min(480px,calc(100vh - 16px))"><div class="ios-menu-h cus-top">📌 Chọn trang / chức năng ghim lên thanh bên (tối đa 12) – bấm lại để bỏ</div>${rows}</div>`;
+  const top = Math.max(8, Math.min(innerHeight - 560, r.top - 40));
+  m.innerHTML = `<div class="ios-menu-bg" data-x></div><div class="ios-menu-in cus-menu pin-menu pk-menu" role="menu" aria-label="Ghim lối tắt" style="left:${Math.round(Math.min(r.right + 8, innerWidth - W - 8))}px;width:${W}px;top:${top}px;max-height:min(560px,calc(100vh - 16px))">
+    <div class="pk-top"><b>📌 Ghim lối tắt</b><small id="pkN">${pinList().length}/${PIN_MAX}</small></div>
+    <div class="pk-s"><input type="search" id="pkQ" placeholder="Tìm trang, coin, chỉ số, hành động…" autocomplete="off"></div><div class="pk-list">${build()}</div></div>`;
   document.body.appendChild(m);
+  const list = m.querySelector(".pk-list"), q = m.querySelector("#pkQ");
+  const toggle = (k, b) => { const P = pinList(), on = P.includes(k); if (!on && P.length >= PIN_MAX) { toast(`Đã đủ ${PIN_MAX} lối tắt – bỏ bớt trước`); return; } pinSave(on ? P.filter((x) => x !== k) : [...P, k]); if (b) { b.setAttribute("aria-checked", !on); b.querySelector(".ios-ck").textContent = on ? "" : "📌"; } m.querySelector("#pkN").textContent = `${pinList().length}/${PIN_MAX}`; if (!on) toast(`📌 Đã ghim: ${pinOpt(k)?.tn || pinOpt(k)?.t || ""}`); };
+  list.addEventListener("click", (e) => { const b = e.target.closest("[data-pk]"); if (!b) return; toggle(b.dataset.pk, b); if (b.classList.contains("pk-save")) { list.innerHTML = build(); filt(); } });
+  const filt = () => { const t = q.value.trim().toLowerCase(); let hd = null, any = false; for (const el of list.children) { if (el.classList.contains("pk-h")) { if (hd) hd.hidden = !any; hd = el; any = false; continue; } if (el.matches("[data-pk]")) { const ok = !t || el.dataset.q.includes(t); el.hidden = !ok; any ||= ok; } else { el.hidden = !!t && !el.matches(".pk-add"); any ||= !el.hidden; } } if (hd) hd.hidden = !any; };
+  q.addEventListener("input", filt); setTimeout(() => q.focus(), 30);
+  m.querySelector("#pkCoin").addEventListener("keydown", (e) => { if (e.key !== "Enter") return; const c = e.target.value.trim().toUpperCase().replace(/USDT$/, "").replace(/[^A-Z0-9]/g, ""); if (!c) return; if (!pinList().includes("coin:" + c)) toggle("coin:" + c); e.target.value = ""; list.innerHTML = build(); filt(); });
   m.querySelector("[data-x]").onclick = iosMenuClose;
-  $$("[data-pk]", m).forEach((b) => (b.onclick = () => { const k = b.dataset.pk, P = pinList(), on = P.includes(k); if (!on && P.length >= 12) { toast("Đã đủ 12 lối tắt – bỏ bớt trước"); return; } pinSave(on ? P.filter((x) => x !== k) : [...P, k]); b.setAttribute("aria-checked", !on); b.querySelector(".ios-ck").textContent = on ? "" : "📌"; }));
   addEventListener("hashchange", iosMenuClose, { once: true });
 }
 // chuột phải lên mục bất kỳ của thanh bên → ghim / bỏ ghim

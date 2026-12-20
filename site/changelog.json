@@ -9,6 +9,14 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "Lối tắt 2.0: ghim coin (giá trực tiếp), chỉ số sống, góc nhìn và hành động",
+     "te": "Shortcuts 2.0: pin coins (live price), live metrics, saved views and actions",
+     "d": "Bấm ＋ ở Lối tắt: 📈 chỉ số sống (lời/lỗ hôm nay, số dư, trạng thái bot, cần để ý, tiến độ mục tiêu – tự cập nhật ngay trên thanh bên, nháy nhẹ khi đổi) · 🪙 coin bất kỳ (giá & % 24 giờ trực tiếp) · 🧭 lưu góc nhìn đang xem (trang + tab + bộ lọc + tài khoản – bấm là về đúng chỗ) · ⚡ hành động (mở Lệnh trực tiếp, Cần để ý, làm mới, đặt mục tiêu, đổi ngôn ngữ…). Có ô tìm, tối đa 16 lối tắt, kéo-thả để xếp."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Nút Binance thật | Sàn thử rộng hơn, số đếm nằm gọn trong nút",
