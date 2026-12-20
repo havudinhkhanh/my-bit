@@ -9,6 +9,15 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Điện thoại: quạt chuyển tab thành \"quỹ đạo\" – các tab là quả cầu xếp trên cung tròn quanh nút",
+     "te": "Phones: tab fan becomes an orbit – tabs as orbs on an arc around the button",
+     "d": "Gọn hơn: mỗi tab là 1 quả cầu biểu tượng, tên nhỏ ngay dưới, xếp trên 1 cung tròn quét từ nút ra giữa màn. Có vòng quỹ đạo mảnh nối các quả cầu, tab đang mở là quả cầu màu chủ đạo. Quạt luôn nổi trên mèo, không còn bị mèo che.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Điện thoại: quạt chuyển tab không còn tràn khỏi mép phải",

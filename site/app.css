@@ -10124,7 +10124,7 @@ html.xm-on .xm-tree[role="button"]{pointer-events:auto!important}
 @media (max-width:1099px){
   html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;padding:0!important;margin:-1px!important}
   html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{justify-content:flex-end}
-  #app.sx-on .sx-fanw{display:block}
+  #app.sx-on .sx-fanw,body>.sx-fanw{display:block}
   .sx-fab{position:fixed;z-index:92;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 18px 0 8px;border:0;border-radius:16px;cursor:pointer;
     background:var(--brand);color:var(--brand-ink,#fff);font:700 .9375rem/1 inherit;font-family:inherit;box-shadow:0 0 0 3px var(--bg),0 0 0 4px color-mix(in srgb,var(--brand) 40%,transparent);transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-radius .25s}
   .sx-fab:active{transform:scale(.94)}
@@ -10168,7 +10168,7 @@ html.xm-on .xm-tree[role="button"]{pointer-events:auto!important}
 html:not(#v4):not(#v5) #app .sc-body>:not(.sc-ofl){margin-top:0!important;margin-bottom:0!important}      /* khoảng cách giữa các khối trong tab = đúng 1 khe 12px (trước lề khối + khe lưới cộng dồn thành 36px chỗ thưa chỗ dày) */
 /* 🪭 quạt mở từ mục "Bot" trên thanh dưới (bấm lại mục đang sáng) – bỏ nút nổi góc phải (che mèo & lời mèo nói) */
 @media (max-width:1099px){
-  #app.sx-on .sx-fab{display:none!important}
+  #app.sx-on .sx-fab,body>.sx-fanw .sx-fab{display:none!important}
   .sx-fan.fl .sx-fi{right:auto;left:0;flex-direction:row-reverse;transform:translate(calc(var(--x) * -1),var(--y)) rotate(0) scale(1);transform-origin:calc(26px + var(--x)) calc(100% - var(--y) - 26px)}
   html:not(.sx-fan-open) .sx-fan.fl .sx-fi{transform:translate(0,0) rotate(80deg) scale(.35)}
   /* gợi ý: mục Bot đang sáng có vạch nhỏ + mũi ▴ phía trên = bấm lần nữa để mở quạt */
@@ -10202,3 +10202,27 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 @media (max-width:1099px){
   .sx-fan.fr .sx-fi{right:0;left:auto;flex-direction:row-reverse;transform-origin:calc(100% - var(--x) - 26px) calc(100% - var(--y) - 26px)}
 }
+/* 🛸 QUẠT QUỸ ĐẠO (điện thoại): quả cầu biểu tượng trên 1 cung tròn quanh nút vừa chạm, nhãn chữ nhỏ ngay dưới – vòng quỹ đạo mảnh nối các quả cầu.
+   Nền đặc, viền sắc, không mờ nhoè; tab đang mở = cầu đặc màu chủ đạo + vành sáng. Mở: cầu bay từ tâm nút ra đúng chỗ, lần lượt. */
+@media (max-width:1099px){
+  .sx-fan.orb{width:52px;height:52px}
+  .sx-fan.orb::before,.sx-fan.orb::after{content:"";position:absolute;left:calc(26px - 160px);top:calc(26px - 160px);width:320px;height:320px;border-radius:50%;pointer-events:none;
+    opacity:0;transform:scale(.2);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .3s}
+  .sx-fan.orb::before{border:1.5px solid color-mix(in srgb,var(--brand) 70%,#fff)}
+  .sx-fan.orb::after{inset:auto;left:calc(26px - 104px);top:calc(26px - 104px);width:208px;height:208px;border:1px dashed color-mix(in srgb,#fff 32%,transparent)}
+  .sx-fan.orb.fl::before,.sx-fan.orb.fl::after{clip-path:polygon(50% 50%,50% -5%,105% -5%,105% 50%)}
+  .sx-fan.orb.fr::before,.sx-fan.orb.fr::after{clip-path:polygon(50% 50%,50% -5%,-5% -5%,-5% 50%)}
+  html.sx-fan-open .sx-fan.orb::before{opacity:.75;transform:scale(1)}
+  html.sx-fan-open .sx-fan.orb::after{opacity:.6;transform:scale(1) rotate(0)}
+  .sx-fan.orb .sx-fi:not(#_o){left:-10px;right:auto;top:2px;bottom:auto;width:72px;flex-direction:column;gap:5px;align-items:center;
+    transform:translate(var(--ox),var(--oy)) scale(1);transform-origin:36px 24px}
+  html:not(.sx-fan-open) .sx-fan.orb .sx-fi:not(#_o){transform:translate(0,0) scale(.2)}
+  .sx-fan.orb .sx-fc{order:1;width:48px;height:48px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px var(--ring1),0 0 0 5px color-mix(in srgb,var(--surface) 22%,transparent)}
+  .sx-fan.orb .sx-fc svg{width:20px;height:20px}
+  .sx-fan.orb .sx-fi.on .sx-fc{background:var(--brand);color:var(--brand-ink,#fff);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--brand)}
+  .sx-fan.orb .sx-fl{order:2;height:20px;padding:0 8px;border-radius:6px;font-size:.6875rem;font-weight:700;letter-spacing:.01em;gap:4px;box-shadow:none;background:var(--surface)}
+  .sx-fan.orb .sx-fi.on .sx-fl{color:var(--brand)}
+  .sx-fan.orb .sx-fl .sc-bdg{min-width:15px;height:15px;padding:0 4px;font-size:.625rem}
+  .sx-fan.orb .sx-fi:active .sx-fc{transform:scale(.9)}
+}
+@media (prefers-reduced-motion:reduce){.sx-fan.orb::before,.sx-fan.orb::after{transition:none!important}}

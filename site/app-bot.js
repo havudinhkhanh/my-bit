@@ -2255,14 +2255,21 @@ async function viewScalp() { const H0 = location.hash;
     //   CHỈ nút Bot, và chỉ khi nó ĐÃ sáng từ trước lúc chạm (ghi lại ở pointerdown) – trước bắt mọi mục ".on" → thanh dưới đổi lớp on ngay lúc chạm nên bấm mục nào cũng ra quạt, không đi trang được (Jason 20/12)
     let fanArm = 0; document.addEventListener("pointerdown", (e) => { const a = e.target.closest?.('#tabs a.nav-m[data-r="botscalp"]'); fanArm = a && a.classList.contains("on") && location.hash.split("?")[0] === "#/bot/scalp" ? Date.now() : 0; }, true);
     document.addEventListener("click", (e) => { const nb = e.target.closest?.('#tabs a.nav-m[data-r="botscalp"]'); if (!nb || !fanArm || Date.now() - fanArm > 1500 || location.hash.split("?")[0] !== "#/bot/scalp" || !document.querySelector("#app.sx-on") || matchMedia("(min-width:1100px)").matches) return; fanArm = 0;
-      e.preventDefault(); e.stopImmediatePropagation(); const f = document.querySelector("#app .sx-fan"), r = nb.getBoundingClientRect();
-      if (f) { const cx = r.left + r.width / 2, L = cx <= innerWidth / 2;      // nút ở nửa trái → quạt xoè sang phải; nửa phải (vd mục "Lệnh" tự chọn) → xoè sang trái, không tràn khỏi màn (Jason 20/12)
-        f.classList.toggle("fl", L); f.classList.toggle("fr", !L); f.style.bottom = Math.round(innerHeight - r.top + 14) + "px";
-        if (L) { f.style.left = Math.max(8, Math.round(cx - 26)) + "px"; f.style.right = "auto"; } else { f.style.right = Math.max(8, Math.round(innerWidth - cx - 26)) + "px"; f.style.left = "auto"; } }
+      e.preventDefault(); e.stopImmediatePropagation(); const w = document.querySelector("#app .sx-fanw");
+      // #app tách lớp vẽ (isolation) → quạt trong #app luôn nằm DƯỚI mèo / lời mèo nói → đưa cả cụm quạt ra thẳng <body> lúc mở (bản cũ đã đưa ra thì bỏ)
+      if (w) { document.querySelectorAll("body > .sx-fanw").forEach((x) => x !== w && x.remove()); document.body.appendChild(w); }
+      const f = document.querySelector("body > .sx-fanw .sx-fan") || document.querySelector("#app .sx-fan"), r = nb.getBoundingClientRect();
+      if (f) { const L = r.left + r.width / 2 <= innerWidth / 2, R = 160, it = [...f.querySelectorAll(".sx-fi")], n = it.length;
+        // 🛸 QUỸ ĐẠO (Jason 20/12 "gọn hơn, future hơn"): các tab là quả cầu xếp trên 1 cung tròn bán kính R quanh chính nút vừa chạm – từ thẳng lên trên (Tổng quan) quét về phía giữa màn;
+        //   nút ở nửa phải → cung lật gương. Tâm cung cách mép màn ≥ 44px để nhãn không tràn.
+        const cx = L ? Math.max(44, r.left + r.width / 2) : Math.min(innerWidth - 44, r.left + r.width / 2);
+        f.classList.add("orb"); f.classList.toggle("fl", L); f.classList.toggle("fr", !L); f.style.setProperty("left", Math.round(cx - 26) + "px", "important"); f.style.setProperty("right", "auto", "important"); f.style.setProperty("bottom", Math.round(innerHeight - r.top + 26) + "px", "important");      // !important: CSS cũ ghim quạt ở bottom 140px
+        it.forEach((b, i) => { const a = (90 - (n > 1 ? (i * 90) / (n - 1) : 0)) * Math.PI / 180, dx = Math.round(Math.cos(a) * R) * (L ? 1 : -1), dy = Math.round(Math.sin(a) * R);
+          b.style.setProperty("--ox", dx + "px"); b.style.setProperty("--oy", -dy + "px"); }); }
       fan(!document.documentElement.classList.contains("sx-fan-open")); }, true);
     document.addEventListener("click", (e) => { if (e.target.closest?.("[data-fan]")) { fan(!document.documentElement.classList.contains("sx-fan-open")); return; }
       if (!document.documentElement.classList.contains("sx-fan-open")) return; if (e.target.closest?.(".sx-fi") || e.target.closest?.("[data-fanx]") || !e.target.closest?.(".sx-fan")) setTimeout(() => fan(false), e.target.closest?.(".sx-fi") ? 160 : 0); });
-    addEventListener("keydown", (e) => { if (e.key === "Escape") fan(false); }); addEventListener("hashchange", () => fan(false)); }
+    addEventListener("keydown", (e) => { if (e.key === "Escape") fan(false); }); addEventListener("hashchange", () => { fan(false); if (!location.hash.startsWith("#/bot/scalp")) document.querySelectorAll("body > .sx-fanw").forEach((x) => x.remove()); }); }
   if (!window.__sxBound) { window.__sxBound = 1;      // 📱 menu Buồng lái dạng tấm trượt từ dưới lên (điện thoại / màn hẹp): 1 nút thay 2 thanh ngang
     document.addEventListener("click", (e) => { const H = document.documentElement, op = e.target.closest?.("[data-sxopen]");
       if (op) { H.classList.toggle("sx-sheet"); return; }
