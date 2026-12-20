@@ -2,6 +2,23 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.20",
+   "t": "Cờ hẹn đóng trên thang giá",
+   "te": "Close-at-price flag on the price bar",
+   "s": "Mức hẹn đóng hiện thẳng trên thang giá của thẻ lệnh.",
+   "se": "The close-at-price level now shows on each card's price bar.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "bot",
+     "t": "Thang giá trên thẻ lệnh cắm cờ vàng ở mức hẹn đóng",
+     "te": "Price bar shows a gold flag at the close-at-price level",
+     "d": "Lệnh có hẹn \"đóng khi giá lên / xuống tới…\" giờ thấy ngay mốc đó trên thang giá (cờ vàng, chữ \"hẹn đóng\"), cạnh cắt lỗ, giá vào và thanh lý – trước chỉ ghi ở dòng chữ dưới thẻ.",
+     "de": "Trades with a close-at-price now show that level on the price bar (gold flag) next to stop, entry and liquidation – before it was only a text line."
+    }
+   ]
+  },
+  {
    "v": "2026.12.19",
    "t": "Trang Định nghĩa & gọi tên loại lệnh thống nhất",
    "te": "Definitions page & consistent trade-type names",
