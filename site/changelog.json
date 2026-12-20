@@ -9,6 +9,14 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Sửa nền trang bị đen ở giao diện Sáng",
+     "te": "Fixed black page background in Light theme",
+     "d": "Lớp nền mới (ánh sáng mờ đầu trang) khiến một số trình duyệt vẽ đen cả nền trang ở giao diện Sáng – ô số liệu thành chữ đen trên nền đen. Đã trả nền về 1 màu đặc; thanh trên khi bật ánh sáng ấm cũng không còn bị đen.",
+     "de": "The new page-background layer rendered black in some browsers in Light theme; reverted to a solid colour. The top bar no longer turns black with Night Light."
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,
