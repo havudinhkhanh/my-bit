@@ -9,6 +9,15 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Giao diện Aurora – nền cực quang, chữ số mới, thanh bên nổi",
+     "te": "Aurora look – aurora backdrop, new numerals, floating sidebar",
+     "d": "Nền có quầng sáng cực quang nhẹ (tắt khi bật OLED), số lớn và tiêu đề dùng phông Space Grotesk dễ đọc hơn, thẻ trắng / đen đặc bo tròn nổi rõ, thanh bên máy tính thành khối nổi kính mờ, thanh tab điện thoại kính mờ.",
+     "de": "Soft aurora glow behind the app (off in OLED), big numbers and headings in Space Grotesk, solid rounded raised cards, a floating glass sidebar on desktop and a glass tab bar on phones."
+    },
+    {
      "c": "new",
      "a": "chart",
      "go": "#/coins",

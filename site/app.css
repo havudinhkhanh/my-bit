@@ -1,3 +1,12 @@
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(vendor/fonts/space-grotesk-vietnamese-500-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(vendor/fonts/space-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(vendor/fonts/space-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(vendor/fonts/space-grotesk-vietnamese-600-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(vendor/fonts/space-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(vendor/fonts/space-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(vendor/fonts/space-grotesk-vietnamese-700-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(vendor/fonts/space-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(vendor/fonts/space-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 @font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(vendor/fonts/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 @font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(vendor/fonts/be-vietnam-pro-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(vendor/fonts/be-vietnam-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -9526,3 +9535,66 @@ html:not(#v3) #app :is(.bh-hero,.pf-hero,.panel.bf)::before{content:"";position:
 .cz-c{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;background:var(--fill);color:var(--ink);font-size:.8125rem}.cz-c b{font-weight:700}.cz-c span{font-weight:600;font-variant-numeric:tabular-nums}
 @media (hover:hover){.cz-c:hover{background:var(--fill-h)}}
 @media (max-width:900px){#app .cz{grid-template-columns:minmax(0,1fr)}.cz-m{grid-template-columns:minmax(0,1fr)}}
+
+/* =====================================================================================================================
+   ✦✦ MyBit "AURORA" (Jason 20/12/2026: "modern view cho toàn bộ app… completely new, completely different, futuristic, sáng sủa, visionary")
+   Sáng sủa trước tiên: nền sáng mát có ánh cực quang xanh-tím / xanh ngọc · thẻ trắng nổi (bo 16, bóng mềm, không viền) · màu nhấn
+   chàm điện (electric indigo) · chữ tiêu đề & số lớn Space Grotesk · thanh chọn đang chọn tô màu nhấn · bảng thoáng.
+   Tối: không gian sâu xanh đêm, thẻ nổi, màu nhấn phát sáng. Giữ quy ước: nút phẳng có chữ, nút bo nhẹ, không gạch chân, THẬT trái / THỬ phải.
+   Màu nhấn anh tự chọn trong Cài đặt (data-acc) vẫn được ưu tiên.
+   ===================================================================================================================== */
+:root{--font-d:"Space Grotesk","Be Vietnam Pro",system-ui,sans-serif;--r-card:16px;--r-tile:14px}
+:root[data-theme="light"]{--bg:#F2F4FA;--surface:#FFFFFF;--plate:#FFFFFF;--sunk:#F5F7FC;--sunk-2:#EDF0F7;--line:#E2E6EF;--line-2:#ECEFF5;--ink:#0A1222;--ink-2:#465166;--ink-3:#8790A4;
+  --hair:rgba(10,18,34,.06);--hair-2:rgba(10,18,34,.05);--aur1:rgba(84,96,255,.20);--aur2:rgba(16,190,220,.16);--aur3:rgba(176,92,255,.12);
+  --card-sh:0 1px 2px rgba(16,24,48,.04),0 12px 32px -18px rgba(36,48,110,.22);--tile-sh:0 1px 2px rgba(16,24,48,.04),0 6px 18px -12px rgba(36,48,110,.20);--v3-sh:var(--card-sh)}
+:root[data-theme="dark"]:not([data-oled]){--bg:#060913;--surface:#0E1322;--plate:#0E1322;--sunk:#131A2C;--sunk-2:#1A2238;--line:#222B42;--line-2:#1A2236;--ink:#EEF2FB;--ink-2:#A8B2C8;--ink-3:#6C7690;
+  --hair:rgba(255,255,255,.06);--hair-2:rgba(255,255,255,.04);--aur1:rgba(98,110,255,.20);--aur2:rgba(20,200,230,.12);--aur3:rgba(190,100,255,.10);
+  --card-sh:0 1px 0 rgba(255,255,255,.045) inset,0 20px 44px -26px rgba(0,0,0,.95);--tile-sh:0 1px 0 rgba(255,255,255,.04) inset,0 10px 24px -18px rgba(0,0,0,.9);--v3-sh:var(--card-sh)}
+:root[data-theme="dark"][data-oled]{--aur1:transparent;--aur2:transparent;--aur3:transparent;--card-sh:0 0 0 1px rgba(255,255,255,.07);--tile-sh:0 0 0 1px rgba(255,255,255,.06)}
+/* màu nhấn mặc định: chàm điện (khi anh chưa chọn màu nhấn riêng) */
+:root[data-theme="light"]:not([data-acc]){--brand:#4A57F5;--brand-2:color-mix(in srgb,#4A57F5 10%,#fff);--brand-ink:#FFFFFF;--brass:#4A57F5;--brass-2:color-mix(in srgb,#4A57F5 10%,#fff);--brass-line:color-mix(in srgb,#4A57F5 32%,transparent)}
+:root[data-theme="dark"]:not([data-acc]){--brand:#8F9BFF;--brand-2:color-mix(in srgb,#8F9BFF 14%,#0E1322);--brand-ink:#060913;--brass:#8F9BFF;--brass-2:color-mix(in srgb,#8F9BFF 14%,#0E1322);--brass-line:color-mix(in srgb,#8F9BFF 32%,transparent)}
+:root:not(#v4){--sel:var(--brand);--sel-ink:var(--brand-ink)}
+/* ---- nền: ánh cực quang (vẽ chung lớp body::before với ánh màu thị trường, cố định khi cuộn) ---- */
+body::before{background:radial-gradient(110% 65% at 92% -12%,var(--mood-c),transparent 62%),radial-gradient(80% 55% at -8% 108%,var(--mood-c),transparent 64%),
+  radial-gradient(52% 42% at 78% -6%,var(--aur1,transparent),transparent 70%),radial-gradient(42% 38% at 8% -4%,var(--aur2,transparent),transparent 70%),radial-gradient(40% 40% at 50% 110%,var(--aur3,transparent),transparent 70%)!important}
+/* ---- chữ ---- */
+html:not(#v4) #app :is(h1,h2,h3),html:not(#v4) .topnav,html:not(#v4) .ph h2{font-family:var(--font-d)!important;letter-spacing:-.015em}
+html:not(#v4) #app .panel>.ph h2{font-size:1.0625rem;font-weight:600}
+html:not(#v4) #app :is(dl.stats>.st>dd,.stg>div>dd,.stg>div>b,.bh-bal,.goal-pct,.pf-tot>b,.kpis>div>b,.pf-k>dd,.cz-h b,.bh-m>span,.goal-n .goal-pct){font-family:var(--font-d)!important;letter-spacing:-.025em;font-feature-settings:"tnum" 1}
+html:not(#v4) #app .bh-bal{font-size:2.875rem;font-weight:700}
+/* ---- thẻ (panel): trắng nổi, bo 16, không viền ---- */
+html:not(#v4) #app .panel:not(.hero){border:0!important;border-radius:var(--r-card)!important;box-shadow:var(--card-sh)!important;background-color:var(--surface)!important}
+html:not(#v4) #app .panel.hero{border-radius:var(--r-card)!important;box-shadow:var(--card-sh)!important}
+html:not(#v4) #app :is(.goal,.bh-m,.cz){border-radius:var(--r-card)!important;box-shadow:var(--card-sh)!important}
+/* ---- ô số liệu: nền đặc nổi, bo 14 ---- */
+html:not(#v4) #app :is(dl.stats>.st,.stg>div){border-radius:var(--r-tile)!important;box-shadow:var(--tile-sh)!important;border:0!important}
+html:not(#v4) #app :is(dl.stats>.st,.stg>div):not(.g):not(.b):not([data-kt]){background:var(--surface)!important}
+/* ---- thanh trên kính sáng ---- */
+html:not(#v4) .top{background:color-mix(in srgb,var(--bg) 68%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(20px)!important;backdrop-filter:saturate(1.6) blur(20px)!important;box-shadow:0 1px 0 var(--hair)!important}
+html:not(#v4) .search input{border-radius:12px!important}
+/* ---- thanh bên: trong suốt trên nền cực quang; mục đang mở = viên trắng nổi + biểu tượng màu nhấn ---- */
+@media (min-width:980px){
+  /* thanh bên = khối nổi (dock) bo 20, cách mép 10px – trông như bảng điều khiển lơ lửng trên nền cực quang */
+  html:not(#v4) #tabs.gnav{background:color-mix(in srgb,var(--surface) 78%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);box-shadow:var(--card-sh)!important;
+    top:calc(var(--toph,51px) + 8px)!important;left:10px!important;bottom:10px!important;height:auto!important;border-radius:20px!important;width:calc(var(--rail,212px) - 4px)!important}
+  html:not(#v4) #tabs.gnav a.nav-m{border-radius:10px!important}
+  html:not(#v4) #tabs.gnav a.nav-m.on{background:var(--surface)!important;box-shadow:var(--tile-sh)!important;color:var(--ink)!important}
+  html:not(#v4) #tabs.gnav a.nav-m.on svg{color:var(--brand)!important}
+  html:not(#v4) #tabs.gnav a.nav-m.on::before{background:var(--brand)!important}
+  html:not(#v4) #tabs.gnav .nav-g b,html:not(#v4) #tabs.gnav .nav-gl{letter-spacing:.08em}
+}
+/* ---- thanh chọn: rãnh nhạt, viên chọn trắng nổi (đang chọn của thanh không trượt = màu nhấn) ---- */
+html:not(#v4) :is(.gseg,.bseg){border-radius:12px!important}
+html:not(#v4) .gseg>.gthumb{border-radius:9px!important}
+/* ---- bảng: tiêu đề chữ nhỏ in hoa giãn, hàng thoáng ---- */
+html:not(#v4) #app thead th{text-transform:uppercase;font-size:.65625rem!important;letter-spacing:.06em;font-weight:600;color:var(--ink-3)}
+html:not(#v4) #app :is(.tw,.tbl-w)>table{border-radius:12px}
+/* ---- nút: phẳng, bo nhẹ; nút chính màu nhấn ---- */
+html:not(#v4) .btn.primary{background:var(--brand)!important;border-color:var(--brand)!important;color:var(--brand-ink)!important}
+/* ---- viên nhỏ (pill) & chip: bo tròn, nền tô nhạt ---- */
+html:not(#v4) #app .pill{border-radius:999px}
+/* ---- điện thoại: thanh dưới full chiều ngang, sát đáy; mục đang mở màu nhấn ---- */
+@media (max-width:979px){html:not(#v4) .tabs{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);box-shadow:0 -1px 0 var(--hair)!important}
+  html:not(#v4) .tabs a.nav-m.on,html:not(#v4) .tabs a.nav-m.on .nav-s{color:var(--brand)!important}}
+@media (min-width:980px){html:not(#v4) #tabs.gnav .rail-pin{position:sticky;bottom:0;background:var(--surface)!important;border-radius:0 0 20px 20px!important;margin:auto -10px -8px!important;padding-left:23px!important}}      /* nút Thu gọn ở đáy thanh bên nổi: nền đặc – không lộ mục bên dưới */
