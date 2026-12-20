@@ -11,6 +11,13 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Nút Binance thật | Sàn thử rộng hơn, số đếm nằm gọn trong nút",
+     "te": "Account switch roomier, count badge fits inside",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Hàng lọc lệnh không còn nhảy chỗ mỗi lần làm mới",
      "te": "Trade filter row no longer jumps on refresh",
      "d": "Nút Binance thật | Sàn thử được vẽ thẳng vào hàng lọc thay vì dời sau khi vẽ; menu trong trang không chớp hiện trước khi vào thanh bên.",
