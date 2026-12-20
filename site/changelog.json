@@ -9,6 +9,16 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "Bot Phản Xạ: bố cục Buồng lái – menu lồng nhau bên trái",
+     "te": "Reflex Bot: cockpit layout – nested menu on the left",
+     "d": "Trên máy tính, 2 thanh ngang (Tổng quan · Lệnh · Hoạt động · Thiết lập và hàng lọc) gộp thành 1 menu bên trái: mục con nằm ngay dưới mục cha (Tất cả · Đang mở · Đã đóng · Hụt · So sánh), loại lệnh có số đếm, tài khoản Binance thật trên – Sàn thử dưới. Điện thoại giữ thanh cũ.",
+     "de": "On desktop the two horizontal bars become one left menu: sub-items sit under their parent (All · Open · Closed · Missed · Compare), trade types with counts, real account above paper. Phones keep the bars.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Sổ lệnh dài: ô ngày không còn đè lên thanh lọc khi cuộn",

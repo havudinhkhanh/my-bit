@@ -2191,10 +2191,30 @@ async function viewScalp() { const H0 = location.hash;
     ahPanel();
     return;
   }
-  if (METH) { { if (rStale(H0)) return; } app().innerHTML = `<div class="ph ph-bot"><h1>${bi("Phương pháp", "Methods")}</h1><span class="meta">${bi("Lời/lỗ từng phương pháp · bật / tắt Binance thật & sàn thử", "P/L per method · switch live & paper")}</span></div>
+  // 🧭 Buồng lái (Jason 20/12 "kết hợp A + B"): máy tính ≥1100px – menu lồng nhau bên trái thay 2 thanh ngang (tab + hàng lọc):
+  //   mục cha (Tổng quan · Lệnh · Phương pháp · Hoạt động · Thiết lập) → mục con của mục đang mở (trạng thái lệnh, loại lệnh…) → tài khoản (thật trên, thử dưới).
+  //   Dùng ĐÚNG các data-* của thanh cũ (data-sctab / data-scol / data-scpm / data-sclog / data-scenv) → cùng 1 bộ xử lý, 2 nơi luôn khớp; điện thoại vẫn dùng thanh cũ.
+  const sxNav = (() => {
+    const IC = { ov: "target", ord: "receipt", pm: "sliders-horizontal", log: "signal", set: "settings" }, it = (a, ic, t, n, on, cls = "") => `<button type="button" ${a} class="sx-i${cls}${on ? " on" : ""}" aria-current="${on ? "true" : "false"}">${ic ? miH(ic, "sx-ic") : ""}<span class="sx-t">${t}</span>${n ? `<i class="sx-n">${n}</i>` : ""}</button>`;
+    let sub = "";
+    if (TOP === "ord" && !lvOff) {
+      const S = [["all", bi("Tất cả", "All"), "", ""], ["open", bi("Đang mở", "Open"), nOpenE, "live"], ["closed", bi("Đã đóng", "Closed"), nClosedE, ""], ["miss", bi("Hụt", "Missed"), MSX.length, "miss"], ["cmp", bi("So sánh", "Compare"), "", ""]];
+      const M = [["hook", TT.hook.ic, bi(...TT.hook.n)], ["sec", TT.sec.ic, bi(...TT.sec.n)], ["swing", TT.pump.ic, bi("Short bơm / niêm yết", "Pump / listing shorts")], ["quant", TT.quant.ic, bi(...TT.quant.n)], ["lab", TT.lab.ic, bi(...TT.lab.n)], ["man", TT.man.ic, bi(...TT.man.n)]].filter(([k]) => k === OM || mCnt[k] || (k !== "sec" && k !== "quant"));
+      sub = `<div class="sx-sub" role="group" aria-label="${bi("Trạng thái lệnh", "Trade status")}">${S.map(([k, t, n, d]) => it(`data-scol="${k}"`, "", `${d ? `<i class="sx-d sx-d-${d}" aria-hidden="true"></i>` : ""}${t}`, n, OL === k)).join("")}</div>
+        <p class="sx-h">${bi("Loại lệnh", "Trade type")}</p><div class="sx-sub" role="group" aria-label="${bi("Loại lệnh", "Trade type")}">${it('data-scom="all"', "", bi("Mọi loại lệnh", "All types"), "", OM === "all")}${M.map(([k, ic, t]) => it(`data-scom="${k}"`, "", `<span class="sx-e">${ic}</span>${t}`, mCnt[k] || "", OM === k)).join("")}</div>`;
+    } else if (TOP === "pm" || TOP === "log") {
+      const m = subSeg.match(/<button[^>]*data-sc(pm|log)="[^"]+"[\s\S]*?<\/button>/g) || [];
+      sub = `<div class="sx-sub">${m.map((b) => { const k = b.match(/data-sc(?:pm|log)="([^"]+)"/)[1], a = b.match(/data-sc(pm|log)=/)[1], t = (b.match(/<span>([\s\S]*?)<\/span>/) || [, ""])[1]; return it(`data-sc${a}="${k}"`, "", t, "", (a === "pm" ? PMS : LOGS) === k); }).join("")}</div>`;
+    }
+    const acc = envSeg ? `<p class="sx-h">${bi("Tài khoản", "Account")}</p><div class="sx-sub sx-acc">${[["live", "circle-dollar-sign", LVN, nLive], ["paper", "flask-conical", bi("Sàn thử", "Paper"), nPaper]].map(([k, ic, t, n]) => it(`data-scenv="${k}"`, ic, t, n, ENV === k, " sx-env-" + k)).join("")}</div>` : "";
+    return `<aside class="sx-nav" aria-label="${bi("Các phần của bot", "Bot sections")}"><div class="sx-grp">${TABS.map(([k, t]) => it(`data-sctab="${k}"`, IC[k] || "circle-dot", t, badge[k] || "", k === TOP) + (k === TOP && sub ? sub : "")).join("")}</div>${acc}
+      <a class="sx-i sx-go" href="#/bot/days">${miH("chart-column", "sx-ic")}<span class="sx-t">${bi("Kết quả & sổ lệnh", "Results & log")}</span><i class="sx-ar" aria-hidden="true">→</i></a></aside>`;
+  })();
+  if (METH) { { if (rStale(H0)) return; } app().innerHTML =`<div class="ph ph-bot"><h1>${bi("Phương pháp", "Methods")}</h1><span class="meta">${bi("Lời/lỗ từng phương pháp · bật / tắt Binance thật & sàn thử", "P/L per method · switch live & paper")}</span></div>
     <div class="sc-tbar sc-tbar-m">${subSeg.replace('class="sc-sub2"', 'class="sc-sub2 sc-sub2-m"')}${envSeg ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(bi("Phương pháp", "Methods"))}${labBar}${body}</div>`; }
   else { { if (rStale(H0)) return; } app().innerHTML = `<div class="ph ph-bot"><h1>Bot Phản Xạ</h1><span class="meta">Bắt râu sập · Lướt giây · <a href="#/bot/days">Kết quả & sổ lệnh →</a></span></div>
-    ${hero}<div class="sc-tbar">${tabBar}<span class="sc-tmeta"><a href="#/bot/days">${bi("Kết quả & sổ lệnh →", "Results & trade log →")}</a></span>${envSeg ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(TABS.find(([k]) => k === TOP)[1])}${subSeg}${labBar}${body}</div>`; }      // Binance thật | Sàn thử nằm cùng hàng với các tab (đỡ tốn 1 dòng)
+    ${sxNav}${hero}<div class="sc-tbar">${tabBar}<span class="sc-tmeta"><a href="#/bot/days">${bi("Kết quả & sổ lệnh →", "Results & trade log →")}</a></span>${envSeg ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(TABS.find(([k]) => k === TOP)[1])}${subSeg}${labBar}${body}</div>`; }      // Binance thật | Sàn thử nằm cùng hàng với các tab (đỡ tốn 1 dòng)
+  app().classList.toggle("sx-on", !METH);      // 🧭 bố cục Buồng lái (menu trái) – route() gỡ lớp khi rời trang
   try { if (typeof ctxPlace === "function") ctxPlace(); } catch (e) { /* bỏ qua */ }
   try { window.__stkChk?.(); } catch (e) { /* bỏ qua */ }      // vẽ lại / đổi thẻ → đo lại vị trí dính của 2 thanh ngay      // hàng "Liên quan" luôn nằm ngay dưới thanh thẻ / hàng lọc dính (đổi thẻ thì dời theo)
   try { if (typeof CUR_TAB !== "undefined" && CUR_TAB && !$("#app .crumb[data-nd]")) navDecor(CUR_TAB); } catch (e) { /* bỏ qua */ }      // đường dẫn trang vẽ NGAY cùng nội dung – không chèn trễ làm cả trang nhảy xuống
@@ -2254,7 +2274,8 @@ async function viewScalp() { const H0 = location.hash;
     $$("[data-scol]").forEach((b) => (b.onclick = () => { window.__scOl = b.dataset.scol; $$("[data-scol]").forEach((x) => x.classList.toggle("on", x === b)); ap(); }));
     $$("[data-omdd]").forEach((b) => (b.onclick = () => { const M = JSON.parse(b.dataset.m || "[]"), om = window.__scOm || "all";
       pickMenu(b, bi("Phương pháp", "Method"), M.map(([k, ic, t, n]) => ({ k, ic, t, label: `${ic ? ic + " " : ""}${esc(t)}`, right: n ? `<small class="sc-bdg">${n}</small>` : "", on: k === om })), (x) => {
-        window.__scOm = x.k; b.classList.toggle("on", x.k !== "all"); b.querySelector("span").textContent = `${x.ic ? x.ic + " " : ""}${x.t}`; ap(); }); })); }
+        window.__scOm = x.k; $$("[data-scom]").forEach((y) => y.classList.toggle("on", y.dataset.scom === x.k)); b.classList.toggle("on", x.k !== "all"); b.querySelector("span").textContent = `${x.ic ? x.ic + " " : ""}${x.t}`; ap(); }); })); }
+    $$("[data-scom]").forEach((b) => (b.onclick = () => { const k = b.dataset.scom; window.__scOm = k; $$("[data-scom]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-current", x === b); }); const dd = $(".sc-omdd"); if (dd) { dd.classList.toggle("on", k !== "all"); const r = JSON.parse(dd.dataset.m || "[]").find((x) => x[0] === k); if (r) dd.querySelector("span").textContent = `${r[1] ? r[1] + " " : ""}${r[2]}`; } ap(); }));      // 🧭 loại lệnh ở menu trái = cùng bộ lọc với nút "Mọi loại lệnh"
   $$("[data-scwal]").forEach((b) => (b.onclick = () => { window.__scWal = b.dataset.scwal; viewScalp(); }));
   $$("[data-pfr]").forEach((b) => (b.onclick = () => { window.__lvRng = b.dataset.pfr; lsSet("lvrng", b.dataset.pfr); window.__scUseCache = true; viewScalp(); }));      // 📊 khoảng thời gian trang Lời/lỗ từng phương pháp (dùng chung với biểu đồ Tổng quan)
   $$("[data-pfgo]").forEach((b) => (b.onclick = b.onkeydown = (e) => { if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; e.preventDefault?.(); const r = document.getElementById("pf-" + b.dataset.pfgo); if (!r) return; const d = r.closest("details"); if (d) d.open = true; r.scrollIntoView({ behavior: "smooth", block: "center" }); r.classList.remove("pf-hit"); void r.offsetWidth; r.classList.add("pf-hit"); }));

@@ -2551,7 +2551,7 @@ async function linkAfter(r, arg) {
   try { goApply(); } catch (e) { /* bỏ qua */ }
   try { ctxApply(r, arg); if (!PF && !SCACHE.portfolio && !["account", "settings", "admin", "changes", "methods", "keys", "defs", "glossary"].includes(r)) { await Store.get("portfolio").catch(() => null); if (location.hash.replace(/^#\/?/, "").split("/")[0] === (r || "")) ctxApply(r, arg); } } catch (e) { /* bỏ qua */ }
 }
-async function route() {
+async function route() { if (!/^#\/bot\/scalp/.test(location.hash)) document.getElementById("app")?.classList.remove("sx-on");      // 🧭 bố cục Buồng lái chỉ của trang Bot Phản Xạ
   // trang đang tự làm mới dở (vd Bot Phản Xạ) mà anh bấm sang trang khác → chờ lượt làm mới đó xong (nó vẽ vào chỗ trống) rồi mới vẽ trang mới
   //   trước: trang mới cũng bị coi là "lượt cũ" → vẽ vào chỗ trống → menu đã sáng "Có gì mới" nhưng màn hình vẫn là trang Bot
   if (SR_H && SR_P && location.hash !== SR_H) await Promise.race([SR_P, new Promise((r) => setTimeout(r, 4000))]);
