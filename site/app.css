@@ -10155,3 +10155,14 @@ html.xm-on .xm-tree[role="button"]{pointer-events:auto!important}
 @media (prefers-reduced-motion:reduce){.sx-fi,.sx-fab,.sx-fbg{transition:none!important}}
 @media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{background:transparent!important;box-shadow:none!important;padding:0!important;min-height:0!important;margin-bottom:8px!important}}      /* điện thoại: tab đã vào quạt → hàng trên chỉ còn nút tài khoản (+ Liên quan), không còn khung trắng trống */
 @media (max-width:1099px){.sx-fab,.sx-fan{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}}      /* đứng NGAY TRÊN nút Bảng phụ – không đè nhau */
+/* điện thoại: 1 hàng gọn – [Liên quan (chip, cuộn ngang nếu dài)] ··· [Binance thật | Sàn thử]; khoảng cách tới nội dung 8px */
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 10px!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.ctx{order:-1;flex:1 1 auto;min-width:0;display:flex!important;align-items:center;gap:6px;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;overflow-x:auto;scrollbar-width:none;position:static!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.ctx::-webkit-scrollbar{display:none}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.ctx>small{display:none!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.ctx>.ctx-c{flex:none;height:32px;display:inline-flex!important;align-items:center;white-space:nowrap;margin:0!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env{margin-left:auto!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-body{margin-top:0!important}
+}
+html:not(#v4):not(#v5) #app .sc-body>:not(.sc-ofl){margin-top:0!important;margin-bottom:0!important}      /* khoảng cách giữa các khối trong tab = đúng 1 khe 12px (trước lề khối + khe lưới cộng dồn thành 36px chỗ thưa chỗ dày) */

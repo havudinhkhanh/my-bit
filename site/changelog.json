@@ -9,6 +9,13 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Điện thoại: Liên quan và nút tài khoản chung 1 hàng; các khối trong tab cách đều 12px",
+     "te": "Phones: Related and account switch share one row; blocks evenly spaced",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,

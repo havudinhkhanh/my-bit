@@ -2528,11 +2528,12 @@ function ctxChips(r, arg) {
 }
 // chỗ đặt hàng "Liên quan": NGAY DƯỚI các thanh dính (thanh thẻ Bot, hàng lọc Lệnh, thẻ con trang coin) – trước nằm TRÊN thanh thẻ:
 //   cuộn xuống thì hàng này trôi mất còn thanh thẻ bị "kéo lên" dính vào đỉnh → trông như trang lỗi (Jason 05/12). Giờ thanh dính luôn là thứ đầu tiên, hàng liên quan cuộn như nội dung
-function ctxAnchor(root) { return root.querySelector(":scope > .sc-body > .sc-ofl") || root.querySelector(":scope > .sc-tbar") || root.querySelector(":scope > .subtabs") || null; }
+function ctxAnchor(root) { if (root.classList.contains("sx-on") && !matchMedia("(min-width:1100px)").matches && root.querySelector(":scope > .sc-tbar")) return root.querySelector(":scope > .sc-tbar");      // điện thoại: Liên quan nằm CHUNG hàng với nút tài khoản (Jason 20/12 "hở hốc hở hoác")
+  return root.querySelector(":scope > .sc-body > .sc-ofl") || root.querySelector(":scope > .sc-tbar") || root.querySelector(":scope > .subtabs") || null; }
 // 🧩 máy tính: tên trang đã nằm trên thanh trên (tiêu đề lớn trong trang ẩn) → hàng "Liên quan" nằm CHUNG hàng với dòng mô tả của trang thay vì thêm 1 hàng nữa
 //    (Jason 19/12/2026 "quá trống, bỏ khoảng xám này đi": trước là 2 hàng thưa – mô tả lẻ loi bên phải + Liên quan bên dưới)
 // 🧩 máy tính: hàng lọc của tab Lệnh còn chỗ → "Liên quan" nằm LUÔN trong hàng đó (bên phải) thay vì thêm 1 hàng riêng bên dưới (Jason 20/12 "gọn hơn")
-const ctxInBar = (an) => !!an && an.matches(".sc-ofl, #app.sx-docked > .sc-tbar") && matchMedia("(min-width:1100px)").matches;
+const ctxInBar = (an) => !!an && ((an.matches(".sc-ofl, #app.sx-docked > .sc-tbar") && matchMedia("(min-width:1100px)").matches) || (an.matches("#app.sx-on > .sc-tbar") && !matchMedia("(min-width:1100px)").matches));
 function ctxInPh(ph) { if (!ph || !matchMedia("(min-width:980px)").matches) return false; const h = ph.querySelector(":scope > h1"); return !!h && getComputedStyle(h).display === "none" && !!ph.querySelector(":scope > .meta"); }
 // 🧭 BUỒNG LÁI CHUNG cho các trang khác (Jason 20/12 – Kết quả & sổ lệnh, Danh mục, Sàn thử, Thị trường, Tra cứu coin, Cơ hội…), máy tính ≥1100px:
 //   menu trái = [phần của trang (Theo ngày · Sổ lệnh · Phân tích · Lệnh hụt) → tài khoản lồng dưới phần đang mở] + [Trên trang này: các khối, sáng theo chỗ đang cuộn] + [Liên quan].
