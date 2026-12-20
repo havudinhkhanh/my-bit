@@ -9,6 +9,12 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Ô lệnh trực tiếp trên thanh trên: nền đặc, chữ rõ – hết mờ nhòe",
+     "te": "Live trades pill & card: solid, crisp text"
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,
