@@ -10122,7 +10122,6 @@ html.xm-on .xm-tree[role="button"]{pointer-events:auto!important}
    ===================================================================================================================== */
 .sx-fanw{display:none}
 @media (max-width:1099px){
-  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;padding:0!important;margin:-1px!important}
   html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{justify-content:flex-end}
   #app.sx-on .sx-fanw,body>.sx-fanw{display:block}
   .sx-fab{position:fixed;z-index:92;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 18px 0 8px;border:0;border-radius:16px;cursor:pointer;
@@ -10226,3 +10225,22 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
   .sx-fan.orb .sx-fi:active .sx-fc{transform:scale(.9)}
 }
 @media (prefers-reduced-motion:reduce){.sx-fan.orb::before,.sx-fan.orb::after{transition:none!important}}
+/* 📱 hàng tab trên đầu trang (thay quạt – Jason 20/12): 1 hàng riêng tràn ngang, 4 tab chia đều, không cuộn ngang; hàng dưới: Liên quan (trái) + tài khoản (phải) */
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{flex-wrap:nowrap!important;gap:6px!important;justify-content:flex-start}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env{flex:none!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_t){order:-1;flex:1 1 auto!important;width:auto!important;display:flex!important;gap:2px!important;justify-content:stretch!important;
+    overflow:visible!important;padding:3px!important;border-radius:10px!important;background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important;-webkit-mask:none!important;mask:none!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs>[data-sctab]{flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important;height:36px!important;padding:0 4px!important;justify-content:center;gap:5px;font-size:.8125rem!important;font-weight:650;white-space:nowrap;border-radius:8px!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs>[data-sctab] .sc-bdg{min-width:17px;height:17px;padding:0 4px;font-size:.625rem}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs>[data-sctab] svg{display:none}
+}
+@media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs>.gthumb{box-shadow:none!important}}
+/* 📱 tab + tài khoản chung 1 hàng: chữ tab 12px, không tràn; nút tài khoản gọn (biểu tượng + số nhỏ) */
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs>[data-sctab]{font-size:.75rem!important;padding:0 2px!important;gap:3px!important;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs>[data-sctab] .sc-bdg{min-width:15px!important;height:15px!important;padding:0 3px!important;font-size:.5625rem!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env{padding:3px!important;gap:2px!important;height:42px!important;align-self:stretch;box-sizing:border-box}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env>button{min-width:0!important;height:36px!important;padding:0 6px!important;gap:3px!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env>button :is(.sc-bdg,.eb,i){min-width:15px!important;height:15px!important;padding:0 3px!important;font-size:.5625rem!important;line-height:15px!important}
+}
