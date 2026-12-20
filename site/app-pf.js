@@ -601,7 +601,7 @@ async function viewPortfolio() {
     return;
   }
   app().innerHTML = `<div class="ph"><h1>Danh mục</h1></div>
-    ${hero}
+    ${hero}${(() => { try { const d = Array.isArray(c24) ? c24[0] : null; return isNum(d) && eq > 0 ? goalBox({ bal: eq, today: d, lbl: "Mục tiêu · tổng tài sản 24 giờ qua", sub: "theo biến động tổng tài sản (nạp / rút trong 24 giờ cũng tính vào)" }) : ""; } catch (e) { return ""; } })()}
     ${flags.length ? panel("⚠️ Cần chú ý", `<ul class="alerts">${flags.map(([k, t]) => `<li>${k ? coinLink(k) : ""} ${esc(t)}</li>`).join("")}</ul>`, `${flags.length}`) : ""}
     ${PG("Vị thế đang giữ")}${posPanel}
     ${PG("Rủi ro")}<p class="pf-cap"><a href="#/risk">🧯 Báo cáo rủi ro tổng – theo nhóm ngành, nguồn lệnh, từng vị thế →</a></p>${mixPanel}

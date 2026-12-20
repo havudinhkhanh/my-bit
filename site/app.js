@@ -3265,6 +3265,8 @@ function briefData(M) {
   const head = [`${bi("Thị trường", "Market")} ${LIGHT_VI[L.color] ? `<b class="lt-${L.color}">${LIGHT_VI[L.color]}</b>` : ""}`, `BTC $${nf(p, 0)}${isNum(r1) ? ` (<span class="${cls(r1)}">${pct(r1, 1)}</span>)` : ""}`, isNum(F.now) ? `${esc(F.zone || "")} ${nf(F.now, 0)}` : "", me.length ? me[0].replace(/<b class="([^"]*)">/, '<b class="$1">') : ""].filter(Boolean);
   return { head, mk, nt, me };
 }
+// 🏁 mục tiêu lời hôm nay trên trang Thị trường – từ bản gọn bot (số dư + lời/lỗ hôm nay của Binance), cập nhật mỗi 30 giây cùng "Cần để ý"
+function homeGoalHtml() { const L = LVS.d?.live; if (!L || !L.on || !(L.bal > 0) || (ME && typeof can === "function" && !can("bot"))) return ""; try { return goalBox({ bal: L.bal, today: +L.day || 0, lbl: bi(`Mục tiêu hôm nay · ${L.env === "live" ? "Binance thật" : "Binance Demo"}`, `Today's goal · ${L.env === "live" ? "Binance live" : "Binance Demo"}`), sub: `<a href="#/bot/home">${bi("Tổng quan bot →", "Bot overview →")}</a>` }); } catch (e) { return ""; } }
 function briefHtml(M) {
   const td = vnToday(); if (lsGet("brief_hide", "") === td) return `<button type="button" class="bf-show" data-bf="show">📰 ${bi("Hiện bản tin hôm nay", "Show today's brief")}</button>`;
   let D; try { D = briefData(M); } catch (e) { return ""; }
@@ -3295,7 +3297,7 @@ async function viewMarket() {
   const sec = (X.sectors || []).map((s) => `<tr><td class="l"><a href="#/sector/${enc(s.g)}"><b>${esc(s.g)}</b></a> <small class="faint">${s.n}</small></td><td class="${cls(s.r1)}">${pct(s.r1, 1)}</td><td class="${cls(s.r7)}">${pct(s.r7, 1)}</td><td class="${cls(s.r30)}">${pct(s.r30, 0)}</td><td>${usd(s.mc)}</td><td>${nf(s.up / s.n * 100, 0)}%</td><td class="l">${coinLink(s.best)} <small class="${cls(s.best7)}">${pct(s.best7, 0)}</small></td></tr>`).join("");
   app().innerHTML = `
   <div class="ph"><h1>Thị trường</h1><span class="meta">Cập nhật ${esc(new Date(M.at).toLocaleString(LOC))} · ${nf(M.counts?.coins, 0)} coin · ${nf(M.counts?.fut, 0)} futures</span></div>
-  ${briefHtml(M)}${PG("Tổng quan")}<section class="panel hero light-${L.color}" data-hl="light"><div class="ph"><h2>🚦 Đèn thị trường: ${LIGHT_VI[L.color] || "—"} – ${esc(L.text || "")}</h2><span class="meta">${esc(P.head || "")}</span></div>
+  ${briefHtml(M)}<div id="homeGoal" class="home-goal">${homeGoalHtml()}</div>${PG("Tổng quan")}<section class="panel hero light-${L.color}" data-hl="light"><div class="ph"><h2>🚦 Đèn thị trường: ${LIGHT_VI[L.color] || "—"} – ${esc(L.text || "")}</h2><span class="meta">${esc(P.head || "")}</span></div>
   <div class="stgs">
     ${stGroup("Xu hướng", [
       ["BTC", `$${nf(BT.p ?? b.price, 0)}`, `<span class="${cls(BT.r1)}">${pct(BT.r1, 2)} 24h</span>`, sgn(BT.r1), "Giá trực tiếp (Binance)", spark(b.sp), "mkBtc"],
@@ -7686,6 +7688,26 @@ async function bellOpen(o = {}) {
 const lqProg = (p) => (p.liq > 0 && p.ep > 0 && p.liq !== p.ep ? (lqPx(p) - p.ep) / (p.liq - p.ep) : 0);
 const lqPx = (p) => SCL.px[String(p.sym).replace(/USDT$/, "") + ":F"] || p.mk;
 const lqLv = (pr) => (pr >= 0.93 ? 3 : pr >= 0.85 ? 2 : pr >= 0.7 ? 1 : 0);
+// ================================================================ 🏁 MỤC TIÊU LỜI (Jason: "mục tiêu hơn" – mục tiêu 0,5–1%/ngày)
+//   1 khối dùng chung mọi trang có tiền: hôm nay đạt bao nhiêu % mục tiêu (vạch mục tiêu + vạch mức cao), cần thêm bao nhiêu,
+//   tháng này nhanh hay chậm so với nhịp cần (lãi kép từ đầu tháng). Mục tiêu lưu theo tài khoản (UIP.goal) – mọi máy như nhau.
+const GOAL_OPT = [[0.3, 0.6], [0.5, 1], [0.75, 1.5], [1, 2]];
+const goalGet = () => { const g = UIP?.goal; return g && +g.d > 0 ? { d: +g.d, s: +g.s > +g.d ? +g.s : +g.d * 2 } : { d: 0.5, s: 1 }; };
+function goalPick(a, after) { const G = goalGet(); pickMenu(a, bi("Mục tiêu lời mỗi ngày", "Daily profit goal"), GOAL_OPT.map(([d, s]) => ({ k: d + "|" + s, label: bi(`${nf(d, 2)}%/ngày · mức cao ${nf(s, 2)}%`, `${nf(d, 2)}%/day · stretch ${nf(s, 2)}%`), on: G.d === d })), (x) => { const [d, s] = x.k.split("|").map(Number); UIP = { ...UIP, goal: { d, s } }; uiSave(); toast(bi(`Mục tiêu: ${nf(d, 2)}%/ngày`, `Goal: ${nf(d, 2)}%/day`)); after ? after() : route(); }); }
+/** o: { bal (số dư hiện tại), today (lời/lỗ hôm nay $), mtd (lời/lỗ từ đầu tháng $), lbl, sub } */
+function goalBox(o = {}) {
+  const G = goalGet(), bal = +o.bal, today = +o.today || 0; if (!(bal > 0)) return "";
+  const b0 = Math.max(1e-9, bal - today), tg = b0 * G.d / 100, st = b0 * G.s / 100, pct = tg > 0 ? today / tg * 100 : 0;
+  const vn = new Date(Date.now() + 7 * 3600e3), dIdx = vn.getUTCDate(), mtd = isNum(o.mtd) ? +o.mtd : null, m0 = isNum(mtd) ? Math.max(1e-9, bal - mtd) : null;
+  const need = isNum(mtd) ? m0 * ((1 + G.d / 100) ** dIdx - 1) : null, ahead = isNum(need) ? mtd - need : null;
+  const W = Math.max(0, Math.min(100, today / st * 100)), mk = G.d / G.s * 100, tone = today >= st ? "x2" : today >= tg ? "ok" : today >= 0 ? "go" : "neg";
+  const msg = today >= st ? bi("Vượt cả mức cao hôm nay", "Stretch goal beaten today") : today >= tg ? bi(`Đạt mục tiêu hôm nay – còn ${usd2(st - today)} nữa là chạm mức cao`, `Goal met – ${usd2(st - today)} more to the stretch`) : today >= 0 ? bi(`Cần thêm ${usd2(tg - today)} để đạt mục tiêu hôm nay`, `${usd2(tg - today)} more to today's goal`) : bi(`Đang lỗ – cần ${usd2(tg - today)} để về mục tiêu hôm nay`, `In the red – ${usd2(tg - today)} to today's goal`);
+  return `<div class="goal ${tone}"><div class="goal-h"><b>🏁 ${o.lbl || bi("Mục tiêu hôm nay", "Today's goal")}</b><button type="button" class="goal-set" data-goalset title="${bi("Đổi mục tiêu lời mỗi ngày", "Change the daily goal")}">${nf(G.d, 2)}%/${bi("ngày", "day")} · ${bi("cao", "stretch")} ${nf(G.s, 2)}% ✎</button></div>
+    <div class="goal-n"><span class="goal-pct">${nf(Math.max(-999, Math.min(999, pct)), 0)}%</span><span class="goal-of">${bi("của mục tiêu", "of goal")} · <b class="${cls(today)}">${sg$(today)}</b> / ${usd2(tg)}</span></div>
+    <div class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.max(0, Math.min(100, pct)))}"><i style="width:${W.toFixed(1)}%"></i><em style="left:${mk.toFixed(1)}%" title="${bi("mục tiêu", "goal")} ${usd2(tg)}"></em><em class="hi" style="left:100%" title="${bi("mức cao", "stretch")} ${usd2(st)}"></em></div>
+    <div class="goal-f"><span>${msg}</span>${isNum(ahead) ? `<span class="${ahead >= 0 ? "up" : "down"}">${bi("Tháng này", "This month")} ${sg$(mtd)} · ${ahead >= 0 ? bi(`nhanh hơn nhịp ${usd2(ahead)}`, `${usd2(ahead)} ahead of pace`) : bi(`chậm hơn nhịp ${usd2(-ahead)}`, `${usd2(-ahead)} behind pace`)}</span>` : ""}${o.sub ? `<span class="faint">${o.sub}</span>` : ""}</div></div>`;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-goalset]"); if (b) { e.preventDefault(); goalPick(b); } });
 // ================================================================ 🎯 "CẦN ĐỂ Ý" – 1 chỗ gom mọi tín hiệu rủi ro của tài khoản Binance (Jason 20/12 "thông minh hơn")
 //   nguồn: bản gọn bot (api/scalpbrief, 30 giây/lần): bot tạm dừng / mất liên lạc · vị thế gần thanh lý · lệnh tay chưa cắt lỗ · lỗ hôm nay lớn · lệnh danh mục không cắt lỗ.
 //   Hiện: nút "Cần để ý" trên thanh trên (máy tính, chỉ khi có việc) + mục đầu ngăn thông báo (mọi máy). Chỉ báo – không tự làm gì.
@@ -7709,6 +7731,7 @@ function attnDraw() {
   if (!b && sr) { b = document.createElement("button"); b.type = "button"; b.id = "attn"; b.className = "attn-b"; b.hidden = true; sr.before(b); b.onclick = (e) => { e.stopPropagation(); attnPop(); }; }
   if (b) { b.hidden = !n; b.dataset.t = top; const t = `${attnIc(top)} ${n} ${bi("cần để ý", "to check")}`; if (b.textContent !== t) b.textContent = t; b.title = I.filter((x) => x.t !== "info").map((x) => x.h.replace(/<[^>]+>/g, "")).join("\n"); }
   document.documentElement.toggleAttribute("data-attn", !!n);
+  const hg = document.getElementById("homeGoal"); if (hg) { const h = homeGoalHtml(); if (hg.innerHTML !== h) hg.innerHTML = h; }
   const hb = document.getElementById("bhAttn"); if (hb) { const h = I.length ? attnList(I) : `<p class="attn-ok">✓ ${bi("Không có gì cần để ý.", "Nothing to check.")}</p>`; if (hb.innerHTML !== h) hb.innerHTML = h; }      // ô "Cần để ý" của trang Tổng quan bot
   const p = document.getElementById("attnPop"); if (p) p.querySelector(".attn-in").innerHTML = I.length ? attnList(I) : `<p class="attn-ok">✓ ${bi("Không có gì cần để ý.", "Nothing to check.")}</p>`;
 }

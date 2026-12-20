@@ -13,6 +13,22 @@
      "a": "bot",
      "hi": 1,
      "go": "#/bot/home",
+     "t": "🏁 Mục tiêu lời mỗi ngày trên mọi trang tiền",
+     "te": "🏁 Daily profit goal on every money page",
+     "d": "Thanh tiến độ: hôm nay đạt bao nhiêu % mục tiêu (vạch mục tiêu + vạch mức cao), còn cần bao nhiêu, tháng này nhanh hay chậm so với nhịp lãi kép cần có. Mặc định 0,5%/ngày · mức cao 1%; bấm ✎ để đổi (0,3 – 1%/ngày), lưu theo tài khoản. Có ở: Tổng quan bot, Bot Phản Xạ › Tổng quan (Binance), Thị trường › Tổng quan, Danh mục.",
+     "de": "Progress toward a daily % goal (with stretch mark), what's still needed, and whether the month is ahead of the compounding pace. Default 0.5%/day; editable."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Nét \"tương lai\": vạch sáng mép khối đầu trang, số lớn phát sáng nhẹ (Tối)",
+     "te": "Futuristic touches: accent edge on hero blocks, soft glow on big numbers (dark)"
+    },
+    {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "go": "#/bot/home",
      "t": "Tổng quan bot làm lại từ đầu",
      "te": "Bot overview rebuilt",
      "d": "Khối tài khoản lên đầu: tài sản futures cỡ lớn, lời/lỗ hôm nay · 7 · 30 ngày, đường tài sản 30 ngày, nút tới Lệnh / Kết quả / Phương pháp / Thiết lập. Dưới: 6 ô số (đang mở, chờ khớp, tỉ lệ thắng, hệ số lời, 7 & 30 ngày); bảng \"Theo cách vào lệnh\" với đường lời/lỗ 30 ngày từng cách; Vừa đóng; Cần để ý; Đang mở (lỗ nhiều nhất trước); các bot khác gọn 1 hàng.",

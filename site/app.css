@@ -9491,3 +9491,25 @@ html:not(#v3) #app .views>button.on{background:var(--sel)!important;color:var(--
 @media (max-width:1180px){#app .bh-kp{grid-template-columns:repeat(3,minmax(0,1fr))}.bh-cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:720px){#app .bh-hero{grid-template-columns:minmax(0,1fr);gap:12px}.bh-bal{font-size:2.125rem}#app .bh-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.bh-area{height:110px;min-height:100px}}
 @media (max-width:720px){.bh-mt td.l b{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bh-act .btn{flex:1 1 auto;justify-content:center}}
+/* 🏁 Mục tiêu lời mỗi ngày – thanh tiến độ có vạch mục tiêu & mức cao, phát sáng nhẹ màu trạng thái */
+.goal{--gc:var(--brand);display:grid;gap:8px;padding:14px 16px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--hair,var(--line)),var(--v3-sh,none)}
+.goal.ok,.goal.x2{--gc:var(--up)}.goal.neg{--gc:var(--down)}.goal.go{--gc:color-mix(in srgb,var(--up) 70%,var(--brand))}
+.goal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.goal-h b{font-size:.875rem;font-weight:650}
+.goal-set{border:0;border-radius:7px;padding:3px 9px;background:var(--fill);color:var(--ink-2);font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
+@media (hover:hover){.goal-set:hover{color:var(--ink);background:var(--fill-h)}}
+.goal-n{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.goal-pct{font-size:1.75rem;font-weight:750;letter-spacing:-.03em;line-height:1;color:var(--gc);font-variant-numeric:tabular-nums}
+.goal-of{color:var(--ink-2);font-size:.8125rem}.goal-of b{font-weight:700}
+.goal-bar{position:relative;height:10px;border-radius:999px;background:var(--fill);overflow:visible}
+.goal-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--gc);box-shadow:0 0 12px color-mix(in srgb,var(--gc) 55%,transparent);transition:width .6s var(--v3-ease,ease)}
+.goal-bar>em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink-2);opacity:.55}
+.goal-bar>em.hi{margin-left:-2px;opacity:.35}
+.goal-f{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){.goal-bar>i{transition:none}}
+.home-goal:empty{display:none}.home-goal{margin:0 0 12px}
+#app .bh-hero+.goal{margin:12px 0 0}
+#app .goal{margin:12px 0}#app .home-goal>.goal{margin:0}
+/* ✦ nét "tương lai": vạch sáng màu nhấn ở mép trên các khối đầu trang · số lớn phát sáng nhẹ ở giao diện Tối (chỉ trang trí – ô vẫn nền đặc) */
+html:not(#v3) #app :is(.bh-hero,.pf-hero,.panel.bf){position:relative}
+html:not(#v3) #app :is(.bh-hero,.pf-hero,.panel.bf)::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--brand) 75%,transparent) 30%,color-mix(in srgb,var(--up) 60%,transparent) 70%,transparent);opacity:.9}
+:root[data-theme="dark"] #app :is(.bh-bal,.goal-pct,.pf-tot>b,dl.stats>.st>dd,.stg>div>b){text-shadow:0 0 22px color-mix(in srgb,currentColor 28%,transparent)}
