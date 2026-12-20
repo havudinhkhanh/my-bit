@@ -3,11 +3,54 @@
  "rel": [
   {
    "v": "2026.12.20",
-   "t": "Tab Lệnh & Thiết lập làm lại",
-   "te": "Trades & Settings tabs reworked",
-   "s": "Thiết lập chia theo câu hỏi, có tìm, cảnh báo, về chuẩn từng dòng; tab Lệnh có tìm coin, lọc nhanh, sắp xếp.",
-   "se": "Settings regrouped with search, warnings and per-row reset; Trades tab gains search, quick filters and sort.",
+   "t": "MyBit v3 – giao diện mới & thông minh hơn",
+   "te": "MyBit v3 – new look, smarter",
+   "s": "Giao diện mới toàn app, trung tâm \"Cần để ý\", Ctrl K tìm cả thiết lập, nhớ vị trí cuộn; tab Lệnh & Thiết lập làm lại.",
+   "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
+    {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "Giao diện MyBit v3 cho mọi trang",
+     "te": "MyBit v3 look on every page",
+     "d": "Nền than chì sâu với ánh sáng mờ đầu trang; khối liền mảng (vạch tóc thay viền, bóng mềm); ô số liệu bỏ vạch màu bên trái, chỉ giữ chấm trạng thái; thanh trên & thanh bên kính mờ, mục đang mở tô nền màu nhấn; bảng thoáng hơn, tiêu đề cột nhỏ nhạt; nút & thanh chọn bo nhẹ, nhấn có phản hồi. Áp cả giao diện sáng.",
+     "de": "Deep graphite background with a soft top glow, seamless panels, status-dot KPI tiles, frosted top bar and sidebar, airier tables, lightly rounded flat controls. Light theme too."
+    },
+    {
+     "c": "new",
+     "a": "notif",
+     "hi": 1,
+     "go": "#/risk",
+     "t": "\"Cần để ý\" – gom mọi cảnh báo tài khoản về 1 chỗ",
+     "te": "\"Worth a look\" – every account warning in one place",
+     "d": "Nút trên thanh trên (máy tính, chỉ hiện khi có việc) và mục đầu ngăn thông báo (mọi máy): bot tạm dừng / mất liên lạc, vị thế cách thanh lý < 25%, lệnh tay chưa cắt lỗ, hôm nay lỗ ≥ 5% số dư, lệnh danh mục không cắt lỗ. Mỗi dòng có nút Xem tới đúng trang. Chỉ báo, không tự làm gì.",
+     "de": "A top-bar button (desktop, only when needed) and the top of the notification drawer list: bot paused / silent, near liquidation, manual trades without stops, big daily loss, portfolio trades without stops."
+    },
+    {
+     "c": "new",
+     "a": "ui",
+     "t": "Ctrl K tìm được cả thiết lập bot",
+     "te": "Ctrl K finds bot settings",
+     "d": "Gõ \"đòn bẩy\", \"cắt lỗ thảm hoạ\", \"bản tin\"… → mở Bot Phản Xạ › Thiết lập, ô tìm điền sẵn, chỉ hiện dòng khớp.",
+     "de": "Type a setting name to jump straight to it, pre-filtered."
+    },
+    {
+     "c": "imp",
+     "a": "perf",
+     "t": "Nhớ vị trí cuộn & tải trước trang",
+     "te": "Scroll memory & page prefetch",
+     "d": "Bấm Lùi / Tới (hoặc vuốt mép) về đúng chỗ đang đọc thay vì đầu trang; rê chuột lên đường dẫn Bot / Kế hoạch / Thuế là mã trang được tải trước – bấm vào mở ngay.",
+     "de": "Back / forward returns to where you were; hovering a link preloads that page's code."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Tra cứu coin: bỏ \"Định giá\", thẻ xem thành thanh chọn liền khối",
+     "te": "Coins: valuation removed, views as a segmented bar",
+     "d": "Coin không có định giá (như trang coin đã bỏ) → bỏ cột, thẻ và bộ lọc Định giá; thẻ \"Định giá\" đổi thành \"Nguồn cung & doanh thu\".",
+     "de": "Coins have no valuation – column, tab and filter removed; the tab is now Supply & revenue."
+    },
     {
      "c": "new",
      "a": "bot",

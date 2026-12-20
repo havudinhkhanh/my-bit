@@ -1789,9 +1789,18 @@ document.addEventListener("pointerdown", (e) => {
   const a = e.target.closest?.("#tabs a[href], #msheetB a[href]"); if (!a || a.getAttribute("href") === location.hash) return;
   if (a.closest("#tabs")) { $$("#tabs a").forEach((x) => x.classList.toggle("on", x === a)); }
 }, { passive: true });
+// ⚡ nhớ vị trí cuộn từng trang: bấm Lùi / Tới (trình duyệt, vuốt mép) → về đúng chỗ đang đọc; mở trang mới vẫn từ đầu trang
+const SCRM = {}; let scrIgn = 0;
+addEventListener("scroll", () => { if (Date.now() >= scrIgn) SCRM[location.hash] = scrollY; }, { passive: true });
+function scrRest(y) { if (!(y > 40)) return; const t0 = Date.now(), go = () => { if (document.documentElement.scrollHeight - innerHeight >= y - 4 || Date.now() - t0 > 1600) { scrollTo(0, y); return; } requestAnimationFrame(go); }; requestAnimationFrame(go); }
+// ⚡ rê chuột / chạm vào đường dẫn → tải trước mã của trang đó (Bot, Kế hoạch, Thuế, Tổng kết) – bấm vào là mở ngay
+addEventListener("pointerover", (e) => { const a = e.target.closest?.('a[href^="#/"]'); if (!a || navigator.connection?.saveData) return; const h = a.getAttribute("href"), f = /^#\/bot(\/|$)/.test(h) ? "app-bot.js" : /^#\/plan/.test(h) ? "app-plan.js" : /^#\/tax/.test(h) ? "app-tax.js" : /^#\/wrap/.test(h) ? "app-wrap.js" : null; if (f) lazyJs(f).catch(() => {}); }, { passive: true });
 function navRoute() {
   const prev = VT_PREV, next = location.hash; VT_PREV = next;
-  const kind = navTrack();
+  const kind = navTrack(), want = kind !== "new" ? SCRM[next] || 0 : 0; scrIgn = Date.now() + 600;
+  const r = () => scrRest(want); return Promise.resolve(navRoute0(prev, next, kind)).then(r, r);
+}
+function navRoute0(prev, next, kind) {
   if (window.__swNav) { const dir = window.__swNav; window.__swNav = null; window.__vt = true; return Promise.resolve(route()).finally(() => { window.__vt = false; swIn(dir); navTitle(); }); }
   // vừa vuốt mép bằng cử chỉ sẵn của iOS → iOS đã trượt trang rồi, không trượt thêm lần nữa
   const nat = NATIVE_SWIPE && kind !== "new" && Date.now() - (window.__edgeT || 0) < 2500;
@@ -1803,8 +1812,8 @@ function navRoute() {
   if (d.dataset.vt === "fade") { delete d.dataset.vt; window.__vt = false; return Promise.resolve(route()).finally(navTitle); }      // chạm bình thường: không đóng băng màn hình chờ trang mới – vẽ ngay, hiệu ứng trượt nhẹ do pageIn lo
   try {
     const t = document.startViewTransition(() => Promise.race([route(), new Promise((r) => setTimeout(r, 160))]));
-    t.finished.finally(() => { delete d.dataset.vt; window.__vt = false; navTitle(); });
-  } catch (e) { window.__vt = false; route(); }
+    return t.finished.finally(() => { delete d.dataset.vt; window.__vt = false; navTitle(); });
+  } catch (e) { window.__vt = false; return Promise.resolve(route()); }
 }
 // ---------------------------------------------------------------- THANH CUỘN NGANG trên máy tính (thanh tab, hàng nút lọc, bảng rộng…)
 // chuột thường chỉ lăn dọc → lăn chuột trên thanh ngang = cuộn ngang; giữ chuột kéo trái/phải cũng được; mép còn nội dung thì mờ dần để biết còn nữa
@@ -3388,8 +3397,8 @@ const COLS = {
   g: ["Nhóm", (r) => `<small>${esc(r.g || "")}</small>`, "l"],
 };
 const VIEWS = {
-  all: ["Tổng quan", ["k", "p", "r1", "r7", "r30", "mc", "vol", "ts", "vd", "f8", "g"]],
-  cf: ["Định giá", ["k", "p", "mc", "fdv", "fl", "u365", "inf", "rev", "ps", "phr", "ig", "vd", "g"]],
+  all: ["Tổng quan", ["k", "p", "r1", "r7", "r30", "mc", "vol", "ts", "f8", "g"]],      // Jason: coin không có "định giá" → bỏ cột / thẻ / bộ lọc Định giá (trang coin đã bỏ từ trước)
+  cf: ["Nguồn cung & doanh thu", ["k", "p", "mc", "fdv", "fl", "u365", "inf", "rev", "ps", "phr", "ig", "g"]],
   trend: ["Xu hướng", ["k", "p", "ts", "tsc", "r7", "r30", "r90", "r365", "ath", "beta", "vol"]],
   fut: ["Futures", ["k", "p", "r1", "oi", "oi24", "oi7", "f8", "fp", "f7", "lsr", "cr", "car", "ml"]],
 };
@@ -3404,7 +3413,6 @@ async function viewCoins(view0) {
     <div class="filters">
       <div class="field w2"><label>Tìm</label><input id="fq" value="${esc(F.q)}" placeholder="Tên hoặc mã"></div>
       <div class="field"><label>Nhóm</label><select id="fg"><option value="">Tất cả</option>${groups.map((g) => `<option ${F.g === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></div>
-      <div class="field"><label>Định giá</label><select id="fvd"><option value="">Tất cả</option>${["Rẻ", "Hợp lý", "Hơi đắt", "Đắt", "Đầu cơ", "L1 rẻ tương đối", "L1 ngang nhóm", "L1 đắt tương đối"].map((v) => `<option ${F.vd === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div class="field"><label>Xu hướng</label><select id="fts"><option value="">Tất cả</option><option value="1" ${F.ts === "1" ? "selected" : ""}>Tăng</option><option value="0" ${F.ts === "0" ? "selected" : ""}>Ngang</option><option value="-1" ${F.ts === "-1" ? "selected" : ""}>Giảm</option></select></div>
       <div class="field"><label>Vốn hoá tối thiểu</label><select id="fmin">${[[0, "Không lọc"], [1e7, "$10 tr"], [1e8, "$100 tr"], [1e9, "$1 tỷ"], [1e10, "$10 tỷ"]].map(([v, n]) => `<option value="${v}" ${Number(F.min) === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
       <label class="chk"><input type="checkbox" id="ffut" ${F.fut ? "checked" : ""}> Có futures</label>
@@ -3414,7 +3422,7 @@ async function viewCoins(view0) {
     <div id="ctab"></div>`;
   const draw = () => {
     const q = F.q.trim().toUpperCase();
-    let rows = C.rows.filter((r) => (!q || r.k.includes(q) || String(r.n || "").toUpperCase().includes(q)) && (!F.g || r.g === F.g) && (!F.vd || r.vd === F.vd)
+    let rows = C.rows.filter((r) => (!q || r.k.includes(q) || String(r.n || "").toUpperCase().includes(q)) && (!F.g || r.g === F.g) 
       && (F.ts === "" || String(r.ts) === F.ts) && (!F.fut || r.fx) && (!F.spot || r.spot) && (!F.cf || isNum(r.ps)) && (!Number(F.min) || (r.mc || 0) >= Number(F.min)));
     const k = sort.k, d = sort.d;
     rows.sort((a, b) => { const x = a[k], y = b[k]; if (!isNum(x) && !isNum(y)) return 0; if (!isNum(x)) return 1; if (!isNum(y)) return -1; return (x - y) * d; });
@@ -3431,7 +3439,7 @@ async function viewCoins(view0) {
     $$("th[data-s]", $("#ctab")).forEach((th) => th.onclick = () => { const c = th.dataset.s; sort = { k: c, d: sort.k === c ? -sort.d : (c === "k" ? 1 : -1) }; if (c === "k") sort.k = "rk"; lsSet("csort", sort); draw(); });
   };
   const bind = (id, key, val = (e) => e.value) => { const el = $(id); el.addEventListener(el.type === "checkbox" ? "change" : "input", () => { F[key] = el.type === "checkbox" ? el.checked : val(el); lsSet("cfilter", F); draw(); }); };
-  bind("#fq", "q"); bind("#fg", "g"); bind("#fvd", "vd"); bind("#fts", "ts"); bind("#fmin", "min"); bind("#ffut", "fut"); bind("#fspot", "spot"); bind("#fcf", "cf");
+  bind("#fq", "q"); bind("#fg", "g"); bind("#fts", "ts"); bind("#fmin", "min"); bind("#ffut", "fut"); bind("#fspot", "spot"); bind("#fcf", "cf");
   $$(".views button").forEach((b) => b.onclick = () => { view = b.dataset.v; lsSet("cview", view); $$(".views button").forEach((x) => x.classList.toggle("on", x === b)); if (view === "cf" && !["ps", "phr", "ig", "mc", "rev"].includes(sort.k)) sort = { k: "rev", d: -1 }; if (view === "fut" && !["oi", "f8", "oi7", "oi24", "car", "fp", "f7"].includes(sort.k)) sort = { k: "oi", d: -1 }; draw(); });
   draw();
 }
@@ -7006,6 +7014,14 @@ function bnSymLoad() {
     BNSYM = M; return M; }).finally(() => { BNSYM_P = null; }));
 }
 // ================================================================ Ctrl K – bảng lệnh nhanh: tìm coin, nhảy tới mọi trang, đổi giao diện / ngôn ngữ
+// ⚙️ Ctrl K tìm được cả THIẾT LẬP bot: gõ "đòn bẩy", "cắt lỗ thảm hoạ", "bản tin"… → mở Bot Phản Xạ › Thiết lập, ô tìm điền sẵn, chỉ hiện dòng khớp
+const SETL = [["Đặt lệnh trên Binance (bật / tắt)", "Trade on Binance (on / off)", "Đặt lệnh trên Binance"], ["Môi trường: Binance thật / Binance Demo", "Environment: live / demo", "Môi trường"], ["Cỡ lệnh tính theo vốn tối đa / toàn bộ số dư", "Size from max capital / whole balance", "Cỡ lệnh tính theo"],
+  ["Đòn bẩy Binance", "Binance leverage", "Đòn bẩy"], ["Vốn sàn thử", "Paper capital", "Vốn sàn thử"], ["Ngừng mở mới khi lỗ trong ngày", "Stop after a daily loss", "lỗ trong ngày"], ["Cắt lỗ thảm hoạ (Bắt râu sập, danh mục)", "Disaster stops", "cắt lỗ thảm hoạ"],
+  ["Số coin tối đa mỗi phương pháp danh mục", "Max coins per portfolio method", "Số coin"], ["Số lần bắt cùng lúc", "Concurrent catches", "cùng lúc"], ["Bắt râu sập – chọn nhanh một mức", "Wick Catcher presets", "Chọn nhanh"], ["Bắt râu sập – cỡ lệnh mỗi lần bắt", "Wick Catcher size per catch", "Mỗi lần bắt"],
+  ["Cắt lỗ đuổi", "Trailing stop", "Cắt lỗ đuổi"], ["Giữ lệnh sau khi khớp (phút)", "Hold after fill", "Giữ sau khi khớp"], ["Ra ở đỉnh nhịp nảy", "Exit at bounce top", "nhịp nảy"], ["Tăng cỡ lệnh khi bán tháo mạnh", "Bigger size on heavy selling", "bán tháo"],
+  ["Short coin vừa bơm", "Pumped-coin shorts", "Short coin"], ["Lướt giây – mục tiêu ngày", "Scalp daily target", "Mục tiêu"], ["Lưới an toàn lệnh tay", "Manual-trade safety net", "Lưới an toàn"], ["Nhắc lệnh tay nguy hiểm", "Manual-trade danger alerts", "Nhắc"],
+  ["Bản tin sáng 8 giờ", "8 am briefing", "Bản tin"], ["Nơi chạy bot (máy chủ riêng / Cloudflare)", "Where the bot runs", "Nơi chạy"], ["Phạm vi quét coin", "Scan scope", "quét"]];
+const setGo = (q) => { window.__scFind = q; window.__scChgOnly = false; const h = "#/bot/scalp/set"; if (location.hash === h) route(); else location.hash = h; };
 function cmdkItems(q) {
   const t = fold(q.trim()), T = q.trim().toUpperCase(), out = [];
   const pages = $$("#tabs a[href^='#/']:not(.nav-cus)").map((a) => ({ g: "Trang", label: (a.querySelector(".nav-t")?.textContent || [...a.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && !n.matches("svg,.nav-s,.nav-d,i,em,small"))).map((n) => n.textContent).join("")).trim(), sub: a.dataset.h || a.title || "", go: () => { location.hash = a.getAttribute("href"); }, icon: a.querySelector("svg")?.outerHTML || "", right: ksHint(a.getAttribute("href")) }));
@@ -7036,7 +7052,8 @@ function cmdkItems(q) {
     coinsHit.sort((a, b) => (b.label === T) - (a.label === T));
   }
   const sc = (x) => { const a = fold(x.label), b = fold(x.sub); return a.startsWith(t) ? 0 : a.includes(t) ? 1 : b.includes(t) ? 2 : 9; };
-  const pg = [...pages, ...acts].map((x) => [sc(x), x]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+  const sets = SETL.map(([vi, en, k]) => ({ g: bi("Thiết lập bot", "Bot settings"), label: bi(vi, en), sub: bi("Bot Phản Xạ › Thiết lập", "Reflex Bot › Settings"), go: () => setGo(k) }));
+  const pg = [...pages, ...acts, ...sets].map((x) => [sc(x), x]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
   out.push(...(coinsHit.length && (coinsHit[0].label === T || !pg.length || sc(pg[0]) > 0) ? [...coinsHit, ...pg] : [...pg, ...coinsHit]));
   if (T && /^[A-Z0-9]{2,12}$/.test(T) && coinsHit.length && BYK?.[coinsHit[0].label]) out.push({ g: "Thao tác", label: `Lên kế hoạch lệnh cho ${coinsHit[0].label}`, go: () => { location.hash = `#/plan/${coinsHit[0].label}`; } });
   return out;
@@ -7637,7 +7654,7 @@ async function bellOpen(o = {}) {
       <a class="gib ntp-set" href="#/settings" title="Cài đặt nhận thông báo" aria-label="Cài đặt nhận thông báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
       <button type="button" class="gib ntp-x" data-x aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
     <div class="ntp-act"><small class="ntp-sw" title="${bi("Vuốt 1 thông báo sang trái: đã đọc / chưa đọc · sang phải: xem nhanh · vuốt chỗ trống: đổi mục", "Swipe a notification left: read / unread · right: quick view · swipe empty space: switch tab")}">${bi("← đọc · → xem nhanh", "← read · → quick view")}</small></div>
-    <div class="nt-cs"></div><div class="ntp-l">${skRows(4, 1)}</div></div>`;
+    ${(() => { const I = attnItems(); return I.length ? `<div class="ntp-attn"><h4>${bi("Cần để ý ngay", "Worth a look now")}</h4>${attnList(I)}</div>` : ""; })()}<div class="nt-cs"></div><div class="ntp-l">${skRows(4, 1)}</div></div>`;
   document.body.appendChild(box); document.body.classList.add("nt-on"); ntpDrag(box); wheelChain(box);
   if (SIDE) sideDrag(box.querySelector(".ntp-in"), box.querySelector(".ntp-bg"), bellClose, (t) => !t.closest(".ntp-h") || t.closest("button, a"));      // kéo tiêu đề sang phải = đóng (danh sách vuốt ngang để đổi mục)
   else if (matchMedia("(max-width:979px)").matches && jellyOK()) { const sh = box.querySelector(".ntp-in"); sh.classList.add("jl"); const H = sh.offsetHeight || innerHeight * 0.8;      // tấm trượt lên kiểu lò xo, nảy nhẹ quá đích rồi về
@@ -7669,6 +7686,41 @@ async function bellOpen(o = {}) {
 const lqProg = (p) => (p.liq > 0 && p.ep > 0 && p.liq !== p.ep ? (lqPx(p) - p.ep) / (p.liq - p.ep) : 0);
 const lqPx = (p) => SCL.px[String(p.sym).replace(/USDT$/, "") + ":F"] || p.mk;
 const lqLv = (pr) => (pr >= 0.93 ? 3 : pr >= 0.85 ? 2 : pr >= 0.7 ? 1 : 0);
+// ================================================================ 🎯 "CẦN ĐỂ Ý" – 1 chỗ gom mọi tín hiệu rủi ro của tài khoản Binance (Jason 20/12 "thông minh hơn")
+//   nguồn: bản gọn bot (api/scalpbrief, 30 giây/lần): bot tạm dừng / mất liên lạc · vị thế gần thanh lý · lệnh tay chưa cắt lỗ · lỗ hôm nay lớn · lệnh danh mục không cắt lỗ.
+//   Hiện: nút "Cần để ý" trên thanh trên (máy tính, chỉ khi có việc) + mục đầu ngăn thông báo (mọi máy). Chỉ báo – không tự làm gì.
+function attnItems(D = LVS.d) {
+  const L = D?.live, I = []; if (!L || (ME && typeof can === "function" && !can("bot"))) return I;
+  const sy = (x) => esc(String(x || "").replace(/USDT$/, "")), acc = L.env === "live" ? bi("Binance thật", "Binance live") : "Binance Demo";
+  if (L.halt) I.push({ t: "bad", h: bi(`Bot trên ${acc} đang tạm dừng`, `Bot on ${acc} is paused`), s: esc(String(L.halt).slice(0, 90)), go: "#/bot/scalp" });
+  const age = D.at ? (Date.now() - Date.parse(/Z$/.test(String(D.at)) ? D.at : D.at + "Z")) / 60e3 : 0;
+  if (L.on && age > 10) I.push({ t: "bad", h: bi(`Bot không gửi trạng thái ${Math.round(age)} phút`, `No bot status for ${Math.round(age)} min`), s: bi("máy chủ riêng có thể đang tắt hoặc mất mạng", "the private server may be down or offline"), go: "#/bot/scalp" });
+  for (const p of L.lq || []) { const d = p.mk > 0 && p.liq > 0 ? Math.abs(p.liq / p.mk - 1) * 100 : 99; if (d < 25) I.push({ t: d < 15 ? "bad" : "warn", h: bi(`${sy(p.sym)} cách giá thanh lý ${nf(d, 1)}%`, `${sy(p.sym)} is ${nf(d, 1)}% from liquidation`), s: `${p.amt > 0 ? "Long" : "Short"} · x${p.lev || "?"} · ${p.bot ? bi("lệnh bot", "bot trade") : bi("lệnh tay", "manual")}`, go: "#/risk" }); }
+  const ns = (L.man || []).filter((p) => !(p.sl > 0)); if (ns.length) I.push({ t: "warn", h: bi(`${ns.length} lệnh tay chưa có cắt lỗ`, `${ns.length} manual trade${ns.length > 1 ? "s" : ""} without a stop`), s: ns.slice(0, 5).map((p) => sy(p.sym)).join(", ") + (ns.length > 5 ? " …" : ""), go: "#/bot/scalp/ord" });
+  if (L.day != null && L.bal > 0 && L.day < 0 && -L.day / L.bal >= 0.05) I.push({ t: "warn", h: bi(`Hôm nay đang lỗ ${usd2(-L.day)} (${nf(-L.day / L.bal * 100, 1)}% số dư)`, `Down ${usd2(-L.day)} today (${nf(-L.day / L.bal * 100, 1)}% of balance)`), s: bi("lời/lỗ đã chốt hôm nay, giờ VN", "realised today, VN time"), go: "#/bot/scalp" });
+  const nq = (L.qp || []).filter((p) => (p.legs || []).some((l) => !(l.stop > 0))); if (nq.length) I.push({ t: "info", h: bi(`${nq.length} lệnh danh mục không có cắt lỗ trên sàn`, `${nq.length} portfolio trade${nq.length > 1 ? "s" : ""} with no exchange stop`), s: bi("đúng theo thiết lập cắt lỗ thảm hoạ – lỗ tối đa = ký quỹ", "per your disaster-stop setting – max loss = margin"), go: "#/bot/scalp/ord" });
+  const R = { bad: 0, warn: 1, info: 2 }; return I.sort((a, b) => R[a.t] - R[b.t]);
+}
+const attnIc = (t) => (t === "bad" ? "⛔" : t === "warn" ? "⚠️" : "ℹ️");
+const attnList = (I) => `<ul class="attn-l">${I.map((x) => `<li class="${x.t}"><span>${attnIc(x.t)}</span><div><b>${x.h}</b>${x.s ? `<small>${x.s}</small>` : ""}</div><a class="btn sm" href="${x.go}">${bi("Xem", "View")} →</a></li>`).join("")}</ul>`;
+function attnDraw() {
+  const I = attnItems(), n = I.filter((x) => x.t !== "info").length, top = I.some((x) => x.t === "bad") ? "bad" : n ? "warn" : "";
+  let b = document.getElementById("attn"); const sr = document.getElementById("rfBtn");      // nằm ở cụm nút bên phải, trước nút Làm mới
+  if (!b && sr) { b = document.createElement("button"); b.type = "button"; b.id = "attn"; b.className = "attn-b"; b.hidden = true; sr.before(b); b.onclick = (e) => { e.stopPropagation(); attnPop(); }; }
+  if (b) { b.hidden = !n; b.dataset.t = top; const t = `${attnIc(top)} ${n} ${bi("cần để ý", "to check")}`; if (b.textContent !== t) b.textContent = t; b.title = I.filter((x) => x.t !== "info").map((x) => x.h.replace(/<[^>]+>/g, "")).join("\n"); }
+  document.documentElement.toggleAttribute("data-attn", !!n);
+  const p = document.getElementById("attnPop"); if (p) p.querySelector(".attn-in").innerHTML = I.length ? attnList(I) : `<p class="attn-ok">✓ ${bi("Không có gì cần để ý.", "Nothing to check.")}</p>`;
+}
+function attnPop(force) {
+  let p = document.getElementById("attnPop"); if (p && !force) { p.remove(); return; }
+  const b = document.getElementById("attn"), r = b?.getBoundingClientRect(); if (!r) return;
+  p = p || document.createElement("div"); p.id = "attnPop"; p.className = "attn-pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", bi("Cần để ý", "Worth a look"));
+  p.style.top = Math.round(r.bottom + 8) + "px"; p.style.right = Math.max(10, Math.round(innerWidth - r.right)) + "px";
+  p.innerHTML = `<div class="attn-h"><b>${bi("Cần để ý", "Worth a look")}</b><small>${bi("từ trạng thái bot · 30 giây/lần", "from bot status · every 30 s")}</small></div><div class="attn-in"></div>`;
+  document.body.append(p); attnDraw();
+  const off = (e) => { if (e.type === "keydown" && e.key !== "Escape") return; if (e.type === "click" && p.contains(e.target) && !e.target.closest("a")) return; p.remove(); document.removeEventListener("click", off, true); document.removeEventListener("keydown", off); removeEventListener("hashchange", off); };
+  setTimeout(() => { document.addEventListener("click", off, true); document.addEventListener("keydown", off); addEventListener("hashchange", off); });
+}
 function lqCheck(D) {
   const L = D?.live; if (!L || !Array.isArray(L.lq) || document.visibilityState !== "visible" || (ME && typeof can === "function" && !can("bot"))) return;
   const S0 = lsGet("lqask", {}), S = S0 && typeof S0 === "object" ? S0 : {}, env = L.env || "demo", now = Date.now(); let hit = null;
@@ -8881,7 +8933,7 @@ async function lvwPx() {
 }
 async function lvsPull() {
   if (document.hidden || LVS.busy || !ME || ME.legacy) return; LVS.busy = true;
-  try { const r = await lvsFetch(), same = r.status === 304 && !!LVS.d; if (same || (r.ok && (r.headers.get("content-type") || "").includes("json"))) { if (!same) { LVS.d = await r.json(); LVS.e = r.headers.get("etag"); } LVS.t = Date.now(); lvsDraw(); if (LVW.mode === "full" || !LVW.cfg) lvwCfg(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
+  try { const r = await lvsFetch(), same = r.status === 304 && !!LVS.d; if (same || (r.ok && (r.headers.get("content-type") || "").includes("json"))) { if (!same) { LVS.d = await r.json(); LVS.e = r.headers.get("etag"); } LVS.t = Date.now(); lvsDraw(); try { attnDraw(); } catch (e) { /* bỏ qua */ } if (LVW.mode === "full" || !LVW.cfg) lvwCfg(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
   LVS.busy = false;
 }
 setTimeout(lvsPull, 1500); setInterval(() => { if (!LVW.open) lvsPull(); }, 30000); setInterval(() => { if (LVW.open) lvsPull(); }, 10000);      // mở rộng: 10 giây / lần

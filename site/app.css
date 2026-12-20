@@ -9377,3 +9377,88 @@ span.pf-nb{cursor:default}.pf-nb:hover{color:var(--brand)}
 #scForm .sc-stop>.sc-stool{flex:1 1 260px;min-width:0;flex-wrap:nowrap}
 #scForm .sc-stop>.sc-stool .sc-q{flex:1 1 auto;max-width:none;height:36px}
 @media (max-width:640px){#scForm .sc-stop>.sc-snav:not(#_u){flex:1 1 100%}}
+
+/* =====================================================================================================================
+   ✦ MyBit v3 (Jason 20/12/2026 – "revamp, nâng cấp triệt để, wow hơn nữa"): 1 lớp thiết kế chung phủ lên mọi trang
+   – nền than chì sâu + ánh sáng mờ đầu trang · khối liền mảng (ít viền, vạch tóc 1px) · ô số liệu chấm trạng thái thay vạch màu
+   – thanh trên & thanh bên kính mờ · bảng thoáng, tiêu đề nhỏ · nút / thanh chọn bo nhẹ, phẳng
+   Giữ quy ước: nút phẳng có chữ, bo nhẹ, không gạch chân, THẬT trái / THỬ phải.
+   ===================================================================================================================== */
+:root{--v3-ease:cubic-bezier(.22,.8,.24,1);--r-ctl:8px}
+/* ---- bảng màu ---- */
+:root[data-theme="dark"]:not([data-oled]){--bg:#080B10;--surface:#0F141B;--plate:#0F141B;--sunk:#141A22;--sunk-2:#1A212B;--line:#222A35;--line-2:#19202A;--ink:#ECEFF3;--ink-2:#A8B1BE;--ink-3:#6F7A89;--up:#2FD38B;--down:#FF5C64;
+  --hair:rgba(255,255,255,.06);--hair-2:rgba(255,255,255,.035);--glow:color-mix(in srgb,var(--brand) 10%,transparent);--v3-sh:0 1px 0 rgba(255,255,255,.035) inset,0 18px 40px -30px rgba(0,0,0,.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-oled]){--bg:#080B10;--surface:#0F141B;--plate:#0F141B;--sunk:#141A22;--sunk-2:#1A212B;--line:#222A35;--line-2:#19202A;--ink:#ECEFF3;--ink-2:#A8B1BE;--ink-3:#6F7A89;--up:#2FD38B;--down:#FF5C64;
+  --hair:rgba(255,255,255,.06);--hair-2:rgba(255,255,255,.035);--glow:color-mix(in srgb,var(--brand) 10%,transparent);--v3-sh:0 1px 0 rgba(255,255,255,.035) inset,0 18px 40px -30px rgba(0,0,0,.9)}}
+:root[data-theme="light"]{--bg:#EDEFF2;--surface:#FFFFFF;--plate:#FFFFFF;--sunk:#F5F6F8;--sunk-2:#ECEEF1;--line:#DCE0E6;--line-2:#E8EBEF;--ink:#0E1520;--ink-2:#4A5462;--ink-3:#868F9C;
+  --hair:rgba(14,21,32,.07);--hair-2:rgba(14,21,32,.045);--glow:color-mix(in srgb,var(--brand) 7%,transparent);--v3-sh:0 1px 2px rgba(14,21,32,.04),0 14px 34px -26px rgba(14,21,32,.28)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#EDEFF2;--surface:#FFFFFF;--plate:#FFFFFF;--sunk:#F5F6F8;--sunk-2:#ECEEF1;--line:#DCE0E6;--line-2:#E8EBEF;--ink:#0E1520;--ink-2:#4A5462;--ink-3:#868F9C;
+  --hair:rgba(14,21,32,.07);--hair-2:rgba(14,21,32,.045);--glow:color-mix(in srgb,var(--brand) 7%,transparent);--v3-sh:0 1px 2px rgba(14,21,32,.04),0 14px 34px -26px rgba(14,21,32,.28)}}
+:root[data-oled]{--hair:rgba(255,255,255,.07);--hair-2:rgba(255,255,255,.04);--glow:transparent;--v3-sh:none}
+/* nền: ánh sáng mờ màu nhấn ở đầu trang (không phải nút – chỉ nền) */
+html:not(#v3) body{background:radial-gradient(1100px 420px at 62% -160px,var(--glow),transparent 72%) no-repeat,var(--bg)!important;background-attachment:fixed!important}
+html:not(#v3)[data-oled] body{background:#000!important}
+/* chữ: số liệu thẳng cột, tiêu đề chặt hơn */
+html:not(#v3) h1,html:not(#v3) h2{letter-spacing:-.012em}
+html:not(#v3) ::selection{background:color-mix(in srgb,var(--brand) 32%,transparent)}
+/* ---- thanh trên: kính mờ, vạch tóc ---- */
+html:not(#v3) .top{background:color-mix(in srgb,var(--bg) 72%,transparent)!important;-webkit-backdrop-filter:saturate(1.5) blur(18px)!important;backdrop-filter:saturate(1.5) blur(18px)!important;box-shadow:0 1px 0 var(--hair)!important;border-bottom:0!important}
+/* ---- thanh bên (máy tính) ---- */
+@media (min-width:980px){
+  html:not(#v3) #tabs.gnav{background:color-mix(in srgb,var(--bg) 55%,var(--surface))!important;box-shadow:1px 0 0 var(--hair)!important}
+  html:not(#v3) #tabs.gnav a.nav-m{border-radius:8px!important;transition:background-color .16s ease,color .16s ease}
+  html:not(#v3) #tabs.gnav a.nav-m:hover:not(.on){background:var(--fill)!important}
+  html:not(#v3) #tabs.gnav a.nav-m.on{background:color-mix(in srgb,var(--brand) 13%,transparent)!important;color:var(--ink)!important;font-weight:600!important;box-shadow:none!important}
+  html:not(#v3) #tabs.gnav a.nav-m.on svg{color:var(--brand)!important}
+}
+/* ---- khối (panel): liền mảng, vạch tóc, bóng rất mềm ---- */
+html:not(#v3) #app .panel:not(.hero){border:1px solid var(--hair)!important;border-radius:12px!important;box-shadow:var(--v3-sh)!important}
+html:not(#v3) #app .panel.hero{border-radius:12px!important;box-shadow:var(--v3-sh)!important}
+html:not(#v3) #app .panel>.ph h2{font-size:1rem;font-weight:650;letter-spacing:-.01em}
+html:not(#v3) #app .panel:not(.hero){background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 2.2%,transparent),transparent 140px)!important}      /* ánh nhẹ mép trên khối – có chiều sâu mà không cần viền */
+html:not(#v3) #app .panel>.ph .meta{color:var(--ink-3)}
+/* ---- ô số liệu (stats / kpis / stg): nền lót, chấm trạng thái, số to chặt ---- */
+html:not(#v3) #app dl.stats>.st,html:not(#v3) #app .stg>div{background:var(--fill-card)!important;box-shadow:none!important;border:0!important;border-radius:10px!important}
+html:not(#v3) #app .st.g,html:not(#v3) #app .stg>div[data-kt=u]{background:color-mix(in srgb,var(--up) 7%,var(--fill-card))!important}
+html:not(#v3) #app .st.b,html:not(#v3) #app .stg>div[data-kt=d]{background:color-mix(in srgb,var(--down) 7%,var(--fill-card))!important}
+html:not(#v3) #app .st.g::after,html:not(#v3) #app .st.b::after,html:not(#v3) #app .kpis>div[data-kt]::after,html:not(#v3) #app .stg>div[data-kt]::after{display:none!important}
+html:not(#v3) #app dl.stats>.st>dd,html:not(#v3) #app .stg>div>b{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html:not(#v3) #app dl.stats>.st>dt{color:var(--ink-2)}
+/* ---- bảng: tiêu đề nhỏ, nhạt; hàng rê chuột tô nền ---- */
+html:not(#v3) #app th{font-size:.71875rem;font-weight:600;color:var(--ink-3);letter-spacing:.01em}
+html:not(#v3) #app th,html:not(#v3) #app td{border-bottom-color:var(--hair-2)!important}
+@media (hover:hover){html:not(#v3) #app tbody tr:hover>td{background-color:color-mix(in srgb,var(--ink) 4%,var(--surface))}}
+/* ---- nút / ô nhập / thanh chọn: bo nhẹ, phẳng ---- */
+html:not(#v3) .btn{border-radius:8px!important;transition:background-color .15s ease,color .15s ease,transform .12s ease}
+html:not(#v3) .btn.sm{border-radius:7px!important}
+html:not(#v3) .btn:active:not(:disabled){transform:scale(.97)}
+html:not(#v3) .btn.primary{box-shadow:none!important}
+html:not(#v3) .gseg,html:not(#v3) .bseg{border-radius:10px}
+html:not(#v3) :focus-visible{outline:2px solid color-mix(in srgb,var(--brand) 70%,transparent);outline-offset:2px}
+html:not(#v3) .pill{letter-spacing:.005em}
+/* ---- thanh cuộn mảnh ---- */
+@media (hover:hover) and (pointer:fine){
+  html:not(#v3) *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 18%,transparent) transparent}
+}
+/* 🎯 Cần để ý: nút trên thanh trên (máy tính, chỉ khi có việc) + bảng xổ + mục đầu ngăn thông báo */
+.attn-b{order:7;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;margin-right:8px;border:0;border-radius:8px;font:inherit;font-size:.8125rem;font-weight:650;white-space:nowrap;cursor:pointer;
+  background:color-mix(in srgb,var(--warn,#c58a12) 16%,transparent);color:color-mix(in srgb,var(--warn,#c58a12) 75%,var(--ink));transition:background-color .15s ease}
+.attn-b[data-t=bad]{background:color-mix(in srgb,var(--down) 16%,transparent);color:color-mix(in srgb,var(--down) 70%,var(--ink));animation:attnPulse 2.4s ease-in-out 3}
+@keyframes attnPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--down) 0%,transparent)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--down) 18%,transparent)}}
+@media (max-width:979px){.attn-b{display:none!important}}
+@media (prefers-reduced-motion:reduce){.attn-b{animation:none}}
+.attn-pop{position:fixed;z-index:120;width:min(420px,calc(100vw - 20px));max-height:min(70vh,560px);overflow:auto;padding:12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--hair,var(--line)),0 24px 60px -20px rgba(0,0,0,.55);animation:attnIn .22s var(--v3-ease,ease) both}
+@keyframes attnIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.attn-h{display:flex;align-items:baseline;gap:8px;padding:2px 4px 10px}.attn-h small{color:var(--ink-3)}
+.attn-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.attn-l li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--fill-card,var(--sunk))}
+.attn-l li.bad{background:color-mix(in srgb,var(--down) 10%,var(--fill-card,var(--sunk)))}
+.attn-l li.warn{background:color-mix(in srgb,var(--warn,#c58a12) 9%,var(--fill-card,var(--sunk)))}
+.attn-l li>div{min-width:0;display:grid;gap:1px}.attn-l li>div>b{font-weight:600;font-size:.84375rem}.attn-l li>div>small{color:var(--ink-3);font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attn-ok{margin:0;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--up) 10%,transparent);color:var(--ink-2)}
+.ntp-attn{padding:4px 12px 10px}.ntp-attn h4{margin:4px 2px 8px;font-size:.75rem;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+/* thẻ xem của Tra cứu coin (Tổng quan · Nguồn cung · Xu hướng · Futures) = thanh chọn liền khối như mọi trang */
+html:not(#v3) #app .views{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:10px;background:var(--g-track,var(--fill));max-width:100%;overflow-x:auto;scrollbar-width:none}
+html:not(#v3) #app .views>button{flex:none;min-height:30px;padding:0 13px;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--ink-2);font-size:.8125rem;font-weight:600;box-shadow:none!important;cursor:pointer}
+html:not(#v3) #app .views>button.on{background:var(--sel)!important;color:var(--sel-ink)!important}
+@media (hover:hover){html:not(#v3) #app .views>button:not(.on):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)!important}}
