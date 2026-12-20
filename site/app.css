@@ -10263,3 +10263,13 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
   html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env:not(#_g):not(#_h)>button{padding:0 6px!important;gap:3px!important}
 }
 @media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_t)::before,html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_t)::after{display:none!important;content:none!important}}      /* lớp mờ 2 mép (khi tab cuộn ngang) chiếm chỗ như 1 mục → tab lệch 4px; giờ tab không cuộn nên bỏ */
+/* % cả ngày cạnh số tiền ở tiêu đề ngày (danh sách điện thoại) – số tiền to, % nhỏ cùng màu, thẳng cột phải */
+.lvt-dhm b>.dq{margin-left:6px;font-size:.75rem;font-weight:650;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.6em;text-align:right}
+/* 📱 tiêu đề ngày (danh sách lệnh đã đóng): 2 dòng gọn – trái: tên ngày / số lệnh · thắng; phải: lời/lỗ + % ngày cùng hàng; mũi tên cuối. Không bao giờ vỡ chữ xuống dòng lộn xộn */
+@media (max-width:760px){
+  .lvt-dhm.clg-h:not(#_d){display:grid!important;grid-template-columns:minmax(0,1fr) auto 18px;grid-template-rows:auto auto;column-gap:10px;row-gap:1px;align-items:center}
+  .lvt-dhm.clg-h:not(#_d)>b:first-child{grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .lvt-dhm.clg-h:not(#_d)>span{grid-column:1;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin:0!important;font-size:.75rem}
+  .lvt-dhm.clg-h:not(#_d)>b:nth-last-child(2){grid-column:2;grid-row:1 / span 2;margin:0!important;white-space:nowrap;text-align:right}
+  .lvt-dhm.clg-h:not(#_d)>.clg-ch{grid-column:3;grid-row:1 / span 2;justify-self:end}
+}

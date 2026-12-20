@@ -9,6 +9,14 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "imp",
+     "a": "port",
+     "t": "Lệnh đã đóng trên điện thoại: mỗi ngày hiện thêm % lời/lỗ cả ngày",
+     "te": "Closed trades on phones: each day shows its day % next to the amount",
+     "d": "% = lời/lỗ cả ngày ÷ tài sản đầu ngày, cách tính giống bảng trên máy tính. Tiêu đề ngày gọn 2 dòng: trái là tên ngày và số lệnh · thắng, phải là số tiền + %. Dấu trừ thống nhất \"−\".",
+     "go": "#/bot/scalp/ord"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Điện thoại: hàng tab + tài khoản canh đều 4 phía",
