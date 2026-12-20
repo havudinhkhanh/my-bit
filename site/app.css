@@ -10075,3 +10075,23 @@ html[data-theme="dark"] .xm-sled{color:rgba(255,255,255,.55)}
 html.xm-on.xm-cane .goal-bar>i{background:repeating-linear-gradient(135deg,#D23B3B 0 8px,#fff 8px 16px)!important;box-shadow:0 0 0 1px rgba(210,59,59,.35)!important}
 html.xm-on.xm-cane[data-theme="dark"] .goal-bar>i{background:repeating-linear-gradient(135deg,#E0413B 0 8px,#F4EDE4 8px 16px)!important}
 html.xm-on .xm-tree[role="button"]{pointer-events:auto!important}
+/* 🎅 ông già Noel cưỡi tuần lộc lao qua màn hình (Jason 20/12): bay vòng cung từ trái sang phải trên đầu trang, tuần lộc phi chân, vệt sao lấp lánh phía sau; ~3 phút 1 lần */
+.xm-sled{width:260px!important;height:80px!important;color:inherit!important;top:58px!important;z-index:70!important;animation:xmSled2 180s linear infinite!important;animation-delay:8s!important}
+.xm-sled svg{display:block;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18));animation:xmBob .6s ease-in-out infinite alternate}
+.xm-sled .xr{transform-box:fill-box;transform-origin:center;animation:xmGal .32s ease-in-out infinite alternate}
+.xm-sled .xr.r2{animation-delay:.16s}
+.xm-sled::after{content:"✦ · ✧ · ✦ · ✧";position:absolute;right:100%;top:30px;margin-right:-6px;white-space:nowrap;font-size:13px;letter-spacing:4px;color:#E8C46A;text-shadow:0 0 6px rgba(255,215,120,.9);opacity:.95;animation:xmTw .5s steps(2) infinite}
+@keyframes xmSled2{0%{transform:translate(-300px,90px) rotate(-6deg);opacity:0}0.5%{opacity:1}3%{transform:translate(calc(50vw - 130px),-10px) rotate(0deg)}6%{transform:translate(calc(100vw + 60px),40px) rotate(5deg);opacity:1}6.3%,100%{transform:translate(calc(100vw + 80px),40px);opacity:0}}
+@keyframes xmBob{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
+@keyframes xmGal{from{transform:rotate(-4deg) translateY(-1px)}to{transform:rotate(4deg) translateY(1px)}}
+@keyframes xmTw{50%{opacity:.4}}
+/* tuần lộc đi TRƯỚC: lật hình, bay từ phải sang trái, vệt sao nằm phía sau (bên phải) */
+.xm-sled svg{scale:-1 1}
+.xm-sled::after{right:auto!important;left:100%!important;margin:0 0 0 -8px!important}
+.xm-sled{animation-name:xmSled3!important}
+@keyframes xmSled3{0%{transform:translate(calc(100vw + 60px),90px) rotate(6deg);opacity:0}0.5%{opacity:1}3%{transform:translate(calc(50vw - 130px),-10px) rotate(0deg)}6%{transform:translate(-320px,40px) rotate(-5deg);opacity:1}6.3%,100%{transform:translate(-340px,40px);opacity:0}}
+/* bản vẽ mới: tuần lộc ĐẰNG TRƯỚC (bên phải), xe trượt + ông già Noel phía sau → bay từ trái sang phải, vệt sao sau xe */
+.xm-sled{width:320px!important;animation-name:xmSled4!important}
+.xm-sled svg{scale:1 1}
+.xm-sled::after{left:auto!important;right:100%!important;margin:0 -10px 0 0!important}
+@keyframes xmSled4{0%{transform:translate(-360px,90px) rotate(-6deg);opacity:0}0.5%{opacity:1}3%{transform:translate(calc(50vw - 160px),-10px) rotate(0deg)}6%{transform:translate(calc(100vw + 60px),40px) rotate(5deg);opacity:1}6.3%,100%{transform:translate(calc(100vw + 80px),40px);opacity:0}}
