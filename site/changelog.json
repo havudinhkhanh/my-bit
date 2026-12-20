@@ -9,6 +9,16 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "Lệnh thành các làn + dòng thời gian; điện thoại 1 nút menu thay 2 thanh",
+     "te": "Trades as lanes + timeline; one menu button on phones",
+     "d": "Màn rộng: Đang mở bên trái, Chờ khớp / Vừa hết chờ thành làn riêng bên phải (chấm xanh nhấp nháy = đang chạy, vàng = chờ). Lệnh đã đóng treo trên đường ray dọc, mỗi ngày 1 nút tròn. Điện thoại: 1 nút \"☰ Lệnh · Đang mở\" mở menu trượt từ dưới lên (mục, trạng thái, loại lệnh, liên quan).",
+     "de": "Wide screens: open trades left, pending / just-expired as a lane on the right. Closed trades hang on a vertical rail, one node per day. Phones: one \"☰ Trades · Open\" button opens a bottom sheet menu.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "t": "Bảng phụ thành khối kính nổi; \"Liên quan\" vào menu trái; bỏ đường viền xanh đầu trang",
