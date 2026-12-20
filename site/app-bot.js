@@ -20,6 +20,7 @@ async function scTabGo(k) {
   $$("[data-sctab]").forEach((x) => { const on = x.dataset.sctab === k; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
   try { $(".sc-tabs")?.querySelector(`[data-sctab="${k}"]`)?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" }); } catch (e) { /* bỏ qua */ }
   window.__scTab = k; lsSet("sctab", k); try { navFreqHit?.("#/bot/scalp|" + k); } catch (e) { /* bỏ qua */ }
+  if (!window.__scSwIn && matchMedia("(pointer:coarse)").matches) navigator.vibrate?.(6);      // chạm đổi tab trên điện thoại: rung rất nhẹ (vuốt đã có rung riêng)
   window.__scTabX = $(".sc-tabs")?.scrollLeft ?? null;      // giữ vị trí cuộn ngang của thanh tab qua lần vẽ lại → trượt mượt tới giữa
   const root = $("#app"), bar0 = $(".sc-tabs")?.getBoundingClientRect().top;
   root.style.minHeight = root.offsetHeight + "px"; window.__scUseCache = true;

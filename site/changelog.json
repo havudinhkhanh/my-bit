@@ -9,6 +9,15 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Điện thoại: chuyển tab bằng chạm hoặc vuốt ngang – viên màu chủ đạo trượt theo ngón tay",
+     "te": "Phones: switch tabs by tap or horizontal swipe – the accent pill follows your finger",
+     "d": "Bỏ nút \"☰ Tổng quan ▾\" to: thanh tab cuộn ngang hiện lại (Tổng quan · Lệnh · Hoạt động · Thiết lập), tab đang mở là viên màu chủ đạo đặc; vuốt trái / phải trên nội dung để sang tab kế – viên trượt theo ngón tay, thả tay là trang mới trượt vào, rung nhẹ. Nút tài khoản thu gọn còn biểu tượng + số; chip lọc lệnh cuộn ngang 1 hàng.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "new",
      "a": "mascot",
      "hi": 1,
