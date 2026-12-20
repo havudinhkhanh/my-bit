@@ -10273,3 +10273,23 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
   .lvt-dhm.clg-h:not(#_d)>b:nth-last-child(2){grid-column:2;grid-row:1 / span 2;margin:0!important;white-space:nowrap;text-align:right}
   .lvt-dhm.clg-h:not(#_d)>.clg-ch{grid-column:3;grid-row:1 / span 2;justify-self:end}
 }
+/* 📱 2 hàng dính (tab + tài khoản · chip lọc) = 1 THANH thật (Jason 20/12 "cảm giác không phải thanh, drag lên xuống cái mất luôn"):
+   bỏ cách phủ nền bằng clip-path + box-shadow cực lớn – Safari iOS vẽ lại lỗi khi đang kéo (thanh nháy / biến mất).
+   Thay bằng 1 lớp nền đặc ::before tràn 2 mép màn nằm SAU nội dung của hàng; hàng chip có đường kẻ đáy mảnh = mép dưới của thanh. */
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{clip-path:none!important;box-shadow:none!important;isolation:isolate}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar::before{content:""!important;display:block!important;position:absolute!important;z-index:-1!important;pointer-events:none;
+    left:-24px!important;right:-24px!important;top:calc(-2px - var(--tbx,12px))!important;bottom:-5px!important;background:var(--bg)!important;opacity:1!important;border:0!important;box-shadow:none!important;transform:none!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar::after{display:none!important}
+  html:not(#v4):not(#v5) #app.sx-on .sc-body>.sc-ofl{clip-path:none!important;box-shadow:none!important;background:transparent!important;isolation:isolate}
+  html:not(#v4):not(#v5) #app.sx-on .sc-body>.sc-ofl::before,html:not(#v4):not(#v5) #app.sx-on .sc-body>.sc-ofl.stuck::before{content:""!important;display:block!important;position:absolute!important;z-index:-1!important;pointer-events:none;
+    left:-24px!important;right:-24px!important;top:-6px!important;bottom:-8px!important;background:var(--bg)!important;opacity:1!important;border:0!important;border-bottom:1px solid var(--ring1)!important;box-shadow:none!important;transform:none!important}
+}
+/* hàng chip là khung cuộn ngang (overflow:auto) → lớp nền ::before bị cắt theo khung → bản thân hàng chip làm "thanh": tràn 2 mép màn (lề âm + đệm), nền đặc, kẻ đáy mảnh.
+   Đệm trên/dưới 5px, dính cao hơn 5px để chip vẫn đứng đúng chỗ cũ; nền hàng tab kéo xuống chạm thanh chip (không còn khe hở lộ nội dung) */
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on .sc-body>.sc-ofl::before,html:not(#v4):not(#v5) #app.sx-on .sc-body>.sc-ofl.stuck::before{display:none!important;content:none!important}
+  html:not(#v4):not(#v5) #app.sx-on .sc-body>.sc-ofl:not(#_f){margin-left:-10px!important;margin-right:-10px!important;margin-top:-5px!important;padding:5px 10px 6px!important;scroll-padding-inline:10px;
+    background:var(--bg)!important;border-bottom:1px solid var(--ring1)!important;border-radius:0!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar::before{bottom:-12px!important}
+}

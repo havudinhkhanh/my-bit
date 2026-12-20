@@ -9,6 +9,15 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "hi": 1,
+     "t": "Điện thoại: hàng chip lọc (Tất cả / Đang mở / Đã đóng…) thành 1 thanh thật, không còn biến mất khi kéo",
+     "te": "Phones: filter chips sit on a real bar that no longer vanishes while dragging",
+     "d": "Thanh chip có nền đặc tràn 2 mép màn và đường kẻ đáy mảnh, nối liền với hàng tab phía trên, không còn khe hở lộ nội dung. Bỏ cách phủ nền cũ (clip-path + bóng cực lớn) mà Safari trên iPhone hay vẽ lỗi khi đang kéo. Chip vẫn đứng yên đúng chỗ, không trượt px nào.",
+     "go": "#/bot/scalp/ord"
+    },
+    {
      "c": "imp",
      "a": "port",
      "t": "Lệnh đã đóng trên điện thoại: mỗi ngày hiện thêm % lời/lỗ cả ngày",
