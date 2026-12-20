@@ -11,6 +11,12 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "\"Chỉ biểu tượng\" cho nút Binance thật / Sàn thử hoạt động lại; viên lệnh trực tiếp chữ đậm rõ",
+     "te": "Icon-only account buttons work again; live pill text crisp and bold"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Thẻ chọn cách vào lệnh (Kế hoạch lệnh) đang chọn đọc rõ lại; ô số xanh / đỏ trong bảng kiểm chứng giữ màu",
      "te": "Selected plan option card readable again; green/red value cells keep their colors",
      "go": "#/plan"

@@ -9898,7 +9898,9 @@ html:not(#v4) #app.sx-docked .sc-body>.sc-ofl.stuck::before{left:-22px!important
   html:not(#v4):not(#v5) #app.sx-docked>.sc-tbar>.ctx{order:-1;margin:0 auto 0 0!important;display:flex!important;align-items:center!important;align-self:center}
   html:not(#v4):not(#v5) #app.sx-docked>.sc-tbar>.ctx>*{align-self:center}
   html:not(#v4):not(#v5) #app.sx-docked>.sc-tbar>.sc-env{order:2;margin:0!important;align-self:center}
-  html:not(#v4):not(#v5) #app.sx-docked .sc-env .et{display:inline!important}
+  html:not(#v4):not(#v5):not(.tb-env-i) #app.sx-docked .sc-env .et{display:inline!important}
+  html:not(#v4).tb-env-i #app .sc-env :is(.et,.es){display:none!important}
+  html:not(#v4).tb-env-t #app .sc-env .ei{display:none!important}
 }
 /* =====================================================================================================================
    👁 THẺ LỆNH "NHÌN LÀ THẤY" (Jason 20/12 "từ năm 3000 nhưng dễ nhìn, nhìn cái thấy liền"):
@@ -9966,3 +9968,13 @@ html:not(#v4):not(#v5) .kh-mc.on{background:color-mix(in srgb,var(--brand) 9%,va
 html:not(#v4):not(#v5) .kh-mc.on :is(b,strong){color:var(--brand)!important}
 html:not(#v4):not(#v5) .kh-mc.on :is(small,span,i,em){color:var(--ink-2)!important;opacity:1!important}
 html:not(#v4):not(#v5) :is(.chip,.mchip,.ext-c,.sc-qf):is(.on,[aria-pressed="true"],[aria-selected="true"]) *{color:inherit!important;opacity:1!important}      /* chip đang chọn nền màu chủ đạo: chữ con (số xanh / đỏ, chữ phụ xám) theo màu chữ trắng → luôn đọc được */
+/* viên lệnh trực tiếp ghim trên thanh trên: chữ ĐẬM, đủ tương phản (Jason 20/12 "vẫn rất mờ") – nhãn phụ xám đậm, số đen đậm, cỡ chữ lớn hơn */
+html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill{font-size:.8125rem!important;color:var(--ink)!important}
+html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill *{opacity:1!important}
+html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill :is(b,.lvw-c,.lvw-tk,.lvw-tk b){color:var(--ink)!important;font-weight:700!important;font-size:.8125rem!important}
+html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill :is(small,.faint,.lvw-nt){color:var(--ink-2)!important;font-weight:600!important;font-size:.75rem!important}
+html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill :is(.up,.lvw-c.up){color:var(--up)!important}
+html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill :is(.down,.dn,.lvw-c.dn){color:var(--down)!important}
+html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill svg{color:var(--ink)!important;opacity:1!important}
+html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill .lvw-tk{border-left-color:color-mix(in srgb,var(--ink) 18%,transparent)!important}
+html:not(#v4)[data-theme="dark"]:not(#v5) .lvw.lvw-pin .lvw-pill :is(b,.lvw-c,.lvw-tk,.lvw-tk b,svg){color:#fff!important}
