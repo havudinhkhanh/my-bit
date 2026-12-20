@@ -10299,3 +10299,23 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 @media (prefers-reduced-motion:reduce){.xm-sled .xw{animation:none}}
 /* nền hàng tab chỉ kéo tới ĐÚNG mép trên thanh chip (trước: −12px, nằm đè lên 2px đỉnh chip vì hàng tab ở lớp trên → chip đang chọn như bị cắt viền trên – Jason 20/12) */
 @media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar::before{bottom:-5px!important}}
+/* 🎁 quà rơi + ống khói */
+.xm-gift{position:fixed;left:0;top:0;z-index:69;pointer-events:none;animation:xmGx var(--d) linear forwards}
+.xm-gift>i{display:block;animation:xmGy var(--d) cubic-bezier(.5,0,.9,.55) forwards}
+.xm-gift svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));animation:xmGr var(--d) linear forwards}
+@keyframes xmGx{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
+@keyframes xmGy{from{transform:translateY(var(--y0))}to{transform:translateY(var(--y1))}}
+@keyframes xmGr{from{transform:rotate(0)}85%{transform:rotate(calc(var(--r) * 300deg)) scale(1)}to{transform:rotate(calc(var(--r) * 360deg)) scale(.55);opacity:.2}}
+.xm-chim{position:fixed;z-index:68;pointer-events:none;width:64px;height:58px;transform-origin:50% 100%;animation:xmChUp .38s cubic-bezier(.2,.9,.3,1.3) both}
+.xm-chim svg{display:block;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.08))}
+.xm-chim.bye{animation:xmChDn .5s ease-in .25s both}
+@keyframes xmChUp{from{transform:translateY(60px) scaleY(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes xmChDn{from{transform:none;opacity:1}to{transform:translateY(60px) scaleY(.7);opacity:0}}
+.xm-puff{position:fixed;z-index:69;pointer-events:none;width:0;height:0}
+.xm-puff b{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#E9E9EE;opacity:0;animation:xmPf 1.2s ease-out forwards}
+.xm-puff b:nth-child(2){left:-2px;animation-delay:.12s;width:11px;height:11px}.xm-puff b:nth-child(3){left:-10px;animation-delay:.24s;width:9px;height:9px}
+.xm-puff i{position:absolute;left:-4px;top:-6px;font-style:normal;font-size:12px;color:#F2C14E;text-shadow:0 0 6px rgba(255,210,110,.9);opacity:0;animation:xmPs .9s ease-out forwards}
+.xm-puff i:nth-of-type(2){animation-delay:.1s;--sx:14px}
+@keyframes xmPf{0%{opacity:.95;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-34px) scale(1.8)}}
+@keyframes xmPs{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--sx,-14px),-26px) scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.xm-gift,.xm-chim,.xm-puff{display:none}}

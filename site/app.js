@@ -8287,8 +8287,32 @@ function xmasDecor() {
   let sl = document.getElementById("xmSled"); const onS = on && xmd("sled") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (onS && !sl) { sl = document.createElement("div"); sl.id = "xmSled"; sl.className = "xm-sled"; sl.setAttribute("aria-hidden", "true"); sl.innerHTML = XM_SLED; document.body.appendChild(sl); }
   else if (!onS && sl) sl.remove();
+  if (onS && !window.__xmGiftT) window.__xmGiftT = setInterval(xmGiftTick, 250); else if (!onS && window.__xmGiftT) { clearInterval(window.__xmGiftT); window.__xmGiftT = 0; }
   R.classList.toggle("xm-cane", on && xmd("cane"));
   try { window.MUN?.apply?.(); } catch (e) { /* bỏ qua */ }
+}
+// 🎁 ông già thả quà khi bay ngang: mỗi lượt 3 hộp (lúc xe qua ¼ · ½ · ¾ màn). Đúng chỗ quà rơi, 1 mái nhà có ỐNG KHÓI nhô lên ở đáy màn
+//   (trên thanh dưới điện thoại) đón quà → quà chui vào ống khói, phụt khói + sao → nhà thụt xuống. Không nhận chuột, không che lâu (Jason 20/12)
+const XM_GIFT_C = [["#2F9E62", "#F4D06F"], ["#3B7BD6", "#fff"], ["#D23B3B", "#F4D06F"], ["#8E5BD6", "#fff"], ["#F29A2E", "#fff"]];
+function xmGiftTick() {
+  const sl = document.getElementById("xmSled"); if (!sl || document.hidden) return; const r = sl.getBoundingClientRect(), W = innerWidth, cx = r.left + r.width * 0.2;      // túi quà ở đuôi xe (bên trái hình)
+  if (r.right < 0 || r.left > W || +getComputedStyle(sl).opacity < 0.5) { sl.__gp = 0; return; }
+  const k = (sl.__gp || 0); if (k >= 3 || cx < W * [0.22, 0.48, 0.74][k]) return; sl.__gp = k + 1; xmGiftDrop(cx, r.top + r.height * 0.45);
+}
+function xmGiftDrop(x0, y0) {
+  const nav = [...document.querySelectorAll("#tabs")].find((n) => getComputedStyle(n).position === "fixed" && n.getBoundingClientRect().top > innerHeight * 0.6);
+  const base = nav ? nav.getBoundingClientRect().top : innerHeight, x1 = Math.min(innerWidth - 40, x0 + (innerWidth < 700 ? 25 : 70) + Math.random() * 35);      // quà còn đà bay tới trước
+  const ch = document.createElement("div"); ch.className = "xm-chim"; ch.setAttribute("aria-hidden", "true"); ch.style.left = Math.round(x1 - 18) + "px"; ch.style.top = Math.round(base - 58) + "px";
+  ch.innerHTML = '<svg viewBox="0 0 64 58" width="64" height="58"><path d="M0 58 L0 40 C10 33 22 30 32 30 C42 30 54 33 64 40 L64 58 Z" fill="#8A3B2E"/><path d="M0 40 C10 33 22 30 32 30 C42 30 54 33 64 40 C56 37 44 35 32 35 C20 35 8 37 0 40 Z" fill="#fff" opacity=".95"/>'
+    + '<rect x="10" y="6" width="18" height="30" rx="1.5" fill="#B5543F"/><path d="M10 14h18M10 22h18M10 30h18M19 6v8M14 14v8M24 14v8M19 22v8" stroke="#8A3B2E" stroke-width="1.1"/><path d="M7 7 C9 2 29 2 31 7 C31 9 7 9 7 7 Z" fill="#fff"/></svg>';
+  document.body.appendChild(ch);
+  const g = document.createElement("div"), [c1, c2] = XM_GIFT_C[Math.floor(Math.random() * XM_GIFT_C.length)]; g.className = "xm-gift"; g.setAttribute("aria-hidden", "true");
+  const y1 = base - 58 + 2, d = Math.max(0.9, Math.min(1.8, Math.sqrt(Math.max(40, y1 - y0)) / 17));
+  g.style.cssText = `--x0:${Math.round(x0)}px;--x1:${Math.round(x1 - 9 + 18)}px;--y0:${Math.round(y0)}px;--y1:${Math.round(y1)}px;--d:${d.toFixed(2)}s;--r:${Math.random() < 0.5 ? -1 : 1}`;
+  g.innerHTML = `<i><svg viewBox="0 0 20 20" width="20" height="20"><rect x="1" y="5" width="18" height="14" rx="2.5" fill="${c1}"/><rect x="0" y="4" width="20" height="5" rx="2" fill="${c1}" style="filter:brightness(1.12)"/><path d="M10 4v15M0 6.5h20" stroke="${c2}" stroke-width="2.2"/><path d="M10 4 C7 -1 3 0 5 3 C6 4 8 4 10 4 C12 4 14 4 15 3 C17 0 13 -1 10 4 Z" fill="${c2}"/></svg></i>`;
+  document.body.appendChild(g);
+  setTimeout(() => { const p = document.createElement("div"); p.className = "xm-puff"; p.setAttribute("aria-hidden", "true"); p.style.left = Math.round(x1 - 18 + 19) + "px"; p.style.top = Math.round(base - 60) + "px";
+    p.innerHTML = "<b></b><b></b><b></b><i>✦</i><i>✧</i>"; document.body.appendChild(p); g.remove(); ch.classList.add("bye"); setTimeout(() => p.remove(), 1400); setTimeout(() => ch.remove(), 900); }, d * 1000 + 120);
 }
 function xmCdText(short) { const d = new Date(Date.now() + 7 * 3600e3), m = d.getUTCMonth(), dd = d.getUTCDate();      // short: chữ gọn cho thanh trên (đủ câu nằm trong title)
   if (m !== 11) return "🎄 Lễ hội"; if (dd < 24) return short ? `🎅 ${24 - dd} ngày nữa` : `🎅 Còn ${24 - dd} ngày tới đêm Noel`; if (dd === 24) return short ? "🌟 Đêm Noel" : "🌟 Đêm nay là đêm Noel"; if (dd === 25) return short ? "🎄 Noel vui vẻ" : "🎄 Giáng sinh an lành"; return dd === 31 ? (short ? "🎆 Giao thừa" : "🎆 Đêm giao thừa") : short ? `🎆 ${31 - dd} ngày tới Tết Tây` : `🎆 Còn ${31 - dd} ngày tới năm mới`; }

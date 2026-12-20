@@ -9,6 +9,14 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "new",
+     "a": "mascot",
+     "hi": 1,
+     "t": "🎁 Ông già Noel thả quà vào ống khói",
+     "te": "🎁 Santa drops gifts down chimneys",
+     "d": "Mỗi lượt bay ngang, xe tuần lộc thả 3 hộp quà nhiều màu xoay tròn rơi xuống. Đúng chỗ quà rơi, một mái nhà phủ tuyết có ống khói gạch nhô lên ở đáy màn để đón. Quà chui vào ống khói, phụt khói và sao lấp lánh rồi nhà thụt xuống. Không nhận chuột. Tắt cùng công tắc \"xe tuần lộc\" trong trang trí Noel."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Điện thoại: chip lọc đang chọn không còn bị cắt viền trên",
