@@ -9,6 +9,15 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "🪭 Điện thoại: nút quạt chuyển tab – bấm là các tab xoè ra như nan quạt",
+     "te": "🪭 Phones: fan tab switcher – tap and the tabs fan out",
+     "d": "Nút nổi góc phải dưới (tầm ngón cái) ghi tab đang mở. Bấm: nền tối lại, các tab (Tổng quan · Lệnh · Hoạt động · Thiết lập) xoè ra lần lượt từ chính nút, xoay quanh tâm nút và nảy nhẹ; tab đang mở màu chủ đạo. Bấm 1 cánh để sang tab, bấm ra ngoài hoặc ✕ để gập. Vuốt ngang trên nội dung vẫn đổi tab.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "hi": 1,

@@ -10115,3 +10115,43 @@ html.xm-on .xm-tree[role="button"]{pointer-events:auto!important}
   html:not(#v4):not(#v5) #app.sx-on .sc-ofl>*{flex:none}
 }
 @media (max-width:1099px){html:not(#v4):not(#v5):not(.tb-env-t) #app.sx-on>.sc-tbar>.sc-env :is(.et,.es){display:none!important}html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env>button{padding:0 10px!important}}      /* điện thoại: nút tài khoản chỉ biểu tượng + số → thanh tab có chỗ (chọn "Chỉ chữ" thì vẫn hiện chữ) */
+/* =====================================================================================================================
+   🪭 QUẠT CHUYỂN TAB (điện thoại · Jason 20/12): nút nổi góc phải dưới (tầm ngón cái) → bấm, các tab XOÈ RA như nan quạt từ chính nút
+   (mỗi cánh xoay quanh tâm nút, nảy nhẹ, lần lượt 40ms), cánh đang mở màu chủ đạo; nền phía sau tối lại (đặc, không mờ kính).
+   Thanh tab ngang ẩn trên điện thoại – vuốt ngang trên nội dung vẫn đổi tab.
+   ===================================================================================================================== */
+.sx-fanw{display:none}
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;padding:0!important;margin:-1px!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{justify-content:flex-end}
+  #app.sx-on .sx-fanw{display:block}
+  .sx-fab{position:fixed;z-index:92;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 18px 0 8px;border:0;border-radius:16px;cursor:pointer;
+    background:var(--brand);color:var(--brand-ink,#fff);font:700 .9375rem/1 inherit;font-family:inherit;box-shadow:0 0 0 3px var(--bg),0 0 0 4px color-mix(in srgb,var(--brand) 40%,transparent);transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-radius .25s}
+  .sx-fab:active{transform:scale(.94)}
+  .sx-fabi{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,#fff 18%,transparent)}
+  .sx-fabi svg{width:19px;height:19px}
+  .sx-fabx{display:none;font-size:1.0625rem;line-height:1}
+  html.sx-fan-open .sx-fab{border-radius:26px;padding:0 8px}
+  html.sx-fan-open .sx-fab :is(.sx-fabi,.sx-fabt){display:none}
+  html.sx-fan-open .sx-fab .sx-fabx{display:inline-grid;place-items:center;width:36px;height:36px}
+  /* nền tối đặc phía sau quạt */
+  .sx-fbg{position:fixed;inset:0;z-index:90;background:color-mix(in srgb,#060913 55%,transparent);opacity:0;pointer-events:none;transition:opacity .22s}
+  html.sx-fan-open .sx-fbg{opacity:1;pointer-events:auto}
+  /* các nan quạt: đặt sẵn ở vị trí cuối, gập lại bằng cách xoay quanh tâm nút */
+  .sx-fan{position:fixed;z-index:91;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:52px;height:52px;pointer-events:none}
+  .sx-fi{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;cursor:pointer;
+    transform:translate(var(--x),var(--y)) rotate(0) scale(1);transform-origin:calc(100% - var(--x) - 26px) calc(100% - var(--y) - 26px);
+    opacity:1;transition:transform .42s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 40ms),opacity .2s calc(var(--i) * 40ms);pointer-events:auto}
+  html:not(.sx-fan-open) .sx-fi{transform:translate(0,0) rotate(-80deg) scale(.35);opacity:0;pointer-events:none;transition-delay:0s}
+  .sx-fl{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;background:var(--surface);color:var(--ink);font:700 .875rem/1 inherit;font-family:inherit;white-space:nowrap;box-shadow:0 0 0 1px var(--ring1)}
+  .sx-fl .sc-bdg{min-width:18px;height:18px;padding:0 5px;border-radius:5px;display:inline-grid;place-items:center;font:700 .6875rem/1 var(--font-d,inherit);background:var(--brand);color:#fff}
+  .sx-fc{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--ring1)}
+  .sx-fc svg{width:22px;height:22px}
+  .sx-fi.on .sx-fc{background:var(--brand);color:var(--brand-ink,#fff);box-shadow:none}
+  .sx-fi.on .sx-fl{color:var(--brand)}
+  .sx-fi:active .sx-fc{transform:scale(.92)}
+  html:not(#v4) .lvw:not(.lvw-pin){bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){.sx-fi,.sx-fab,.sx-fbg{transition:none!important}}
+@media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{background:transparent!important;box-shadow:none!important;padding:0!important;min-height:0!important;margin-bottom:8px!important}}      /* điện thoại: tab đã vào quạt → hàng trên chỉ còn nút tài khoản (+ Liên quan), không còn khung trắng trống */
+@media (max-width:1099px){.sx-fab,.sx-fan{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}}      /* đứng NGAY TRÊN nút Bảng phụ – không đè nhau */
