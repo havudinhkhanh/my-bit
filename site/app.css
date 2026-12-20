@@ -10244,3 +10244,22 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
   html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env>button{min-width:0!important;height:36px!important;padding:0 6px!important;gap:3px!important}
   html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env>button :is(.sc-bdg,.eb,i){min-width:15px!important;height:15px!important;padding:0 3px!important;font-size:.5625rem!important;line-height:15px!important}
 }
+/* 📱 hàng tab + tài khoản: nền "đang chọn" vẽ THẲNG trên nút (bỏ thanh trượt gthumb – tính vị trí bằng JS nên lệch 1–2px, trên dưới / trái phải không đều – Jason 20/12)
+   tab rộng theo chữ + phần dư chia ĐỀU cho mọi tab → khoảng hở 2 bên chữ bằng nhau ở mọi tab, mọi bề rộng màn */
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>:is(.sc-tabs,.sc-env)>.gthumb{display:none!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_t){gap:0!important;padding:3px!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_g):not(#_h)>[data-sctab]{flex:1 1 auto!important;padding:0!important;margin:0!important;justify-content:center!important;text-align:center}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_g):not(#_h)>[data-sctab].on{background:var(--brand)!important;color:var(--brand-ink,#fff)!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_g):not(#_h)>[data-sctab].on .sc-bdg{background:color-mix(in srgb,#fff 24%,transparent)!important;color:inherit!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env:not(#_g):not(#_h){display:flex!important;align-items:center!important;padding:3px!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env:not(#_g):not(#_h)>button{height:36px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0 8px!important;margin:0!important;border-radius:8px!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env:not(#_g):not(#_h)>button.on{background:color-mix(in srgb,var(--brand) 14%,var(--surface))!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env:not(#_g):not(#_h)>button[data-scenv=live].on{background:color-mix(in srgb,#E8B931 28%,var(--surface))!important}
+}
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_t){justify-content:flex-start!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_g):not(#_h)>[data-sctab]{font-size:.71875rem!important;letter-spacing:-.02em!important;gap:3px!important;min-width:0!important}
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-env:not(#_g):not(#_h)>button{padding:0 6px!important;gap:3px!important}
+}
+@media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_t)::before,html:not(#v4):not(#v5) #app.sx-on>.sc-tbar>.sc-tabs:not(#_t)::after{display:none!important;content:none!important}}      /* lớp mờ 2 mép (khi tab cuộn ngang) chiếm chỗ như 1 mục → tab lệch 4px; giờ tab không cuộn nên bỏ */

@@ -312,7 +312,10 @@ async function ivSim0(r, C, env, from, key) {
 // khoá nội dung của khung 🤖 vs ✋ (đổi khi có lệnh mới đóng / đổi sàn / đổi cắt lỗ): trang được VÁ thì khung đã tính xong giữ nguyên (data-sig trùng),
 //   không trả về "đang tính…" rồi tính lại – trước đây mỗi lần tự làm mới đều vẽ lại khung này (~700 phần tử + biểu đồ)
 const ivKey = (LH, C, env, PT = []) => `${env}|${LH.length}|${LH[LH.length - 1]?.t2 || ""}|${PT.length}|${C?.hk_stop || ""}|${EN ? 1 : 0}`;
-function ivPanel(k = "") { const done = $("#ivBox")?.dataset.done === k && k; return `<div id="ivBox"${done ? ` data-sig="iv:${esc(k)}" data-done="${esc(k)}"` : ""}>${panel(bi("🤖 Bot tự động so với ✋ có can thiệp tay", "🤖 Bot on its own vs ✋ with your interventions"), skChart(200), bi("đang tính…", "computing…"))}</div>`; }
+// 🧠 khung đã tính xong → nhớ HTML theo khoá; trang vẽ lại TOÀN BỘ (đổi tab / đổi sàn / quay lại trang) thì in lại đúng HTML đó.
+//   Trước: vẽ lại toàn bộ in khung "đang tính…" mà vẫn gắn data-done = khoá → ivFill thấy "đã xong" nên bỏ qua → kẹt "đang tính…" mãi (Jason 20/12 "lỗi mà mãi chưa sửa")
+function ivPanel(k = "") { const H = k && (window.__ivH || {})[k]; if (H) return `<div id="ivBox" data-sig="iv:${esc(k)}" data-done="${esc(k)}">${H}</div>`;
+  return `<div id="ivBox">${panel(bi("🤖 Bot tự động so với ✋ có can thiệp tay", "🤖 Bot on its own vs ✋ with your interventions"), skChart(200), bi("đang tính…", "computing…"))}</div>`; }
 // So sánh ĐÚNG TỪNG LỆNH: lệnh bot anh đã đóng tay / gia hạn → "thực tế" (anh làm) đặt cạnh "nếu để bot" (cùng lệnh đó, chạy tiếp theo luật bot tới khi bot tự thoát).
 // Lệnh tay riêng KHÔNG phải can thiệp vào bot → tách riêng 1 phần. Tổng: Thực tế = Bot tự chạy + Can thiệp vào lệnh bot + Lệnh tay riêng.
 // tính lỗi → báo rõ trong khung + nút Thử lại (trước: lỗi bị nuốt → khung "đang tính…" mãi không lên)
@@ -395,6 +398,7 @@ async function ivFill(LH, C, env, PT = []) {
     ${lst ? `<details class="iv-d" open><summary><b>${bi("Từng lệnh bot có can thiệp", "Each intervened bot trade")}</b> <span class="faint">· ${L.length} ${bi("lệnh · anh làm thật so với nếu để bot", "trades · what you did vs leaving it to the bot")}</span></summary>
       <p class="iv-key"><span><b>${bi("Kết quả thật", "Actual")}</b> ${bi("= tiền anh thật sự nhận khi can thiệp", "= what you actually got after stepping in")}</span><span><b>${bi("Nếu để bot", "If left to bot")}</b> ${bi("lấy từ", "comes from")} ${SRC_P} ${bi("kết quả thật trên sàn thử", "real paper result")}, ${bi("không có thì", "else")} ${SRC_S} ${bi("ước tính trên nến", "candle estimate")}</span><span><b>${bi("Chênh", "Diff")}</b> ${bi("= anh − bot · dương là anh làm tốt hơn", "= you − bot · positive means you did better")}</span></p>
       <div class="tw iv-lt"><table class="rs iv-lt-t"><thead><tr><th class="l">${bi("Lệnh", "Trade")}</th><th class="l iv-gs">✋ ${bi("Anh đã làm", "What you did")}</th><th>${bi("Kết quả thật", "Actual result")}</th><th class="l iv-gs">🤖 ${bi("Nếu để bot · thoát khi", "If left to bot · exit")}</th><th>${bi("Kết quả nếu để bot", "Bot result")}</th><th class="iv-gs">${bi("Chênh (anh − bot)", "Diff (you − bot)")}</th></tr></thead><tbody>${lst}</tbody></table></div></details>` : ""}`, bi("lệnh đã đóng", "closed trades"));
+  (window.__ivH ||= {})[key] = box.innerHTML;      // nhớ để lần vẽ lại toàn bộ in lại ngay
 }
 // ⚡ CẬP NHẬT TỨC THỜI cắt lỗ / chốt lời lệnh tay: gửi lệnh xong → gỡ NGAY mốc cũ, vẽ mốc mới (⏳ đang đặt) trên thẻ, biểu đồ lệnh, biểu đồ trang coin, menu chuột phải –
 //   không chờ máy chủ báo về (vài giây – vài chục giây). Máy chủ báo trạng thái khớp → thôi ghi đè; máy chủ báo không làm được / quá 90 giây → trả về đúng như trên sàn.

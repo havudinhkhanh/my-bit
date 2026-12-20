@@ -9,6 +9,23 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Điện thoại: hàng tab + tài khoản canh đều 4 phía",
+     "te": "Phones: tab + account row evenly padded",
+     "d": "Nền \"đang chọn\" vẽ thẳng trên nút nên không lệch 1–2px nữa. Khoảng hở hai bên chữ bằng nhau ở mọi tab, trên dưới bằng nhau ở nút tài khoản.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "chart",
+     "hi": 1,
+     "t": "Biểu đồ \"Bot tự động so với có can thiệp tay\" hết kẹt \"đang tính…\" (sửa tận gốc)",
+     "te": "\"Bot vs your interventions\" chart: root-cause fix for the stuck \"computing…\"",
+     "d": "Mỗi lần trang vẽ lại toàn bộ (đổi tab, đổi sàn, quay lại trang), khung in lại \"đang tính…\" nhưng vẫn bị đánh dấu là đã tính xong, nên không tính lại nữa. Giờ khung đã tính xong được nhớ lại và hiện ngay khi trang vẽ lại.",
+     "go": "#/bot/scalp/ord"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "hi": 1,
