@@ -11,6 +11,22 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Hàng lọc lệnh không còn nhảy chỗ mỗi lần làm mới",
+     "te": "Trade filter row no longer jumps on refresh",
+     "d": "Nút Binance thật | Sàn thử được vẽ thẳng vào hàng lọc thay vì dời sau khi vẽ; menu trong trang không chớp hiện trước khi vào thanh bên.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "t": "Thêm 10 thẻ số: 30 ngày, tháng này, chuỗi thắng, phí, coin & phương pháp tốt/kém, Long/Short, lệnh lời/lỗ nhất, bot vs tay, nhịp giao dịch",
+     "te": "10 new KPI cards: 30 days, this month, win streak, fees, best/worst coin & method, Long/Short, best/worst trade, bot vs manual, pace",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Nhãn trên thẻ lệnh thẳng hàng (cùng cao, cùng đường giữa)",
      "te": "Trade card tags aligned",
      "go": "#/bot/scalp"

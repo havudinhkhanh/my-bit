@@ -10011,3 +10011,4 @@ html:not(#v4)[data-theme="dark"]:not(#v5) .lvw-it :is(b,.lvw-r1>span,.lvw-r2){co
 /* hàng nhãn trên thẻ lệnh: mọi nhãn cùng cao 20px, cùng đường giữa (trước "NFT" / "Fan token" lệch xuống – Jason 20/12) */
 html:not(#v4):not(#v5) .sc-oc>.r1s>:is(.sc-acc,.jtag){height:20px!important;min-height:20px!important;display:inline-flex!important;align-items:center!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important;vertical-align:middle!important;box-sizing:border-box;align-self:center!important;position:static!important;top:auto!important;transform:none!important}
 html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child>*{align-self:center!important;vertical-align:middle!important;margin-top:0!important;margin-bottom:0!important}
+html:not(#v4) #app.sx-on.sx-docked>.sx-nav{display:none!important}      /* lúc vẽ lại trước khi menu dời vào thanh bên: không chớp cột menu trong trang */
