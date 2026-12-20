@@ -13,8 +13,8 @@
      "a": "ui",
      "t": "Sửa nền trang bị đen ở giao diện Sáng",
      "te": "Fixed black page background in Light theme",
-     "d": "Lớp nền mới (ánh sáng mờ đầu trang) khiến một số trình duyệt vẽ đen cả nền trang ở giao diện Sáng – ô số liệu thành chữ đen trên nền đen. Đã trả nền về 1 màu đặc; thanh trên khi bật ánh sáng ấm cũng không còn bị đen.",
-     "de": "The new page-background layer rendered black in some browsers in Light theme; reverted to a solid colour. The top bar no longer turns black with Night Light."
+     "d": "Bật công tắc nền đen tuyệt đối (OLED) rồi dùng giao diện Sáng → nền trang bị tô đen (ô số liệu thành chữ đen trên nền đen). Nền đen tuyệt đối giờ chỉ áp ở giao diện Tối. Kèm: nền trang về 1 màu đặc; thanh trên khi bật ánh sáng ấm không còn bị đen.",
+     "de": "With the OLED (pure black) switch on, Light theme got a black page background. Pure black now applies to Dark theme only."
     },
     {
      "c": "new",

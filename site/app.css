@@ -9394,11 +9394,11 @@ span.pf-nb{cursor:default}.pf-nb:hover{color:var(--brand)}
   --hair:rgba(14,21,32,.07);--hair-2:rgba(14,21,32,.045);--glow:color-mix(in srgb,var(--brand) 7%,transparent);--v3-sh:0 1px 2px rgba(14,21,32,.04),0 14px 34px -26px rgba(14,21,32,.28)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#EDEFF2;--surface:#FFFFFF;--plate:#FFFFFF;--sunk:#F5F6F8;--sunk-2:#ECEEF1;--line:#DCE0E6;--line-2:#E8EBEF;--ink:#0E1520;--ink-2:#4A5462;--ink-3:#868F9C;
   --hair:rgba(14,21,32,.07);--hair-2:rgba(14,21,32,.045);--glow:color-mix(in srgb,var(--brand) 7%,transparent);--v3-sh:0 1px 2px rgba(14,21,32,.04),0 14px 34px -26px rgba(14,21,32,.28)}}
-:root[data-oled]{--hair:rgba(255,255,255,.07);--hair-2:rgba(255,255,255,.04);--glow:transparent;--v3-sh:none}
+:root[data-theme="dark"][data-oled]{--hair:rgba(255,255,255,.07);--hair-2:rgba(255,255,255,.04);--glow:transparent;--v3-sh:none}
 /* nền trang: 1 màu đặc var(--bg). (20/12: bỏ lớp nền gradient "fixed" nhiều tầng – một số trình duyệt vẽ ĐEN cả nền trang ở giao diện Sáng;
    ánh màu theo thị trường đã có sẵn ở lớp body::before "mood") */
 html:not(#v3) body{background:var(--bg)!important}
-html:not(#v3)[data-oled] body{background:#000!important}
+html:not(#v3)[data-theme="dark"][data-oled] body{background:#000!important}      /* nền đen tuyệt đối CHỈ ở giao diện Tối – trước áp cả giao diện Sáng khi công tắc OLED còn bật → nền trang đen thui */
 /* chữ: số liệu thẳng cột, tiêu đề chặt hơn */
 html:not(#v3) h1,html:not(#v3) h2{letter-spacing:-.012em}
 html:not(#v3) ::selection{background:color-mix(in srgb,var(--brand) 32%,transparent)}
