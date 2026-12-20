@@ -9606,7 +9606,7 @@ html:not(#v4) #app .pill{border-radius:8px}
   html:not(#v4) #app.sx-on>*{grid-column:2;min-width:0}
   html:not(#v4) #app.sx-on>.sx-nav{grid-column:1;grid-row:1/span 60;align-self:start;position:sticky;top:calc(var(--stick,57px) + 14px);display:flex;flex-direction:column;gap:2px;
     max-height:calc(100dvh - var(--stick,57px) - 28px);overflow:auto;scrollbar-width:none;padding:10px;margin:14px 0 0;border-radius:20px;background:var(--surface);box-shadow:var(--card-sh)}
-  html:not(#v4) #app.sx-on>.sc-tbar,html:not(#v4) #app.sx-on .sc-body>.sc-sub2,html:not(#v4) #app.sx-on .sc-body>.sc-ofl>.sc-om,html:not(#v4) #app.sx-on .sc-body>.sc-ofl>.sc-omdd{display:none!important}
+  html:not(#v4) #app.sx-on:not(.sx-docked)>.sc-tbar,html:not(#v4) #app.sx-on:not(.sx-docked) .sc-body>.sc-sub2,html:not(#v4) #app.sx-on:not(.sx-docked) .sc-body>.sc-ofl>.sc-om,html:not(#v4) #app.sx-on:not(.sx-docked) .sc-body>.sc-ofl>.sc-omdd{display:none!important}
   html:not(#v4) #app.sx-on .sc-body{margin-top:14px}
   html:not(#v4) #app.sx-on #scForm .sc-stop{top:calc(var(--stick,57px) + 8px)!important}
 }
@@ -9752,12 +9752,11 @@ html:not(#v4) .lvw-seg button.on{background:var(--surface)!important;color:var(-
 html:not(#v4)[data-theme="dark"] .lvw-seg button.on{background:color-mix(in srgb,var(--ink) 14%,var(--surface))!important}
 /* ===== 🧭 Buồng lái chung (Kết quả & sổ lệnh, Danh mục, Sàn thử, Thị trường, Tra cứu coin, Cơ hội…) – máy tính ≥1100px ===== */
 @media (min-width:1100px){
-  html:not(#v4) #app.px-on{display:grid!important;grid-template-columns:216px minmax(0,1fr);column-gap:22px;row-gap:0!important;align-items:start}
-  html:not(#v4) #app.px-on>*{grid-column:2;min-width:0}
-  html:not(#v4) #app.px-on>.px-nav{grid-column:1;grid-row:1/span 80;align-self:start;position:sticky;top:calc(var(--stick,57px) + 14px);display:flex;flex-direction:column;gap:2px;
-    max-height:calc(100dvh - var(--stick,57px) - 28px);overflow:auto;scrollbar-width:none;padding:10px;margin:14px 0 0;border-radius:20px;background:var(--surface);box-shadow:var(--card-sh)}
+  html:not(#v4) #app.px-on{display:block!important}
+
+  html:not(#v4) #app.px-on>.px-nav{display:none!important}
   html:not(#v4) #app.px-on>.px-nav>.sx-h:first-child{margin-top:4px}
-  html:not(#v4) #app.px-on :is(.dj-seg,.bseg.dseg),html:not(#v4) #app.px-on>.views{display:none!important}
+  html:not(#v4) #app.px-on.sx-docked .dj-seg{display:none!important}
 
 }
 html:not(#v4) .px-nav .sx-sub0{margin:0 0 4px}
@@ -9803,3 +9802,46 @@ html:not(#v4) .btn:is(:disabled,[disabled]){opacity:.5!important;filter:none!imp
   html:not(#v4) .pnav>.eg-pn{left:-8px!important;right:auto!important}
   html:not(#v4) body.pn-has:not(.pn-on) .pnfab{left:auto!important;right:16px!important}
 }
+/* thanh bên: chỉ 1 cấp – các PHẦN của trang (Jason 20/12 "rối, lộn xộn"); bộ lọc, tài khoản, Liên quan ở lại 1 hàng trong nội dung */
+@media (min-width:1100px){
+  html:not(#v4) #tabs .sx-rail>:not(.sx-grp),html:not(#v4) #tabs .sx-rail .sx-grp>:not(.sx-i){display:none!important}
+  html:not(#v4) #tabs .sx-nav.sx-rail{margin:2px 0 8px 21px!important;padding:2px 0 2px 10px!important}
+  html:not(#v4) #tabs .sx-rail .sx-grp>.sx-i.on{background:color-mix(in srgb,var(--brand) 12%,transparent)!important;color:var(--brand)!important}
+  html:not(#v4) #app.sx-docked>.sc-tbar>:is(.sc-tabs,.sc-tmeta,.sx-mb){display:none!important}
+  html:not(#v4) #app.sx-docked>.sc-tbar.sx-empty{display:none!important}
+  html:not(#v4) #app.sx-docked>.sc-tbar{display:flex!important;justify-content:flex-end;gap:10px;background:transparent!important;box-shadow:none!important;padding:0!important}
+  html:not(#v4) #app.sx-docked>.sc-tbar>.ctx{margin-right:auto}
+  html:not(#v4) #app.sx-docked .sc-ofl{align-items:center}
+  html:not(#v4) #app.sx-docked .sc-ofl>.sc-env{margin-left:auto!important;position:static!important;flex:none}
+  html:not(#v4) #app.sx-docked .sc-body{margin-top:0}
+}
+/* ===== CĂN LỀ (Jason 20/12 "align không bị OCD"): thanh bên · nội dung · bảng phụ cùng mép trên (dưới thanh trên 8px); khe trái = khe phải = 16px; thanh bên & bảng phụ cách mép màn 10px ===== */
+@media (min-width:980px){
+  html:not(#v4) main#app{margin-top:8px!important;padding-right:16px!important}
+  html:not(#v4) #app>:is(.ph,.dw-row){margin-top:0!important}
+  html:not(#v4) #app>.sc-tbar,html:not(#v4) #app.sx-docked>.sc-tbar{margin-top:0!important}
+  html:not(#v4) #app>.sc-body>:first-child:not(.sc-ofl){margin-top:0!important}
+}
+@media (min-width:1180px){html:not(#v4) body.pn-on:not(.pn-sheet) .pnav{padding:8px 10px 10px 0!important}}
+/* ===== BỘ LỌC lệnh = CHIP LỌC, không phải tab (Jason 20/12 "cái này là filter nhiều hơn là tab") =====
+   mỗi trạng thái 1 chip riêng: chấm màu + tên + số · đang lọc = nền màu chủ đạo nhạt + viền màu chủ đạo + dấu ✓ · "So sánh" là chế độ xem → nút có biểu tượng, đứng riêng */
+html:not(#v4):not(#v5) #app .sc-ofl{gap:8px!important;flex-wrap:wrap}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om{display:inline-flex!important;flex:none!important;overflow:visible!important;gap:6px!important;padding:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button{display:inline-flex!important;align-items:center;gap:7px;height:32px!important;min-height:32px!important;padding:0 12px!important;border-radius:8px!important;background:var(--surface)!important;color:var(--ink-2)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 13%,transparent)!important;font-weight:600!important;font-size:.8125rem!important;white-space:nowrap}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 26%,transparent)!important;color:var(--ink)!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="all"]::before{background:conic-gradient(var(--up) 0 33%,#E0A23A 0 66%,var(--ink-3) 0)}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="open"]::before{background:var(--up)}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="closed"]::before{background:var(--ink-2)}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="miss"]::before{background:var(--ink-3)}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="cmp"]{margin-left:6px;box-shadow:none!important;background:var(--ctl)!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="cmp"]::before{content:"⇄";width:auto;height:auto;border-radius:0;background:none!important;font-size:.875rem;line-height:1;color:currentColor}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on{background:color-mix(in srgb,var(--brand) 11%,var(--surface))!important;color:var(--brand)!important;box-shadow:inset 0 0 0 1.5px var(--brand)!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="cmp"].on{background:var(--brand)!important;color:var(--brand-ink,#fff)!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::after{content:"✓";font-size:.75rem;font-weight:800;margin-left:-2px}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button :is(small,.sc-bdg){opacity:1!important;margin-left:0!important;font:700 .6875rem/1 var(--font-d,inherit)!important;font-variant-numeric:tabular-nums;min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center;border-radius:5px;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:inherit!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on :is(small,.sc-bdg){background:color-mix(in srgb,var(--brand) 18%,transparent)!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-omdd{height:32px!important;border-radius:8px!important}
+html:not(#v4) #app .sc-ofl>.sc-om>.gthumb,html:not(#v4) #app .sc-ofl>.sc-om::before,html:not(#v4) #app .sc-ofl>.sc-om::after{display:none!important}      /* chip lọc: bỏ "viên trượt" của thanh chọn (lòi thành vạch dọc giữa chip) */
+:is(button,.btn,.sc-ofl,.sx-nav,.chip)::highlight(pn-hit){background-color:transparent}      /* tô sáng thuật ngữ không dính vào nút / chip lọc (thành vạch vàng lạc giữa chip) */

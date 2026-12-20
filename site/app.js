@@ -2532,7 +2532,7 @@ function ctxAnchor(root) { return root.querySelector(":scope > .sc-body > .sc-of
 // 🧩 máy tính: tên trang đã nằm trên thanh trên (tiêu đề lớn trong trang ẩn) → hàng "Liên quan" nằm CHUNG hàng với dòng mô tả của trang thay vì thêm 1 hàng nữa
 //    (Jason 19/12/2026 "quá trống, bỏ khoảng xám này đi": trước là 2 hàng thưa – mô tả lẻ loi bên phải + Liên quan bên dưới)
 // 🧩 máy tính: hàng lọc của tab Lệnh còn chỗ → "Liên quan" nằm LUÔN trong hàng đó (bên phải) thay vì thêm 1 hàng riêng bên dưới (Jason 20/12 "gọn hơn")
-const ctxInBar = (an) => !!an && an.matches(".sc-ofl") && matchMedia("(min-width:1100px)").matches;
+const ctxInBar = (an) => !!an && an.matches(".sc-ofl, #app.sx-docked > .sc-tbar") && matchMedia("(min-width:1100px)").matches;
 function ctxInPh(ph) { if (!ph || !matchMedia("(min-width:980px)").matches) return false; const h = ph.querySelector(":scope > h1"); return !!h && getComputedStyle(h).display === "none" && !!ph.querySelector(":scope > .meta"); }
 // 🧭 BUỒNG LÁI CHUNG cho các trang khác (Jason 20/12 – Kết quả & sổ lệnh, Danh mục, Sàn thử, Thị trường, Tra cứu coin, Cơ hội…), máy tính ≥1100px:
 //   menu trái = [phần của trang (Theo ngày · Sổ lệnh · Phân tích · Lệnh hụt) → tài khoản lồng dưới phần đang mở] + [Trên trang này: các khối, sáng theo chỗ đang cuộn] + [Liên quan].
@@ -2545,7 +2545,9 @@ function pxBuild() {
     { const old = A.querySelector(":scope > .px-nav") || document.querySelector("#tabs .px-nav"); if (old) { const c = old.querySelector(".ctx[data-nd]"); if (c) A.append(c); old.remove(); } } PX_IO?.disconnect(); PX_IO = null;
     const ok = !A.classList.contains("sx-on") && PX_RT.test(location.hash || "#/");
     if (!ok) { A.classList.remove("px-on"); sxDock(); return; }
-    const tabs = A.querySelector(".dj-seg"), envs = A.querySelector(".bseg.dseg"), views = A.querySelector(":scope > .views");
+    // Jason 20/12 "rối, lộn xộn": thanh bên chỉ giữ các PHẦN của trang (1 cấp) – tài khoản, kiểu xem, mục lục, Liên quan ở lại trong nội dung
+    const tabs = A.querySelector(".dj-seg"), envs = null, views = null;
+    if (!tabs) { A.classList.remove("px-on"); sxDock(); return; }
     const it = (inner, on, a, cls = "") => `<${a ? "a" : "button type=\"button\""} ${a || ""} class="sx-i${cls}${on ? " on" : ""}" aria-current="${on ? "true" : "false"}">${inner}</${a ? "a" : "button"}>`;
     const tx = (el) => esc((el.querySelector(".dl, span") || el).textContent.replace(/\s+/g, " ").trim()), nn = (el) => el.querySelector("small")?.textContent.trim() || "";
     let top = "";
@@ -2555,7 +2557,7 @@ function pxBuild() {
     } else if (views) top = `<p class="sx-h">${bi("Kiểu xem", "View")}</p><div class="sx-sub sx-sub0" role="group">${[...views.querySelectorAll(":scope > button, :scope > a")].map((e, i) => it(`<span class="sx-t">${tx(e)}</span>`, e.classList.contains("on") || e.getAttribute("aria-selected") === "true", `data-pxk="${i}" data-pxs="views"`)).join("")}</div>`;
     const S = [...A.querySelectorAll(":scope > section.panel, :scope > div > section.panel, :scope > .sc-body > section.panel, :scope > .dgw section.panel")].filter((p) => p.offsetHeight > 60 && p.querySelector(":scope > .ph > h2"));
     S.forEach((p, i) => { if (!p.id) p.id = "px-s" + i; });
-    const sec = S.length >= 3 ? `<p class="sx-h">${bi("Trên trang này", "On this page")}</p><div class="sx-sub sx-toc">${S.map((p) => `<a class="sx-i" href="#${p.id}" data-pxto="${p.id}"><span class="sx-t">${esc(p.querySelector(":scope > .ph > h2").textContent.replace(/\s+/g, " ").trim().slice(0, 48))}</span></a>`).join("")}</div>` : "";
+    const sec = false && S.length >= 3 ? `<p class="sx-h">${bi("Trên trang này", "On this page")}</p><div class="sx-sub sx-toc">${S.map((p) => `<a class="sx-i" href="#${p.id}" data-pxto="${p.id}"><span class="sx-t">${esc(p.querySelector(":scope > .ph > h2").textContent.replace(/\s+/g, " ").trim().slice(0, 48))}</span></a>`).join("")}</div>` : "";
     if (!top && !sec) { A.classList.remove("px-on"); sxDock(); return; }
     const nav = document.createElement("aside"); nav.className = "sx-nav px-nav"; nav.setAttribute("aria-label", bi("Mục của trang", "Page sections")); nav.innerHTML = top + sec;
     A.prepend(nav); A.classList.add("px-on");
@@ -2563,7 +2565,6 @@ function pxBuild() {
       const k = e.target.closest("[data-pxk]"); if (k) { const src = k.dataset.pxs === "env" ? envs : views; src?.children[+k.dataset.pxk]?.click(); setTimeout(pxBuild, 60); return; }
       const t = e.target.closest("[data-pxto]"); if (t) { e.preventDefault(); document.getElementById(t.dataset.pxto)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
     });
-    const ctx = A.querySelector(".ctx[data-nd]"); if (ctx && matchMedia("(min-width:1100px)").matches) { ctx.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); nav.append(ctx); }
     if (sec && "IntersectionObserver" in window) { const L = nav.querySelectorAll("[data-pxto]"), vis = new Map();
       PX_IO = new IntersectionObserver((es) => { es.forEach((x) => vis.set(x.target.id, x.isIntersecting)); const cur = S.find((p) => vis.get(p.id)); L.forEach((a) => a.classList.toggle("on", !!cur && a.dataset.pxto === cur.id)); }, { rootMargin: "-90px 0px -55% 0px" });
       S.forEach((p) => PX_IO.observe(p)); }
@@ -2584,12 +2585,15 @@ function sxDock() {
   const nav = inApp || (docked && docked.isConnected ? docked : null);
   if (!nav) { A.classList.remove("sx-docked"); return; }
   const act = T.querySelector("a.on:not([data-sc])") || T.querySelector("a.on");
+  const tb = A.querySelector(":scope > .sc-tbar"), env = A.querySelector(".sc-env"), of = A.querySelector(":scope > .sc-body > .sc-ofl"), on = wide && !!act;
+  if (env && tb) { if (on && of) { if (env.parentElement !== of) of.append(env); tb.classList.add("sx-empty"); } else { if (env.parentElement !== tb) tb.append(env); tb.classList.remove("sx-empty"); } }      // dock: Binance thật | Sàn thử về cùng hàng lọc (1 hàng duy nhất)
+  const cx = nav.querySelector(".ctx[data-nd]"); if (on && cx) { A.append(cx); setTimeout(() => { try { ctxPlace(); } catch (e) { /* bỏ qua */ } }, 0); }      // Liên quan không nằm trong thanh bên
   if (wide && act) { if (nav.previousElementSibling !== act) { act.after(nav); requestAnimationFrame(() => { const r = act.getBoundingClientRect(), tr = T.getBoundingClientRect(); if (r.top < tr.top + 40 || r.top > tr.bottom - 220) T.scrollTop += r.top - tr.top - 90; }); } nav.classList.add("sx-rail"); A.classList.add("sx-docked"); }
-  else { if (nav.parentElement !== A) A.prepend(nav); nav.classList.remove("sx-rail"); A.classList.remove("sx-docked"); }
+  else { if (nav.parentElement !== A) A.prepend(nav); nav.classList.remove("sx-rail"); A.classList.remove("sx-docked"); if (!nav.classList.contains("px-nav")) setTimeout(() => { try { ctxPlace(); } catch (e) { /* bỏ qua */ } }, 0); }
 }
 { let t = 0; const r = () => { clearTimeout(t); t = setTimeout(sxDock, 120); }; addEventListener("resize", r); document.addEventListener("click", (e) => { if (e.target.closest?.("#railPin")) setTimeout(sxDock, 60); }); addEventListener("keydown", (e) => { if (e.key === "[") setTimeout(sxDock, 60); }); }
 // 🧭 trang có menu Buồng lái (máy tính): "Liên quan" vào menu trái (trên "Kết quả & sổ lệnh") – không chiếm 1 hàng trống phía trên nội dung (Jason 20/12)
-function ctxSx(root, nav) { const sx = root.querySelector(":scope > .sx-nav") || document.querySelector("#tabs .sx-nav"); if (!sx || !matchMedia("(min-width:1100px)").matches) return false; nav.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); const go = sx.querySelector(":scope > .sx-go"); if (nav.parentElement !== sx) (go ? go.before(nav) : sx.append(nav)); return true; }
+function ctxSx(root, nav) { const sx = root.querySelector(":scope > .sx-nav:not(.px-nav)"); if (!sx || !matchMedia("(min-width:1100px)").matches) return false; nav.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); const go = sx.querySelector(":scope > .sx-go"); if (nav.parentElement !== sx) (go ? go.before(nav) : sx.append(nav)); return true; }
 function ctxPlace() {
   const root = $("#app"), nav = root?.querySelector(".ctx[data-nd]"); if (!nav) return; if (ctxSx(root, nav)) return; const an = ctxAnchor(root);
   if (an) { nav.classList.remove("ctx-ph"); if (ctxInBar(an)) { nav.classList.add("ctx-tb"); if (nav.parentElement !== an) an.append(nav); } else { nav.classList.remove("ctx-tb"); if (an.nextElementSibling !== nav) an.after(nav); } } else { const ph = root.querySelector(":scope > .ph"); if (ctxInPh(ph)) { nav.classList.add("ctx-ph"); ph.classList.add("ph-ctx"); if (nav.parentElement !== ph) ph.querySelector(":scope > .meta").before(nav); } else if (ph && ph.nextElementSibling !== nav) { nav.classList.remove("ctx-ph"); ph.after(nav); } }

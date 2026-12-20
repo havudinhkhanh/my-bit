@@ -12,6 +12,15 @@
      "c": "imp",
      "a": "ui",
      "hi": 1,
+     "t": "Thanh bên gọn 1 cấp; bộ lọc lệnh thành chip lọc; căn lề thẳng hàng",
+     "te": "One-level sidebar; trade status as filter chips; aligned edges",
+     "d": "Thanh bên chỉ còn các phần của trang (Tổng quan · Lệnh · Phương pháp · Hoạt động · Thiết lập). Trạng thái lệnh là chip lọc (chấm màu + số, đang lọc có ✓), So sánh là nút chế độ riêng, Binance thật | Sàn thử cùng 1 hàng. Thanh bên, nội dung, bảng phụ cùng mép trên; khe hai bên bằng nhau.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
      "t": "Menu của trang gộp vào thanh bên thành 1 cây; Bảng phụ sang bên phải",
      "te": "Page menu merged into the sidebar as one tree; side panel moves right",
      "d": "Máy tính: không còn cột menu riêng – các mục của trang (Tổng quan · Lệnh → Tất cả · Đang mở…, tài khoản, Trên trang này, Liên quan) nằm lồng ngay dưới mục đang chọn của thanh bên. Thu gọn thanh bên thì menu tự về cột trong trang. Bảng phụ chuyển sang bên phải: trái = điều hướng, giữa = nội dung, phải = thông tin phụ; kéo mép trái bảng phụ để đổi độ rộng."
