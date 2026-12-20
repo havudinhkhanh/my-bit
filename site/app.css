@@ -10018,3 +10018,5 @@ html:not(#v4):not(#v5) #app .sc-env>button{display:inline-flex!important;align-i
 html:not(#v4):not(#v5) #app .sc-env>button .sc-bdg{display:inline-grid!important;place-items:center;min-width:20px!important;height:20px!important;padding:0 6px!important;margin:0!important;border-radius:6px!important;font:700 .71875rem/1 var(--font-d,inherit)!important;box-sizing:border-box}
 html:not(#v4):not(#v5) #app .sc-env>button .ei{display:inline-grid;place-items:center;flex:none}
 html:not(#v4):not(#v5) #app .sc-env>.gthumb{border-radius:8px!important}
+html:not(#v4):not(#v5) #app .sc-env{height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box}html:not(#v4):not(#v5) #app .sc-env>.gthumb{top:3px!important;bottom:3px!important;height:auto!important}      /* rãnh ôm đúng nút: nút 32 + lề 3 trên dưới – viên tô vàng trùng khít nút (trước rãnh bị ép 34px nên viên lệch xuống) */
+html:not(#v4):not(#v5) #app .sc-env>button{min-height:26px!important;height:26px!important}html:not(#v4):not(#v5) #app .sc-env>button .sc-bdg{height:18px!important;min-width:18px!important}      /* rãnh 32px = đúng chiều cao chip lọc cùng hàng */
