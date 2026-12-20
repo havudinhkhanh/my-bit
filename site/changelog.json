@@ -11,6 +11,23 @@
     {
      "c": "fix",
      "a": "ui",
+     "hi": 1,
+     "t": "Điện thoại: bấm mục khác trên thanh dưới đi đúng trang, không còn bật quạt",
+     "te": "Phones: bottom-bar items navigate again instead of opening the fan",
+     "d": "Quạt chuyển tab chỉ mở khi đang ở Bot Phản Xạ mà chạm lại chính nút Bot.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Điện thoại: chữ dưới nút trên thẻ lệnh không còn bị cắt nửa",
+     "te": "Phones: order-card button labels no longer clipped",
+     "d": "Nút Biểu đồ / Clip / Nhồi thêm / Cắt lỗ / Đóng lệnh cao đủ để hiện cả biểu tượng lẫn chữ.",
+     "go": "#/bot/scalp/ord"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Điện thoại: hàng \"Toàn bộ tài sản\" + tài khoản và hàng chip lọc đứng yên khi cuộn",
      "te": "Phones: sticky rows no longer shift a few px when scrolling",
      "d": "Hai hàng giờ dính đúng chỗ chúng đứng ở đầu trang. Cuộn lên xuống không còn trượt lên vài px rồi mới dừng nữa.",

@@ -10191,3 +10191,10 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 @media (max-width:1099px){
   html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{box-shadow:0 0 0 calc(var(--tbx,12px) + 2px) var(--bg)!important;clip-path:inset(calc(-2px - var(--tbx,12px)) -20px -6px -20px)!important}
 }
+/* 📱 hàng nút thẻ lệnh trên điện thoại = biểu tượng trên + chữ dưới → cao đủ 52px (khối Prism ép 30px làm chữ bị cắt nửa – Jason 20/12) */
+@media (max-width:760px){
+  html:not(#v4):not(#v5):not(.oc-ic) .sc-oc>.sc-mxr>:is(button,a,.oc-ab):not([hidden]){height:52px!important;min-height:52px!important;grid-template-rows:20px 15px!important;align-content:center!important;row-gap:4px!important;padding:0 2px!important}
+  html:not(#v4):not(#v5):not(.oc-ic) .sc-oc>.sc-mxr>[data-s]::after{line-height:15px!important;font-size:.6875rem!important;font-weight:600}
+  html.tb-oc-t:not(#v4):not(#v5) .sc-oc>.sc-mxr>:is(button,a,.oc-ab):not([hidden]){height:40px!important;min-height:40px!important;grid-template-rows:15px!important}
+  html.tb-oc-t:not(#v4):not(#v5) .sc-oc>.sc-mxr>[data-s]::after{grid-row:1!important}
+}
