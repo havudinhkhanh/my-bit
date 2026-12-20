@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "fix",
+     "a": "chart",
+     "hi": 1,
+     "t": "Biểu đồ \"Bot tự động so với có can thiệp tay\" không còn kẹt ở \"đang tính…\"",
+     "te": "\"Bot vs your interventions\" chart no longer stuck on \"computing…\"",
+     "d": "Trang tự làm mới mỗi 10–15 giây từng bỏ kết quả đang tính dở nên khung kẹt mãi. Giờ các lần làm mới dùng chung phần đang tải, kết quả luôn hiện vào khung mới nhất. Tải nến quá 9 giây thì bỏ qua lệnh đó. Nếu tính lỗi, khung báo rõ và có nút Thử lại.",
+     "go": "#/bot/scalp/ord"
+    },
+    {
+     "c": "fix",
      "a": "ui",
      "hi": 1,
      "t": "Điện thoại: bấm mục khác trên thanh dưới đi đúng trang, không còn bật quạt",

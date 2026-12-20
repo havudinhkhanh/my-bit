@@ -271,10 +271,15 @@ const ivIc = (e, c = "") => `<i class="iv-ic ${c}" aria-hidden="true">${e}</i>`;
 const ivEmpty = (t) => `<p class="sc-empty">${t}</p>`, iv$ = (v) => (isNum(v) ? `${v > 0 ? "+" : v < 0 ? "−" : ""}$${nf(Math.abs(v), 2)}` : "—");
 async function ivSim(r, C, env, from = 0) {
   const key = `v4|${env}|${r.id}|${r.t2}|${+C.hk_trm || 0}|${from}`; if (key in IVS) return IVS[key];
+  // trang vẽ lại mỗi lần làm mới (10–15 giây) → mỗi lần gọi lại ivFill: dùng chung lời gọi đang chạy, không tải nến lại từ đầu (trước: tải chưa xong đã bị lần vẽ sau bỏ → "đang tính…" mãi – Jason 20/12)
+  const IVP = (window.__ivP ||= {}); if (IVP[key]) return IVP[key];
+  return (IVP[key] = ivSim0(r, C, env, from, key).finally(() => { delete IVP[key]; }));
+}
+async function ivSim0(r, C, env, from, key) {
   const t1 = Date.parse(String(r.t1 || r.ts) + "Z"), h0 = Math.max(1, +r.h0 || +C.hk_h || 60), sym = String(r.sym || "").replace(/USDT$/, "");
   if (!(t1 > 0) || !(r.e > 0) || !(r.q > 0) || !sym) return (IVS[key] = null);
   let K = null; for (const b of env === "demo" ? ["https://demo-fapi.binance.com", "https://fapi.binance.com"] : ["https://fapi.binance.com"]) {
-    try { const q = await fetch(`${b}/fapi/v1/klines?symbol=${sym}USDT&interval=1m&startTime=${Math.floor(t1 / 6e4) * 6e4}&endTime=${t1 + (h0 + 1) * 6e4}&limit=${Math.ceil(h0) + 3}`); if (!q.ok) continue; const J = await q.json(); if (Array.isArray(J) && J.length) { K = J; break; } } catch (e) { /* thử nguồn khác */ } }
+    try { const q = await fetch(`${b}/fapi/v1/klines?symbol=${sym}USDT&interval=1m&startTime=${Math.floor(t1 / 6e4) * 6e4}&endTime=${t1 + (h0 + 1) * 6e4}&limit=${Math.ceil(h0) + 3}`, { signal: AbortSignal.timeout?.(9000) }); if (!q.ok) continue; const J = await q.json(); if (Array.isArray(J) && J.length) { K = J; break; } } catch (e) { /* thử nguồn khác */ } }
   if (!K) return (IVS[key] = null);
   const sd = r.side > 0 ? 1 : -1, e = r.e, tra = +C.hk_tra || 0, trg = +C.hk_trg || 100, stop = (+C.hk_stop || 0) * 100, bp = (px) => sd * (px / e - 1) * 1e4, trm = !!+C.hk_trm;
   // đúng luật bot thật (live.mjs): • cắt lỗ thảm hoạ = lệnh dừng trên sàn → xét râu nến (đáy / đỉnh)
@@ -310,8 +315,12 @@ const ivKey = (LH, C, env, PT = []) => `${env}|${LH.length}|${LH[LH.length - 1]?
 function ivPanel(k = "") { const done = $("#ivBox")?.dataset.done === k && k; return `<div id="ivBox"${done ? ` data-sig="iv:${esc(k)}" data-done="${esc(k)}"` : ""}>${panel(bi("🤖 Bot tự động so với ✋ có can thiệp tay", "🤖 Bot on its own vs ✋ with your interventions"), skChart(200), bi("đang tính…", "computing…"))}</div>`; }
 // So sánh ĐÚNG TỪNG LỆNH: lệnh bot anh đã đóng tay / gia hạn → "thực tế" (anh làm) đặt cạnh "nếu để bot" (cùng lệnh đó, chạy tiếp theo luật bot tới khi bot tự thoát).
 // Lệnh tay riêng KHÔNG phải can thiệp vào bot → tách riêng 1 phần. Tổng: Thực tế = Bot tự chạy + Can thiệp vào lệnh bot + Lệnh tay riêng.
+// tính lỗi → báo rõ trong khung + nút Thử lại (trước: lỗi bị nuốt → khung "đang tính…" mãi không lên)
+function ivFail(e) { console.error("ivFill", e); const b = $("#ivBox"); if (!b || b.dataset.done) return;
+  b.innerHTML = panel(bi("🤖 Bot tự động so với ✋ có can thiệp tay", "🤖 Bot on its own vs ✋ with your interventions"), `<div class="empty"><p>${bi("Chưa tính được so sánh", "Couldn't compute the comparison")} <small class="faint">(${esc(String(e?.message || e).slice(0, 120))})</small></p><button type="button" class="btn sm" onclick="window.__ivRetry?.()">${bi("Thử lại", "Retry")}</button></div>`); }
 async function ivFill(LH, C, env, PT = []) {
-  const box = $("#ivBox"); if (!box) return; const key = ivKey(LH, C, env, PT); if (box.dataset.done === key) return;
+  window.__ivRetry = () => { const b = $("#ivBox"); if (b) { delete b.dataset.done; b.innerHTML = ivPanel().replace(/^<div id="ivBox"[^>]*>|<\/div>$/g, ""); } ivFill(LH, C, env, PT).catch(ivFail); };
+  let box = $("#ivBox"); if (!box) return; const key = ivKey(LH, C, env, PT); if (box.dataset.done === key) return;
   const stopB = (+C.hk_stop || 0) * 100, rows = LH.filter((h) => h.t2);
   // lệnh bot anh đóng THẲNG trên app Binance: bản máy chủ mới ghi xb; bản cũ ghi nhầm "SL" → nhận ra vì lỗ còn xa mức cắt lỗ thảm hoạ (cắt lỗ thật thì lỗ ≈ hk_stop%)
   const exB = (h) => h.xb || (h.why === "SL" && (!(h.ivE ? h.bs : h.strat) || (h.ivE ? h.bs : h.strat) === "hook") && stopB > 0 && isNum(h.net) && h.net > -0.6 * stopB);
@@ -380,7 +389,8 @@ async function ivFill(LH, C, env, PT = []) {
     const d = sim ? act - auto : null;
     return `<tr><td class="l"><small class="faint">${tm(h.t2)}</small> <b>${esc(String(h.sym || "").replace(/USDT$/, ""))}</b> <span class="${h.side > 0 ? "up" : "down"}">${h.side > 0 ? "L" : "S"}</span></td><td class="l"><i class="iv-who">${bi("Anh · thật", "You · real")}</i>${did}</td><td class="${cls(act)}">${iv$(act)}</td><td class="l"><i class="iv-who">${bi("Nếu để bot", "If left to bot")}</i><small class="faint">${sim ? `${sim.src === "paper" ? SRC_P : SRC_S} ${WHYS[sim.why] || esc(sim.why || "")} · ${bi("phút", "min")} ${sim.at}` : kind === "enter" ? bi("bot không vào", "bot wouldn't enter") : "—"}</small></td><td class="${sim ? cls(auto) : ""}">${sim ? iv$(auto) : na}</td><td class="${cls(d)}">${d == null ? na : `<i class="iv-who">${d > 0 ? bi("anh hơn bot", "you beat bot") : d < 0 ? bi("anh kém bot", "bot was better") : bi("bằng bot", "same")}</i><b>${iv$(d)}</b>`}</td></tr>`; }).join("");
   const cap = `<p class="faint sc-cap">${bi(`So từng lệnh: lệnh bot anh đóng tay / gia hạn được chạy tiếp (hoặc cắt về) theo đúng luật bot – giữ ${nf(C.hk_h || 60, 0)} phút từ lúc khớp, cắt lỗ đuổi khi lời ≥ ${nf((C.hk_tra || 0) / 100, 1)}%${+C.hk_trm ? " (chỉ xét giá đóng mỗi nến 1 phút, như bot thật)" : ""} và chỉ cho phần lệnh chờ – phần "mua ngay" giữ tới hết giờ, cắt lỗ thảm hoạ ${nf(C.hk_stop || 0, 0)}% – trên nến 1 phút Binance, cùng phí, rồi đặt cạnh kết quả anh thật sự nhận. Lệnh nào sàn thử cũng vào (cùng coin, cùng chiều, cách ≤ 5 phút) thì "nếu để bot" lấy luôn kết quả thật trên sàn thử 🧪 (quy theo bps ròng × giá trị lệnh thật). Lệnh anh đóng thẳng trên app Binance cũng được tính là can thiệp. Lệnh tay riêng không phải can thiệp vào bot nên tách riêng.`, `Trade by trade: each bot trade you closed / extended is re-run with the bot's own rules on Binance 1-minute candles (same fees) and set beside what you actually got. Your own trades aren't interventions, so they're shown separately.`)}${defL("m5")}</p>`;
-  if (!box.isConnected) return; box.dataset.done = key; box.setAttribute("data-sig", "iv:" + key);      // lần vá sau thấy khoá trùng → giữ nguyên khung đã tính
+  if (!box.isConnected) { box = $("#ivBox"); if (!box || box.dataset.done === key) return; } box.dataset.done = key;      // khung đã được vẽ lại trong lúc tính → ghi vào khung MỚI (trước: bỏ kết quả → "đang tính…" mãi)
+  box.setAttribute("data-sig", "iv:" + key);      // lần vá sau thấy khoá trùng → giữ nguyên khung đã tính
   box.innerHTML = panel(bi("🤖 Bot tự động so với ✋ có can thiệp tay", "🤖 Bot on its own vs ✋ with your interventions"), `${kp}<div class="iv-g"><div class="iv-gc">${chart}</div><div class="iv-gt">${tbl}${cap}</div></div>
     ${lst ? `<details class="iv-d" open><summary><b>${bi("Từng lệnh bot có can thiệp", "Each intervened bot trade")}</b> <span class="faint">· ${L.length} ${bi("lệnh · anh làm thật so với nếu để bot", "trades · what you did vs leaving it to the bot")}</span></summary>
       <p class="iv-key"><span><b>${bi("Kết quả thật", "Actual")}</b> ${bi("= tiền anh thật sự nhận khi can thiệp", "= what you actually got after stepping in")}</span><span><b>${bi("Nếu để bot", "If left to bot")}</b> ${bi("lấy từ", "comes from")} ${SRC_P} ${bi("kết quả thật trên sàn thử", "real paper result")}, ${bi("không có thì", "else")} ${SRC_S} ${bi("ước tính trên nến", "candle estimate")}</span><span><b>${bi("Chênh", "Diff")}</b> ${bi("= anh − bot · dương là anh làm tốt hơn", "= you − bot · positive means you did better")}</span></p>
@@ -2271,7 +2281,7 @@ async function viewScalp() { const H0 = location.hash;
     const b2 = $(`[data-scenv="${b.dataset.scenv}"]`); if (b2) scrollTo(0, Math.max(0, scrollY + b2.getBoundingClientRect().top - y0));
     setTimeout(() => { root.style.minHeight = ""; }, 400);
     try { cusDraw(); } catch (e) { /* bỏ qua */ } }));
-  if ($("#ivBox")) ivFill(LH, C, LVE, HT).catch(() => {});      // 🤖 vs ✋ tính sau khi vẽ (cần nến 1 phút cho lệnh có can thiệp)
+  if ($("#ivBox")) ivFill(LH, C, LVE, HT).catch(ivFail);      // 🤖 vs ✋ tính sau khi vẽ (cần nến 1 phút cho lệnh có can thiệp)
   $$(".sc-sub2 > *").forEach((b) => { const sm = b.querySelector("small"); if (sm && !b.title) b.title = sm.textContent.trim(); });
   { // 🔎 số liệu 1 thẻ đang mở (đọc từ chính thẻ + giá trực tiếp): lời/lỗ ròng, còn cách cắt lỗ / thanh lý bao xa, giá trị, giờ vào
     const ocInf = (c) => { const r = c.querySelector("[data-lpnl]"), k = r?.dataset.lpnl || c.querySelector("[data-lpx]")?.dataset.lpx || c.querySelector("[data-lpk]")?.dataset.lpk || "", e = +r?.dataset.e || 0, q = +r?.dataset.q || 0;
@@ -2314,7 +2324,7 @@ async function viewScalp() { const H0 = location.hash;
         window.__scAp?.(); }); }
     $$("[data-scso]").forEach((b) => (b.onclick = () => { const so = soCur();
       pickMenu(b, bi("Sắp xếp lệnh đang mở", "Sort open trades"), SOO.map(([k, t]) => ({ k, label: esc(t), on: k === so })), (x) => { window.__scSo = x.k; lsSet("scso", x.k); window.__scAp?.(); }); }));
-    $$("[data-scol]").forEach((b) => (b.onclick = () => { window.__scOl = b.dataset.scol; $$("[data-scol]").forEach((x) => x.classList.toggle("on", x.dataset.scol === b.dataset.scol)); ap(); if (b.dataset.scol === "cmp" && $("#ivBox") && !$("#ivBox").dataset.done) ivFill(LH, C, LVE, HT).catch(() => {}); }));      // mở So sánh mà biểu đồ chưa xong → tính lại ngay
+    $$("[data-scol]").forEach((b) => (b.onclick = () => { window.__scOl = b.dataset.scol; $$("[data-scol]").forEach((x) => x.classList.toggle("on", x.dataset.scol === b.dataset.scol)); ap(); if (b.dataset.scol === "cmp" && $("#ivBox") && !$("#ivBox").dataset.done) ivFill(LH, C, LVE, HT).catch(ivFail); }));      // mở So sánh mà biểu đồ chưa xong → tính lại ngay
     $$("[data-omdd]").forEach((b) => (b.onclick = () => { const M = JSON.parse(b.dataset.m || "[]"), om = window.__scOm || "all";
       pickMenu(b, bi("Phương pháp", "Method"), M.map(([k, ic, t, n]) => ({ k, ic, t, label: `${ic ? ic + " " : ""}${esc(t)}`, right: n ? `<small class="sc-bdg">${n}</small>` : "", on: k === om })), (x) => {
         window.__scOm = x.k; $$("[data-scom]").forEach((y) => y.classList.toggle("on", y.dataset.scom === x.k)); b.classList.toggle("on", x.k !== "all"); b.querySelector("span").textContent = `${x.ic ? x.ic + " " : ""}${x.t}`; ap(); }); })); }
