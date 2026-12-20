@@ -561,7 +561,7 @@ function scCandHtml(L, info, V, N, sw) {
     ${(L.queue || []).length ? panel(bi("⏳ Ý tưởng chờ dữ liệu", "⏳ Ideas waiting for data"), `<ul class="lb2-q">${L.queue.map((q) => `<li><b>${esc(bi(q.name, q.name_en))}</b> – ${esc(bi(q.why, q.why_en))}${(q.src || []).map((x) => ` <a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">↗</a>`).join("")}</li>`).join("")}</ul>`) : ""}`;
 }
 // 📱 chữ trên nút menu Buồng lái (màn hẹp) = mục đang mở · mục con đang chọn (bỏ mục mặc định "Tất cả" / "Mọi loại lệnh")
-function sxMbSync() { const b = document.querySelector("#app .sx-mb .sx-mbt"), n = document.querySelector("#app > .sx-nav"); if (!b || !n) return;
+function sxMbSync() { const b = document.querySelector("#app .sx-mb .sx-mbt"), n = document.querySelector("#app > .sx-nav") || document.querySelector("#tabs .sx-nav"); if (!b || !n) return;
   const T = (x) => x?.querySelector(".sx-t")?.textContent.replace(/\s+/g, " ").trim() || "";
   const subs = [...n.querySelectorAll(".sx-grp .sx-sub")].map((g) => { const o = g.querySelector(".sx-i.on"); return o && o !== g.querySelector(".sx-i") ? T(o) : ""; }).filter(Boolean);
   b.textContent = [T(n.querySelector(".sx-grp > .sx-i.on")), ...subs].filter(Boolean).join(" · "); }
@@ -2220,7 +2220,7 @@ async function viewScalp() { const H0 = location.hash;
   else { { if (rStale(H0)) return; } app().innerHTML = `<div class="ph ph-bot"><h1>Bot Phản Xạ</h1><span class="meta">Bắt râu sập · Lướt giây · <a href="#/bot/days">Kết quả & sổ lệnh →</a></span></div>
     ${sxNav}${hero}<div class="sc-tbar"><button type="button" class="sx-mb" data-sxopen aria-haspopup="dialog" aria-label="${bi("Chọn mục & bộ lọc", "Sections & filters")}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="sx-mbt">${esc(TABS.find(([k]) => k === TOP)?.[1] || "")}</span><svg class="cr-dn" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${tabBar}<span class="sc-tmeta"><a href="#/bot/days">${bi("Kết quả & sổ lệnh →", "Results & trade log →")}</a></span>${envSeg ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(TABS.find(([k]) => k === TOP)[1])}${subSeg}${labBar}${body}</div>`; }      // Binance thật | Sàn thử nằm cùng hàng với các tab (đỡ tốn 1 dòng)
   app().classList.toggle("sx-on", !METH);
-  sxMbSync();
+  sxMbSync(); sxDock();
   { const lanes = $("#app .sc-lanes"), mp = $('#app [data-ol="miss"]'), n = TOP === "ord" && !lvOff ? MSX.length : 0;      // 🛣 làn Hụt (Jason 20/12 "hụt thành các làn"): 3 lần hụt gần nhất cạnh làn Đang mở · Chờ khớp
     if (lanes && mp && n) { const sec = document.createElement("section"); sec.className = "sc-ocg m";
       sec.innerHTML = `<h4 class="sc-osh">${bi("Hụt", "Missed")}<i>${n}</i><small class="faint">${bi("giá không tới mức chờ", "price never reached")}</small></h4><div class="sc-ocs">${[...mp.querySelectorAll(".jc")].slice(0, 3).map((x) => x.outerHTML).join("")}</div><p class="sc-more-l"><button type="button" class="btn sm" data-scolgo="miss">${bi("Tất cả lệnh hụt", "All missed")} →</button></p>`;

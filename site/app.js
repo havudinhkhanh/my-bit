@@ -2542,9 +2542,9 @@ let PX_IO = null, PX_BUSY = 0;
 function pxBuild() {
   const A = $("#app"); if (!A || PX_BUSY) return; PX_BUSY = 1;
   try {
-    { const old = A.querySelector(":scope > .px-nav"); if (old) { const c = old.querySelector(".ctx[data-nd]"); if (c) A.append(c); old.remove(); } } PX_IO?.disconnect(); PX_IO = null;
+    { const old = A.querySelector(":scope > .px-nav") || document.querySelector("#tabs .px-nav"); if (old) { const c = old.querySelector(".ctx[data-nd]"); if (c) A.append(c); old.remove(); } } PX_IO?.disconnect(); PX_IO = null;
     const ok = !A.classList.contains("sx-on") && PX_RT.test(location.hash || "#/");
-    if (!ok) { A.classList.remove("px-on"); return; }
+    if (!ok) { A.classList.remove("px-on"); sxDock(); return; }
     const tabs = A.querySelector(".dj-seg"), envs = A.querySelector(".bseg.dseg"), views = A.querySelector(":scope > .views");
     const it = (inner, on, a, cls = "") => `<${a ? "a" : "button type=\"button\""} ${a || ""} class="sx-i${cls}${on ? " on" : ""}" aria-current="${on ? "true" : "false"}">${inner}</${a ? "a" : "button"}>`;
     const tx = (el) => esc((el.querySelector(".dl, span") || el).textContent.replace(/\s+/g, " ").trim()), nn = (el) => el.querySelector("small")?.textContent.trim() || "";
@@ -2556,7 +2556,7 @@ function pxBuild() {
     const S = [...A.querySelectorAll(":scope > section.panel, :scope > div > section.panel, :scope > .sc-body > section.panel, :scope > .dgw section.panel")].filter((p) => p.offsetHeight > 60 && p.querySelector(":scope > .ph > h2"));
     S.forEach((p, i) => { if (!p.id) p.id = "px-s" + i; });
     const sec = S.length >= 3 ? `<p class="sx-h">${bi("Trên trang này", "On this page")}</p><div class="sx-sub sx-toc">${S.map((p) => `<a class="sx-i" href="#${p.id}" data-pxto="${p.id}"><span class="sx-t">${esc(p.querySelector(":scope > .ph > h2").textContent.replace(/\s+/g, " ").trim().slice(0, 48))}</span></a>`).join("")}</div>` : "";
-    if (!top && !sec) { A.classList.remove("px-on"); return; }
+    if (!top && !sec) { A.classList.remove("px-on"); sxDock(); return; }
     const nav = document.createElement("aside"); nav.className = "sx-nav px-nav"; nav.setAttribute("aria-label", bi("Mục của trang", "Page sections")); nav.innerHTML = top + sec;
     A.prepend(nav); A.classList.add("px-on");
     nav.addEventListener("click", (e) => {
@@ -2567,13 +2567,29 @@ function pxBuild() {
     if (sec && "IntersectionObserver" in window) { const L = nav.querySelectorAll("[data-pxto]"), vis = new Map();
       PX_IO = new IntersectionObserver((es) => { es.forEach((x) => vis.set(x.target.id, x.isIntersecting)); const cur = S.find((p) => vis.get(p.id)); L.forEach((a) => a.classList.toggle("on", !!cur && a.dataset.pxto === cur.id)); }, { rootMargin: "-90px 0px -55% 0px" });
       S.forEach((p) => PX_IO.observe(p)); }
+    sxDock();
   } finally { PX_BUSY = 0; }
 }
 { let q = 0; const sch = () => { if (!q) q = requestAnimationFrame(() => { q = 0; pxBuild(); }); };
   const go = () => { const A = $("#app"); if (!A) return setTimeout(go, 300); new MutationObserver((m) => { if (PX_BUSY) return; if (m.some((x) => [...x.addedNodes, ...x.removedNodes].some((n) => n.nodeType === 1 && !n.classList?.contains("px-nav") && !n.classList?.contains("ctx")))) sch(); }).observe(A, { childList: true }); sch(); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go(); addEventListener("hashchange", sch); }
+// 🧭 GỘP menu Buồng lái VÀO thanh bên (Jason 20/12 "cockpit với 2 thanh bên trái chả ăn nhập"): máy tính ≥1100px, thanh bên đang mở rộng →
+//   menu của trang nằm lồng ngay dưới mục đang chọn của thanh bên (Bot Phản Xạ → Tổng quan · Lệnh → Tất cả · Đang mở…) = 1 cây duy nhất, không thêm cột.
+//   Thanh bên đang thu gọn (chỉ biểu tượng) → menu quay lại cột riêng trong trang. Di chuyển CHÍNH phần tử (không sao chép) → giữ nguyên bộ xử lý bấm.
+function sxDock() {
+  const A = $("#app"), T = $("#tabs"); if (!A || !T) return;
+  const wide = matchMedia("(min-width:1100px)").matches && !document.body.classList.contains("rail-auto");
+  const inApp = A.querySelector(":scope > .sx-nav"), docked = T.querySelector(".sx-nav");
+  if (inApp && docked && docked !== inApp) docked.remove();
+  const nav = inApp || (docked && docked.isConnected ? docked : null);
+  if (!nav) { A.classList.remove("sx-docked"); return; }
+  const act = T.querySelector("a.on:not([data-sc])") || T.querySelector("a.on");
+  if (wide && act) { if (nav.previousElementSibling !== act) { act.after(nav); requestAnimationFrame(() => { const r = act.getBoundingClientRect(), tr = T.getBoundingClientRect(); if (r.top < tr.top + 40 || r.top > tr.bottom - 220) T.scrollTop += r.top - tr.top - 90; }); } nav.classList.add("sx-rail"); A.classList.add("sx-docked"); }
+  else { if (nav.parentElement !== A) A.prepend(nav); nav.classList.remove("sx-rail"); A.classList.remove("sx-docked"); }
+}
+{ let t = 0; const r = () => { clearTimeout(t); t = setTimeout(sxDock, 120); }; addEventListener("resize", r); document.addEventListener("click", (e) => { if (e.target.closest?.("#railPin")) setTimeout(sxDock, 60); }); addEventListener("keydown", (e) => { if (e.key === "[") setTimeout(sxDock, 60); }); }
 // 🧭 trang có menu Buồng lái (máy tính): "Liên quan" vào menu trái (trên "Kết quả & sổ lệnh") – không chiếm 1 hàng trống phía trên nội dung (Jason 20/12)
-function ctxSx(root, nav) { const sx = root.querySelector(":scope > .sx-nav"); if (!sx || !matchMedia("(min-width:1100px)").matches) return false; nav.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); const go = sx.querySelector(":scope > .sx-go"); if (nav.parentElement !== sx) (go ? go.before(nav) : sx.append(nav)); return true; }
+function ctxSx(root, nav) { const sx = root.querySelector(":scope > .sx-nav") || document.querySelector("#tabs .sx-nav"); if (!sx || !matchMedia("(min-width:1100px)").matches) return false; nav.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); const go = sx.querySelector(":scope > .sx-go"); if (nav.parentElement !== sx) (go ? go.before(nav) : sx.append(nav)); return true; }
 function ctxPlace() {
   const root = $("#app"), nav = root?.querySelector(".ctx[data-nd]"); if (!nav) return; if (ctxSx(root, nav)) return; const an = ctxAnchor(root);
   if (an) { nav.classList.remove("ctx-ph"); if (ctxInBar(an)) { nav.classList.add("ctx-tb"); if (nav.parentElement !== an) an.append(nav); } else { nav.classList.remove("ctx-tb"); if (an.nextElementSibling !== nav) an.after(nav); } } else { const ph = root.querySelector(":scope > .ph"); if (ctxInPh(ph)) { nav.classList.add("ctx-ph"); ph.classList.add("ph-ctx"); if (nav.parentElement !== ph) ph.querySelector(":scope > .meta").before(nav); } else if (ph && ph.nextElementSibling !== nav) { nav.classList.remove("ctx-ph"); ph.after(nav); } }
@@ -2592,7 +2608,7 @@ async function linkAfter(r, arg) {
   try { goApply(); } catch (e) { /* bỏ qua */ }
   try { ctxApply(r, arg); if (!PF && !SCACHE.portfolio && !["account", "settings", "admin", "changes", "methods", "keys", "defs", "glossary"].includes(r)) { await Store.get("portfolio").catch(() => null); if (location.hash.replace(/^#\/?/, "").split("/")[0] === (r || "")) ctxApply(r, arg); } } catch (e) { /* bỏ qua */ }
 }
-async function route() { if (!/^#\/bot\/scalp/.test(location.hash)) document.getElementById("app")?.classList.remove("sx-on");      // 🧭 bố cục Buồng lái chỉ của trang Bot Phản Xạ
+async function route() { if (!/^#\/bot\/scalp/.test(location.hash)) { document.getElementById("app")?.classList.remove("sx-on"); document.querySelector("#tabs .sx-nav:not(.px-nav)")?.remove(); }      // 🧭 bố cục Buồng lái chỉ của trang Bot Phản Xạ
   // trang đang tự làm mới dở (vd Bot Phản Xạ) mà anh bấm sang trang khác → chờ lượt làm mới đó xong (nó vẽ vào chỗ trống) rồi mới vẽ trang mới
   //   trước: trang mới cũng bị coi là "lượt cũ" → vẽ vào chỗ trống → menu đã sáng "Có gì mới" nhưng màn hình vẫn là trang Bot
   if (SR_H && SR_P && location.hash !== SR_H) await Promise.race([SR_P, new Promise((r) => setTimeout(r, 4000))]);
@@ -9093,8 +9109,9 @@ function dragEdge(el, o) {
   if (o.btn) h.innerHTML = `<button type="button" class="eg-btn" title="${esc(o.btnTitle)}" aria-label="${esc(o.btnTitle)}">${o.btn}</button>`;
   el.appendChild(h);
   let x0 = 0, w0 = 0, moved = false;
-  const mv = (e) => { const dx = e.clientX - x0; if (Math.abs(dx) > 3) moved = true; if (!moved) return; document.documentElement.classList.add("edge-drag"); o.set(w0 + dx, true); };
-  const up = (e) => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); document.documentElement.classList.remove("edge-drag"); if (moved) o.set(w0 + (e.clientX - x0), false); };
+  const sg = () => (o.rtl?.() ? -1 : 1);      // bảng phụ nằm bên PHẢI → kéo sang trái = rộng ra
+  const mv = (e) => { const dx = (e.clientX - x0) * sg(); if (Math.abs(dx) > 3) moved = true; if (!moved) return; document.documentElement.classList.add("edge-drag"); o.set(w0 + dx, true); };
+  const up = (e) => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); document.documentElement.classList.remove("edge-drag"); if (moved) o.set(w0 + (e.clientX - x0) * sg(), false); };
   h.addEventListener("pointerdown", (e) => { if (e.button !== 0 || e.target.closest(".eg-btn")) return; e.preventDefault(); x0 = e.clientX; w0 = o.get(); moved = false; addEventListener("pointermove", mv); addEventListener("pointerup", up); });
   h.addEventListener("dblclick", (e) => { if (!e.target.closest(".eg-btn")) o.reset(); });
   h.querySelector(".eg-btn")?.addEventListener("click", (e) => { e.stopPropagation(); o.btnRun(); });
@@ -9108,7 +9125,7 @@ function dragEdge(el, o) {
       get: () => (document.body.classList.contains("rail-auto") ? 64 : parseFloat(getComputedStyle(D).getPropertyValue("--rail-w")) || 224),
       set: (w, live) => { if (w < 120) { if (!live) { $("#railPin")?.click?.(); } return; } const v = Math.round(Math.max(180, Math.min(340, w))); if (document.body.classList.contains("rail-auto") && !live) $("#railPin")?.click?.(); D.style.setProperty("--rail-w", v + "px"); if (!live) { lsSet("railw", v); dispatchEvent(new Event("resize")); } },
       reset: () => { D.style.removeProperty("--rail-w"); lsSet("railw", null); dispatchEvent(new Event("resize")); } });
-    dragEdge(pn, { cls: "eg-pn", title: "Kéo để đổi độ rộng bảng phụ · kéo hẳn sang trái để ẩn · nhấp đúp = mặc định", 
+    dragEdge(pn, { cls: "eg-pn", rtl: () => matchMedia("(min-width:1180px)").matches, title: "Kéo để đổi độ rộng bảng phụ · kéo hẳn sang phải để ẩn · nhấp đúp = mặc định", 
       get: () => pn.getBoundingClientRect().width || 300,
       set: (w, live) => { if (w < 190) { if (!live) pnOpen(false); return; } const v = Math.round(Math.max(240, Math.min(560, w))); D.style.setProperty("--pnw", v + "px"); if (!live) { lsSet("pnw", v); dispatchEvent(new Event("resize")); } },
       reset: () => { D.style.removeProperty("--pnw"); lsSet("pnw", null); dispatchEvent(new Event("resize")); } });

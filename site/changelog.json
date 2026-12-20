@@ -11,6 +11,14 @@
     {
      "c": "imp",
      "a": "ui",
+     "hi": 1,
+     "t": "Menu của trang gộp vào thanh bên thành 1 cây; Bảng phụ sang bên phải",
+     "te": "Page menu merged into the sidebar as one tree; side panel moves right",
+     "d": "Máy tính: không còn cột menu riêng – các mục của trang (Tổng quan · Lệnh → Tất cả · Đang mở…, tài khoản, Trên trang này, Liên quan) nằm lồng ngay dưới mục đang chọn của thanh bên. Thu gọn thanh bên thì menu tự về cột trong trang. Bảng phụ chuyển sang bên phải: trái = điều hướng, giữa = nội dung, phải = thông tin phụ; kéo mép trái bảng phụ để đổi độ rộng."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
      "t": "Làn Hụt cạnh Đang mở · Chờ khớp; nút bo nhẹ, phẳng; nền đặc thay kính mờ",
      "te": "Missed lane next to Open · Pending; lightly rounded flat buttons; solid surfaces instead of frosted glass",
      "d": "Bot Phản Xạ: làn Hụt hiện 3 lần hụt gần nhất + nút Tất cả lệnh hụt. Theo quy ước của anh: nút / chip / thanh chọn bo nhẹ (không còn hình viên thuốc), không đổ bóng; thanh bên, bảng phụ, thanh trên, thanh tab điện thoại nền đặc trắng / đen (bỏ kính mờ). Sàn thử: Mua xanh, Bán đỏ như sàn thật.",
