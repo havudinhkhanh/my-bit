@@ -11,6 +11,13 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Nút tròn dòng thời gian không còn bị cắt nửa; thẻ Lệnh bot · trực tiếp chữ đậm rõ, hàng lệnh nền đặc có viền",
+     "te": "Timeline nodes no longer clipped; live trades card crisp with solid rows",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Thanh bên 1 kiểu tô; hết vạch lạ trong chip \"Đã đóng\"; mở So sánh tự tính lại biểu đồ",
      "te": "One highlight style in the sidebar; stray bar in the Closed chip gone; Compare recomputes its chart",
      "d": "Mục cha (Bot Phản Xạ) chỉ còn chữ đậm, chỉ mục con đang chọn được tô. Vạch dọc giữa chip là \"viên trượt\" của nút Binance thật | Sàn thử bị lệch chỗ khi dời xuống hàng lọc – đã bám đúng nút. Bấm So sánh khi biểu đồ Bot tự động ↔ can thiệp tay chưa xong thì tính lại ngay.",
