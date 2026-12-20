@@ -45,7 +45,7 @@ import lab as L  # noqa: E402
 
 log = E.log
 SYN = "--synthetic" in sys.argv
-MCACHE = os.path.join(os.environ.get("RS_CACHE", "rs_cache"), "metrics")
+MCACHE = os.environ.get("FG_MCACHE") or os.path.join(os.environ.get("RS_CACHE", "rs_cache"), "metrics")
 IS_END = "2025-07-01"
 TOPM = int(os.environ.get("FG_TOP", "60"))      # tải metrics cho mã từng lọt top N khối lượng
 
@@ -114,6 +114,60 @@ def load_metrics(D, syms):
                     if 0 <= di < D.nd: OI[di, i], LS[di, i], TK[di, i] = v
         log(f"  metrics {y:04d}-{mo:02d}: {len(need)} mã tải mới")
     return OI, LS, TK, (got / tot if tot else 1.0)
+
+
+def _api_hourly(sym, path, field):
+    """Số liệu theo GIỜ 20 ngày gần nhất từ API futures Binance (fapi chặn máy GitHub ở Mỹ → thử cả cổng www.binance.com)."""
+    for host in ("https://fapi.binance.com", "https://www.binance.com"):
+        b = E.get(f"{host}/futures/data/{path}?symbol={sym}&period=1h&limit=500", tries=2)
+        try: r = json.loads(b) if b else None
+        except Exception: r = None  # noqa: BLE001
+        if isinstance(r, list) and r and field in r[0]: return [(int(x["timestamp"]) // 1000, float(x[field])) for x in r]
+    return None
+
+
+def api_fill(D, OI, LS, TK, syms, ndays=18):
+    """Tệp metrics của data.binance.vision ra TRỄ (hôm qua thường chưa có lúc bot cần) → ngày gần nhất thiếu số liệu thì lấy từ API theo giờ, gộp theo ngày UTC
+    (OI = giá trị cuối ngày, 2 tỉ lệ = trung bình ngày – cùng cách gộp với tệp 5 phút). Không có thì để trống (điểm tính từ thành phần còn lại)."""
+    NR = getattr(D, "nreal", D.nd); d0 = D.day0; n = 0
+    def one(s):
+        j = D.ix[s]; miss = [d for d in range(max(0, NR - ndays), NR) if not (np.isfinite(OI[d, j]) and np.isfinite(LS[d, j]) and np.isfinite(TK[d, j]))]
+        if not miss: return s, None
+        return s, (miss, _api_hourly(s, "openInterestHist", "sumOpenInterestValue"), _api_hourly(s, "globalLongShortAccountRatio", "longShortRatio"), _api_hourly(s, "takerlongshortRatio", "buySellRatio"))
+    with cf.ThreadPoolExecutor(8) as ex:
+        for s, r in ex.map(one, syms):
+            if not r: continue
+            miss, oi, ls, tk = r; j = D.ix[s]
+            for d in miss:
+                lo, hi = (d0 + d) * 86400, (d0 + d + 1) * 86400
+                if oi:
+                    v = [x for t, x in oi if lo <= t < hi]
+                    if len(v) >= 20 and not np.isfinite(OI[d, j]): OI[d, j] = v[-1]; n += 1
+                for A, ser in ((LS, ls), (TK, tk)):
+                    if ser:
+                        v = [x for t, x in ser if lo <= t < hi]
+                        if len(v) >= 20 and not np.isfinite(A[d, j]): A[d, j] = float(np.mean(v))
+    log(f"  metrics bù từ API (ngày gần nhất chưa có tệp): {n} mã-ngày")
+
+
+_FG_CACHE = {}
+
+
+def fg_for(D, syms):
+    """Điểm FG (dùng cho ngày d = số liệu tới hết d−1) của các mã `syms` – lưu trên D để nhiều phương pháp dùng chung trong 1 lần chạy."""
+    key = (id(D), tuple(sorted(syms)))
+    if key not in _FG_CACHE:
+        OI, LS, TK, _ = load_metrics(D, syms)
+        if not SYN:
+            try: api_fill(D, OI, LS, TK, syms)
+            except Exception as e: log(f"  bù metrics API lỗi: {e}")  # noqa: BLE001
+        _FG_CACHE[key] = fg_score(D, OI, LS, TK)[0]
+    return _FG_CACHE[key]
+
+
+def v1(W, FG):
+    """"Tránh cực": bỏ Long ở coin đang tham lam (FG ≥ 80), bỏ Short ở coin đang sợ hãi (FG ≤ 20) – vị thế chưa có điểm giữ nguyên"""
+    return np.where(((W > 0) & (FG >= 80)) | ((W < 0) & (FG <= 20)), 0.0, W)
 
 
 def pct60(X, w=60, mn=40):

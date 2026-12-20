@@ -185,6 +185,19 @@ def xmomr(D):
     return _out(D, np.clip(W, -0.05, 0.05))
 
 
+def xmomrf(D):
+    """xmomr + "tránh cực" theo tham lam / sợ hãi TỪNG COIN (research/fgx.py → fgx2.py, Jason 20/12/2026). Luật chốt trước, không dò:
+    điểm FG 0–100 = trung bình thứ hạng 60 ngày của 6 thành phần (lợi suất 3 ngày, vị trí giá 7 ngày, funding 3 ngày, đổi hợp đồng mở 3 ngày,
+    tỉ lệ tài khoản Long/Short, tỉ lệ mua/bán chủ động), số liệu tới hết hôm trước; bỏ Long coin FG ≥ 80, bỏ Short coin FG ≤ 20.
+    fgx2: kiểm định gộp 22 phương pháp t = 3,2, placebo 0/300; phần lời của xmomr đến gần hết từ việc KHÔNG Short coin đang hoảng loạn."""
+    import os
+    import fgx
+    fgx.MCACHE = os.environ.get("FG_MCACHE") or os.path.join(L.CACHE, "metrics")      # lưu đệm cùng bộ đệm của phòng thử nghiệm (lab.yml)
+    W = np.nan_to_num(np.asarray(xmomr(D)["W"], float)); syms = [D.syms[j] for j in np.nonzero(np.abs(W).sum(0) > 0)[0]]
+    return _out(D, fgx.v1(W, fgx.fg_for(D, syms)), note="Điểm tham lam / sợ hãi dùng số liệu hợp đồng mở & tỉ lệ Long/Short của Binance (tệp ngày; ngày gần nhất lấy từ API).",
+                note_en="Greed/fear score uses Binance open-interest & long/short data (daily files; latest day from the API).")
+
+
 def _rm(D, W, win=126):
     """Đà CÓ KIỂM SOÁT RỦI RO kiểu Barroso & Santa-Clara (2015, "Momentum has its moments"; áp cho crypto: Yang 2025): nhân cả danh mục với k = biến động MỤC TIÊU / biến động THỰC TẾ gần đây
     của chính danh mục đó. Biến động thực tế = căn trung bình bình phương lời/lỗ ròng theo ngày của 126 ngày gần nhất (6 tháng – đúng cửa sổ của bài gốc).
@@ -662,7 +675,7 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
 # 🕙 Jason 16/12/2026: danh mục ngày D tới sau 10:00 VN (03:00 UTC) → phương pháp giữ ~1 ngày KHÔNG mở lệnh mới hôm đó (vào lệch giờ kiểm chứng:
 #    vòng 48 – đổi giờ bắt đầu thì mùa vụ theo thứ / bắt đáy 10% / mẫu hình Cơ hội lỗ nặng), chỉ đóng lệnh hết tín hiệu.
 #    Phương pháp giữ nhiều ngày / đổi danh mục theo tuần dưới đây thì vào trễ vẫn được (vòng 48: BTC đà 28 ngày, mạnh mua – yếu bán 2 tuần lời ở mọi giờ).
-LATE_OK = {"trend6h", "dcens", "xmomr", "xmom14", "xcarry", "hi7", "hi28", "ptv52", "tsm28", "tsm28ls", "pumpred", "negfs", "negfl"}
+LATE_OK = {"trend6h", "dcens", "xmomr", "xmomrf", "xmom14", "xcarry", "hi7", "hi28", "ptv52", "tsm28", "tsm28ls", "pumpred", "negfs", "negfl"}
 
 # 🧹 Rà trùng 18/12/2026 (research/r53_overlap.py – tương quan lời/lỗ ngày ≥ 0,7 hoặc trùng / ngược vị thế ≥ 50%) – bỏ khỏi danh sách (hàm vẫn giữ để bản khác dùng):
 #   xmom14v ≈ xmom14
@@ -682,6 +695,9 @@ METHODS = [
     dict(id="xmomr", fn=xmomr, name="Mạnh mua – yếu bán, bản bền (chỉ coin, chia 7 phần)", name_en="Cross-sectional momentum, robust version (crypto only, 7 tranches)", hold="mỗi ngày đổi 1/7 danh mục · Long + Short", hold_en="1/7 rebalanced daily · long + short",
          desc="Trong 40 coin lớn (bỏ hợp đồng cổ phiếu, vàng, dầu): mua nhóm mạnh nhất và bán khống nhóm yếu nhất theo điểm gộp 7, 14 và 28 ngày. Vốn chia 7 phần đổi vào 7 thứ khác nhau, coin càng giật thì lệnh càng nhỏ, mỗi coin tối đa 5% vốn. Luật được chốt trước khi chấm, không chỉnh cho đẹp.",
          desc_en="Among the top 40 coins (stock, gold and oil contracts excluded): long the strongest and short the weakest by a blended 7/14/28-day score. Capital is split into 7 tranches rebalanced on different weekdays, jumpier coins get smaller size, max 5% per coin. Rules fixed before scoring.", src=[SRC["coa"]]),
+    dict(id="xmomrf", fn=xmomrf, name="Mạnh mua – yếu bán, bản bền + tránh cực (tham lam / sợ hãi từng coin)", name_en="Robust cross-sectional momentum + avoid extremes (per-coin greed / fear)", hold="mỗi ngày đổi 1/7 danh mục · Long + Short", hold_en="1/7 rebalanced daily · long + short",
+         desc="Y như \"Mạnh mua – yếu bán, bản bền\" nhưng có thêm 1 bộ lọc: chấm điểm tham lam / sợ hãi 0–100 cho từng coin (giá, funding, hợp đồng mở, tỉ lệ tài khoản Long/Short, lực mua bán chủ động – so với chính coin đó 60 ngày qua). Không Long coin đang tham lam ≥ 80, không Short coin đang sợ hãi ≤ 20. Kiểm định gộp trên 22 phương pháp + 300 lần xáo điểm ngẫu nhiên: bộ lọc có thật; với phương pháp này, phần cải thiện gần như toàn bộ đến từ việc không Short coin đang hoảng loạn.",
+         desc_en="Same as the robust momentum method plus one filter: a 0–100 greed/fear score per coin (price, funding, open interest, account long/short ratio, taker flow – each vs the coin's own last 60 days). No longs on coins at greed ≥ 80, no shorts on coins at fear ≤ 20. A pooled test over 22 methods plus 300 random-label placebos says the filter is real; here nearly all the gain comes from not shorting coins in panic.", src=[SRC["coa"]]),
     dict(id="xmom14", fn=xmom14, name="Mạnh mua – yếu bán, 2 tuần", name_en="2-week cross-sectional momentum", hold="đổi danh mục mỗi thứ Hai · Long + Short", hold_en="rebalanced Mondays · long + short",
          desc="Trong 40 mã khối lượng lớn nhất (từ 2026 gồm cả hợp đồng cổ phiếu, vàng, dầu trên Binance): mua 8 mã tăng mạnh nhất 14 ngày qua, bán khống 8 mã yếu nhất, hai bên bằng tiền nhau nên ít phụ thuộc thị trường lên hay xuống.",
          desc_en="Among the 40 most-traded contracts (since 2026 this includes stock, gold and oil contracts on Binance): long the 8 strongest over 14 days, short the 8 weakest, equal money each side.", src=[SRC["coa"]],

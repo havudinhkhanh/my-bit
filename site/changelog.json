@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "new",
+     "a": "res",
+     "hi": 1,
+     "t": "Phòng thử nghiệm: ứng viên mới \"Mạnh mua – yếu bán, bản bền + tránh cực\" (tham lam / sợ hãi từng coin)",
+     "te": "Lab: new candidate \"Robust momentum + avoid extremes\" (per-coin greed / fear)",
+     "d": "Chấm điểm tham lam / sợ hãi 0–100 cho từng coin từ giá, funding, hợp đồng mở, tỉ lệ tài khoản Long/Short và lực mua bán chủ động. Bộ lọc \"tránh cực\": không Long coin đang tham lam, không Short coin đang hoảng loạn. Bộ lọc qua kiểm định gộp trên 22 phương pháp và 300 lần xáo điểm ngẫu nhiên. Ứng viên bắt đầu theo dõi trên giấy; công tắc sàn thử / tiền thật mặc định tắt.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "new",
      "a": "mascot",
      "hi": 1,
      "t": "🎁 Ông già Noel thả quà vào ống khói",
