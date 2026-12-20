@@ -8714,7 +8714,7 @@ const lvwPinned = () => !!LVW.pin || (MOB.matches && LVW.pos?.e === "t");
     if (tb && of && of.__g !== tb) { const p1 = tb.style.position, p2 = of.style.position; tb.style.position = of.style.position = "static";
       const g = Math.round(of.getBoundingClientRect().top - tb.getBoundingClientRect().bottom); tb.style.position = p1; of.style.position = p2; of.__g = tb;
       if (g >= 0 && g < 60 && H.__oflG !== g) { H.__oflG = g; H.style.setProperty("--oflg", g + "px"); } }
-    if (tb) { const v = Math.round((parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + (H.__oflG ?? 8)) + "px"; if (H.style.getPropertyValue("--oflt") !== v) H.style.setProperty("--oflt", v);
+    if (tb) { const v = (tb.offsetHeight ? Math.round((parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + (H.__oflG ?? 8)) : Math.round((parseFloat(getComputedStyle(H).getPropertyValue("--stick")) || 57) + 8)) + "px"; if (H.style.getPropertyValue("--oflt") !== v) H.style.setProperty("--oflt", v);      // thanh tab đã ẩn (menu gộp vào thanh bên) → hàng lọc dính ngay dưới thanh trên
       for (const k of ["--sbL", "--sbR"]) { const x = tb.style.getPropertyValue(k); if (x && H.style.getPropertyValue(k + "0") !== x) H.style.setProperty(k + "0", x); } }
     const os = !!of && of.getBoundingClientRect().top <= (parseFloat(H.style.getPropertyValue("--oflt")) || 0) + 0.5 && scrollY > 0;
     if (of && !of.__seen) { of.__seen = 1; if (os) { of.classList.add("stk-now"); requestAnimationFrame(() => requestAnimationFrame(() => of.classList.remove("stk-now"))); } }

@@ -9,6 +9,21 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thanh lọc / thanh mục khi dính che kín nội dung phía sau; Liên quan không còn đè lên thanh mục Thiết lập",
+     "te": "Sticky bars fully cover content behind; Related no longer overlaps the Settings bar",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Giao diện Lăng kính: thẻ đặc có dải màu trạng thái, số lớn, chip màu chủ đạo",
+     "te": "Prism look: solid cards with status strip, big numbers, solid accent chips",
+     "d": "Thẻ lệnh đang mở nền trắng / đen đặc với dải màu bên trái (đỏ = Short, xanh = Long, vàng = chờ) thay nền hồng / xanh loang; số liệu lớn và đậm hơn; chip lọc: xám nhạt = chưa chọn, màu chủ đạo đặc = đang chọn."
+    },
+    {
      "c": "imp",
      "a": "ui",
      "hi": 1,
