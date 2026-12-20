@@ -475,7 +475,7 @@ function wxPlBind() {
 // 🎄 TRANG TRÍ GIÁNG SINH (bật cùng "Không khí Giáng sinh"): dây quả châu + đèn nháy dưới thanh trên, cây thông ở thanh bên (máy tính),
 //    nón ông già Noel trên ảnh đại diện, mèo na đội nón Noel – tất cả không nhận chuột, không che chữ, tắt hiệu ứng nháy khi máy bật giảm chuyển động
 // từng món trang trí bật / tắt riêng (Cài đặt › Không khí Giáng sinh) – mặc định bật hết
-const XMD = [["gar", "Dây kim tuyến & đèn"], ["cap", "Tuyết đọng trên thẻ"], ["tree", "Cây thông"], ["bell", "Chuông Noel"], ["hat", "Nón Noel (ảnh đại diện, mèo na)"]];
+const XMD = [["gar", "Dây kim tuyến & đèn"], ["cap", "Tuyết đọng trên thẻ"], ["tree", "Cây thông (bấm để tuyết bung ra)"], ["cd", "Đếm ngược tới Noel"], ["sled", "Xe tuần lộc bay ngang"], ["cane", "Thanh tiến độ sọc kẹo gậy"], ["bell", "Chuông Noel"], ["hat", "Nón Noel (ảnh đại diện, mèo na)"]];
 
 // ================================================================ 📖 ĐỊNH NGHĨA (#/defs) – loại lệnh, tài khoản, lý do đóng, cách đo (Jason 19/12/2026 "có trang định nghĩa thế nào là loại lệnh nào")
 // Nguồn: danh mục TT / TT_GRP / TT_Q / TT_WHY ở trên → đổi tên hay biểu tượng 1 chỗ là trang này, thẻ lệnh, bộ lọc, bảng kết quả cùng đổi.

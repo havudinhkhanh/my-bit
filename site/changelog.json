@@ -10,6 +10,21 @@
    "it": [
     {
      "c": "new",
+     "a": "mascot",
+     "t": "Noel thêm: đếm ngược tới đêm Noel, bấm cây thông cho tuyết & sao bung ra, xe tuần lộc bay ngang, thanh mục tiêu sọc kẹo gậy",
+     "te": "More Christmas: countdown, tap the tree for a snow & star burst, flying sleigh, candy-cane goal bar",
+     "d": "Bật / tắt từng món ở Cài đặt → Trang trí Noel."
+    },
+    {
+     "c": "imp",
+     "a": "notif",
+     "hi": 1,
+     "t": "Thông báo nhanh hơn: máy chủ gửi ngay (~0,25 giây), điện thoại nhận ưu tiên cao, trang tự cập nhật khi có thông báo",
+     "te": "Faster notifications: server sends instantly, high-priority push, page refreshes on push",
+     "d": "Trước: thông báo lệnh chờ tới lượt lưu trạng thái 10 giây và phải đợi tải xong cả khối số liệu mới gửi. Giờ máy chủ riêng gửi ngay sau ~0,25 giây; mọi thông báo mức thường trở lên gửi ưu tiên cao (điện thoại đang nghỉ cũng nhận ngay); trang đang mở cập nhật thẻ lệnh ngay khi thông báo tới, tự làm mới 15 giây/lần (trước 30) và kéo số mới ngay khi quay lại tab."
+    },
+    {
+     "c": "new",
      "a": "ui",
      "hi": 1,
      "t": "Lối tắt 2.0: ghim coin (giá trực tiếp), chỉ số sống, góc nhìn và hành động",

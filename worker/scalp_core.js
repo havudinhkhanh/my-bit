@@ -421,7 +421,11 @@ export class ScalpCore {
       const skip = new Set(["USDT", "USD", "DEMO", "SL", "TP", "API", "RSI", "ORB", "NR7", "VWAP", "ADX", "EMA", "SMA", "ATR", "OU"]), pick = (x) => (x.match(/(?<![\p{L}\p{N}])[A-Z0-9]{2,15}(?![\p{L}\p{N}])/gu) || []).find((w) => !skip.has(w) && !/^\d+$/.test(w));
       const sym = env ? pick(tail) || pick(T) : null; url = sym ? `#/t/${env}/${sym}/${Date.now()}` : "#/bot/scalp"; }
     if (this.notes.length < 50) this.notes.push({ key, sev, title, body, url, ...(grp ? { grp } : {}), ...(np ? { np: 1 } : {}) });
-  }   // grp: mã 1 lệnh – mọi thông báo của lệnh đó đè lên nhau trên điện thoại
+    // ⚡ thông báo TỨC THÌ (Jason 20/12 "noti rất chậm"): máy chủ riêng gửi ngay sau 0,25 giây (gom các thông báo cùng lúc), không đợi lượt lưu trạng thái 10 giây
+    //    – trước: thông báo chờ tới snapshot (mỗi 10 giây) và còn phải đợi tải xong cả khối trạng thái lớn lên trang mới được gửi.
+    if (this.where === "vps" && this.io.notify && !this._nT) this._nT = setTimeout(() => { this._nT = null; this.flushNotes().catch(() => {}); }, 250);
+  }
+  async flushNotes() { if (!this.notes.length || !this.io.notify) return; const L = this.notes.splice(0); try { await this.io.notify(this.uid, L); } catch (e) { this.notes.unshift(...L.slice(0, 50 - this.notes.length)); this.err("thông báo " + e.message); } }   // grp: mã 1 lệnh – mọi thông báo của lệnh đó đè lên nhau trên điện thoại
   // nhật ký: giữ 300 dòng; cùng 1 thông báo lặp lại (chỉ khác con số – vd. kết nối lại nguồn dữ liệu) trong 30 phút → gộp thành 1 dòng "×n", không đẩy mất sự kiện thật
   say(now, m, k = "info") {
     const L = (this.S.log ||= []), sig = String(m).replace(/[\d.,]+/g, "#");

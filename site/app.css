@@ -10058,3 +10058,20 @@ html:not(#v4) .pk-list>button .ios-ic{flex:none;display:inline-grid;place-items:
 html:not(#v4) .pk-list>button .ios-ic svg{width:16px;height:16px}
 html:not(#v4) .pk-list>button.cus-sub{padding-left:22px!important}
 html:not(#v4):not(#v5) #iosMenu .pk-menu{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;box-shadow:0 0 0 1px var(--ring1),0 24px 60px -20px rgba(10,18,34,.45)!important}
+/* ===== 🎄 NOEL thêm (Jason 20/12 "trang trí thêm cho app có không khí"): đếm ngược · xe tuần lộc · tuyết bung khi bấm cây thông · thanh tiến độ sọc kẹo gậy ===== */
+.xm-cd{display:none}
+html.xm-on .xm-cd{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;margin-right:6px;border:0;border-radius:8px;cursor:pointer;font:700 .75rem/1 inherit;font-family:inherit;white-space:nowrap;
+  color:#fff;background:repeating-linear-gradient(135deg,#C8323A 0 10px,#B02A31 10px 20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);text-shadow:0 1px 0 rgba(0,0,0,.2)}
+html.xm-on .xm-cd:hover{filter:brightness(1.08)}
+@media (max-width:1279px){html.xm-on .xm-cd{display:none}}
+.xm-tree[role="button"]{cursor:pointer}
+.xm-burst{position:fixed;z-index:9999;width:0;height:0;pointer-events:none}
+.xm-burst>i{position:absolute;left:0;top:0;font-style:normal;line-height:1;transform:translate(-50%,-50%);animation:xmB 1.5s cubic-bezier(.15,.7,.3,1) forwards;text-shadow:0 0 6px rgba(255,255,255,.6)}
+@keyframes xmB{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y) + 60px)) scale(1) rotate(200deg)}}
+.xm-sled{position:fixed;z-index:60;top:6px;left:0;width:220px;height:60px;pointer-events:none;color:color-mix(in srgb,var(--ink) 55%,transparent);opacity:0;animation:xmSled 240s linear infinite;animation-delay:20s;will-change:transform}
+html[data-theme="dark"] .xm-sled{color:rgba(255,255,255,.55)}
+@keyframes xmSled{0%{transform:translate(-260px,30px);opacity:0}0.4%{opacity:1}5%{transform:translate(calc(100vw + 40px),-10px);opacity:1}5.2%,100%{transform:translate(calc(100vw + 60px),-10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.xm-sled{display:none}.xm-burst{display:none}}
+html.xm-on.xm-cane .goal-bar>i{background:repeating-linear-gradient(135deg,#D23B3B 0 8px,#fff 8px 16px)!important;box-shadow:0 0 0 1px rgba(210,59,59,.35)!important}
+html.xm-on.xm-cane[data-theme="dark"] .goal-bar>i{background:repeating-linear-gradient(135deg,#E0413B 0 8px,#F4EDE4 8px 16px)!important}
+html.xm-on .xm-tree[role="button"]{pointer-events:auto!important}

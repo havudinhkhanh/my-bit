@@ -60,6 +60,7 @@ export function pushFmt(title, body) {
 }
 const SEV_MIN = { all: 0, normal: 1, important: 2, off: 99 };
 // items: [{ key, sev, title, body, url, kind }] – đã được ghi vào bảng thông báo; hàm này chỉ ĐẨY tới điện thoại theo tuỳ chọn của người dùng
+// Urgency "high" cho mọi thông báo từ mức thường trở lên (20/12): điện thoại đang nghỉ cũng nhận ngay, không bị dịch vụ đẩy gom lại giao trễ
 export async function pushNotify(env, uid, items, opt = {}) {
   if (!env.DB || !items?.length) return 0;
   const [cfgR, prefR, subR] = await Promise.all([
@@ -96,7 +97,7 @@ export async function pushNotify(env, uid, items, opt = {}) {
       // tải trọng ≤ ~3 KB (giới hạn đẩy 4 KB sau mã hoá): nội dung đủ 3–5 dòng, nút làm nhanh, mốc giờ, khoá để đánh dấu đã đọc khi bấm
       const data = JSON.stringify({ title: m.title, body: String(m.body).slice(0, 400), url: base + m.url, tag: m.tag, sev: m.sev, ts: Date.now(), st: m.st || null, ref: m.ref || null,
         acts: (m.acts || []).slice(0, 2).map((a) => ({ a: a.a, t: a.t, u: base + a.u })), nk: (m.keys || []).slice(0, 8).map((k) => String(k).slice(0, 180)), ...badge });
-      const r = await fetch(s.endpoint, { method: "POST", body: await encrypt(data, s.p256dh, s.auth), headers: { Authorization: await vapid(jwk, s.endpoint, subject), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "43200", Urgency: m.sev >= 2 ? "high" : "normal" } });
+      const r = await fetch(s.endpoint, { method: "POST", body: await encrypt(data, s.p256dh, s.auth), headers: { Authorization: await vapid(jwk, s.endpoint, subject), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "43200", Urgency: m.sev >= 1 ? "high" : "normal" } });
       if (r.status >= 200 && r.status < 300) { ok++; await env.DB.prepare("UPDATE push_subs SET last_ok = ?, fails = 0 WHERE id = ?").bind(new Date().toISOString(), s.id).run(); }
       else if (r.status === 404 || r.status === 410) await env.DB.prepare("DELETE FROM push_subs WHERE id = ?").bind(s.id).run();
       else await env.DB.prepare("UPDATE push_subs SET fails = fails + 1 WHERE id = ?").bind(s.id).run();

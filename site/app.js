@@ -8277,8 +8277,26 @@ function xmasDecor() {
   let t = document.getElementById("xmTree"); const bell = document.getElementById("bell");
   if (onT && bell) { if (!t) { t = document.createElement("span"); t.id = "xmTree"; t.className = "xm-tree"; t.setAttribute("aria-hidden", "true"); t.innerHTML = XM_TREE; } if (t.nextElementSibling !== bell) bell.before(t); const o = getComputedStyle(bell).order; if (t.style.order !== o) t.style.order = o; }      // thanh trên xếp nút bằng order → cây cùng order với chuông (đứng ngay trước chuông)
   else if (!onT && t) t.remove();
+  if (t && !t.__bz) { t.__bz = 1; t.removeAttribute("aria-hidden"); t.setAttribute("role", "button"); t.tabIndex = 0; t.title = "Lắc cây thông ✨"; t.addEventListener("click", (e) => xmBurst(e.clientX, e.clientY)); t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const r = t.getBoundingClientRect(); xmBurst(r.left + r.width / 2, r.top + r.height / 2); } }); }
+  // 🎅 đếm ngược Noel ngay cạnh cây thông (Jason 20/12 "trang trí thêm cho có không khí") – bấm = tuyết & sao bung ra
+  let cd = document.getElementById("xmCd"); const onC = on && xmd("cd") && !!t;
+  if (onC) { if (!cd) { cd = document.createElement("button"); cd.type = "button"; cd.id = "xmCd"; cd.className = "xm-cd"; cd.addEventListener("click", (e) => xmBurst(e.clientX, e.clientY)); } if (cd.nextElementSibling !== t) t.before(cd); cd.style.order = t.style.order || getComputedStyle(t).order; const tx = xmCdText(), sh = xmCdText(1); if (cd.dataset.t !== tx) { cd.dataset.t = tx; cd.textContent = sh; cd.title = tx + " – bấm để tuyết & sao bung ra"; cd.setAttribute("aria-label", tx); } }
+  else if (cd) cd.remove();
+  // 🛷 xe tuần lộc bay ngang trên thanh trên mỗi ~4 phút (không nhận chuột; tắt khi chọn giảm chuyển động)
+  let sl = document.getElementById("xmSled"); const onS = on && xmd("sled") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (onS && !sl) { sl = document.createElement("div"); sl.id = "xmSled"; sl.className = "xm-sled"; sl.setAttribute("aria-hidden", "true"); sl.innerHTML = XM_SLED; document.body.appendChild(sl); }
+  else if (!onS && sl) sl.remove();
+  R.classList.toggle("xm-cane", on && xmd("cane"));
   try { window.MUN?.apply?.(); } catch (e) { /* bỏ qua */ }
 }
+function xmCdText(short) { const d = new Date(Date.now() + 7 * 3600e3), m = d.getUTCMonth(), dd = d.getUTCDate();      // short: chữ gọn cho thanh trên (đủ câu nằm trong title)
+  if (m !== 11) return "🎄 Lễ hội"; if (dd < 24) return short ? `🎅 ${24 - dd} ngày nữa` : `🎅 Còn ${24 - dd} ngày tới đêm Noel`; if (dd === 24) return short ? "🌟 Đêm Noel" : "🌟 Đêm nay là đêm Noel"; if (dd === 25) return short ? "🎄 Noel vui vẻ" : "🎄 Giáng sinh an lành"; return dd === 31 ? (short ? "🎆 Giao thừa" : "🎆 Đêm giao thừa") : short ? `🎆 ${31 - dd} ngày tới Tết Tây` : `🎆 Còn ${31 - dd} ngày tới năm mới`; }
+const XM_SLED = '<svg viewBox="0 0 220 60" width="220" height="60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M150 40h52c6 0 10-4 10-10"/><path d="M156 40l-4 8h52"/><path d="M118 33c8 0 34 7 34 7"/><path d="M84 33c8 0 34 0 34 0"/></g><g fill="currentColor"><path d="M158 22h34l6 18h-46z"/><circle cx="176" cy="14" r="6"/><path d="M170 9l12-5 2 6z" fill="#D23B3B"/><path d="M96 26c6-4 14-4 18 0l4 7h-26z"/><path d="M110 20l4-8M114 20l6-6"/><path d="M62 26c6-4 14-4 18 0l4 7H58z"/><path d="M76 20l4-8M80 20l6-6"/><circle cx="60" cy="27" r="2.4" fill="#E0413B"/></g></svg>';
+// ✨ tuyết & sao bung ra từ điểm bấm – 36 hạt, mỗi hạt 1 <i> chạy bằng transform rồi tự xoá sau 1,6 giây
+function xmBurst(x, y) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const d = document.createElement("div"); d.className = "xm-burst"; d.style.left = x + "px"; d.style.top = y + "px"; d.setAttribute("aria-hidden", "true");
+  const C = ["#fff", "#D4B26A", "#E0413B", "#3FA66B", "#9CC8FF"]; let h = "";
+  for (let i = 0; i < 36; i++) { const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 110, s = i % 3 === 0 ? "★" : i % 3 === 1 ? "❄" : "•"; h += `<i style="--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r - 30).toFixed(0)}px;color:${C[i % C.length]};font-size:${(9 + Math.random() * 10).toFixed(0)}px;animation-delay:${(Math.random() * 0.12).toFixed(2)}s">${s}</i>`; }
+  d.innerHTML = h; document.body.appendChild(d); setTimeout(() => d.remove(), 1700); }
 // ❄️ tuyết: 1 lớp vẽ (canvas) phủ cả màn hình, không nhận chuột; dừng khi ẩn tab / người dùng chọn "giảm chuyển động"
 // ❄️ tuyết: mỗi bông 1 chấm nhỏ trôi bằng transform – card đồ hoạ tự chạy, máy KHÔNG vẽ lại từng khung, mỗi bông chỉ tốn vài KB bộ nhớ đồ hoạ
 //    (trước 01/12: canvas toàn màn hình vẽ lại 60 lần/giây ≈ 15% máy điện thoại · bản 02/12 sáng: 3 lớp hoạ tiết to bằng màn hình ≈ 60 MB bộ nhớ đồ hoạ
@@ -8373,7 +8391,7 @@ function initAccountUI() {
   if (!can("pdf")) $("#pdfBtn")?.remove();
   bellCount(); setInterval(() => { if (!document.hidden) bellCount(); }, 10000);      // ⚡ gần thời gian thực: 10 giây / lần khi đang xem trang (1 lượt gọi nhẹ – chỉ đếm + thông báo mới) + đẩy tới là cập nhật ngay      // 60 giây & chỉ khi đang xem trang (chuông còn cập nhật ngay khi có thông báo đẩy / mở lại app)
   navigator.serviceWorker?.addEventListener?.("message", (e) => {
-    if (e.data?.t === "push") bellCount({ quiet: !!e.data.shown });      // thông báo đẩy tới → chuông cập nhật ngay
+    if (e.data?.t === "push") { bellCount({ quiet: !!e.data.shown }); try { lvsPull(); } catch (er) { /* bỏ qua */ } }      // thông báo đẩy tới → chuông + thẻ lệnh trực tiếp cập nhật NGAY (không đợi lượt 30 giây)
     if (e.data?.t === "go" && e.data.url) { try { const u = new URL(e.data.url, location.href); if (u.origin === location.origin) { if (location.hash === u.hash) route(); else location.hash = u.hash; setTimeout(bellCount, 800); } } catch (x) { /* bỏ qua */ } }      // bấm thông báo khi app đang mở → tới đúng chỗ
   });   // thông báo đẩy tới → chuông cập nhật ngay
   document.addEventListener("visibilitychange", () => { if (!document.hidden) bellCount(); });
@@ -9030,7 +9048,7 @@ async function lvsPull() {
   try { const r = await lvsFetch(), same = r.status === 304 && !!LVS.d; if (same || (r.ok && (r.headers.get("content-type") || "").includes("json"))) { if (!same) { LVS.d = await r.json(); LVS.e = r.headers.get("etag"); } LVS.t = Date.now(); lvsDraw(); try { attnDraw(); } catch (e) { /* bỏ qua */ } if (LVW.mode === "full" || !LVW.cfg) lvwCfg(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
   LVS.busy = false;
 }
-setTimeout(lvsPull, 1500); setInterval(() => { if (!LVW.open) lvsPull(); }, 30000); setInterval(() => { if (LVW.open) lvsPull(); }, 10000);      // mở rộng: 10 giây / lần
+setTimeout(lvsPull, 1500); setInterval(() => { if (!LVW.open && !document.hidden) lvsPull(); }, 15000); setInterval(() => { if (LVW.open && !document.hidden) lvsPull(); }, 10000); document.addEventListener("visibilitychange", () => { if (!document.hidden) lvsPull(); });      // trang đang mở: 15 giây / lần (trước 30) · mở rộng: 10 giây · quay lại tab: kéo ngay
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - LVS.t > 20000) lvsPull(); });
 // 📲 mở lại app sau khi thu nhỏ ≥ 15 giây → đánh dấu "vừa quay lại": các trang tự làm mới tải số liệu mới ngay lượt kế tiếp (không hoãn vì đang chạm / vuốt)
 { let hid = 0; const back = () => { if (hid && Date.now() - hid >= 15e3) window.__resumeAt = Date.now(); hid = 0; };
