@@ -2325,9 +2325,10 @@ async function viewScalp() { const H0 = location.hash;
     // 1 phương pháp = 1 khối trong mục Phương pháp: tên · trạng thái · nút bật / tắt ở trang Phương pháp
     const mth = (id, title, st, inner, on = null) => `<div class="sc-mg" id="scs-${id}"><div class="sc-mh"><h3>${title}</h3>${st ? `<small class="${on === false ? "faint" : on ? "up" : ""}">${st}</small>` : ""}<button type="button" class="btn sm" data-sctab="pm">${bi("Bật / tắt ở Phương pháp →", "Toggle in Methods →")}</button></div>${inner}</div>`;
     const lvDayOn = C.lv_daily_on !== false, dslV = Number.isFinite(+C.lx_dsl) ? +C.lx_dsl : 20, topK = Math.round(+C.lx_topk || 0);
-    box.innerHTML = `<nav class="sc-snav" aria-label="Các mục thiết lập">${SECS.map(([k, t]) => `<a href="#scs-${k}" data-scjump="${k}">${t}</a>`).join("")}</nav>
+    const SA = window.__scSec && SECS.some((x) => x[0] === window.__scSec) ? window.__scSec : (() => { const v = lsGet("scsec", "sum"); return SECS.some((x) => x[0] === v) ? v : "sum"; })();
+    box.innerHTML = `<div class="sc-stop"><nav class="sc-snav" aria-label="${bi("Các mục thiết lập", "Settings sections")}">${SECS.map(([k, t]) => `<a href="#scs-${k}" data-scjump="${k}" class="${k === SA ? "on" : ""}"${k === SA ? ' aria-current="true"' : ""}>${t}</a>`).join("")}</nav>
+      <div class="sc-stool"><label class="sc-q"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" data-scfind value="${esc(window.__scFind || "")}" placeholder="${bi("Tìm thiết lập…", "Find a setting…")}" title="${bi("vd: cắt lỗ, đòn bẩy, thông báo", "e.g. stop, leverage, alerts")}" aria-label="${bi("Tìm thiết lập", "Find a setting")}" autocomplete="off" spellcheck="false"></label><button type="button" class="sc-qf${window.__scChgOnly ? " on" : ""}" data-scchg aria-pressed="${!!window.__scChgOnly}" title="${bi("Chỉ hiện các thiết lập đang khác mức chuẩn", "Only settings that differ from the defaults")}">${bi("Khác mức chuẩn", "Changed from default")} <b data-scchgn>0</b></button></div></div>
       <div class="sc-sbody">
-      <div class="sc-stool"><label class="sc-q"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" data-scfind value="${esc(window.__scFind || "")}" placeholder="${bi("Tìm thiết lập – vd: cắt lỗ, đòn bẩy, thông báo", "Find a setting – e.g. stop, leverage, alerts")}" aria-label="${bi("Tìm thiết lập", "Find a setting")}" autocomplete="off" spellcheck="false"></label><button type="button" class="sc-qf${window.__scChgOnly ? " on" : ""}" data-scchg aria-pressed="${!!window.__scChgOnly}" title="${bi("Chỉ hiện các thiết lập đang khác mức chuẩn", "Only settings that differ from the defaults")}">${bi("Khác mức chuẩn", "Changed from default")} <b data-scchgn>0</b></button></div>
       <p class="sc-empty sc-snone" hidden>${bi("Không có thiết lập nào khớp.", "No setting matches.")} <button type="button" class="btn sm" data-scfx>${bi("Xoá tìm kiếm", "Clear search")}</button></p>
 
       ${sec("sum", bi("Đang chạy thế nào", "What's running"), bi("bấm một ô để tới mục đó", "tap a tile to jump there"), `
@@ -2406,7 +2407,9 @@ async function viewScalp() { const H0 = location.hash;
       $$(".sc-grp", box).forEach((g) => { g.hidden = on && !$$(":scope > .sc-rows > *", g).some((x) => !x.hidden); });
       if (on) $$("details.sc-adv", box).forEach((d) => { if ($$(".sc-rows > *", d).some((x) => !x.hidden)) d.open = true; });
       $$(".sc-mg", box).forEach((m) => { m.hidden = on && !$$(".sc-grp", m).some((g) => !g.hidden); });
-      $$(".sc-sbody > section", box).forEach((x) => { x.hidden = on && (x.id === "scs-sum" || !$$(".sc-grp", x).some((g) => !g.hidden)); });
+      const sa = window.__scSec || SA;      // 1 mục mỗi lần (như thẻ con) – đang tìm / lọc thì hiện mọi mục có kết quả
+      $$(".sc-sbody > section", box).forEach((x) => { x.hidden = on ? x.id === "scs-sum" || !$$(".sc-grp", x).some((g) => !g.hidden) : x.id !== "scs-" + sa; });
+      $$(".sc-snav a", box).forEach((a) => { const o = !on && a.dataset.scjump === sa; a.classList.toggle("on", o); if (o) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
       const none = box.querySelector(".sc-snone"); if (none) none.hidden = !on || R.some((x) => !x.hidden); };
     const dirty = (rdNow) => { window.__scDirty = true; if (rdNow) { try { rd(); } catch (e) { /* ô đang gõ dở */ } } sbar(); };
     sbar(); flt();
@@ -2419,10 +2422,16 @@ async function viewScalp() { const H0 = location.hash;
     $$("#scForm input[type=range]").forEach((r) => (r.oninput = () => { $("#sc_" + r.dataset.for).value = r.value; chk(r.dataset.for); dirty(1); }));
     $$("#scForm .sc-num").forEach((n) => (n.oninput = () => { const k = n.id.slice(3), r = box.querySelector(`input[type=range][data-for="${k}"]`), v = numIn(n.value); if (r && isFinite(v)) r.value = v; chk(k); dirty(1); }));
     $$("#scForm details.sc-adv").forEach((d) => (d.ontoggle = () => { (window.__scAdvO ||= {})[d.dataset.adv] = d.open; }));
-    $$("#scForm [data-scjump]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const el = $("#scs-" + a.dataset.scjump); if (!el) return; const top = el.getBoundingClientRect().top + scrollY - ((($(".sc-tabs")?.getBoundingClientRect().bottom) || 70) + 10); scrollTo({ top, behavior: "smooth" }); }));
+    // chuyển mục (thanh mục ở trên, ô Tổng quan, nút "Xem →"): hiện mục đó; đích là 1 khối con (vd 🪝 trong Phương pháp) thì cuộn tới khối
+    $$("#scForm [data-scjump]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const el = $("#scs-" + a.dataset.scjump); if (!el) return; const sx = el.matches("section") ? el : el.closest("section[id]"); if (!sx) return;
+      if (window.__scFind || window.__scChgOnly) { window.__scFind = ""; window.__scChgOnly = false; const fi = box.querySelector("[data-scfind]"); if (fi) fi.value = ""; const cb = box.querySelector("[data-scchg]"); if (cb) { cb.classList.remove("on"); cb.setAttribute("aria-pressed", "false"); } }
+      window.__scSec = sx.id.slice(4); lsSet("scsec", window.__scSec); flt();
+      const off = (box.querySelector(".sc-stop")?.getBoundingClientRect().bottom || 140) + 10;
+      if (el !== sx) scrollTo({ top: el.getBoundingClientRect().top + scrollY - off, behavior: "smooth" });
+      else { const t = sx.getBoundingClientRect().top + scrollY - off; if (scrollY > t) scrollTo({ top: t }); } }));
     $$("#scForm [data-sctab-q]").forEach((b) => (b.onclick = async () => { if (window.__scDirty && !(await askOk("Thiết lập có thay đổi chưa lưu – bỏ thay đổi?"))) return; window.__scDirty = false; scTabGo("q"); }));
     // mục lục bên trái: tô mục đang xem
-    try { const io = obsGC(new IntersectionObserver((es) => { for (const en of es) if (en.isIntersecting) $$("#scForm .sc-snav a").forEach((a) => a.classList.toggle("on", "scs-" + a.dataset.scjump === en.target.id)); }, { rootMargin: "-40% 0px -55% 0px" }), document.getElementById("scForm")); $$("#scForm .sc-sbody > section[id]").forEach((s) => io.observe(s)); } catch (e) { /* bỏ qua */ }
+    // (mục lục cuộn theo trang đã bỏ: mỗi lần 1 mục)
     $$("#scForm [data-scp]").forEach((b) => (b.onclick = () => { rd(); Object.assign(C, PRE[b.dataset.scp].v); dirty(); f(); toast(bi(`Đã chọn ${PRE[b.dataset.scp].n} – bấm 💾 Lưu để áp dụng`, `${PRE[b.dataset.scp].n} selected – press 💾 Save to apply`)); }));
     if ($("#scStd")) $("#scStd").onclick = () => { rd(); for (const k of Object.keys(SCALP_DEF)) if (/^hk_/.test(k) || ["daily_stop", "day_target"].includes(k)) C[k] = SCALP_DEF[k]; dirty(); f(); toast("Đã đưa Bắt râu sập & giới hạn ngày về mức chuẩn – bấm 💾 Lưu"); };
     $$("#scForm [data-scl]").forEach((b) => (b.onclick = () => { rd(); C.day_lock = C.day_lock === false; dirty(); f(); }));

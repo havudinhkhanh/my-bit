@@ -19,6 +19,14 @@
      "de": "Six sections by question; search box; changed-from-default filter with per-row reset; automatic warnings; the save bar lists each unsaved change (old → new) with a Discard button."
     },
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Thiết lập: 1 cột, thanh mục ngang ở trên",
+     "te": "Settings: single column with a section bar on top",
+     "d": "Bỏ cột mục lục bên trái (chiếm chỗ, số đếm lệch cỡ chữ). Các mục giờ là thanh chọn ngang dính dưới thanh thẻ, chung hàng với ô tìm; mỗi lần hiện 1 mục nên trang ngắn hẳn – tìm kiếm vẫn quét mọi mục.",
+     "de": "The left index column is gone; sections are a sticky bar next to the search box and show one at a time – search still covers every section."
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,
