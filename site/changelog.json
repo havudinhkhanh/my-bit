@@ -11,6 +11,13 @@
     {
      "c": "imp",
      "a": "live",
+     "t": "Thẻ lệnh có lại nền màu theo chiều (đỏ nhạt Short · xanh nhạt Long · vàng nhạt chờ); tên phương pháp gọn 1 dòng",
+     "te": "Trade cards tinted by side again; method name on one line",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "imp",
+     "a": "live",
      "hi": 1,
      "t": "Thẻ lệnh \"nhìn là thấy\": coin + chiều lệnh nổi bật, lời/lỗ rất lớn, chữ phụ rõ hơn",
      "te": "Glanceable trade cards: bold coin + side pill, huge P/L, higher-contrast details",

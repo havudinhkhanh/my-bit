@@ -9945,3 +9945,19 @@ html:not(#v4):not(#v5) .sc-oc>.sc-mxr>:is(button,a){height:30px!important;min-he
 /* chế độ tối: số và nhãn sáng hơn */
 html:not(#v4)[data-theme="dark"] .sc-oc>.sc-ent small b,html:not(#v4)[data-theme="dark"] .sc-oc>.r1>.lpx{color:#fff!important}
 html:not(#v4):not(#v5) .sc-oc>.r1s .oc-mth{font-weight:500!important;color:var(--ink-2)!important}
+/* Jason 20/12 "cards có màu như cũ dễ nhìn hơn": nền màu theo chiều lệnh (đỏ nhạt = Short, xanh nhạt = Long, vàng nhạt = chờ) – màu ĐẶC, không loang – kèm dải màu bên trái */
+html:not(#v4):not(#v5) .sc-oc.S{background:color-mix(in srgb,var(--down) 7%,var(--surface))!important}
+html:not(#v4):not(#v5) .sc-oc.L{background:color-mix(in srgb,var(--up) 8%,var(--surface))!important}
+html:not(#v4):not(#v5) .sc-oc.pend{background:color-mix(in srgb,#E0A23A 9%,var(--surface))!important}
+html:not(#v4)[data-theme="dark"]:not(#v5) .sc-oc.S{background:color-mix(in srgb,var(--down) 12%,var(--surface))!important}
+html:not(#v4)[data-theme="dark"]:not(#v5) .sc-oc.L{background:color-mix(in srgb,var(--up) 12%,var(--surface))!important}
+html:not(#v4):not(#v5) .sc-oc>.sc-lvs{background:color-mix(in srgb,var(--surface) 70%,transparent)!important}
+/* tên phương pháp: 1 dòng gọn, dài thì "…" (rê chuột xem đủ) */
+html:not(#v4):not(#v5) .sc-oc>.r1s .oc-mth{flex:1 1 100%;min-width:0;order:9;display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.71875rem!important}
+html:not(#v4):not(#v5) .sc-oc>.r1s .oc-mth svg{vertical-align:-2px;margin-right:4px}
+html:not(#v4):not(#v5) .sc-oc>.r1s .oc-why{order:10}
+html:not(#v4):not(#v5) .sc-oc>.r1s .jtag{order:5}
+html:not(#v4):not(#v5) .sc-oc>.r1s .oc-mth{flex:0 1 auto!important;max-width:100%}
+html:not(#v4):not(#v5) .sc-oc>.r1s .oc-mth+.oc-why{margin-left:-2px}
+html:not(#v4):not(#v5) .sc-oc>.r1s{display:flex!important;flex-wrap:wrap!important;row-gap:5px!important}
+html:not(#v4):not(#v5) .sc-oc>.r1s .oc-why{white-space:nowrap}html:not(#v4):not(#v5) .sc-oc>.r1s{align-items:center!important}
