@@ -11,6 +11,15 @@
     {
      "c": "new",
      "a": "bot",
+     "go": "#/bot/days",
+     "t": "Kết quả & sổ lệnh: theo dõi mục tiêu từng ngày",
+     "te": "Results: daily goal tracking",
+     "d": "Lịch lời/lỗ viền 🏁 ngày đạt mục tiêu %/ngày (viền sáng khi vượt mức cao); dòng tháng ghi số ngày đạt mục tiêu; ô tổng quan thêm \"Ngày đạt mục tiêu\" và \"So với nhịp mục tiêu\" (lãi kép cả khoảng so với mức cần).",
+     "de": "Calendar outlines goal days; month line counts them; summary adds goal days and pace vs target."
+    },
+    {
+     "c": "new",
+     "a": "bot",
      "hi": 1,
      "go": "#/bot/home",
      "t": "🏁 Mục tiêu lời mỗi ngày trên mọi trang tiền",

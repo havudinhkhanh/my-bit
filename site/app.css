@@ -9513,3 +9513,7 @@ html:not(#v3) #app .views>button.on{background:var(--sel)!important;color:var(--
 html:not(#v3) #app :is(.bh-hero,.pf-hero,.panel.bf){position:relative}
 html:not(#v3) #app :is(.bh-hero,.pf-hero,.panel.bf)::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--brand) 75%,transparent) 30%,color-mix(in srgb,var(--up) 60%,transparent) 70%,transparent);opacity:.9}
 :root[data-theme="dark"] #app :is(.bh-bal,.goal-pct,.pf-tot>b,dl.stats>.st>dd,.stg>div>b){text-shadow:0 0 22px color-mix(in srgb,currentColor 28%,transparent)}
+/* 🏁 lịch lời/lỗ: ngày đạt mục tiêu %/ngày – viền màu lời + cờ nhỏ; vượt mức cao viền đậm phát sáng */
+.cal-d.g-hit{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--up) 70%,transparent)!important}
+.cal-d.g-hit .cal-n::after{content:"🏁";margin-left:3px;font-size:.625rem}
+.cal-d.g-x2{box-shadow:inset 0 0 0 2px var(--up),0 0 14px -4px color-mix(in srgb,var(--up) 70%,transparent)!important}
