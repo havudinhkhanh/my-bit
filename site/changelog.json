@@ -9,6 +9,21 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "imp",
+     "a": "ui",
+     "t": "Bảng phụ thành khối kính nổi; \"Liên quan\" vào menu trái; bỏ đường viền xanh đầu trang",
+     "te": "Side panel as floating glass; Related moved into the left menu; no blue line at page top",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Bộ thiết kế chung Aurora: nút, chip, thanh chọn, bảng, ô nhập cùng 1 ngôn ngữ",
+     "te": "Aurora design system: one language for buttons, chips, switches, tables, inputs",
+     "d": "Mọi nút bấm hình viên thuốc (xám mờ = thường, màu chủ đạo = chính, đỏ nhạt = đóng / huỷ), chip lọc viền mảnh – đang chọn sáng màu chủ đạo, thanh chọn có viên nổi trắng / đen như công tắc thật, bảng tiêu đề chữ nhỏ in hoa – rê chuột sáng nhẹ, ô nhập sáng viền khi gõ; rê chuột nổi nhẹ, bấm lún."
+    },
+    {
      "c": "new",
      "a": "ui",
      "hi": 1,

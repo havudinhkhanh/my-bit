@@ -9597,7 +9597,7 @@ html:not(#v4) #app .pill{border-radius:999px}
 /* ---- điện thoại: thanh dưới full chiều ngang, sát đáy; mục đang mở màu nhấn ---- */
 @media (max-width:979px){html:not(#v4) .tabs{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);box-shadow:0 -1px 0 var(--hair)!important}
   html:not(#v4) .tabs a.nav-m.on,html:not(#v4) .tabs a.nav-m.on .nav-s{color:var(--brand)!important}}
-@media (min-width:980px){html:not(#v4) #tabs.gnav .rail-pin{position:sticky;bottom:0;background:var(--surface)!important;border-radius:0 0 20px 20px!important;margin:auto -10px -8px!important;padding-left:23px!important}}      /* nút Thu gọn ở đáy thanh bên nổi: nền đặc – không lộ mục bên dưới */
+@media (min-width:980px){html:not(#v4) #tabs.gnav .rail-pin{position:sticky;bottom:-8px;z-index:3;background:var(--surface)!important;border-radius:0 0 20px 20px!important;margin:auto -10px 0!important;padding-left:23px!important;box-shadow:0 -12px 12px -4px var(--surface)!important}}      /* nút Thu gọn ở đáy thanh bên nổi: nền đặc – không lộ mục bên dưới */
 .tw{isolation:isolate}      /* bảng = 1 lớp riêng: dòng tổng ngày dính (z tăng theo số ngày, 230 lệnh → z > 20) không còn đè lên 2 thanh dính phía trên */
 /* ===== 🧭 BUỒNG LÁI – trang Bot Phản Xạ (Jason 20/12 "A + B"): menu lồng nhau bên trái thay 2 thanh ngang (máy tính ≥1100px) ===== */
 .sx-nav{display:none}
@@ -9639,3 +9639,61 @@ html:not(#v4) .sx-go{margin-top:12px;border-top:1px solid color-mix(in srgb,var(
 html:not(#v4) .sx-ar{font-style:normal;margin-left:auto}
 html:not(#v4) .sx-i::after{display:none!important}
 @media (min-width:980px){html:not(#v4) #tabs.gnav .nav-me-row,html:not(#v4) #tabs.gnav #railPin{background:var(--surface)!important}html:not(#v4) #tabs.gnav .nav-me-row{box-shadow:0 -10px 12px -6px var(--surface)}}      /* đáy thanh bên nổi: nền đặc – mục cuộn bên dưới không lộ chữ chồng chữ */
+/* ===================== AURORA DS – 1 ngôn ngữ cho mọi nút, chip, thanh chọn, bảng (Jason 20/12 "unify, cùng 1 ngôn ngữ, năng lượng, mới mẻ") =====================
+   Hình: mọi thứ bấm được = viên thuốc (pill) · thẻ bo 16 · ô nhập bo 12.  Màu: xám mờ = nút thường · màu thương hiệu = nút chính / đang chọn · đỏ nhạt = nút nguy hiểm.
+   Chuyển động: rê chuột nổi 1px, bấm lún 0.97, viền sáng khi dùng phím. */
+:root:not(#v4){--ctl:color-mix(in srgb,var(--ink) 6%,transparent);--ctl-h:color-mix(in srgb,var(--ink) 10.5%,transparent);--ring:color-mix(in srgb,var(--ink) 13%,transparent);--ring-h:color-mix(in srgb,var(--ink) 24%,transparent);
+  --acc-s:color-mix(in srgb,var(--brand) 12%,transparent);--acc-r:color-mix(in srgb,var(--brand) 38%,transparent);--dn-s:color-mix(in srgb,var(--down) 11%,transparent);--up-s:color-mix(in srgb,var(--up) 12%,transparent);--ease-s:cubic-bezier(.2,.8,.2,1)}
+/* 1 · NÚT */
+html:not(#v4) :is(.btn,.lvt-c:not(.lvt-p),.oc-ab,.goal-set):not(.primary):not(.danger):not(.tre-b):not(.sellb):not(.on){background:var(--ctl)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+html:not(#v4) :is(.btn,.sc-mx,.lvt-c,.oc-ab,.goal-set){border-radius:999px!important;font-weight:600;letter-spacing:-.005em;transition:background .16s,box-shadow .16s,transform .16s var(--ease-s),color .16s!important}
+html:not(#v4) :is(.btn,.lvt-c:not(.lvt-p),.oc-ab,.goal-set):not(.primary):not(.danger):not(.tre-b):not(.sellb):not(.on):hover{background:var(--ctl-h)!important}
+html:not(#v4) :is(.btn,.sc-mx,.lvt-c,.oc-ab,.goal-set,.chip,.mchip,.ddb,.sx-i):hover{transform:translateY(-1px)}
+html:not(#v4) :is(.btn,.sc-mx,.lvt-c,.oc-ab,.goal-set,.chip,.mchip,.ddb,.sx-i,.bseg>button,.gseg>button):active{transform:scale(.97)!important}
+html:not(#v4) :is(.btn,.sc-mx,.lvt-c,.oc-ab,.chip,.mchip,.ddb,.sx-i,.bseg>button,.gseg>button):focus-visible{outline:none!important;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--brand)!important}
+html:not(#v4) .btn.primary{border-radius:999px!important;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--brand) 80%,transparent)!important}
+html:not(#v4) .btn.primary:hover{filter:brightness(1.07)}
+html:not(#v4):not(#v5) :is(.btn.danger,.sc-mx:not(.sc-me):not(.sc-keep):not(.sc-binx)){background:var(--dn-s)!important;color:var(--down)!important;border:0!important}
+html:not(#v4):not(#v5) .lvt-c.lvt-p{background:var(--acc-s)!important;color:var(--brand)!important}      /* Clip = hành động xem lại → màu thương hiệu nhạt */
+/* 2 · CHIP lọc / gắn nhãn: viền mảnh, đang chọn = nền thương hiệu nhạt + chữ thương hiệu */
+html:not(#v4) :is(.chip,.mchip,.vf-c,.ext-c,.kh-mc,.sc-qf,.ddb){border-radius:999px!important;background:transparent!important;border:0!important;box-shadow:inset 0 0 0 1px var(--ring)!important;color:var(--ink-2)!important;font-weight:600;transition:box-shadow .16s,background .16s,color .16s,transform .16s var(--ease-s)!important}
+html:not(#v4) :is(.chip,.mchip,.vf-c,.ext-c,.kh-mc,.sc-qf,.ddb):hover{box-shadow:inset 0 0 0 1px var(--ring-h)!important;color:var(--ink)!important}
+html:not(#v4) :is(.chip,.mchip,.vf-c,.ext-c,.kh-mc,.sc-qf,.ddb):is(.on,[aria-pressed="true"],[aria-selected="true"]){background:var(--acc-s)!important;box-shadow:inset 0 0 0 1px var(--acc-r)!important;color:var(--brand)!important}
+/* 3 · THANH CHỌN (segmented): rãnh xám mờ hình viên thuốc, mục đang chọn = viên nổi (trắng / đen tuyền) – như công tắc vật lý */
+html:not(#v4) :is(.bseg,.gseg,.views):not(.sc-env){background:var(--ctl)!important;border:0!important;border-radius:999px!important;padding:3px!important;box-shadow:none!important}
+html:not(#v4) :is(.bseg,.gseg,.views):not(.sc-env)>:is(button,a){border-radius:999px!important;border:0!important;background:transparent!important;color:var(--ink-2)!important;box-shadow:none!important;transition:background .18s,color .18s,box-shadow .18s,transform .16s var(--ease-s)!important}
+html:not(#v4) :is(.bseg,.gseg,.views):not(.sc-env)>:is(button,a):hover{color:var(--ink)!important}
+html:not(#v4) :is(.bseg,.gseg,.views):not(.sc-env)>:is(button,a):is(.on,[aria-selected="true"],[aria-pressed="true"]){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 2px rgba(10,18,34,.08),0 4px 12px -4px rgba(10,18,34,.14)!important}
+html:not(#v4)[data-theme="dark"] :is(.bseg,.gseg,.views):not(.sc-env)>:is(button,a):is(.on,[aria-selected="true"],[aria-pressed="true"]){background:color-mix(in srgb,var(--ink) 14%,var(--surface))!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}
+html:not(#v4) :is(.bseg,.gseg,.views)>:is(button,a).on :is(small,.sc-bdg){opacity:1}
+/* 4 · BẢNG: tiêu đề chữ nhỏ in hoa thưa, hàng thoáng, rê chuột sáng màu thương hiệu rất nhạt, số thẳng cột */
+html:not(#v4) .tw table th{font-size:.65625rem!important;font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase;color:var(--ink-3)!important;background:var(--surface)!important;border-bottom:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important}
+html:not(#v4) .tw table td{border-bottom-color:color-mix(in srgb,var(--ink) 6%,transparent)!important;font-variant-numeric:tabular-nums}
+html:not(#v4) .tw table tbody tr:not(.lvt-dh2):not(.lvt-dh):hover>td{background:color-mix(in srgb,var(--brand) 5%,var(--surface))!important}
+/* 5 · NHÃN NHỎ (badge): bo 6, chữ đậm nhỏ */
+html:not(#v4) :is(.sc-bdg,.bdg,.tag){border-radius:99px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
+/* 6 · Ô NHẬP: bo 12, nền xám mờ, sáng viền thương hiệu khi gõ */
+html:not(#v4) :is(input[type="text"],input[type="search"],input[type="number"],input:not([type]),select,textarea):not(.sx-x){border-radius:12px!important}
+html:not(#v4) :is(input[type="text"],input[type="search"],input[type="number"],input:not([type]),select,textarea):focus{outline:none!important;box-shadow:0 0 0 3px var(--acc-s),inset 0 0 0 1px var(--brand)!important}
+@media (prefers-reduced-motion:reduce){html:not(#v4) :is(.btn,.sc-mx,.lvt-c,.chip,.mchip,.ddb,.sx-i):hover{transform:none}}
+html:not(#v4) .views{width:fit-content;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+/* đường viền xanh ở đầu nội dung = vòng focus của vùng nội dung (#app nhận focus sau mỗi lần đổi trang cho trình đọc màn hình) – không vẽ vòng cho focus do code đặt */
+html:not(#v4) :is(#app,main,[tabindex="-1"]):focus:not(:focus-visible),html:not(#v4) #app:focus{outline:none!important}
+/* ===== BẢNG PHỤ (Aurora): khối kính nổi bo 20 như thanh bên, thẻ con không viền, thanh chọn hình viên thuốc ===== */
+@media (min-width:1180px){
+  html:not(#v4) body.pn-on:not(.pn-sheet) .pnav{padding:8px 0 10px 12px!important;top:calc(var(--toph,51px) + 0px)!important;height:calc(100dvh - var(--toph,51px))!important;border:0!important;background:transparent!important;box-shadow:none!important}
+  html:not(#v4) body.pn-on:not(.pn-sheet) .pn-in{background:color-mix(in srgb,var(--surface) 82%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border-radius:20px!important;box-shadow:var(--card-sh)!important;padding:12px!important}
+}
+html:not(#v4) .pn-card{border:0!important;border-radius:14px!important;background:color-mix(in srgb,var(--ink) 3.5%,var(--surface))!important;padding:6px 8px 8px!important}
+html:not(#v4) .pn-tabs2{border-radius:999px!important;background:var(--ctl)!important}
+html:not(#v4) .pn-tabs2 [data-t]{border-radius:999px!important;flex-direction:row!important;justify-content:center;gap:6px!important;padding:7px 6px!important}
+html:not(#v4) .pn-tabs2 [data-t]:is(.on,[aria-selected="true"]){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 2px rgba(10,18,34,.08),0 4px 12px -4px rgba(10,18,34,.14)!important}
+html:not(#v4) .pn-tabs2 [data-t]::after{display:none!important}
+html:not(#v4) .pn-h{color:var(--ink-3)!important;letter-spacing:.08em!important;font-size:.65625rem!important}
+html:not(#v4) .pn-foot{border-top-color:color-mix(in srgb,var(--ink) 7%,transparent)!important}
+/* Liên quan trong menu Buồng lái: danh sách gọn, không chiếm 1 hàng riêng */
+html:not(#v4) .sx-nav>.ctx{display:flex!important;flex-direction:column;align-items:stretch;gap:2px;margin:12px 0 0;padding:0!important;background:none!important;box-shadow:none!important;position:static!important;border:0!important;clip-path:none!important;overflow:visible!important;flex-wrap:nowrap!important}
+html:not(#v4) .sx-nav>.ctx>small{margin:0 0 4px 10px;font:700 .65625rem/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+html:not(#v4) .sx-nav>.ctx>.ctx-c{display:flex!important;align-items:center;gap:8px;min-height:34px;height:auto!important;padding:6px 10px!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;border:0!important;font-size:.78125rem!important;color:var(--ink-2)!important;white-space:normal!important;line-height:1.3;max-width:none!important}
+html:not(#v4) .sx-nav>.ctx>.ctx-c:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)!important;color:var(--ink)!important}
+html:not(#v4) .sx-nav>.ctx>.ctx-c>i{margin-left:auto;font-style:normal}

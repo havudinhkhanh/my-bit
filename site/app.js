@@ -2534,8 +2534,10 @@ function ctxAnchor(root) { return root.querySelector(":scope > .sc-body > .sc-of
 // 🧩 máy tính: hàng lọc của tab Lệnh còn chỗ → "Liên quan" nằm LUÔN trong hàng đó (bên phải) thay vì thêm 1 hàng riêng bên dưới (Jason 20/12 "gọn hơn")
 const ctxInBar = (an) => !!an && an.matches(".sc-ofl") && matchMedia("(min-width:1100px)").matches;
 function ctxInPh(ph) { if (!ph || !matchMedia("(min-width:980px)").matches) return false; const h = ph.querySelector(":scope > h1"); return !!h && getComputedStyle(h).display === "none" && !!ph.querySelector(":scope > .meta"); }
+// 🧭 trang có menu Buồng lái (máy tính): "Liên quan" vào menu trái (trên "Kết quả & sổ lệnh") – không chiếm 1 hàng trống phía trên nội dung (Jason 20/12)
+function ctxSx(root, nav) { const sx = root.querySelector(":scope > .sx-nav"); if (!sx || !matchMedia("(min-width:1100px)").matches) return false; nav.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); const go = sx.querySelector(":scope > .sx-go"); if (nav.parentElement !== sx) (go ? go.before(nav) : sx.append(nav)); return true; }
 function ctxPlace() {
-  const root = $("#app"), nav = root?.querySelector(".ctx[data-nd]"); if (!nav) return; const an = ctxAnchor(root);
+  const root = $("#app"), nav = root?.querySelector(".ctx[data-nd]"); if (!nav) return; if (ctxSx(root, nav)) return; const an = ctxAnchor(root);
   if (an) { nav.classList.remove("ctx-ph"); if (ctxInBar(an)) { nav.classList.add("ctx-tb"); if (nav.parentElement !== an) an.append(nav); } else { nav.classList.remove("ctx-tb"); if (an.nextElementSibling !== nav) an.after(nav); } } else { const ph = root.querySelector(":scope > .ph"); if (ctxInPh(ph)) { nav.classList.add("ctx-ph"); ph.classList.add("ph-ctx"); if (nav.parentElement !== ph) ph.querySelector(":scope > .meta").before(nav); } else if (ph && ph.nextElementSibling !== nav) { nav.classList.remove("ctx-ph"); ph.after(nav); } }
 }
 function ctxApply(r, arg) {
@@ -2543,6 +2545,7 @@ function ctxApply(r, arg) {
   const C = ctxChips(r, arg || []); if (!C.length) return;
   const nav = document.createElement("nav"); nav.className = "ctx"; nav.dataset.nd = ""; nav.setAttribute("aria-label", bi("Liên quan tới trang này", "Related"));
   nav.innerHTML = `<small>${bi("Liên quan", "Related")}</small>${C.map((c) => `<a class="ctx-c" href="${c.href}"${c.hl ? ` data-hl="${esc(c.hl)}"` : ""} data-back><span aria-hidden="true">${c.ic}</span><span>${c.t}</span><i aria-hidden="true">›</i></a>`).join("")}`;
+  if (ctxSx(root, nav)) return;
   const an = ctxAnchor(root), ph = root.querySelector(":scope > .ph"); if (an) { nav.classList.add("ctx-in"); if (ctxInBar(an)) { nav.classList.add("ctx-tb"); an.append(nav); } else an.after(nav); } else if (ctxInPh(ph)) { nav.classList.add("ctx-ph"); ph.classList.add("ph-ctx"); ph.querySelector(":scope > .meta").before(nav); } else if (ph) ph.after(nav); else root.prepend(nav);
 }
 let LINK_R = ["", []];
