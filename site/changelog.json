@@ -11,6 +11,13 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Đáy thanh bên không còn khoảng trống; hàng trên tab Tổng quan: Liên quan trái – tài khoản phải, căn giữa",
+     "te": "Sidebar footer gap removed; Overview top row: Related left, accounts right, centered",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Thanh lọc / thanh mục khi dính che kín nội dung phía sau; Liên quan không còn đè lên thanh mục Thiết lập",
      "te": "Sticky bars fully cover content behind; Related no longer overlaps the Settings bar",
      "go": "#/bot/scalp"
