@@ -2588,6 +2588,7 @@ function sxDock() {
   const tb = A.querySelector(":scope > .sc-tbar"), env = A.querySelector(".sc-env"), of = A.querySelector(":scope > .sc-body > .sc-ofl"), on = wide && !!act;
   if (env && tb) { if (on && of) { if (env.parentElement !== of) of.append(env); tb.classList.add("sx-empty"); } else { if (env.parentElement !== tb) tb.append(env); tb.classList.remove("sx-empty"); } }      // dock: Binance thật | Sàn thử về cùng hàng lọc (1 hàng duy nhất)
   const cx = nav.querySelector(".ctx[data-nd]"); if (on && cx) { A.append(cx); setTimeout(() => { try { ctxPlace(); } catch (e) { /* bỏ qua */ } }, 0); }      // Liên quan không nằm trong thanh bên
+  T.querySelectorAll("a.sx-par").forEach((x) => x !== act && x.classList.remove("sx-par")); act?.classList.toggle("sx-par", !!(wide && act)); T.classList.toggle("sx-hasdock", !!(wide && act && nav));      // mục cha có menu con lồng dưới: chỉ tô MỤC CON đang chọn (1 kiểu tô duy nhất)
   if (wide && act) { if (nav.previousElementSibling !== act) { act.after(nav); requestAnimationFrame(() => { const r = act.getBoundingClientRect(), tr = T.getBoundingClientRect(); if (r.top < tr.top + 40 || r.top > tr.bottom - 220) T.scrollTop += r.top - tr.top - 90; }); } nav.classList.add("sx-rail"); A.classList.add("sx-docked"); }
   else { if (nav.parentElement !== A) A.prepend(nav); nav.classList.remove("sx-rail"); A.classList.remove("sx-docked"); if (!nav.classList.contains("px-nav")) setTimeout(() => { try { ctxPlace(); } catch (e) { /* bỏ qua */ } }, 0); }
 }

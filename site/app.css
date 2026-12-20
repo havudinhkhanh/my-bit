@@ -9978,3 +9978,17 @@ html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill :is(.down,.dn,.lvw-c.dn){color:var
 html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill svg{color:var(--ink)!important;opacity:1!important}
 html:not(#v4):not(#v5) .lvw.lvw-pin .lvw-pill .lvw-tk{border-left-color:color-mix(in srgb,var(--ink) 18%,transparent)!important}
 html:not(#v4)[data-theme="dark"]:not(#v5) .lvw.lvw-pin .lvw-pill :is(b,.lvw-c,.lvw-tk,.lvw-tk b,svg){color:#fff!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-env{position:relative!important}      /* nút Binance thật | Sàn thử dời xuống hàng lọc: "viên trượt" bám đúng nút (trước lệch, thành vạch dọc giữa chip "Đã đóng") */
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="cmp"].on::before{background:none!important}
+/* thanh bên: mục cha có menu con lồng dưới → không tô nền / bóng, chỉ chữ đậm + biểu tượng màu chủ đạo; mục con đang chọn mới tô (1 kiểu tô duy nhất – Jason 20/12) */
+@media (min-width:1100px){
+  html:not(#v4):not(#v5) #tabs a.on.sx-par{background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font-weight:700!important}
+  html:not(#v4):not(#v5) #tabs a.on.sx-par::before,html:not(#v4):not(#v5) #tabs a.on.sx-par::after{display:none!important}
+  html:not(#v4):not(#v5) #tabs a.on.sx-par svg{color:var(--brand)!important}
+  html:not(#v4):not(#v5) #tabs .sx-rail .sx-grp>.sx-i.on{background:color-mix(in srgb,var(--brand) 12%,transparent)!important;color:var(--brand)!important;font-weight:700!important}
+}
+@media (min-width:1100px){
+  html:not(#v4):not(#v5) #tabs#tabs.sx-hasdock>.nthumb{opacity:0!important;visibility:hidden!important}
+  html:not(#v4):not(#v5) #tabs#tabs a.on.sx-par::before,html:not(#v4):not(#v5) #tabs#tabs a.on.sx-par::after{display:none!important;content:none!important}
+  html:not(#v4):not(#v5) #tabs#tabs a.on.sx-par{background:transparent!important;box-shadow:none!important}
+}

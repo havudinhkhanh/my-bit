@@ -2290,7 +2290,7 @@ async function viewScalp() { const H0 = location.hash;
         window.__scAp?.(); }); }
     $$("[data-scso]").forEach((b) => (b.onclick = () => { const so = soCur();
       pickMenu(b, bi("Sắp xếp lệnh đang mở", "Sort open trades"), SOO.map(([k, t]) => ({ k, label: esc(t), on: k === so })), (x) => { window.__scSo = x.k; lsSet("scso", x.k); window.__scAp?.(); }); }));
-    $$("[data-scol]").forEach((b) => (b.onclick = () => { window.__scOl = b.dataset.scol; $$("[data-scol]").forEach((x) => x.classList.toggle("on", x === b)); ap(); }));
+    $$("[data-scol]").forEach((b) => (b.onclick = () => { window.__scOl = b.dataset.scol; $$("[data-scol]").forEach((x) => x.classList.toggle("on", x.dataset.scol === b.dataset.scol)); ap(); if (b.dataset.scol === "cmp" && $("#ivBox") && !$("#ivBox").dataset.done) ivFill(LH, C, LVE, HT).catch(() => {}); }));      // mở So sánh mà biểu đồ chưa xong → tính lại ngay
     $$("[data-omdd]").forEach((b) => (b.onclick = () => { const M = JSON.parse(b.dataset.m || "[]"), om = window.__scOm || "all";
       pickMenu(b, bi("Phương pháp", "Method"), M.map(([k, ic, t, n]) => ({ k, ic, t, label: `${ic ? ic + " " : ""}${esc(t)}`, right: n ? `<small class="sc-bdg">${n}</small>` : "", on: k === om })), (x) => {
         window.__scOm = x.k; $$("[data-scom]").forEach((y) => y.classList.toggle("on", y.dataset.scom === x.k)); b.classList.toggle("on", x.k !== "all"); b.querySelector("span").textContent = `${x.ic ? x.ic + " " : ""}${x.t}`; ap(); }); })); }
