@@ -7709,6 +7709,7 @@ function attnDraw() {
   if (!b && sr) { b = document.createElement("button"); b.type = "button"; b.id = "attn"; b.className = "attn-b"; b.hidden = true; sr.before(b); b.onclick = (e) => { e.stopPropagation(); attnPop(); }; }
   if (b) { b.hidden = !n; b.dataset.t = top; const t = `${attnIc(top)} ${n} ${bi("cần để ý", "to check")}`; if (b.textContent !== t) b.textContent = t; b.title = I.filter((x) => x.t !== "info").map((x) => x.h.replace(/<[^>]+>/g, "")).join("\n"); }
   document.documentElement.toggleAttribute("data-attn", !!n);
+  const hb = document.getElementById("bhAttn"); if (hb) { const h = I.length ? attnList(I) : `<p class="attn-ok">✓ ${bi("Không có gì cần để ý.", "Nothing to check.")}</p>`; if (hb.innerHTML !== h) hb.innerHTML = h; }      // ô "Cần để ý" của trang Tổng quan bot
   const p = document.getElementById("attnPop"); if (p) p.querySelector(".attn-in").innerHTML = I.length ? attnList(I) : `<p class="attn-ok">✓ ${bi("Không có gì cần để ý.", "Nothing to check.")}</p>`;
 }
 function attnPop(force) {

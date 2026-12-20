@@ -9416,12 +9416,9 @@ html:not(#v3) .top{background:color-mix(in srgb,var(--bg) 72%,transparent)!impor
 html:not(#v3) #app .panel:not(.hero){border:1px solid var(--hair)!important;border-radius:12px!important;box-shadow:var(--v3-sh)!important}
 html:not(#v3) #app .panel.hero{border-radius:12px!important;box-shadow:var(--v3-sh)!important}
 html:not(#v3) #app .panel>.ph h2{font-size:1rem;font-weight:650;letter-spacing:-.01em}
-html:not(#v3) #app .panel:not(.hero){background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 2.2%,transparent),transparent 140px)!important}      /* ánh nhẹ mép trên khối – có chiều sâu mà không cần viền */
 html:not(#v3) #app .panel>.ph .meta{color:var(--ink-3)}
 /* ---- ô số liệu (stats / kpis / stg): nền lót, chấm trạng thái, số to chặt ---- */
-html:not(#v3) #app dl.stats>.st,html:not(#v3) #app .stg>div{background:var(--fill-card)!important;box-shadow:none!important;border:0!important;border-radius:10px!important}
-html:not(#v3) #app .st.g,html:not(#v3) #app .stg>div[data-kt=u]{background:color-mix(in srgb,var(--up) 7%,var(--fill-card))!important}
-html:not(#v3) #app .st.b,html:not(#v3) #app .stg>div[data-kt=d]{background:color-mix(in srgb,var(--down) 7%,var(--fill-card))!important}
+/* (20/12 Jason: thích ô trắng / đen tuyền NỔI lên như trước → giữ nguyên nền & bóng gốc của ô, không lót xám trong suốt) */
 html:not(#v3) #app .st.g::after,html:not(#v3) #app .st.b::after,html:not(#v3) #app .kpis>div[data-kt]::after,html:not(#v3) #app .stg>div[data-kt]::after{display:none!important}
 html:not(#v3) #app dl.stats>.st>dd,html:not(#v3) #app .stg>div>b{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 html:not(#v3) #app dl.stats>.st>dt{color:var(--ink-2)}
@@ -9463,3 +9460,34 @@ html:not(#v3) #app .views{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3
 html:not(#v3) #app .views>button{flex:none;min-height:30px;padding:0 13px;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--ink-2);font-size:.8125rem;font-weight:600;box-shadow:none!important;cursor:pointer}
 html:not(#v3) #app .views>button.on{background:var(--sel)!important;color:var(--sel-ink)!important}
 @media (hover:hover){html:not(#v3) #app .views>button:not(.on):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)!important}}
+/* ===== 🤖 Tổng quan bot v3 (20/12): khối tài khoản + đường tài sản · ô số · theo cách vào lệnh | cần để ý / đang mở / vừa đóng · các bot khác ===== */
+#app .bh-hero{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(0,1.4fr);gap:22px;align-items:stretch;padding:18px 20px!important}
+.bh-hl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bh-acc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.bh-bal{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.bh-per{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84375rem;color:var(--ink-2)}.bh-per b{font-weight:700}.bh-per small{font-weight:600}
+.bh-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:12px}
+.bh-hr{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bh-area{width:100%;height:150px;flex:1;min-height:120px;display:block}.bh-area.up{color:var(--up)}.bh-area.down{color:var(--down)}
+.bh-noch{display:grid;place-items:center;flex:1;min-height:120px;border-radius:10px;background:var(--fill-card)}
+#app .bh-kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0}
+#app .bh-kp>div>b{font-size:1.375rem;font-weight:700;letter-spacing:-.02em}
+#app .bh-kp>div>span{font-size:.75rem}
+#app .bh-kp>div[data-kt=u]>b{color:var(--up)}#app .bh-kp>div[data-kt=d]>b{color:var(--down)}
+.bh-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:12px;align-items:start}
+.bh-side{display:grid;gap:12px}
+.bh-mt td,.bh-mt th{padding:8px 10px}.bh-mt td.l b{font-weight:600}
+.bh-spk{width:96px;height:26px;display:block}.bh-spk.up{color:var(--up)}.bh-spk.down{color:var(--down)}.bh-spk .z{stroke:var(--hair,var(--line));stroke-width:1;stroke-dasharray:2 3;fill:none}
+.bh-ol{list-style:none;margin:0;padding:0;display:grid}
+.bh-ol li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;padding:8px 2px;border-bottom:1px solid var(--hair-2,var(--line-2))}
+.bh-ol li:last-child{border-bottom:0}
+.bh-ol .bh-sym{grid-column:1;color:var(--ink)}.bh-ol small{grid-column:1;color:var(--ink-3);font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bh-ol .num{grid-column:2;grid-row:1/3;align-self:center}
+.bh-empty,.bh-more{margin:6px 2px;font-size:.8125rem}
+.bh-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.bh-m{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--hair,var(--line));color:var(--ink);transition:background-color .15s ease}
+@media (hover:hover){.bh-m:hover{background:color-mix(in srgb,var(--ink) 3%,var(--surface))}}
+.bh-m>span{font-size:1.125rem;font-weight:700;letter-spacing:-.01em}.bh-m>small{color:var(--ink-3);font-size:.75rem}
+@media (max-width:1180px){#app .bh-kp{grid-template-columns:repeat(3,minmax(0,1fr))}.bh-cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){#app .bh-hero{grid-template-columns:minmax(0,1fr);gap:12px}.bh-bal{font-size:2.125rem}#app .bh-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.bh-area{height:110px;min-height:100px}}
+@media (max-width:720px){.bh-mt td.l b{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bh-act .btn{flex:1 1 auto;justify-content:center}}

@@ -9,6 +9,24 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "go": "#/bot/home",
+     "t": "Tổng quan bot làm lại từ đầu",
+     "te": "Bot overview rebuilt",
+     "d": "Khối tài khoản lên đầu: tài sản futures cỡ lớn, lời/lỗ hôm nay · 7 · 30 ngày, đường tài sản 30 ngày, nút tới Lệnh / Kết quả / Phương pháp / Thiết lập. Dưới: 6 ô số (đang mở, chờ khớp, tỉ lệ thắng, hệ số lời, 7 & 30 ngày); bảng \"Theo cách vào lệnh\" với đường lời/lỗ 30 ngày từng cách; Vừa đóng; Cần để ý; Đang mở (lỗ nhiều nhất trước); các bot khác gọn 1 hàng.",
+     "de": "Account hero with equity curve, six KPI tiles, per-method table with 30-day curves, recently closed, worth-a-look, open trades, other bots."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Ô số liệu trở lại nền trắng / đen nổi khối",
+     "te": "KPI cards back to solid raised white / black",
+     "d": "Bỏ nền xám trong suốt của ô số liệu và lớp ánh mờ trên khung – trở lại ô nền đặc nổi lên như trước.",
+     "de": "Removed the translucent grey fill – solid raised cards again."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Sửa nền trang bị đen ở giao diện Sáng",
