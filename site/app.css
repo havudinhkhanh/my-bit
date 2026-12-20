@@ -9324,3 +9324,43 @@ span.pf-nb{cursor:default}.pf-nb:hover{color:var(--brand)}
   .sc-ocg.qb>.sc-osh{grid-column:1;margin-bottom:10px}
   .sc-ocg.qb>.sc-qbar{grid-column:2;margin:0 2px 10px 0}
 }
+/* ⚙️ Thiết lập v2 (Jason 20/12): chia theo câu hỏi – Tổng quan · Tài khoản & vốn · Giới hạn an toàn · Phương pháp · Lệnh tay & thông báo · Máy chủ */
+.sc-stool{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sc-stool .sc-q{flex:1 1 320px;max-width:520px;height:36px}
+.sc-snone{margin:0}
+.sc-snav a .sc-nc{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--brand) 18%,transparent);color:var(--ink);font:600 .6875rem/1 inherit;font-style:normal;vertical-align:1px}
+#scs-sum .sc-gt{margin:14px 0 8px}#scs-sum .sc-gt:first-of-type{margin-top:2px}
+.sc-schip.bad{border-left-color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)!important}.sc-schip.bad b{color:var(--down)}
+.sc-schip.warn{border-left-color:var(--warn,#c58a12);background:color-mix(in srgb,var(--warn,#c58a12) 12%,transparent)!important}
+.sc-warn{margin-top:4px}
+.sc-warn ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sc-warn li{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:10px;background:var(--fill);font-size:.84375rem;border-left:3px solid var(--bd)}
+.sc-warn li>span{flex:1;min-width:0}
+.sc-warn li.bad{border-left-color:var(--down);background:color-mix(in srgb,var(--down) 10%,var(--fill))}
+.sc-warn li.warn{border-left-color:var(--warn,#c58a12)}
+.sc-warn li.info{border-left-color:var(--brand)}
+.sc-wok{margin:0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--up) 10%,transparent);color:var(--ink-2);font-size:.84375rem}
+/* 1 phương pháp = 1 khối, ngăn bằng vạch mảnh */
+.sc-mg{padding:14px 0 4px;border-top:1px solid var(--bd-2);scroll-margin-top:120px}
+.sc-mg:first-of-type{border-top:0;padding-top:2px}
+.sc-mh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc-mh h3{margin:0;font-size:1rem;font-weight:700}
+.sc-mh small{font-size:.78rem;color:var(--ink-2)}.sc-mh small.up{color:var(--up)}
+.sc-mh .btn{margin-left:auto}
+.sc-gnote{margin:6px 0 0;font-size:.78rem}
+/* dòng khác mức chuẩn: chấm màu + nút "↺ Chuẩn" */
+.sc-row.chg>.sc-rl>b::before,.sc-sl.chg .sc-sl1>label::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--brand);vertical-align:1px}
+.sc-rst{margin-left:8px;padding:2px 8px;border:0;border-radius:999px;background:var(--fill);color:var(--ink-2);font:inherit;font-size:.72rem;font-weight:600;cursor:pointer;white-space:nowrap;vertical-align:1px}
+@media (hover:hover){.sc-rst:hover{background:var(--fill-h,var(--sunk));color:var(--ink)}}
+.sc-sl1{align-items:center}
+/* thanh lưu: số thay đổi + danh sách */
+.sc-diff{position:relative;font-size:.8125rem}
+.sc-diff>summary{cursor:pointer;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;list-style:none}
+.sc-diff>summary::-webkit-details-marker{display:none}
+.sc-diffl{position:absolute;bottom:calc(100% + 10px);right:0;z-index:20;width:min(420px,86vw);max-height:50vh;overflow:auto;display:grid;gap:6px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--bd);box-shadow:0 16px 40px -18px rgba(0,0,0,.45)}
+.sc-diffl>div{display:flex;justify-content:space-between;gap:12px}.sc-diffl>div>span{white-space:nowrap;color:var(--ink-2)}
+#scForm.sc-filt .sc-sbody .sc-i{display:none}
+@media (max-width:640px){.sc-mh .btn{margin-left:0}.sc-stool .sc-q{flex-basis:100%;max-width:none}}
+.sc-grp.sc-real{padding:10px 12px 4px;border-radius:12px}
+.sc-grp.sc-real>.sc-gt{margin-top:2px}
+@media (max-width:640px){#scForm .sc-schips{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#scForm .sc-schip{padding:8px 10px}#scForm .sc-schip b{font-size:.8125rem}}

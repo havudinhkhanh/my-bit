@@ -3,11 +3,21 @@
  "rel": [
   {
    "v": "2026.12.20",
-   "t": "Tab Lệnh gọn & thông minh hơn",
-   "te": "Smarter, tidier Trades tab",
-   "s": "Tìm coin, lọc nhanh, sắp xếp lệnh đang mở; cờ hẹn đóng trên thang giá.",
-   "se": "Find, quick-filter and sort open trades; close-at-price flag on the price bar.",
+   "t": "Tab Lệnh & Thiết lập làm lại",
+   "te": "Trades & Settings tabs reworked",
+   "s": "Thiết lập chia theo câu hỏi, có tìm, cảnh báo, về chuẩn từng dòng; tab Lệnh có tìm coin, lọc nhanh, sắp xếp.",
+   "se": "Settings regrouped with search, warnings and per-row reset; Trades tab gains search, quick filters and sort.",
    "it": [
+    {
+     "c": "new",
+     "a": "bot",
+     "hi": 1,
+     "go": "#/bot/scalp/set",
+     "t": "Thiết lập bot làm lại: chia khu rõ, có tìm & cảnh báo",
+     "te": "Bot settings reworked: clear sections, search & warnings",
+     "d": "6 mục theo câu hỏi: Tổng quan · Tài khoản & vốn · Giới hạn an toàn (mọi chốt chặn lỗ ngày, cắt lỗ thảm hoạ, số vị thế ở 1 chỗ) · Phương pháp (mỗi cách vào lệnh 1 khối) · Lệnh tay & thông báo · Máy chủ. Thêm ô tìm thiết lập, nút \"Khác mức chuẩn\" (chấm + \"↺ Chuẩn\" từng dòng), khung \"Cần để ý\" tự phát hiện chốt chặn đang tắt / thông số ngoài vùng kiểm chứng, thanh Lưu ghi rõ từng thay đổi chưa lưu (cũ → mới) và nút Bỏ thay đổi.",
+     "de": "Six sections by question; search box; changed-from-default filter with per-row reset; automatic warnings; the save bar lists each unsaved change (old → new) with a Discard button."
+    },
     {
      "c": "new",
      "a": "ui",
