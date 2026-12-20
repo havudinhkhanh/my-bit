@@ -9,6 +9,14 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "t": "Buồng lái cho cả app: Kết quả & sổ lệnh, Danh mục, Sàn thử, Thị trường, Tra cứu coin, Cơ hội",
+     "te": "Cockpit menu across the app: Results, Portfolio, Paper, Market, Coins, Opportunities",
+     "d": "Máy tính: menu trái giống Bot Phản Xạ – phần của trang (Theo ngày · Sổ lệnh · Phân tích · Lệnh hụt) với tài khoản lồng ngay dưới phần đang mở, kiểu xem (Tra cứu coin), mục \"Trên trang này\" liệt kê các khối và tự sáng theo chỗ đang cuộn (bấm để nhảy tới), \"Liên quan\" ở cuối menu. Hết các hàng tab chồng nhau phía trên nội dung."
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Ô lệnh trực tiếp trên thanh trên: nền đặc, chữ rõ – hết mờ nhòe",

@@ -2534,6 +2534,44 @@ function ctxAnchor(root) { return root.querySelector(":scope > .sc-body > .sc-of
 // 🧩 máy tính: hàng lọc của tab Lệnh còn chỗ → "Liên quan" nằm LUÔN trong hàng đó (bên phải) thay vì thêm 1 hàng riêng bên dưới (Jason 20/12 "gọn hơn")
 const ctxInBar = (an) => !!an && an.matches(".sc-ofl") && matchMedia("(min-width:1100px)").matches;
 function ctxInPh(ph) { if (!ph || !matchMedia("(min-width:980px)").matches) return false; const h = ph.querySelector(":scope > h1"); return !!h && getComputedStyle(h).display === "none" && !!ph.querySelector(":scope > .meta"); }
+// 🧭 BUỒNG LÁI CHUNG cho các trang khác (Jason 20/12 – Kết quả & sổ lệnh, Danh mục, Sàn thử, Thị trường, Tra cứu coin, Cơ hội…), máy tính ≥1100px:
+//   menu trái = [phần của trang (Theo ngày · Sổ lệnh · Phân tích · Lệnh hụt) → tài khoản lồng dưới phần đang mở] + [Trên trang này: các khối, sáng theo chỗ đang cuộn] + [Liên quan].
+//   Mục menu = BẢN SAO các liên kết gốc (href giữ nguyên) hoặc bấm hộ nút gốc → không đổi logic trang; thanh gốc chỉ ẩn bằng CSS trên máy tính.
+const PX_RT = /^#\/?$|^#\/(bot\/(days|journal|stats|miss)|portfolio|paper|ideas|coins|radar|sectors|deriv|market)(\/|$)/;
+let PX_IO = null, PX_BUSY = 0;
+function pxBuild() {
+  const A = $("#app"); if (!A || PX_BUSY) return; PX_BUSY = 1;
+  try {
+    { const old = A.querySelector(":scope > .px-nav"); if (old) { const c = old.querySelector(".ctx[data-nd]"); if (c) A.append(c); old.remove(); } } PX_IO?.disconnect(); PX_IO = null;
+    const ok = !A.classList.contains("sx-on") && PX_RT.test(location.hash || "#/");
+    if (!ok) { A.classList.remove("px-on"); return; }
+    const tabs = A.querySelector(".dj-seg"), envs = A.querySelector(".bseg.dseg"), views = A.querySelector(":scope > .views");
+    const it = (inner, on, a, cls = "") => `<${a ? "a" : "button type=\"button\""} ${a || ""} class="sx-i${cls}${on ? " on" : ""}" aria-current="${on ? "true" : "false"}">${inner}</${a ? "a" : "button"}>`;
+    const tx = (el) => esc((el.querySelector(".dl, span") || el).textContent.replace(/\s+/g, " ").trim()), nn = (el) => el.querySelector("small")?.textContent.trim() || "";
+    let top = "";
+    if (tabs) {
+      const envH = envs ? `<div class="sx-sub" role="group">${[...envs.querySelectorAll(":scope > a, :scope > button")].map((e) => it(`<span class="sx-t">${tx(e)}</span>${nn(e) ? `<i class="sx-n">${esc(nn(e))}</i>` : ""}`, e.classList.contains("on"), e.tagName === "A" ? `href="${esc(e.getAttribute("href"))}"` : `data-pxk="${[...e.parentElement.children].indexOf(e)}" data-pxs="env"`)).join("")}</div>` : "";
+      top = `<div class="sx-grp">${[...tabs.querySelectorAll(":scope > a, :scope > button")].map((e) => { const on = e.classList.contains("on"); return it(`<span class="sx-t">${tx(e)}</span>`, on, e.tagName === "A" ? `href="${esc(e.getAttribute("href"))}"` : "") + (on ? envH : ""); }).join("")}</div>`;
+    } else if (views) top = `<p class="sx-h">${bi("Kiểu xem", "View")}</p><div class="sx-sub sx-sub0" role="group">${[...views.querySelectorAll(":scope > button, :scope > a")].map((e, i) => it(`<span class="sx-t">${tx(e)}</span>`, e.classList.contains("on") || e.getAttribute("aria-selected") === "true", `data-pxk="${i}" data-pxs="views"`)).join("")}</div>`;
+    const S = [...A.querySelectorAll(":scope > section.panel, :scope > div > section.panel, :scope > .sc-body > section.panel, :scope > .dgw section.panel")].filter((p) => p.offsetHeight > 60 && p.querySelector(":scope > .ph > h2"));
+    S.forEach((p, i) => { if (!p.id) p.id = "px-s" + i; });
+    const sec = S.length >= 3 ? `<p class="sx-h">${bi("Trên trang này", "On this page")}</p><div class="sx-sub sx-toc">${S.map((p) => `<a class="sx-i" href="#${p.id}" data-pxto="${p.id}"><span class="sx-t">${esc(p.querySelector(":scope > .ph > h2").textContent.replace(/\s+/g, " ").trim().slice(0, 48))}</span></a>`).join("")}</div>` : "";
+    if (!top && !sec) { A.classList.remove("px-on"); return; }
+    const nav = document.createElement("aside"); nav.className = "sx-nav px-nav"; nav.setAttribute("aria-label", bi("Mục của trang", "Page sections")); nav.innerHTML = top + sec;
+    A.prepend(nav); A.classList.add("px-on");
+    nav.addEventListener("click", (e) => {
+      const k = e.target.closest("[data-pxk]"); if (k) { const src = k.dataset.pxs === "env" ? envs : views; src?.children[+k.dataset.pxk]?.click(); setTimeout(pxBuild, 60); return; }
+      const t = e.target.closest("[data-pxto]"); if (t) { e.preventDefault(); document.getElementById(t.dataset.pxto)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
+    });
+    const ctx = A.querySelector(".ctx[data-nd]"); if (ctx && matchMedia("(min-width:1100px)").matches) { ctx.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); nav.append(ctx); }
+    if (sec && "IntersectionObserver" in window) { const L = nav.querySelectorAll("[data-pxto]"), vis = new Map();
+      PX_IO = new IntersectionObserver((es) => { es.forEach((x) => vis.set(x.target.id, x.isIntersecting)); const cur = S.find((p) => vis.get(p.id)); L.forEach((a) => a.classList.toggle("on", !!cur && a.dataset.pxto === cur.id)); }, { rootMargin: "-90px 0px -55% 0px" });
+      S.forEach((p) => PX_IO.observe(p)); }
+  } finally { PX_BUSY = 0; }
+}
+{ let q = 0; const sch = () => { if (!q) q = requestAnimationFrame(() => { q = 0; pxBuild(); }); };
+  const go = () => { const A = $("#app"); if (!A) return setTimeout(go, 300); new MutationObserver((m) => { if (PX_BUSY) return; if (m.some((x) => [...x.addedNodes, ...x.removedNodes].some((n) => n.nodeType === 1 && !n.classList?.contains("px-nav") && !n.classList?.contains("ctx")))) sch(); }).observe(A, { childList: true }); sch(); };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go(); addEventListener("hashchange", sch); }
 // 🧭 trang có menu Buồng lái (máy tính): "Liên quan" vào menu trái (trên "Kết quả & sổ lệnh") – không chiếm 1 hàng trống phía trên nội dung (Jason 20/12)
 function ctxSx(root, nav) { const sx = root.querySelector(":scope > .sx-nav"); if (!sx || !matchMedia("(min-width:1100px)").matches) return false; nav.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); const go = sx.querySelector(":scope > .sx-go"); if (nav.parentElement !== sx) (go ? go.before(nav) : sx.append(nav)); return true; }
 function ctxPlace() {

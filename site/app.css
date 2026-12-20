@@ -9750,3 +9750,22 @@ html:not(#v4) .lvw-seg{background:var(--ctl)!important;border-radius:999px!impor
 html:not(#v4) .lvw-seg button{border-radius:999px!important;border:0!important;background:transparent!important;color:var(--ink-2)!important;box-shadow:none!important}
 html:not(#v4) .lvw-seg button.on{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 2px rgba(10,18,34,.08),0 4px 12px -4px rgba(10,18,34,.16)!important}
 html:not(#v4)[data-theme="dark"] .lvw-seg button.on{background:color-mix(in srgb,var(--ink) 14%,var(--surface))!important}
+/* ===== 🧭 Buồng lái chung (Kết quả & sổ lệnh, Danh mục, Sàn thử, Thị trường, Tra cứu coin, Cơ hội…) – máy tính ≥1100px ===== */
+@media (min-width:1100px){
+  html:not(#v4) #app.px-on{display:grid!important;grid-template-columns:216px minmax(0,1fr);column-gap:22px;row-gap:0!important;align-items:start}
+  html:not(#v4) #app.px-on>*{grid-column:2;min-width:0}
+  html:not(#v4) #app.px-on>.px-nav{grid-column:1;grid-row:1/span 80;align-self:start;position:sticky;top:calc(var(--stick,57px) + 14px);display:flex;flex-direction:column;gap:2px;
+    max-height:calc(100dvh - var(--stick,57px) - 28px);overflow:auto;scrollbar-width:none;padding:10px;margin:14px 0 0;border-radius:20px;background:var(--surface);box-shadow:var(--card-sh)}
+  html:not(#v4) #app.px-on>.px-nav>.sx-h:first-child{margin-top:4px}
+  html:not(#v4) #app.px-on :is(.dj-seg,.bseg.dseg),html:not(#v4) #app.px-on>.views{display:none!important}
+
+}
+html:not(#v4) .px-nav .sx-sub0{margin:0 0 4px}
+html:not(#v4) .px-nav .sx-sub0>.sx-i.on{background:var(--brand)!important;color:var(--brand-ink,#fff)!important}
+html:not(#v4) .px-nav .sx-sub0>.sx-i.on::before{display:none}
+html:not(#v4) .px-nav .sx-toc{margin:0 0 4px 8px;padding-left:10px;border-left:1.5px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+html:not(#v4) .px-nav .sx-toc>.sx-i{min-height:30px;font-weight:550;font-size:.78125rem;color:var(--ink-2)}
+html:not(#v4) .px-nav .sx-toc>.sx-i.on{color:var(--brand)!important;background:color-mix(in srgb,var(--brand) 9%,transparent)!important}
+html:not(#v4) .px-nav .sx-toc>.sx-i.on::before{content:"";position:absolute;left:-11.5px;top:7px;bottom:7px;width:2.5px;border-radius:2px;background:var(--brand)}
+html:not(#v4) .px-nav .sx-grp>.sx-sub{margin-bottom:6px}
+html:not(#v4) :is(section.panel)[id^="px-s"]{scroll-margin-top:calc(var(--stick,57px) + 16px)}
