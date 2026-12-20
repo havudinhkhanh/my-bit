@@ -9,6 +9,13 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thẻ chọn cách vào lệnh (Kế hoạch lệnh) đang chọn đọc rõ lại; ô số xanh / đỏ trong bảng kiểm chứng giữ màu",
+     "te": "Selected plan option card readable again; green/red value cells keep their colors",
+     "go": "#/plan"
+    },
+    {
      "c": "imp",
      "a": "live",
      "t": "Thẻ lệnh có lại nền màu theo chiều (đỏ nhạt Short · xanh nhạt Long · vàng nhạt chờ); tên phương pháp gọn 1 dòng",
