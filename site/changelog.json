@@ -3,11 +3,37 @@
  "rel": [
   {
    "v": "2026.12.20",
-   "t": "Cờ hẹn đóng trên thang giá",
-   "te": "Close-at-price flag on the price bar",
-   "s": "Mức hẹn đóng hiện thẳng trên thang giá của thẻ lệnh.",
-   "se": "The close-at-price level now shows on each card's price bar.",
+   "t": "Tab Lệnh gọn & thông minh hơn",
+   "te": "Smarter, tidier Trades tab",
+   "s": "Tìm coin, lọc nhanh, sắp xếp lệnh đang mở; cờ hẹn đóng trên thang giá.",
+   "se": "Find, quick-filter and sort open trades; close-at-price flag on the price bar.",
    "it": [
+    {
+     "c": "new",
+     "a": "ui",
+     "hi": 1,
+     "go": "#/bot/scalp/ord",
+     "t": "Tìm coin, lọc nhanh và sắp xếp lệnh đang mở",
+     "te": "Find, quick-filter and sort open trades",
+     "d": "Ngay đầu nhóm \"Đang mở\": ô tìm coin; chip lọc nhanh có đếm (Đang lỗ, Đang lời, Chưa cắt lỗ, Gần thanh lý, Long, Short); nút Xếp theo lỗ / lời nhiều nhất, gần cắt lỗ, gần thanh lý, giá trị, mới mở, giữ lâu. \"Tạm tính\" và số lệnh đi theo bộ lọc.",
+     "de": "At the top of \"Open\": coin search, quick-filter chips with counts, and sorting by P/L, distance to stop / liquidation, size or age. The unrealized total and count follow the filter."
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Hàng lọc tab Lệnh gọn hơn",
+     "te": "Tidier Trades filter row",
+     "d": "Máy tính: mục \"Liên quan\" nằm chung hàng lọc thay vì 1 hàng riêng; tiêu đề \"Đang mở · Tạm tính\" và thanh công cụ chung 1 hàng.",
+     "de": "Desktop: \"Related\" sits in the filter row; the Open header and its toolbar share one row."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thanh chọn khoảng thời gian không còn lệch viên chọn",
+     "te": "Time-range bar highlight no longer misaligned",
+     "d": "Thanh \"24 giờ · 7 ngày · … · Từ ngày…\" luôn 1 hàng (điện thoại vuốt ngang), viên chọn không còn lòi khỏi thanh.",
+     "de": "The range bar stays on one row; the highlight no longer spills out."
+    },
     {
      "c": "fix",
      "a": "bot",

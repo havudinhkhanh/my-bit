@@ -2186,7 +2186,7 @@ function sclApply() {
   document.querySelectorAll("[data-lpnl]").forEach((el) => {
     const m = SCL.px[el.dataset.lpnl]; if (!m) return;
     const e = +el.dataset.e, q = +el.dataset.q, sd = +el.dataset.sd, usd = sd * q * (m - e) + (+el.dataset.rp || 0) - (+el.dataset.f0) - q * m * (+el.dataset.fr) / 100 + (+el.dataset.fund || 0), b = usd / (q * e) * 1e4;      // rp = phần đã chốt trước (khớp số chốt sổ)
-    { const key = el.dataset.lpnl + "|" + el.dataset.e + "|" + el.dataset.q; if (!seen.has(key)) { seen.add(key); tot += usd; nn++; } }      // 1 lệnh = 1 lần (bảng + thẻ cùng lệnh); 2 lệnh khác nhau cùng coin đều được cộng (trước gộp theo coin → sót)
+    { const key = el.dataset.lpnl + "|" + el.dataset.e + "|" + el.dataset.q; if (!seen.has(key) && !el.closest("[hidden]")) { seen.add(key); tot += usd; nn++; } }      // lệnh đang bị lọc ẩn (tìm coin / lọc nhanh) → không cộng: "Tạm tính" khớp với thẻ đang thấy      // 1 lệnh = 1 lần (bảng + thẻ cùng lệnh); 2 lệnh khác nhau cùng coin đều được cộng (trước gộp theo coin → sót)
     const sl = +el.dataset.sl, tp = +el.dataset.tp, ok = (v) => v > 0 && v < 1e15, w = Math.max(0, Math.min(100, (sd > 0 ? (m - sl) / (tp - sl) : (sl - m) / (sl - tp)) * 100));
     setC(el, (el.classList.contains("r2") ? "r2 " : "") + cls(+usd.toFixed(2)));
     const rg = ok(sl) && ok(tp) && !el.dataset.norg;      // thẻ lệnh tay đã có thang giá riêng (sc-lad) – không vẽ thêm vạch cắt lỗ↔chốt
@@ -2213,7 +2213,7 @@ function sclApply() {
     const f = el.firstChild; if (f && f.nodeType === 3 && f.nextSibling) { const t2 = t + " "; if (f.data !== t2) f.data = t2; } else setT(el, t); });      // còn ⏳ (đang đặt trên Binance) phía sau → chỉ ghi phần chữ, giữ biểu tượng
   document.querySelectorAll("[data-lgap]").forEach((el) => { if (el.dataset.f === "1") return; const m = SCL.px[el.dataset.lgap]; if (!m) return; const g = (+el.dataset.sd > 0 ? m - +el.dataset.px : +el.dataset.px - m) / m * 100; const t = g > 0 ? (EN ? `${nf(g, 2)}% away` : `còn ${nf(g, 2)}%`) : bi("đang chạm", "touching"); setT(el, t); });
   // 📊 tổng lời/lỗ tạm tính ở đầu nhóm "Đang mở" (Jason 30/11: "toàn phải nhìn vào pill live")
-  document.querySelectorAll("[data-lpst]").forEach((el) => { const key = "st|" + el.dataset.lpk; if (!seen.has(key) && isNum(+el.dataset.lpst)) { seen.add(key); tot += +el.dataset.lpst; nn++; } });      // lệnh nhiều chân (không có giá trực tiếp từng chân): số ròng của máy chủ
+  document.querySelectorAll("[data-lpst]").forEach((el) => { const key = "st|" + el.dataset.lpk; if (!seen.has(key) && isNum(+el.dataset.lpst) && !el.closest("[hidden]")) { seen.add(key); tot += +el.dataset.lpst; nn++; } });      // lệnh nhiều chân (không có giá trực tiếp từng chân): số ròng của máy chủ
   if (nn) document.querySelectorAll("[data-ocsum]").forEach((el) => { const bal = +el.dataset.bal, t = `${+tot.toFixed(2) > 0 ? "+" : ""}${usd2(tot)}${bal > 0 ? ` · ${tot >= 0 ? "+" : "-"}${nf(Math.abs(tot / bal * 100), 2)}%` : ""}`;
     setC(el, cls(+tot.toFixed(2))); if (el.textContent !== t) setT(el, t); });
   const u = document.getElementById("scUpnl");
@@ -2522,17 +2522,19 @@ function ctxChips(r, arg) {
 function ctxAnchor(root) { return root.querySelector(":scope > .sc-body > .sc-ofl") || root.querySelector(":scope > .sc-tbar") || root.querySelector(":scope > .subtabs") || null; }
 // 🧩 máy tính: tên trang đã nằm trên thanh trên (tiêu đề lớn trong trang ẩn) → hàng "Liên quan" nằm CHUNG hàng với dòng mô tả của trang thay vì thêm 1 hàng nữa
 //    (Jason 19/12/2026 "quá trống, bỏ khoảng xám này đi": trước là 2 hàng thưa – mô tả lẻ loi bên phải + Liên quan bên dưới)
+// 🧩 máy tính: hàng lọc của tab Lệnh còn chỗ → "Liên quan" nằm LUÔN trong hàng đó (bên phải) thay vì thêm 1 hàng riêng bên dưới (Jason 20/12 "gọn hơn")
+const ctxInBar = (an) => !!an && an.matches(".sc-ofl") && matchMedia("(min-width:1100px)").matches;
 function ctxInPh(ph) { if (!ph || !matchMedia("(min-width:980px)").matches) return false; const h = ph.querySelector(":scope > h1"); return !!h && getComputedStyle(h).display === "none" && !!ph.querySelector(":scope > .meta"); }
 function ctxPlace() {
   const root = $("#app"), nav = root?.querySelector(".ctx[data-nd]"); if (!nav) return; const an = ctxAnchor(root);
-  if (an) { nav.classList.remove("ctx-ph"); if (an.nextElementSibling !== nav) an.after(nav); } else { const ph = root.querySelector(":scope > .ph"); if (ctxInPh(ph)) { nav.classList.add("ctx-ph"); ph.classList.add("ph-ctx"); if (nav.parentElement !== ph) ph.querySelector(":scope > .meta").before(nav); } else if (ph && ph.nextElementSibling !== nav) { nav.classList.remove("ctx-ph"); ph.after(nav); } }
+  if (an) { nav.classList.remove("ctx-ph"); if (ctxInBar(an)) { nav.classList.add("ctx-tb"); if (nav.parentElement !== an) an.append(nav); } else { nav.classList.remove("ctx-tb"); if (an.nextElementSibling !== nav) an.after(nav); } } else { const ph = root.querySelector(":scope > .ph"); if (ctxInPh(ph)) { nav.classList.add("ctx-ph"); ph.classList.add("ph-ctx"); if (nav.parentElement !== ph) ph.querySelector(":scope > .meta").before(nav); } else if (ph && ph.nextElementSibling !== nav) { nav.classList.remove("ctx-ph"); ph.after(nav); } }
 }
 function ctxApply(r, arg) {
   const root = $("#app"); if (!root) return; root.querySelectorAll(".ctx[data-nd]").forEach((x) => x.remove());
   const C = ctxChips(r, arg || []); if (!C.length) return;
   const nav = document.createElement("nav"); nav.className = "ctx"; nav.dataset.nd = ""; nav.setAttribute("aria-label", bi("Liên quan tới trang này", "Related"));
   nav.innerHTML = `<small>${bi("Liên quan", "Related")}</small>${C.map((c) => `<a class="ctx-c" href="${c.href}"${c.hl ? ` data-hl="${esc(c.hl)}"` : ""} data-back><span aria-hidden="true">${c.ic}</span><span>${c.t}</span><i aria-hidden="true">›</i></a>`).join("")}`;
-  const an = ctxAnchor(root), ph = root.querySelector(":scope > .ph"); if (an) { nav.classList.add("ctx-in"); an.after(nav); } else if (ctxInPh(ph)) { nav.classList.add("ctx-ph"); ph.classList.add("ph-ctx"); ph.querySelector(":scope > .meta").before(nav); } else if (ph) ph.after(nav); else root.prepend(nav);
+  const an = ctxAnchor(root), ph = root.querySelector(":scope > .ph"); if (an) { nav.classList.add("ctx-in"); if (ctxInBar(an)) { nav.classList.add("ctx-tb"); an.append(nav); } else an.after(nav); } else if (ctxInPh(ph)) { nav.classList.add("ctx-ph"); ph.classList.add("ph-ctx"); ph.querySelector(":scope > .meta").before(nav); } else if (ph) ph.after(nav); else root.prepend(nav);
 }
 let LINK_R = ["", []];
 async function linkAfter(r, arg) {
