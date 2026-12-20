@@ -2256,7 +2256,9 @@ async function viewScalp() { const H0 = location.hash;
     let fanArm = 0; document.addEventListener("pointerdown", (e) => { const a = e.target.closest?.('#tabs a.nav-m[data-r="botscalp"]'); fanArm = a && a.classList.contains("on") && location.hash.split("?")[0] === "#/bot/scalp" ? Date.now() : 0; }, true);
     document.addEventListener("click", (e) => { const nb = e.target.closest?.('#tabs a.nav-m[data-r="botscalp"]'); if (!nb || !fanArm || Date.now() - fanArm > 1500 || location.hash.split("?")[0] !== "#/bot/scalp" || !document.querySelector("#app.sx-on") || matchMedia("(min-width:1100px)").matches) return; fanArm = 0;
       e.preventDefault(); e.stopImmediatePropagation(); const f = document.querySelector("#app .sx-fan"), r = nb.getBoundingClientRect();
-      if (f) { f.classList.add("fl"); f.style.left = Math.round(r.left + r.width / 2 - 26) + "px"; f.style.right = "auto"; f.style.bottom = Math.round(innerHeight - r.top + 14) + "px"; }
+      if (f) { const cx = r.left + r.width / 2, L = cx <= innerWidth / 2;      // nút ở nửa trái → quạt xoè sang phải; nửa phải (vd mục "Lệnh" tự chọn) → xoè sang trái, không tràn khỏi màn (Jason 20/12)
+        f.classList.toggle("fl", L); f.classList.toggle("fr", !L); f.style.bottom = Math.round(innerHeight - r.top + 14) + "px";
+        if (L) { f.style.left = Math.max(8, Math.round(cx - 26)) + "px"; f.style.right = "auto"; } else { f.style.right = Math.max(8, Math.round(innerWidth - cx - 26)) + "px"; f.style.left = "auto"; } }
       fan(!document.documentElement.classList.contains("sx-fan-open")); }, true);
     document.addEventListener("click", (e) => { if (e.target.closest?.("[data-fan]")) { fan(!document.documentElement.classList.contains("sx-fan-open")); return; }
       if (!document.documentElement.classList.contains("sx-fan-open")) return; if (e.target.closest?.(".sx-fi") || e.target.closest?.("[data-fanx]") || !e.target.closest?.(".sx-fan")) setTimeout(() => fan(false), e.target.closest?.(".sx-fi") ? 160 : 0); });

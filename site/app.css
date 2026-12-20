@@ -10198,3 +10198,7 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
   html.tb-oc-t:not(#v4):not(#v5) .sc-oc>.sc-mxr>:is(button,a,.oc-ab):not([hidden]){height:40px!important;min-height:40px!important;grid-template-rows:15px!important}
   html.tb-oc-t:not(#v4):not(#v5) .sc-oc>.sc-mxr>[data-s]::after{grid-row:1!important}
 }
+/* 🪭 quạt xoè sang trái (nút ở nửa phải thanh dưới): biểu tượng VẪN bên trái chữ như mọi nơi – cả cụm canh mép phải về phía nút, xoè vào giữa màn */
+@media (max-width:1099px){
+  .sx-fan.fr .sx-fi{right:0;left:auto;flex-direction:row-reverse;transform-origin:calc(100% - var(--x) - 26px) calc(100% - var(--y) - 26px)}
+}

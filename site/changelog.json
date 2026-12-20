@@ -10,6 +10,14 @@
    "it": [
     {
      "c": "fix",
+     "a": "ui",
+     "t": "Điện thoại: quạt chuyển tab không còn tràn khỏi mép phải",
+     "te": "Phones: tab fan no longer overflows the right edge",
+     "d": "Nút mở quạt nằm ở nửa phải thanh dưới (vd mục \"Lệnh\" anh tự chọn) thì quạt xoè về phía giữa màn hình. Biểu tượng vẫn luôn bên trái chữ.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
      "a": "chart",
      "hi": 1,
      "t": "Biểu đồ \"Bot tự động so với có can thiệp tay\" không còn kẹt ở \"đang tính…\"",
