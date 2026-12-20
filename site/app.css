@@ -10166,3 +10166,21 @@ html.xm-on .xm-tree[role="button"]{pointer-events:auto!important}
   html:not(#v4):not(#v5) #app.sx-on>.sc-body{margin-top:0!important}
 }
 html:not(#v4):not(#v5) #app .sc-body>:not(.sc-ofl){margin-top:0!important;margin-bottom:0!important}      /* khoảng cách giữa các khối trong tab = đúng 1 khe 12px (trước lề khối + khe lưới cộng dồn thành 36px chỗ thưa chỗ dày) */
+/* 🪭 quạt mở từ mục "Bot" trên thanh dưới (bấm lại mục đang sáng) – bỏ nút nổi góc phải (che mèo & lời mèo nói) */
+@media (max-width:1099px){
+  #app.sx-on .sx-fab{display:none!important}
+  .sx-fan.fl .sx-fi{right:auto;left:0;flex-direction:row-reverse;transform:translate(calc(var(--x) * -1),var(--y)) rotate(0) scale(1);transform-origin:calc(26px + var(--x)) calc(100% - var(--y) - 26px)}
+  html:not(.sx-fan-open) .sx-fan.fl .sx-fi{transform:translate(0,0) rotate(80deg) scale(.35)}
+  /* gợi ý: mục Bot đang sáng có vạch nhỏ + mũi ▴ phía trên = bấm lần nữa để mở quạt */
+  html:not(#v4) #tabs a.nav-m.on{position:relative}
+  html:not(#v4) #tabs a.nav-m.on.sx-fanh::before{content:"▴";position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:.625rem;line-height:1;color:var(--brand);animation:fanHint 1.6s ease-in-out infinite}
+  html.sx-fan-open #tabs a.nav-m.on.sx-fanh::before{content:"▾";animation:none}
+}
+@keyframes fanHint{50%{transform:translate(-50%,-3px)}}
+@media (prefers-reduced-motion:reduce){#tabs a.nav-m.on.sx-fanh::before{animation:none!important}}
+/* 📱 2 hàng dính trên điện thoại (Liên quan + tài khoản · chip lọc) có NỀN ĐẶC trùng nền trang, phủ kín tới 2 mép màn – nội dung cuộn bên dưới không còn lộ qua (Jason 20/12) */
+@media (max-width:1099px){
+  html:not(#v4):not(#v5) #app.sx-on>.sc-tbar{background:var(--bg)!important;box-shadow:0 0 0 14px var(--bg)!important;clip-path:inset(-14px -20px -6px -20px)!important;z-index:21}
+  html:not(#v4):not(#v5) #app.sx-on .sc-body>.sc-ofl{background:var(--bg)!important;box-shadow:0 0 0 10px var(--bg)!important;clip-path:inset(-6px -20px -8px -20px)!important}
+  html:not(#v4):not(#v5) #app.sx-on .sc-body>.sc-ofl.stuck::before{display:none!important}
+}

@@ -11,6 +11,22 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Điện thoại: 2 hàng dính (Liên quan + tài khoản, chip lọc) nền đặc phủ kín – nội dung không còn lộ qua",
+     "te": "Phones: sticky rows fully opaque",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "hi": 1,
+     "t": "Điện thoại: quạt chuyển tab mở từ nút \"Bot\" ở thanh dưới – bỏ nút nổi che mèo",
+     "te": "Phones: tab fan opens from the bottom \"Bot\" button – floating button removed",
+     "d": "Đang ở Bot Phản Xạ, chạm lại nút Bot (có mũi ▴ nhấp nháy nhẹ) → các tab xoè ra như nan quạt ngay phía trên; không còn nút nổi góc phải che mèo và lời mèo nói. Giữ lâu nút Bot vẫn mở menu các trang bot khác.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Điện thoại: Liên quan và nút tài khoản chung 1 hàng; các khối trong tab cách đều 12px",
      "te": "Phones: Related and account switch share one row; blocks evenly spaced",
      "go": "#/bot/scalp"

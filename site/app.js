@@ -1660,6 +1660,7 @@ function botMenu(anchor, up) {
   ["touchend", "touchmove", "touchcancel"].forEach((ev) => document.addEventListener(ev, () => { clearTimeout(t); if (document.documentElement.classList.contains("lp-on")) setTimeout(() => document.documentElement.classList.remove("lp-on"), 400); }, { passive: true }));
   document.addEventListener("click", (e) => { const a = e.target.closest?.(sel); if (!a) return; if (long) { e.preventDefault(); e.stopPropagation(); long = false; return; }
     // chạm = luôn về Bot Phản Xạ › Tổng quan (nút "Lệnh" / lối tắt lo tab con) – tự đi trang, không phụ thuộc hashchange; nếu vì lý do gì trang chưa đổi thì vẽ lại
+    if (location.hash.split("?")[0] === "#/bot/scalp" && $("#app.sx-on") && !matchMedia("(min-width:1100px)").matches) { e.preventDefault(); return; }      // đang ở Bot Phản Xạ: chạm lại = mở QUẠT chuyển tab (app-bot.js lo), không nhảy về Tổng quan
     e.preventDefault(); window.__scMode = null; window.__scTab = "ov"; lsSet("sctab", "ov");
     if (location.hash === "#/bot/scalp") { if (typeof scTabGo === "function" && $("#app .sc-tabs")) scTabGo("ov"); else route(); }
     else location.hash = "#/bot/scalp";

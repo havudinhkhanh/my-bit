@@ -2232,6 +2232,7 @@ async function viewScalp() { const H0 = location.hash;
     ${sxNav}${sxFan}${hero}<div class="sc-tbar${envO ? " sx-empty" : ""}"><button type="button" class="sx-mb" data-sxopen aria-haspopup="dialog" aria-label="${bi("Chọn mục & bộ lọc", "Sections & filters")}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="sx-mbt">${esc(TABS.find(([k]) => k === TOP)?.[1] || "")}</span><svg class="cr-dn" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${tabBar}<span class="sc-tmeta"><a href="#/bot/days">${bi("Kết quả & sổ lệnh →", "Results & trade log →")}</a></span>${envSeg && !envO ? envSeg.replace('class="sc-env"', 'class="sc-env sc-env-t"') : ""}</div><div class="sc-body" data-tab="${TB}">${PG(TABS.find(([k]) => k === TOP)[1])}${subSeg}${labBar}${body}</div>`; }      // Binance thật | Sàn thử nằm cùng hàng với các tab (đỡ tốn 1 dòng)
   app().classList.toggle("sx-on", !METH);
   sxMbSync(); sxDock();
+  document.querySelectorAll("#tabs a.nav-m").forEach((x) => x.classList.toggle("sx-fanh", x.classList.contains("on")));      // gợi ý ▴ trên mục Bot đang sáng (thanh dưới điện thoại)
   document.querySelectorAll("#app .oc-mth").forEach((m) => { if (!m.title) m.title = m.textContent.replace(/\s+/g, " ").trim(); });      // tên phương pháp dài bị cắt 1 dòng → rê chuột / giữ để xem đủ
   { const lanes = $("#app .sc-lanes"), mp = $('#app [data-ol="miss"]'), n = TOP === "ord" && !lvOff ? MSX.length : 0;      // 🛣 làn Hụt (Jason 20/12 "hụt thành các làn"): 3 lần hụt gần nhất cạnh làn Đang mở · Chờ khớp
     if (lanes && mp && n) { const sec = document.createElement("section"); sec.className = "sc-ocg m";
@@ -2240,6 +2241,11 @@ async function viewScalp() { const H0 = location.hash;
       sec.querySelector("[data-scolgo]").onclick = () => { ($('#app .sx-nav [data-scol="miss"]') || $('#app .sc-ofl [data-scol="miss"]'))?.click(); scrollTo({ top: 0, behavior: "smooth" }); }; } }
   if (!window.__fanBound) { window.__fanBound = 1;      // 🪭 mở / gập quạt chuyển tab
     const fan = (on) => { const H = document.documentElement; H.classList.toggle("sx-fan-open", on); document.querySelector("#app .sx-fab")?.setAttribute("aria-expanded", on); if (on) navigator.vibrate?.(8); };
+    // 📱 bấm lại mục "Bot" (đang sáng) trên thanh dưới = mở quạt ngay trên mục đó – không còn nút nổi che mèo / lời mèo nói (Jason 20/12)
+    document.addEventListener("click", (e) => { const nb = e.target.closest?.("#tabs a.nav-m.on"); if (!nb || !document.querySelector("#app.sx-on") || matchMedia("(min-width:1100px)").matches) return;
+      e.preventDefault(); e.stopImmediatePropagation(); const f = document.querySelector("#app .sx-fan"), r = nb.getBoundingClientRect();
+      if (f) { f.classList.add("fl"); f.style.left = Math.round(r.left + r.width / 2 - 26) + "px"; f.style.right = "auto"; f.style.bottom = Math.round(innerHeight - r.top + 14) + "px"; }
+      fan(!document.documentElement.classList.contains("sx-fan-open")); }, true);
     document.addEventListener("click", (e) => { if (e.target.closest?.("[data-fan]")) { fan(!document.documentElement.classList.contains("sx-fan-open")); return; }
       if (!document.documentElement.classList.contains("sx-fan-open")) return; if (e.target.closest?.(".sx-fi") || e.target.closest?.("[data-fanx]") || !e.target.closest?.(".sx-fan")) setTimeout(() => fan(false), e.target.closest?.(".sx-fi") ? 160 : 0); });
     addEventListener("keydown", (e) => { if (e.key === "Escape") fan(false); }); addEventListener("hashchange", () => fan(false)); }
