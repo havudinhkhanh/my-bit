@@ -9,6 +9,13 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "fix",
+     "a": "ui",
+     "t": "Sổ lệnh dài: ô ngày không còn đè lên thanh lọc khi cuộn",
+     "te": "Long trade log: day labels no longer cover the filter bar while scrolling",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "imp",
      "a": "ui",
      "hi": 1,

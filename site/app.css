@@ -9598,3 +9598,4 @@ html:not(#v4) #app .pill{border-radius:999px}
 @media (max-width:979px){html:not(#v4) .tabs{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);box-shadow:0 -1px 0 var(--hair)!important}
   html:not(#v4) .tabs a.nav-m.on,html:not(#v4) .tabs a.nav-m.on .nav-s{color:var(--brand)!important}}
 @media (min-width:980px){html:not(#v4) #tabs.gnav .rail-pin{position:sticky;bottom:0;background:var(--surface)!important;border-radius:0 0 20px 20px!important;margin:auto -10px -8px!important;padding-left:23px!important}}      /* nút Thu gọn ở đáy thanh bên nổi: nền đặc – không lộ mục bên dưới */
+.tw{isolation:isolate}      /* bảng = 1 lớp riêng: dòng tổng ngày dính (z tăng theo số ngày, 230 lệnh → z > 20) không còn đè lên 2 thanh dính phía trên */
