@@ -11,6 +11,13 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Nhãn trên thẻ lệnh thẳng hàng (cùng cao, cùng đường giữa)",
+     "te": "Trade card tags aligned",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "t": "Nút tròn dòng thời gian không còn bị cắt nửa; thẻ Lệnh bot · trực tiếp chữ đậm rõ, hàng lệnh nền đặc có viền",
      "te": "Timeline nodes no longer clipped; live trades card crisp with solid rows",
      "go": "#/bot/scalp"
