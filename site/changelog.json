@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "new",
+     "a": "chart",
+     "go": "#/coins",
+     "t": "Tra cứu coin: khối \"nhịp thị trường\" đầu trang",
+     "te": "Coins: market pulse header",
+     "d": "Độ rộng 24 giờ (số coin tăng / giảm / đứng + thanh tỉ lệ), trung vị 24h, tổng vốn hoá, khối lượng 24h, 5 coin tăng & giảm mạnh nhất (vốn hoá ≥ $100 tr) – bấm để mở trang coin.",
+     "de": "24h breadth, median move, total cap & volume, top movers."
+    },
+    {
+     "c": "new",
      "a": "bot",
      "go": "#/bot/days",
      "t": "Kết quả & sổ lệnh: theo dõi mục tiêu từng ngày",

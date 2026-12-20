@@ -3411,6 +3411,15 @@ async function viewCoins(view0) {
   let sort = lsGet("csort", { k: "mc", d: -1 });
   const groups = [...new Set(C.rows.map((r) => r.g).filter(Boolean))].sort();
   app().innerHTML = `<div class="ph"><h1>Tra cứu coin</h1><span class="meta">${nf(C.rows.length, 0)} coin · top 300 vốn hoá + mọi coin có futures · đã loại stablecoin, token bọc</span></div>
+    ${(() => { try {      // ✦ nhịp thị trường (thêm, không bỏ gì): độ rộng tăng/giảm 24h, trung vị, top tăng / giảm, tổng vốn hoá & khối lượng
+      const R = C.rows.filter((r) => isNum(r.r1)), up = R.filter((r) => r.r1 > 0).length, dn = R.filter((r) => r.r1 < 0).length, fl = R.length - up - dn;
+      const med = (() => { const v = R.map((r) => r.r1).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null; })(), big = R.filter((r) => (r.mc || 0) >= 1e8);
+      const top = big.slice().sort((a, b) => b.r1 - a.r1).slice(0, 5), bot = big.slice().sort((a, b) => a.r1 - b.r1).slice(0, 5), mc = C.rows.reduce((a, r) => a + (r.mc || 0), 0), vol = C.rows.reduce((a, r) => a + (r.vol || 0), 0);
+      const ch = (r) => `<a class="cz-c" href="#/c/${esc(r.k)}"><b>${esc(r.k)}</b><span class="${cls(r.r1)}">${pct(r.r1, 1)}</span></a>`;
+      return R.length ? `<section class="panel cz"><div class="cz-b"><div class="cz-h"><small>${bi("Độ rộng 24 giờ", "24 h breadth")}</small><b><span class="up">${up}</span> ${bi("tăng", "up")} · <span class="down">${dn}</span> ${bi("giảm", "down")}${fl ? ` · ${fl} ${bi("đứng", "flat")}` : ""}</b></div>
+        <div class="cz-bar" title="${up} / ${fl} / ${dn}"><i class="u" style="flex:${up}"></i><i class="f" style="flex:${fl}"></i><i class="d" style="flex:${dn}"></i></div>
+        <div class="cz-s"><span>${bi("Trung vị 24h", "Median 24h")} <b class="${cls(med)}">${pct(med, 2)}</b></span><span>${bi("Tổng vốn hoá", "Total cap")} <b>${usd(mc)}</b></span><span>${bi("Khối lượng 24h", "24h volume")} <b>${usd(vol)}</b></span></div></div>
+        <div class="cz-m"><div><small>${bi("Tăng mạnh nhất 24h · vốn hoá ≥ $100 tr", "Top gainers · cap ≥ $100M")}</small><div class="cz-l">${top.map(ch).join("")}</div></div><div><small>${bi("Giảm mạnh nhất 24h", "Top losers")}</small><div class="cz-l">${bot.map(ch).join("")}</div></div></div></section>` : ""; } catch (e) { return ""; } })()}
     <div class="views">${Object.entries(VIEWS).map(([k, [n]]) => `<button data-v="${k}" class="${k === view ? "on" : ""}">${n}</button>`).join("")}</div>
     <div class="filters">
       <div class="field w2"><label>Tìm</label><input id="fq" value="${esc(F.q)}" placeholder="Tên hoặc mã"></div>

@@ -9517,3 +9517,12 @@ html:not(#v3) #app :is(.bh-hero,.pf-hero,.panel.bf)::before{content:"";position:
 .cal-d.g-hit{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--up) 70%,transparent)!important}
 .cal-d.g-hit .cal-n::after{content:"🏁";margin-left:3px;font-size:.625rem}
 .cal-d.g-x2{box-shadow:inset 0 0 0 2px var(--up),0 0 14px -4px color-mix(in srgb,var(--up) 70%,transparent)!important}
+/* ✦ Tra cứu coin – nhịp thị trường */
+#app .cz{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:18px;align-items:start;margin-bottom:12px}
+.cz-b{display:grid;gap:8px}.cz-h{display:grid;gap:2px}.cz-h small,.cz-m small{color:var(--ink-3);font-size:.75rem}.cz-h b{font-size:1.0625rem;font-weight:700}
+.cz-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px;background:var(--fill)}.cz-bar i{display:block;min-width:0}.cz-bar .u{background:var(--up)}.cz-bar .d{background:var(--down)}.cz-bar .f{background:var(--ink-3);opacity:.4}
+.cz-s{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--ink-2)}.cz-s b{font-weight:700;color:var(--ink)}
+.cz-m{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cz-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cz-c{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;background:var(--fill);color:var(--ink);font-size:.8125rem}.cz-c b{font-weight:700}.cz-c span{font-weight:600;font-variant-numeric:tabular-nums}
+@media (hover:hover){.cz-c:hover{background:var(--fill-h)}}
+@media (max-width:900px){#app .cz{grid-template-columns:minmax(0,1fr)}.cz-m{grid-template-columns:minmax(0,1fr)}}
