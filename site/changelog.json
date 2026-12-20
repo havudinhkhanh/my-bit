@@ -11,6 +11,21 @@
     {
      "c": "fix",
      "a": "ui",
+     "t": "Điện thoại: chip lọc đang chọn không còn bị cắt viền trên",
+     "te": "Phones: selected filter chip no longer clipped at the top",
+     "d": "Nền hàng tab phía trên từng kéo xuống đè lên 2px đỉnh chip. Giờ nền chỉ chạm đúng mép trên của thanh chip.",
+     "go": "#/bot/scalp/ord"
+    },
+    {
+     "c": "imp",
+     "a": "mascot",
+     "t": "🎅 Ông già Noel vẽ lại: mềm mại, thật hơn, vui hơn",
+     "te": "🎅 Santa redrawn: softer, more lifelike, merrier",
+     "d": "Nét cong mềm, đổ khối nhẹ. Ông già má hồng cười tít mắt, vừa bay vừa vẫy tay, phía sau có túi quà. Hai tuần lộc dáng phi nước đại, gạc phân nhánh, đeo vòng chuông vàng."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
      "hi": 1,
      "t": "Điện thoại: hàng chip lọc (Tất cả / Đang mở / Đã đóng…) thành 1 thanh thật, không còn biến mất khi kéo",
      "te": "Phones: filter chips sit on a real bar that no longer vanishes while dragging",

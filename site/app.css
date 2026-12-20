@@ -10293,3 +10293,9 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
     background:var(--bg)!important;border-bottom:1px solid var(--ring1)!important;border-radius:0!important}
   html:not(#v4):not(#v5) #app.sx-on>.sc-tbar::before{bottom:-12px!important}
 }
+/* 🎅 ông già noel vẫy tay */
+.xm-sled .xw{transform-box:fill-box;transform-origin:0% 100%;animation:xmWave .45s ease-in-out infinite alternate}
+@keyframes xmWave{from{rotate:-12deg}to{rotate:14deg}}
+@media (prefers-reduced-motion:reduce){.xm-sled .xw{animation:none}}
+/* nền hàng tab chỉ kéo tới ĐÚNG mép trên thanh chip (trước: −12px, nằm đè lên 2px đỉnh chip vì hàng tab ở lớp trên → chip đang chọn như bị cắt viền trên – Jason 20/12) */
+@media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar::before{bottom:-5px!important}}
