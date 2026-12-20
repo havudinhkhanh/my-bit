@@ -9,6 +9,15 @@
    "se": "App-wide new look, a \"Worth a look\" hub, Ctrl K finds settings, scroll memory; Trades & Settings reworked.",
    "it": [
     {
+     "c": "imp",
+     "a": "live",
+     "hi": 1,
+     "t": "Thẻ lệnh \"nhìn là thấy\": coin + chiều lệnh nổi bật, lời/lỗ rất lớn, chữ phụ rõ hơn",
+     "te": "Glanceable trade cards: bold coin + side pill, huge P/L, higher-contrast details",
+     "d": "3 tầng rõ ràng: ① tên coin to + viên Long (xanh đặc) / Short (đỏ đặc) + giá hiện tại; ② lời/lỗ cỡ rất lớn, % ngay dưới; ③ chi tiết – nhãn xám đậm, số đen đậm, thước giá dày hơn, khối cắt lỗ / thanh lý gọn; hàng nút tách bằng 1 vạch mảnh.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "ui",
      "t": "Đáy thanh bên không còn khoảng trống; hàng trên tab Tổng quan: Liên quan trái – tài khoản phải, căn giữa",
