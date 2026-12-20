@@ -619,12 +619,12 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
             rs, _ = be.q("SELECT d.value FROM user_data d JOIN users u ON u.id = d.user_id WHERE u.role = 'admin' AND d.key = 'scalpledger'", [])
             agg = {}
             for r in rs or []:
-                rows = (json.loads(r.get("value") or "{}") or {}).get("rows") or []
-                last = max((str(x[8]) for x in rows if isinstance(x, list) and len(x) > 11), default="")
+                lrows = (json.loads(r.get("value") or "{}") or {}).get("rows") or []      # KHÔNG đặt tên "rows": trùng tham số rows (dữ liệu thị trường) của run_all → vòng bot bên dưới hỏng "'list' object has no attribute 'get'" (14/12 → 20/12/2026)
+                last = max((str(x[8]) for x in lrows if isinstance(x, list) and len(x) > 11), default="")
                 cut = (datetime.fromisoformat(last[:19]) - timedelta(days=30)).isoformat() if last else ""
                 cut45 = (datetime.fromisoformat(last[:19]) - timedelta(days=45)).isoformat() if last else ""
-                out["ledger_live"] = [x[:15] + [None] + x[16:19] for x in rows if isinstance(x, list) and len(x) > 11 and x[0] != "paper" and str(x[8]) >= cut45]      # lệnh Binance 45 ngày gần nhất (nhánh status là kho riêng tư) – giữ cả [17] đỉnh lời / lỗ sâu nhất và [18] mã phương pháp 🔬 để báo cáo hằng ngày tách theo phương pháp
-                for x in rows:
+                out["ledger_live"] = [x[:15] + [None] + x[16:19] for x in lrows if isinstance(x, list) and len(x) > 11 and x[0] != "paper" and str(x[8]) >= cut45]      # lệnh Binance 45 ngày gần nhất (nhánh status là kho riêng tư) – giữ cả [17] đỉnh lời / lỗ sâu nhất và [18] mã phương pháp 🔬 để báo cáo hằng ngày tách theo phương pháp
+                for x in lrows:
                     if not isinstance(x, list) or len(x) < 12:
                         continue
                     lab = x[18] if len(x) > 18 and x[18] else (x[16] if len(x) > 16 and x[16] else None)      # 🔬 mã phương pháp (máy chủ ghi từ 17/12/2026); lệnh cũ: ghi chú
@@ -677,6 +677,10 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
             if worker:       # đẩy / email cho thông báo bot mà Worker vừa ghi vào chuông
                 rs, _ = be.q("SELECT key, kind, sev, title, body, url, sym, created_at FROM notifications WHERE user_id = ? AND kind IN ('bot', 'botw', 'scalp') AND created_at > ? ORDER BY created_at",
                              [u["id"], pl["pushed_at"]])
+                stale = _iso(_now() - timedelta(hours=3)) + ".000Z"
+                if rs and rs[0]["created_at"] < stale:      # tồn đọng lâu (vd lượt bot hỏng nhiều ngày) → chỉ gửi 3 giờ gần nhất, phần cũ coi như đã gửi để khỏi dội hàng trăm email một lúc
+                    pl["pushed_at"] = rs[-1]["created_at"]
+                    rs = [x for x in rs if x["created_at"] >= stale]
                 if rs:
                     cfgx = users.config(be)
                     site = cfgx.get("site_url") or ""

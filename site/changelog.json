@@ -9,6 +9,16 @@
    "se": "Each trade type now has one name and one icon everywhere; a new page explains trade types, accounts, exit reasons and every metric.",
    "it": [
     {
+     "c": "fix",
+     "a": "bot",
+     "t": "Sửa lỗi bot danh mục không cập nhật kế hoạch từ 14/12",
+     "te": "Fixed portfolio bot plan not updating since 14/12",
+     "d": "Phần chẩn đoán thêm ngày 14/12 đặt trùng tên biến với dữ liệu thị trường, nên mỗi lượt 15 phút bot danh mục báo lỗi: danh sách mã cho bộ khớp lệnh mỗi phút đứng yên, thông báo email của bot không gửi. Sau khi sửa, thông báo tồn đọng cũ hơn 3 giờ được bỏ qua để không gửi dồn một lúc.",
+     "de": "A diagnostics change on 14/12 reused the market-data variable name, so every 15-minute run of the portfolio bot failed: the per-minute matcher's watch list froze and bot emails stopped. After the fix, backlog older than 3 hours is skipped instead of sent all at once.",
+     "go": "#/bot",
+     "f": "bot"
+    },
+    {
      "c": "new",
      "a": "port",
      "hi": 1,

@@ -41,6 +41,8 @@ jobs:
           python-version: "3.12"
       - name: Cú pháp Python
         run: python -m compileall -q run.py app research scripts
+      - name: Test Python (bot danh mục)
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: config.yaml đọc được
         run: |
           pip install -q "pyyaml>=6"
