@@ -2,6 +2,7 @@
 Rà soát 21/12/2026: danh mục mục tiêu của altbtc28 / hi28 / xmomr / ptv52 có BZ, CL, NATGAS (dầu / khí theo tên mã) → bộ lọc lọt hàng hoá?
 In ra: (1) các trường phân loại Binance trả về; (2) mã Binance xếp KHÔNG phải coin mà _tradfi bỏ sót (kèm lý do: số ngày, tỉ trọng khối lượng cuối tuần, biên độ cuối tuần);
 (3) mã _tradfi loại nhầm (Binance xếp là coin); (4) mã đã huỷ niêm yết bị _tradfi gắn cờ (không còn trong exchangeInfo – soát bằng mắt).
+Dòng (5) + (6) là nguồn của research/data/noncoin.json (danh sách `_NONCOIN` của lab_methods.py) – niêm yết thêm hợp đồng TradFi thì chạy lại và cập nhật tệp đó.
 Chỉ đọc, không ghi tệp web. Chạy: python research/tradfi_check.py (qua research.yml; sandbox không tới được Binance)."""
 import collections
 import json

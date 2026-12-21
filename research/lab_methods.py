@@ -10,6 +10,9 @@ THÊM PHƯƠNG PHÁP MỚI (người hoặc lượt tìm tự động mỗi 4 ng
   3. KHÔNG sửa tham số của phương pháp đã có để "cho đẹp" – muốn thử tham số khác thì thêm id mới (v2). Phương pháp đã loại vẫn giữ lại để khỏi thử lại.
 Dữ liệu D (lab.py): D.O/H/L/C/Q[ngày, mã] nến ngày UTC · D.F funding cộng theo ngày · D.O6/H6/L6/C6 nến 6 giờ · D.btc_oh[ngày, giờ] giá mở từng giờ của BTC ·
   D.rank[ngày, mã] thứ hạng khối lượng 30 ngày tính tới hôm trước (0 = lớn nhất, inf = không đủ điều kiện) · D.cost phí + trượt mỗi chiều · D.wd thứ (0 = thứ Hai)."""
+import json
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -153,13 +156,28 @@ def ovn10(D):
                 note_en=f"Before costs: {g[sl].mean() * 100:+.3f}%/day · costs {c[sl].mean() * 100:.3f}%/day · about {tr[sl].sum() / 2 / k * 365:.0f} trades/yr, each held 18 hours (weekend: 66). Timed intraday entries, so no switch yet – live trading would need its own bridge.")
 
 
+def _noncoin_list():
+    """Danh sách mã KHÔNG phải coin theo phân loại chính thức của Binance (research/data/noncoin.json – lấy từ exchangeInfo bằng research/tradfi_check.py)."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "noncoin.json"), encoding="utf-8") as f: return frozenset(json.load(f)["syms"])
+    except Exception:  # noqa: BLE001
+        return frozenset()
+
+
+_NONCOIN = _noncoin_list()
+_TRADFI_FROM = np.datetime64("2025-12-01")      # Binance mở hợp đồng TradFi từ 12/2025 (XAU 11/12/2025); mã trùng tên coin cũ đã huỷ (dữ liệu bắt đầu trước mốc này) thì không áp danh sách
+
+
 def _tradfi(D):
     """Mã KHÔNG phải crypto (cổ phiếu, ETF, vàng, dầu… Binance niêm yết dạng futures USDT từ 2026): cuối tuần thị trường gốc đóng cửa nên khối lượng & biên độ
-    thứ Bảy–Chủ nhật rất thấp. Là đặc tính cố định của mã (loại tài sản), không phải tín hiệu giao dịch. (Bản gốc + danh sách soát bằng mắt: research/lab_diag.py)"""
+    thứ Bảy–Chủ nhật rất thấp. Là đặc tính cố định của mã (loại tài sản), không phải tín hiệu giao dịch. (Bản gốc + danh sách soát bằng mắt: research/lab_diag.py)
+    Sửa 21/12/2026 (Jason duyệt): đối chiếu Binance thì phép đo cuối tuần bỏ sót 69 / 248 mã – dầu CL / BZ, khí NATGAS (biên độ cuối tuần 0,49–0,52 > ngưỡng 0,45), cổ phiếu
+    mới niêm yết hoặc ít giao dịch → cộng thêm danh sách chính thức của Binance (`_NONCOIN`). Phép đo cũ giữ nguyên để bắt mã mới chưa kịp vào danh sách."""
     we = D.wd >= 5; ok = np.isfinite(D.C) & np.isfinite(D.O); q = np.where(ok, np.nan_to_num(D.Q), 0.0); a = np.where(ok, np.abs(D.R), np.nan)
     vs = q[we].sum(0) / np.maximum(q.sum(0), 1e-9); n = ok.sum(0)
     with np.errstate(all="ignore"): rr = np.nanmean(a[we], 0) / np.nanmean(a[~we], 0)
-    return (n >= 28) & (vs < 0.12) & (rr < 0.45)
+    lst = np.array([s in _NONCOIN for s in D.syms]) & ok.any(0) & (D.dates.values[np.argmax(ok, 0)] >= _TRADFI_FROM)
+    return ((n >= 28) & (vs < 0.12) & (rr < 0.45)) | lst
 
 
 def xmomr(D):
