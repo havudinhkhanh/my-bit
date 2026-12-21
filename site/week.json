@@ -61,6 +61,17 @@
     "Đã kiểm giả thuyết tuần 30/11 \"nghỉ Bắt râu sập sau ngày BTC giảm ≥ 5%\" trên 5.423 lệnh mô hình (01/2024 → 25/11/2026): KHÔNG đúng – đó lại là nhóm lời cao nhất (+242 bps/lệnh, nhưng chỉ 16 ngày); nghỉ thì tổng lời giảm.",
     "Đã kiểm giả thuyết tuần 16/11 \"chỉ bắt khi nhiều coin cùng sốc\": lời cao hơn ở NGÀY cả thị trường sập, nhưng trong cùng một ngày cú sập lẻ và cú sập đồng loạt lời ngang nhau (chênh −4 bps) → không thành bộ lọc từng lệnh."
    ]
+  },
+  {
+   "wk": "2026-12-14",
+   "at": "2026-12-21T05:25:00Z",
+   "sum": "BTC −2,4%: giảm 2 ngày đầu tuần xuống quanh 42,5 nghìn USD (số liệu giá sản xuất Mỹ nóng, Fed báo còn tăng lãi suất, quỹ ETF bị rút ~900 triệu USD) rồi hồi dần; altcoin khoẻ hơn – 66/100 mã lớn tăng, trung vị +4,6%; hợp đồng cổ phiếu bán dẫn tăng 29–36%. Có lời: Short coin vừa bơm +8,9%/lệnh (5 lệnh, 4 thắng, EDEN mất trắng); Short coin mới niêm yết +8,7%/lệnh (3 lệnh). Lỗ: Bắt râu sập theo mô hình −69 bps/lệnh, ≈ −2,2% tài khoản dù thắng 78% (TAIKO); Cặp coin −31 bps/lệnh (126 lệnh); RSI(2) −25 bps/lệnh (MMT −41%); ORB −21 bps/lệnh.",
+   "ideas": [
+    "Nhìn lại, tuần này lời nhất là mua altcoin vừa và nhỏ, bán khống BTC: hạng 41–100 +7,4% trong khi BTC −2,4%; altcoin hơn BTC ở 5 trong 6 tuần gần nhất.",
+    "Đã đưa vào máy chấm thành luật cố định \"Altcoin hay BTC: bên nào đang hơn 28 ngày thì theo bên đó\": KHÔNG đạt – từ 07/2023 lỗ 11,5%, Sharpe −0,03; 30 ngày gần nhất +13,9% chỉ là 1 nhịp. Vẫn theo dõi trên giấy.",
+    "Ba kiểu lời tuần trước (ORB, RSI(2), Bắt râu sập) tuần này đều lỗ; Short coin vừa bơm lỗ tuần trước thì lời lại – thứ hạng giữa các kiểu đảo mỗi tuần, không có kiểu nào lời đều.",
+    "Bắt đáy sau ngày giảm ≥ 10% lỗ 11,4% (BTW rơi tiếp 59% sau cú ép giá tuần trước); Short coin funding cực âm giữ 7 ngày +5,9% nhưng lịch sử dài vẫn không đạt."
+   ]
   }
  ]
 }
