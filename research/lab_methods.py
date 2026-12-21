@@ -166,7 +166,7 @@ def _noncoin_list():
 
 _NONCOIN = _noncoin_list()
 _TRADFI_FROM = np.datetime64("2025-12-01")      # Binance mở hợp đồng TradFi từ 12/2025 (XAU 11/12/2025): mã trong danh sách chỉ bị loại khi CÒN dữ liệu từ mốc này (coin cũ trùng tên, đã huỷ trước đó, vẫn là coin).
-#   Mã dùng lại tên coin cũ (vd. ANT: Aragon huỷ 2024, nay là hợp đồng TradFi) bị loại cả cột – kể cả đoạn lịch sử của coin cũ (nhỏ, chấp nhận).
+#   Mã dùng lại tên coin cũ (vd. ANT: coin cũ đã huỷ niêm yết, nay Binance dùng lại tên cho hợp đồng TradFi) bị loại cả cột – kể cả đoạn lịch sử của coin cũ (nhỏ, chấp nhận).
 
 
 def _tradfi(D):

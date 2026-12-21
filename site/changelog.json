@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "fix",
+     "a": "bot",
+     "t": "Ứng viên \"chỉ coin\": hết lọt dầu, khí và cổ phiếu vào rổ",
+     "te": "Crypto-only candidates: oil, gas and stock contracts no longer slip into the basket",
+     "d": "Đối chiếu với phân loại của Binance thì bộ lọc cũ bỏ sót 69 / 248 hợp đồng không phải coin (dầu CL, BZ, khí NATGAS…). Đã thêm danh sách chính thức và chấm lại: 12 phương pháp đổi số từ 04/2026; \"Mạnh mua – yếu bán, bản bền\" lên trạng thái theo dõi (Sharpe 0,88 → 1,03, sát cổng 1,0).",
+     "de": "Checked against Binance's own classification, the old filter missed 69 of 248 non-crypto contracts (CL, BZ oil, NATGAS…). The official list is now applied and everything re-graded: 12 methods changed from Apr 2026 on; the robust momentum version moved to \"watch\" (Sharpe 0.88 → 1.03, just over the 1.0 gate).",
+     "go": "#/bot/scalp/cand"
+    },
+    {
+     "c": "fix",
      "a": "port",
      "t": "Thẻ mục tiêu: chữ \"tức\" cùng màu với cả cụm số",
      "te": "Goal card: the connector word matches the figures' colour",
