@@ -650,6 +650,27 @@ def seas20(D):
 _OF_TK = {}
 
 
+def altbtc28(D):
+    """RÚT RA TỪ NHÌN LẠI TUẦN 14/12/2026 (đã biết kết quả – là giả thuyết, không phải bằng chứng): tuần đó BTC −2,4% trong khi coin hạng 41–100 +7,4%, và rổ altcoin
+    hơn BTC ở 5 trong 6 tuần gần nhất → "bên nào đang hơn thì tiếp tục hơn" giữa altcoin và BTC. Luật đăng ký trước, KHÔNG dò tham số (1 bản duy nhất; 28 ngày = cửa sổ
+    đã dùng ở tsm28ls / hi28; chia 7 phần như xmomr để hết may rủi chọn thứ):
+    · rổ alt = 39 coin khối lượng lớn nhất ngoài BTC (chỉ coin – bỏ hợp đồng cổ phiếu / hàng hoá), chia đều · chênh ngày = lợi suất TB của rổ alt − lợi suất BTC (giá đóng)
+    · tổng chênh 28 ngày tới hết hôm trước > 0 → Long rổ alt 50% vốn + Short BTC 50%; < 0 → ngược lại (Long BTC + Short rổ alt) · mỗi ngày 1/7 vốn xét lại, mỗi phần giữ 1 tuần."""
+    rk = _coin_rank(D); b = D.ix["BTCUSDT"]; U = rk < 40; U[:, b] = False; C = pd.DataFrame(D.C); r = (C / C.shift(1) - 1).values
+    with np.errstate(all="ignore"): alt = np.nanmean(np.where(U & np.isfinite(r), r, np.nan), 1)      # ngày t: rổ xếp hạng bằng số liệu tới t−1, lợi suất của ngày t
+    sig = pd.Series(alt - r[:, b]).rolling(28, min_periods=28).sum().shift(1).values      # sig[d]: tới hết ngày d−1
+    W = np.zeros((D.nd, D.S))
+    for k in range(7):
+        w = np.zeros(D.S)
+        for d in range(1, D.nd):
+            if D.wd[d] == k:
+                jj = np.nonzero(U[d] & np.isfinite(D.O[d]))[0]; w = np.zeros(D.S)
+                if np.isfinite(sig[d]) and sig[d] != 0 and len(jj) >= 10 and np.isfinite(D.O[d, b]):
+                    sg = 1.0 if sig[d] > 0 else -1.0; w[jj] = sg * 0.5 / len(jj); w[b] = -sg * 0.5
+            w = np.where(np.isfinite(D.O[d]), w, 0.0); W[d] += w / 7
+    return _out(D, W)
+
+
 def _of_tk(D):
     """Tỉ lệ khối lượng chủ động Mua/Bán theo NGÀY (TK[ngày, mã], trung bình các mốc 5 phút) của mọi coin từng lọt 40 coin khối lượng lớn nhất – tệp "metrics" của data.binance.vision.
     Dùng chung bộ tải + bộ đệm theo tháng của research/fgx.py (như xmomrf); ngày gần nhất chưa có tệp thì fgx lấy từ API. Không có mạng / thiếu tệp → NaN (phương pháp tự đứng ngoài)."""
@@ -728,6 +749,7 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            seas=dict(t="Long, Zaremba, Demir, Szczygielski & Vasenin – Seasonality in the cross-section of cryptocurrency returns (Finance Research Letters 35, 2020)", u="https://core.ac.uk/download/326516059.pdf"),
            rmm=dict(t="Yang – Cryptocurrency market risk-managed momentum strategies (Finance Research Letters 85, 2025)", u="https://ideas.repec.org/a/eee/finlet/v85y2025ipas1544612325011377.html"),
            of=dict(t="Anastasopoulos, Gradojevic, Liu, Maynard & Tsiakas – Order flow and cryptocurrency returns (Journal of Financial Markets, 2026)", u="https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2025-Greece/papers/OrderFlowpaper.pdf"),
+           wk3=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 14/12/2026", u="#/bot/scalp/cand"),
            mil=dict(t="Grobys & Shahzad – Cryptocurrency momentum: Is it an illusion? (SSRN 4633099; ý kiến ngược)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4633099"))
 
 # 🕙 Jason 16/12/2026: danh mục ngày D tới sau 10:00 VN (03:00 UTC) → phương pháp giữ ~1 ngày KHÔNG mở lệnh mới hôm đó (vào lệch giờ kiểm chứng:
@@ -847,6 +869,9 @@ METHODS = [
     dict(id="ofwo", fn=ofwo, name="Dòng lệnh 1 tuần – phần giá chưa phản ánh", name_en="Order flow, 1 week – the part prices have not reflected", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
          desc="Như bản dòng lệnh 1 tuần, nhưng trước khi xếp hạng thì bỏ đi phần mua / bán chủ động đã đi kèm giá tăng / giảm cùng ngày. Còn lại là coin được gom mạnh mà giá chưa tăng tương xứng (mua) và coin bị xả mạnh mà giá chưa giảm tương xứng (bán khống).",
          desc_en="Like the 1-week order-flow version, but first strips out the buying / selling that already came with same-day price moves. What is left: coins bought hard without a matching rise (long) and coins sold hard without a matching fall (short).", src=[SRC["of"]]),
+    dict(id="altbtc28", fn=altbtc28, name="Altcoin hay BTC: bên nào đang hơn thì theo bên đó (28 ngày)", name_en="Altcoins vs BTC: follow whichever side has been ahead (28 days)", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
+         desc="Rút ra từ nhìn lại tuần 14/12 (đã biết kết quả – chỉ là giả thuyết): tuần đó BTC giảm trong khi phần lớn altcoin tăng, và altcoin hơn BTC ở 5 trong 6 tuần gần nhất. Luật: so rổ 39 coin lớn nhất ngoài BTC với BTC trong 28 ngày qua – rổ altcoin hơn thì mua rổ altcoin và bán khống BTC, BTC hơn thì làm ngược lại; hai bên bằng tiền nhau nên thị trường lên hay xuống không quan trọng, chỉ ăn phần chênh.",
+         desc_en="Derived from the look-back at the week of 14 Dec (hindsight – a hypothesis only): BTC fell that week while most altcoins rose, and altcoins beat BTC in 5 of the last 6 weeks. Rule: compare a basket of the 39 largest coins excluding BTC with BTC over the past 28 days – if the basket is ahead, long the basket and short BTC; if BTC is ahead, do the opposite. Both legs are equal in size, so market direction does not matter, only the gap.", src=[SRC["wk3"]]),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
