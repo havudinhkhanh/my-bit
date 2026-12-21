@@ -9,6 +9,14 @@
    "se": "Today's goal card shows the monthly / yearly equivalent.",
    "it": [
     {
+     "c": "fix",
+     "a": "port",
+     "t": "Thẻ mục tiêu: chữ \"tức\" cùng màu với cả cụm số",
+     "te": "Goal card: the connector word matches the figures' colour",
+     "d": "Trước đây chữ \"tức\" và dấu phẩy màu xám nằm giữa các số xanh/đỏ, nhìn như khác font. Giờ cả cụm \"…%/ngày, tức …%/tháng, …%/năm\" cùng 1 màu.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "imp",
      "a": "port",
      "t": "Thẻ mục tiêu: nhịp mục tiêu và nhịp thực tế gọn trong 2 dòng chữ",
