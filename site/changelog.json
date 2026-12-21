@@ -9,6 +9,14 @@
    "se": "Today's goal card shows the monthly / yearly equivalent.",
    "it": [
     {
+     "c": "fix",
+     "a": "port",
+     "t": "Thẻ mục tiêu: ghi rõ % tháng/năm là của MỤC TIÊU, thêm % thực tế tháng này",
+     "te": "Goal card: the monthly/yearly figure is clearly the GOAL's; actual month % added",
+     "d": "Dòng quy đổi giờ ghi \"Mục tiêu 1%/ngày nếu ngày nào cũng đạt ≈ …\" để không nhầm với lời thật. Dòng \"Tháng này\" thêm % lời thật so với vốn đầu tháng.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "imp",
      "a": "port",
      "t": "Thẻ \"Mục tiêu hôm nay\" hiện mục tiêu quy ra % tháng và % năm",
