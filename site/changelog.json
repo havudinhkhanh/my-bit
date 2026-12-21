@@ -11,6 +11,15 @@
     {
      "c": "fix",
      "a": "bot",
+     "hi": 1,
+     "t": "Bắt râu sập: sàn thử hết vốn ảo không còn chặn lệnh tiền thật",
+     "te": "Wick catcher: an exhausted paper account no longer blocks real-money signals",
+     "d": "Trước đây, khi vốn ảo của sàn thử bị các danh mục 🧪 giữ hết, bot bỏ luôn cú sốc với lý do \"không đủ vốn\", nên tài khoản Binance không nhận được tín hiệu dù vẫn còn tiền. Giờ bot vẫn gửi tín hiệu cho tài khoản Binance (cỡ lệnh và kiểm vốn thật như cũ) và chỉ bỏ lệnh ảo; nhật ký ghi rõ \"sàn thử hết vốn ảo\". Cần chạy cập nhật máy chủ (install.sh) mới có hiệu lực.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "bot",
      "t": "Ứng viên \"chỉ coin\": hết lọt dầu, khí và cổ phiếu vào rổ",
      "te": "Crypto-only candidates: oil, gas and stock contracts no longer slip into the basket",
      "d": "Đối chiếu với phân loại của Binance thì bộ lọc cũ bỏ sót 69 / 248 hợp đồng không phải coin (dầu CL, BZ, khí NATGAS…). Đã thêm danh sách chính thức và chấm lại: 12 phương pháp đổi số từ 04/2026; \"Mạnh mua – yếu bán, bản bền\" lên trạng thái theo dõi (Sharpe 0,88 → 1,03, sát cổng 1,0).",

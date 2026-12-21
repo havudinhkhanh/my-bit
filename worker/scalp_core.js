@@ -1131,16 +1131,19 @@ export class ScalpCore {
     const c = this.cfg, S = this.S, H = this.hkStat, base = x.id.split(":")[0];
     const ag = b[5] >= 0 && b[5] <= 1 ? (side > 0 ? 1 - b[5] : b[5]) : null, agX = c.hk_ag > 0 && c.hk_agX > 1 && side > 0 && ag != null && ag * 100 >= c.hk_ag ? c.hk_agX : 1;      // 🧪 bán tháo chủ động ≥ hk_ag → cỡ lệnh sàn thử × hk_agX (chỉ Long)
     const eq = this.equity(), lev = x.t === "F" ? c.lev : 1, free = Math.max(0, eq - this.used()) * lev, notional = Math.min(eq * c.hk_size / 100 * agX, free);
-    const AD = this.hkLv(now), lvs = AD.lv; if (!lvs.length || notional < 10) { H.last.why = "không đủ vốn"; return; }
+    const AD = this.hkLv(now), lvs = AD.lv; if (!lvs.length) { H.last.why = "không có mức chờ"; return; }
+    // 🐛 21/12 (ZK 14:01 bị bỏ "không đủ vốn" dù tài khoản Binance còn trống): vốn ẢO của sàn thử hết (các danh mục phòng thử nghiệm 🧪 giữ hết) thì trước đây
+    //   hàm dừng luôn → tài khoản Binance không nhận được tín hiệu. Tiền thật tự tính cỡ lệnh + kiểm vốn thật riêng (scalper/live.mjs) → vẫn gửi, chỉ bỏ lệnh ảo.
+    const paperOk = notional >= 10;
     const mv = Math.abs(Math.expm1(r)), c0 = b[1], each = notional / lvs.length;
     // vào ngay: chỉ cú SẬP (Long) khi 15 phút trước giá đã giảm ≥ hk_mk15 bps – kiểm chứng vòng 8; Short vào ngay chỉ +29 bps nên không dùng
     const mk = c.hk_mk && c.hk_mkS > 0 && side > 0 && x.t === "F" && r15 != null && r15 <= -c.hk_mk15 && x.ask > 0, mkN = mk ? Math.min(eq * c.hk_mkS / 100, Math.max(0, free - notional)) : 0;
     const LV = lvs.map((d) => { const px = c0 * (1 - side * d * mv); return { d, px, q: each / px, f: 0 }; });
-    if (mk && mkN >= 10) LV.unshift({ d: 0, mk: 1, px: x.ask, q: mkN / x.ask, f: 0 });
-    if (!c.hk_on) {      // 🧪 sàn thử tắt, 💰 tiền thật bật: chỉ gửi tín hiệu cho tài khoản Binance, không đặt lệnh ảo
-      S.hkc[x.id] = now + 30 * 60000; H.last.why = "sàn thử tắt – chỉ gửi tiền thật";
+    if (mk && (mkN >= 10 || !paperOk)) LV.unshift({ d: 0, mk: 1, px: x.ask, q: mkN / x.ask, f: 0 });
+    if (!c.hk_on || !paperOk) {      // 🧪 sàn thử tắt, 💰 tiền thật bật: chỉ gửi tín hiệu cho tài khoản Binance, không đặt lệnh ảo
+      S.hkc[x.id] = now + 30 * 60000; H.last.why = c.hk_on ? "sàn thử hết vốn ảo – chỉ gửi tiền thật" : "sàn thử tắt – chỉ gửi tiền thật";
       try { this.io.onHook?.({ id: x.id, side, c0, mv, R: r2(R, 0), z: r2(z, 1), t0: now, exp: now + c.hk_w * 60000, hold: c.hk_h, stop: c.hk_stop, mkS: LV[0].mk ? c.hk_mkS : 0, lv: LV.map((l) => ({ d: l.d, px: l.px, mk: l.mk || 0 })), ag, grp: G?.grp ? 1 : 0, brd: G?.brd ?? null }); } catch (e) { this.err("live " + e.message); }
-      this.say(now, `🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(r * 1e4).toFixed(0)} bps → chỉ gửi tài khoản Binance (sàn thử Bắt râu sập đang tắt)`, "info");
+      this.say(now, `🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(r * 1e4).toFixed(0)} bps → chỉ gửi tài khoản Binance (${c.hk_on ? "sàn thử hết vốn ảo – các danh mục 🧪 đang giữ hết" : "sàn thử Bắt râu sập đang tắt"})`, "info");
       return;
     }
     S.hk[x.id] = { t: x.t, side, t0: now, exp: now + c.hk_w * 60000, mv, R: r2(R, 0), z: r2(z, 1), c0, grp: G?.grp ? 1 : 0, r15: r15 != null ? r2(r15, 0) : null, lv: LV, ag: ag != null ? r2(ag, 3) : null, agX };
