@@ -9,6 +9,14 @@
    "se": "Today's goal card shows the monthly / yearly equivalent.",
    "it": [
     {
+     "c": "imp",
+     "a": "port",
+     "t": "Thẻ mục tiêu: nhịp mục tiêu và nhịp thực tế gom thành 1 bảng nhỏ thẳng cột",
+     "te": "Goal card: goal vs actual pace in one small aligned table",
+     "d": "4 hàng (Mục tiêu · Mức cao · Hôm nay tới giờ · TB tháng này) × 3 cột (%/ngày · %/tháng · %/năm). Trên máy tính bảng rộng tối đa 560px, không còn 1 dòng chữ kéo dài hết màn hình.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "new",
      "a": "port",
      "t": "Thẻ mục tiêu: thêm nhịp thực tế quy ra tháng / năm",
