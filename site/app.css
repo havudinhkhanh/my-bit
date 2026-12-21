@@ -10319,3 +10319,4 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 @keyframes xmPf{0%{opacity:.95;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-34px) scale(1.8)}}
 @keyframes xmPs{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--sx,-14px),-26px) scale(1.3)}}
 @media (prefers-reduced-motion:reduce){.xm-gift,.xm-chim,.xm-puff{display:none}}
+.goal .goal-run{font-size:.8125rem;color:var(--ink-2)}

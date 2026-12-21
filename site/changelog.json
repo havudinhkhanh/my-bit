@@ -9,6 +9,14 @@
    "se": "Today's goal card shows the monthly / yearly equivalent.",
    "it": [
     {
+     "c": "new",
+     "a": "port",
+     "t": "Thẻ mục tiêu: thêm nhịp thực tế quy ra tháng / năm",
+     "te": "Goal card: actual pace as monthly / yearly",
+     "d": "Hai dòng mới: \"Nhịp hôm nay (tới giờ)\" là % lời hôm nay so với vốn đầu ngày; \"Nhịp TB tháng này\" là % lời trung bình mỗi ngày từ đầu tháng. Mỗi nhịp đều quy ra % tháng và % năm nếu cứ giữ đúng nhịp đó (gộp lãi), để so ngay với mục tiêu.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "port",
      "t": "Thẻ mục tiêu: ghi rõ % tháng/năm là của MỤC TIÊU, thêm % thực tế tháng này",
