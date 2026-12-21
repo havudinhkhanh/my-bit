@@ -10320,18 +10320,13 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 @keyframes xmPs{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--sx,-14px),-26px) scale(1.3)}}
 @media (prefers-reduced-motion:reduce){.xm-gift,.xm-chim,.xm-puff{display:none}}
 .goal .goal-run{font-size:.8125rem;color:var(--ink-2)}
-/* 📊 bảng nhịp trong thẻ mục tiêu: 4 hàng × 3 cột thẳng hàng, rộng tối đa 560px (máy tính không kéo dài hết màn) */
+/* 📊 nhịp trong thẻ mục tiêu: 2 dòng chữ gọn (mục tiêu · thực tế), cụm "ngày → tháng → năm" không bẻ dòng giữa chừng */
 .goal .goal-f:empty{display:none}
-.goal .goal-rt{width:100%;max-width:560px;margin-top:10px;border-collapse:separate;border-spacing:0;font-size:.8125rem;font-variant-numeric:tabular-nums;border:1px solid var(--ring1);border-radius:10px;overflow:hidden}
-.goal .goal-rt th,.goal .goal-rt td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--ring1)}
-.goal .goal-rt tr:last-child>*{border-bottom:0}
-.goal .goal-rt thead th{font-size:.6875rem;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
-.goal .goal-rt th:first-child{text-align:left;font-weight:600;color:var(--ink-2);width:46%}
-.goal .goal-rt tr{display:table-row!important;background:none!important;box-shadow:none!important}
-.goal .goal-rt th,.goal .goal-rt td{display:table-cell!important;background:none!important;position:static!important}
-.goal .goal-rt thead th{background:color-mix(in srgb,var(--ink) 4%,var(--surface))!important}
-.goal .goal-rt tbody tr.gr-g td{color:var(--ink-3)}
-.goal .goal-rt tbody tr.gr-a td{font-weight:700}
-.goal .goal-rt tbody tr.gr-a th{color:var(--ink)}
-.goal .goal-rt tbody tr.gr-g+tr.gr-a>*{border-top:2px solid var(--ring1)}
-@media (max-width:420px){.goal .goal-rt th,.goal .goal-rt td{padding:6px 7px}.goal .goal-rt th:first-child{width:auto}}
+.goal .goal-rt{margin-top:6px;font-size:.8125rem;line-height:1.55;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.goal .goal-rt>div{display:flex;flex-wrap:wrap;column-gap:5px;align-items:baseline}
+.goal .goal-rt .gq{white-space:nowrap}
+.goal .goal-rt>div:first-child .gq{color:var(--ink-3)}
+.goal .goal-rt>div:nth-child(2) .gq{font-weight:700}
+.goal .goal-rt .gs{color:var(--ink-3)}
+.goal .goal-rt small{display:block;font-size:.6875rem;color:var(--ink-3)}
+.goal .goal-rt .gp{white-space:nowrap}

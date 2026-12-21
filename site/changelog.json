@@ -11,9 +11,9 @@
     {
      "c": "imp",
      "a": "port",
-     "t": "Thẻ mục tiêu: nhịp mục tiêu và nhịp thực tế gom thành 1 bảng nhỏ thẳng cột",
-     "te": "Goal card: goal vs actual pace in one small aligned table",
-     "d": "4 hàng (Mục tiêu · Mức cao · Hôm nay tới giờ · TB tháng này) × 3 cột (%/ngày · %/tháng · %/năm). Trên máy tính bảng rộng tối đa 560px, không còn 1 dòng chữ kéo dài hết màn hình.",
+     "t": "Thẻ mục tiêu: nhịp mục tiêu và nhịp thực tế gọn trong 2 dòng chữ",
+     "te": "Goal card: goal vs actual pace in two compact lines",
+     "d": "Dòng 🎯 mục tiêu và mức cao, dòng 📈 hôm nay và trung bình tháng. Mỗi cụm viết \"%/ngày → %/tháng → %/năm\" (gộp lãi). Không kẻ bảng; trên máy tính chỉ chiếm 2 dòng.",
      "go": "#/bot/scalp"
     },
     {
