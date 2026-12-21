@@ -165,7 +165,8 @@ def _noncoin_list():
 
 
 _NONCOIN = _noncoin_list()
-_TRADFI_FROM = np.datetime64("2025-12-01")      # Binance mở hợp đồng TradFi từ 12/2025 (XAU 11/12/2025); mã trùng tên coin cũ đã huỷ (dữ liệu bắt đầu trước mốc này) thì không áp danh sách
+_TRADFI_FROM = np.datetime64("2025-12-01")      # Binance mở hợp đồng TradFi từ 12/2025 (XAU 11/12/2025): mã trong danh sách chỉ bị loại khi CÒN dữ liệu từ mốc này (coin cũ trùng tên, đã huỷ trước đó, vẫn là coin).
+#   Mã dùng lại tên coin cũ (vd. ANT: Aragon huỷ 2024, nay là hợp đồng TradFi) bị loại cả cột – kể cả đoạn lịch sử của coin cũ (nhỏ, chấp nhận).
 
 
 def _tradfi(D):
@@ -176,7 +177,7 @@ def _tradfi(D):
     we = D.wd >= 5; ok = np.isfinite(D.C) & np.isfinite(D.O); q = np.where(ok, np.nan_to_num(D.Q), 0.0); a = np.where(ok, np.abs(D.R), np.nan)
     vs = q[we].sum(0) / np.maximum(q.sum(0), 1e-9); n = ok.sum(0)
     with np.errstate(all="ignore"): rr = np.nanmean(a[we], 0) / np.nanmean(a[~we], 0)
-    lst = np.array([s in _NONCOIN for s in D.syms]) & ok.any(0) & (D.dates.values[np.argmax(ok, 0)] >= _TRADFI_FROM)
+    lst = np.array([s in _NONCOIN for s in D.syms]) & (ok & (D.dates.values >= _TRADFI_FROM)[:, None]).any(0)
     return ((n >= 28) & (vs < 0.12) & (rr < 0.45)) | lst
 
 
