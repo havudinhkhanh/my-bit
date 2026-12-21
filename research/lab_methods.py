@@ -647,6 +647,63 @@ def seas20(D):
     return _out(D, W)
 
 
+_OF_TK = {}
+
+
+def _of_tk(D):
+    """Tỉ lệ khối lượng chủ động Mua/Bán theo NGÀY (TK[ngày, mã], trung bình các mốc 5 phút) của mọi coin từng lọt 40 coin khối lượng lớn nhất – tệp "metrics" của data.binance.vision.
+    Dùng chung bộ tải + bộ đệm theo tháng của research/fgx.py (như xmomrf); ngày gần nhất chưa có tệp thì fgx lấy từ API. Không có mạng / thiếu tệp → NaN (phương pháp tự đứng ngoài)."""
+    import os
+    import fgx
+    if id(D) not in _OF_TK:
+        fgx.MCACHE = os.environ.get("FG_MCACHE") or os.path.join(L.CACHE, "metrics")
+        syms = [D.syms[j] for j in np.nonzero((_coin_rank(D) < 40).any(0))[0]]
+        OI, LS, TK, _ = fgx.load_metrics(D, syms)
+        if not fgx.SYN:
+            try: fgx.api_fill(D, OI, LS, TK, syms)
+            except Exception as e: L.log(f"  bù metrics API lỗi (order flow): {e}")  # noqa: BLE001
+        _OF_TK.clear(); _OF_TK[id(D)] = (TK, D)      # giữ D để id không bị dùng lại
+    return _OF_TK[id(D)][0]
+
+
+def _of(D, ortho, TK=None):
+    """"Dòng lệnh chủ động" (Anastasopoulos, Gradojevic, Liu, Maynard & Tsiakas – "Order flow and cryptocurrency returns", Journal of Financial Markets 2026; bảng 7, xếp nhóm THEO TUẦN):
+    OF ngày = ln(khối lượng mua chủ động / khối lượng bán chủ động), chia cho độ lệch chuẩn 30 ngày của chính nó (công thức 2 của bài – không trừ trung bình). Coin có OF tuần qua CAO NHẤT → mua,
+    THẤP NHẤT → bán khống; 5 nhóm, chia đều, giữ 1 tuần – đúng như bài. ortho = True: bản "trực giao" của bài – lấy phần dư của OF sau khi hồi quy (cửa sổ nới dần, từng coin) theo lợi suất cùng ngày,
+    tức phần dòng lệnh KHÔNG giải thích được bằng biến động giá. Không dò tham số.
+    Giản lược (ghi rõ): bài dùng dòng lệnh giao ngay gộp ~300 sàn theo 11 đồng tiền (cryptocompare), 82 coin, 02/2020 → 06/2022, tuần lịch thứ Bảy → thứ Sáu; ở đây chỉ có dòng lệnh futures USDT của Binance,
+    40 coin khối lượng lớn nhất (bỏ hợp đồng cổ phiếu / hàng hoá, 8 coin mỗi bên), vốn chia 7 phần đổi vào 7 thứ khác nhau (bài học từ xmom14). Bài không nêu cách gộp OF ngày thành tuần → lấy trung bình
+    OF ngày đã chuẩn hoá của 7 ngày gần nhất (cần ≥ 5 ngày); bài không nêu số độ trễ của hồi quy trực giao → 1 biến (lợi suất cùng ngày) + hệ số chặn, cần ≥ 60 quan sát. Mọi số liệu tới hết ngày d−1."""
+    if TK is None: TK = _of_tk(D)
+    with np.errstate(all="ignore"):
+        of = np.log(np.where(TK > 0, TK, np.nan).astype(float)); of = np.where(np.isfinite(D.C), of, np.nan)
+        sd = pd.DataFrame(of).rolling(30, min_periods=20).std().values; z = of / np.where(sd > 0, sd, np.nan)
+        if ortho:
+            r = np.diff(np.log(np.where(D.C > 0, D.C, np.nan).astype(float)), axis=0, prepend=np.nan); ok = np.isfinite(z) & np.isfinite(r); x = np.where(ok, r, 0.0); y = np.where(ok, z, 0.0)
+            n = ok.cumsum(0).astype(float); sx, sy, sxx, sxy = x.cumsum(0), y.cumsum(0), (x * x).cumsum(0), (x * y).cumsum(0)      # hồi quy nới dần: hệ số tại ngày t chỉ dùng số liệu ≤ t
+            vx = sxx - sx * sx / n; b = np.where(vx > 0, (sxy - sx * sy / n) / vx, np.nan); a = (sy - b * sx) / n
+            z = np.where(ok & (n >= 60), z - a - b * r, np.nan)
+    sig = pd.DataFrame(z).rolling(7, min_periods=5).mean().shift(1).where(_coin_rank(D) < 40).values      # 7 ngày d−7 … d−1
+    W = np.zeros((D.nd, D.S))
+    for k in range(7):
+        w = np.zeros(D.S)
+        for d in range(1, D.nd):
+            if D.wd[d] == k:
+                ok = np.nonzero(np.isfinite(sig[d]))[0]
+                if len(ok) >= 10:
+                    q = max(1, len(ok) // 5); o = ok[np.argsort(sig[d][ok], kind="stable")]; w = np.zeros(D.S); w[o[-q:]] = 0.5 / q; w[o[:q]] = -0.5 / q
+            w = np.where(np.isfinite(D.O[d]), w, 0.0); W[d] += w / 7
+    return _out(D, W, note="Dòng lệnh mua / bán chủ động lấy từ tệp metrics của Binance (ngày gần nhất lấy từ API).", note_en="Taker buy/sell flow comes from Binance metrics files (latest day from the API).")
+
+
+def ofw(D):
+    return _of(D, False)      # xếp theo OF tuần – bài: +1,61%/tuần gộp (t = 2,13), Sharpe 1,68, chưa trừ phí
+
+
+def ofwo(D):
+    return _of(D, True)      # xếp theo OF tuần đã "trực giao" với lợi suất – bài: +1,74%/tuần gộp (t = 2,28), Sharpe 1,79, chưa trừ phí
+
+
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
            coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
@@ -670,12 +727,13 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            ptv=dict(t="Chen, Lepori, Tai & Sung – Explaining cryptocurrency returns: A prospect theory perspective (J. Int. Financial Markets, Institutions & Money 79, 2022)", u="https://eprints.soton.ac.uk/458065/1/AcceptedManuscript.pdf"),
            seas=dict(t="Long, Zaremba, Demir, Szczygielski & Vasenin – Seasonality in the cross-section of cryptocurrency returns (Finance Research Letters 35, 2020)", u="https://core.ac.uk/download/326516059.pdf"),
            rmm=dict(t="Yang – Cryptocurrency market risk-managed momentum strategies (Finance Research Letters 85, 2025)", u="https://ideas.repec.org/a/eee/finlet/v85y2025ipas1544612325011377.html"),
+           of=dict(t="Anastasopoulos, Gradojevic, Liu, Maynard & Tsiakas – Order flow and cryptocurrency returns (Journal of Financial Markets, 2026)", u="https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2025-Greece/papers/OrderFlowpaper.pdf"),
            mil=dict(t="Grobys & Shahzad – Cryptocurrency momentum: Is it an illusion? (SSRN 4633099; ý kiến ngược)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4633099"))
 
 # 🕙 Jason 16/12/2026: danh mục ngày D tới sau 10:00 VN (03:00 UTC) → phương pháp giữ ~1 ngày KHÔNG mở lệnh mới hôm đó (vào lệch giờ kiểm chứng:
 #    vòng 48 – đổi giờ bắt đầu thì mùa vụ theo thứ / bắt đáy 10% / mẫu hình Cơ hội lỗ nặng), chỉ đóng lệnh hết tín hiệu.
 #    Phương pháp giữ nhiều ngày / đổi danh mục theo tuần dưới đây thì vào trễ vẫn được (vòng 48: BTC đà 28 ngày, mạnh mua – yếu bán 2 tuần lời ở mọi giờ).
-LATE_OK = {"trend6h", "dcens", "xmomr", "xmomrf", "xmom14", "xcarry", "hi7", "hi28", "ptv52", "tsm28", "tsm28ls", "pumpred", "negfs", "negfl"}
+LATE_OK = {"trend6h", "dcens", "xmomr", "xmomrf", "xmom14", "xcarry", "hi7", "hi28", "ptv52", "tsm28", "tsm28ls", "pumpred", "negfs", "negfl", "ofw", "ofwo"}
 
 # 🧹 Rà trùng 18/12/2026 (research/r53_overlap.py – tương quan lời/lỗ ngày ≥ 0,7 hoặc trùng / ngược vị thế ≥ 50%) – bỏ khỏi danh sách (hàm vẫn giữ để bản khác dùng):
 #   xmom14v ≈ xmom14
@@ -783,6 +841,12 @@ METHODS = [
          desc_en="A setup widely discussed on X. Among the top 30 coins: in an uptrend (price > EMA50 > EMA200, EMA50 rising), if yesterday's low touched EMA20 and closed above it, go long this morning; mirror for downtrends. Hold until a close back through EMA20 or the 10-day low/high. Max 5 coins, 20% each.",
          src=[dict(t="MyBit – vòng 59/59b: các cách chơi Futures đang bàn trên X (research/r59_note.md)", u="#/bot/methods")],
          warn="Vòng 59b: Sharpe 0,77, sụt 39%, đổi EMA30 thì lỗ – yếu và nhạy tham số. Chỉ chạy thử trên sàn thử để xem ngoài giai đoạn đã kiểm có giữ được lời không.", warn_en="Round 59b: Sharpe 0.77, 39% drawdown, loses with EMA30 – weak and parameter-sensitive. Paper only, to see whether it holds out of sample."),
+    dict(id="ofw", fn=ofw, name="Mua coin được gom chủ động – bán coin bị xả chủ động (dòng lệnh 1 tuần)", name_en="Order flow, 1 week (long the most taker-bought, short the most taker-sold)", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
+         desc="Trong 40 coin khối lượng lớn nhất: xem tuần qua lệnh MUA chủ động (mua thẳng giá chào) nhiều hay ít hơn lệnh BÁN chủ động ở từng coin. Mua 8 coin được mua chủ động mạnh nhất, bán khống 8 coin bị bán chủ động mạnh nhất, giữ 1 tuần.",
+         desc_en="Among the 40 most-traded coins: compare aggressive (market) buying with aggressive selling in each coin over the past week. Long the 8 most aggressively bought, short the 8 most aggressively sold, hold a week.", src=[SRC["of"]]),
+    dict(id="ofwo", fn=ofwo, name="Dòng lệnh 1 tuần – phần giá chưa phản ánh", name_en="Order flow, 1 week – the part prices have not reflected", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
+         desc="Như bản dòng lệnh 1 tuần, nhưng trước khi xếp hạng thì bỏ đi phần mua / bán chủ động đã đi kèm giá tăng / giảm cùng ngày. Còn lại là coin được gom mạnh mà giá chưa tăng tương xứng (mua) và coin bị xả mạnh mà giá chưa giảm tương xứng (bán khống).",
+         desc_en="Like the 1-week order-flow version, but first strips out the buying / selling that already came with same-day price moves. What is left: coins bought hard without a matching rise (long) and coins sold hard without a matching fall (short).", src=[SRC["of"]]),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
