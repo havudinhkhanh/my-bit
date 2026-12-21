@@ -13,7 +13,7 @@
      "a": "port",
      "t": "Thẻ mục tiêu: nhịp mục tiêu và nhịp thực tế gọn trong 2 dòng chữ",
      "te": "Goal card: goal vs actual pace in two compact lines",
-     "d": "Dòng 🎯 mục tiêu và mức cao, dòng 📈 hôm nay và trung bình tháng. Mỗi cụm viết \"%/ngày → %/tháng → %/năm\" (gộp lãi). Không kẻ bảng; trên máy tính chỉ chiếm 2 dòng.",
+     "d": "Ghi bằng chữ, không in đậm: \"Mục tiêu 1,00%/ngày, tức 34,8%/tháng, 3.678%/năm · Mức cao … · Hôm nay … · TB tháng này …\". Máy tính 2 dòng, điện thoại mỗi mục 1 dòng.",
      "go": "#/bot/scalp"
     },
     {

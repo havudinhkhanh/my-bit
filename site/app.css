@@ -10326,7 +10326,9 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 .goal .goal-rt>div{display:flex;flex-wrap:wrap;column-gap:5px;align-items:baseline}
 .goal .goal-rt .gq{white-space:nowrap}
 .goal .goal-rt>div:first-child .gq{color:var(--ink-3)}
-.goal .goal-rt>div:nth-child(2) .gq{font-weight:700}
+.goal .goal-rt .gq{font-weight:400}
 .goal .goal-rt .gs{color:var(--ink-3)}
 .goal .goal-rt small{display:block;font-size:.6875rem;color:var(--ink-3)}
-.goal .goal-rt .gp{white-space:nowrap}
+.goal .goal-rt .gp{white-space:normal}
+.goal .goal-rt{color:var(--ink-3)}
+@media (max-width:760px){.goal .goal-rt>div{display:block}.goal .goal-rt .gs{display:none}.goal .goal-rt .gp{display:block}}
