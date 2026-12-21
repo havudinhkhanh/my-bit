@@ -1014,13 +1014,11 @@ export class ScalpCore {
       if (r15 > c.hk_r15) { H.r15 = (H.r15 || 0) + 1; this.dayRec(now).r15 = (this.dayRec(now).r15 || 0) + 1; H.last.why = `15 phút trước đó giá vừa ${side > 0 ? "tăng" : "giảm"} ${(r15 / 100).toFixed(1)}% – cú sốc là xả sau bơm, ít bật lại, không bắt`; V("r15"); this.say(now, `🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${R.toFixed(0)} bps – BỎ QUA: ${H.last.why}`, "info"); return; }
     }
     if (x.t === "S" && side < 0) { H.last.why = "spot không bán khống"; return; }
-    if (S.hk[x.id] || S.pos[x.id] || S.hkc[x.id] > now) { H.last.why = "đang có lệnh / vừa bắt coin này"; return; }
-    if (S.pause?.kind === "day") { H.last.why = "bot đang dừng tới hết ngày (lỗ quá giới hạn ngày)"; return; }      // chốt mục tiêu ngày KHÔNG dừng Bắt râu: lời của nó dồn vào vài ngày sập mạnh – dừng ở +2% là cắt mất phần lời lớn nhất
-    const act = Object.keys(S.hk).length + Object.values(S.pos).filter((p) => p.strat === "hook").length;
-    if (act >= c.hk_max) { H.last.why = `đã có ${act}/${c.hk_max} lần bắt râu đang mở`; return; }
+    if (S.hkc[x.id] > now) { H.last.why = "vừa bắt coin này"; return; }      // tín hiệu trùng (đã gửi trong 30 phút) – áp cho cả hai sàn
+    // 🔌 TÁCH SÀN THỬ / TIỀN THẬT (21/12, sau ZK): các giới hạn dưới đây đếm trên SÀN THỬ (lệnh ảo đang mở, sàn thử dừng vì lỗ ngày, số lần bắt ảo đang mở)
+    //   → chỉ chặn LỆNH ẢO. Tài khoản Binance tự kiểm đủ bộ giới hạn của nó bằng số liệu THẬT (scalper/live.mjs place(): lỗ ngày, tối đa lần bắt, "cả nhóm",
+    //   trùng coin, vốn) → tín hiệu vẫn gửi sang dù sàn thử bị chặn.
     const G = this.hkGrp(x, side, b); H.last.grp = G.grp ? 1 : 0; H.last.brd = G.brd;
-    if (G.grp && c.hk_gmax > 0) { const ga = Object.values(S.hk).filter((h) => h.grp).length + Object.values(S.pos).filter((p) => p.strat === "hook" && p.grp).length;
-      if (ga >= c.hk_gmax) { H.last.why = `cả thị trường đang sập cùng lúc – đã có ${ga}/${c.hk_gmax} lần bắt "cả nhóm" đang mở`; this.say(now, `🪝 ${base} – BỎ QUA: ${H.last.why}`, "info"); return; } }
     // lọc "dao rơi": giá 4 giờ qua đã đi NGƯỢC hướng lệnh > hk_knife % (bắt đáy trong xu hướng sập / bán đỉnh trong xu hướng bơm) → bỏ. Lấy nến 15 phút từ sàn (cú sốc hiếm nên gọi thêm không tốn)
     this.hookHist(x, side, b[1], b[0]).then(async (hh) => {
       const t1 = Date.now(), prior = Math.max(mem, hh.prior || 0);
@@ -1033,8 +1031,8 @@ export class ScalpCore {
       }
       const r4 = hh.r4 != null ? hh.r4 : await this.hookKnife(x, side, b[1]);
       if (r4 != null && c.hk_knife && r4 <= -c.hk_knife * 100) { H.knife = (H.knife || 0) + 1; this.dayRec(t1).knife++; H.last.why = `dao rơi: 4 giờ qua giá đã đi ngược hướng lệnh ${(r4 / 100).toFixed(1)}% – không bắt`; V("knife"); this.say(t1, `🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${R.toFixed(0)} bps – BỎ QUA: ${H.last.why}`, "info"); return; }
-      if (S.hk[x.id] || S.pos[x.id]) return;
-      this.hookPlace(x, side, b, r, R, z, med, now, r15, G);
+      if (S.hkc[x.id] > t1) return;
+      this.hookPlace(x, side, b, r, R, z, med, now, r15, G, this.hkPaperBlock(x, G));      // tính lại lúc đặt (sau khi lấy nến)
     }).catch((e) => this.err("hook " + e.message));
   }
   // 🧩 "cả nhóm sập" lúc bot quyết định: tỷ lệ coin cùng loại (futures/spot) cũng sập ≥ 1% theo chiều cú sốc trong cùng phút (≥ 10%),
@@ -1120,36 +1118,51 @@ export class ScalpCore {
   }
   // NGÀY VẮNG (Jason 07/11/2026, vòng 12): từ hk_adH giờ (giờ VN) mà hôm nay chưa có cú sốc nào khớp → các cú sốc còn lại trong ngày chờ gần hơn (hk_adD1 / hk_adD2).
   // Kiểm chứng 674 ngày: từ 12h → 0,75× / 1,0×: +158% so với +144% (sụt 8,9% so với 9,4%); các mốc 16h–22h không hơn. Đếm khớp: sàn thử nếu bật, không thì tài khoản Binance.
-  hkLv(now) {
-    const c = this.cfg, D = this.dayRec(now), hf = c.hk_on ? D.hf || 0 : D.hfl || 0;
+  hkLv(now, live = false) {      // live: đếm khớp của TÀI KHOẢN BINANCE (21/12 – mức chờ gửi tiền thật không theo số lần khớp ẢO nữa)
+    const c = this.cfg, D = this.dayRec(now), hf = c.hk_on && !live ? D.hf || 0 : D.hfl || 0;
     const ad = !!c.hk_ad && Math.floor((now / 3600e3 + 7) % 24) >= c.hk_adH && hf === 0;
     if (ad && !D.adSaid) { D.adSaid = 1; this.say(now, `🪝 Đã ${c.hk_adH}h mà hôm nay chưa khớp lệnh nào → các cú sốc còn lại trong ngày chờ GẦN hơn ở ${c.hk_adD1}× / ${c.hk_adD2}× (khớp được 1 lần là quay lại ${c.hk_d1}× / ${c.hk_d2}×)`, "info"); }
     return { ad, lv: (ad ? [c.hk_adD1, c.hk_adD2] : [c.hk_d1, c.hk_d2]).filter((d) => d > 0) };
   }
   hkLiveFill(now) { const D = this.dayRec(now); D.hfl = (D.hfl || 0) + 1; }
-  hookPlace(x, side, b, r, R, z, med, now, r15 = null, G = null) {
+  // lý do sàn thử KHÔNG được đặt lệnh ảo cho cú sốc này ("" = được) – chỉ dùng số liệu sàn thử
+  hkPaperBlock(x, G) {
+    const c = this.cfg, S = this.S;
+    if (S.hk[x.id] || S.pos[x.id]) return "sàn thử đang có lệnh trên coin này";
+    if (S.pause?.kind === "day") return "sàn thử đang dừng tới hết ngày (lỗ quá giới hạn ngày của sàn thử)";      // chốt mục tiêu ngày KHÔNG dừng Bắt râu: lời của nó dồn vào vài ngày sập mạnh
+    const act = Object.keys(S.hk).length + Object.values(S.pos).filter((p) => p.strat === "hook").length;
+    if (act >= c.hk_max) return `sàn thử đã có ${act}/${c.hk_max} lần bắt râu đang mở`;
+    if (G?.grp && c.hk_gmax > 0) { const ga = Object.values(S.hk).filter((h) => h.grp).length + Object.values(S.pos).filter((p) => p.strat === "hook" && p.grp).length;
+      if (ga >= c.hk_gmax) return `cả thị trường đang sập cùng lúc – sàn thử đã có ${ga}/${c.hk_gmax} lần bắt "cả nhóm" đang mở`; }
+    return "";
+  }
+  hookPlace(x, side, b, r, R, z, med, now, r15 = null, G = null, pb = "") {
     const c = this.cfg, S = this.S, H = this.hkStat, base = x.id.split(":")[0];
     const ag = b[5] >= 0 && b[5] <= 1 ? (side > 0 ? 1 - b[5] : b[5]) : null, agX = c.hk_ag > 0 && c.hk_agX > 1 && side > 0 && ag != null && ag * 100 >= c.hk_ag ? c.hk_agX : 1;      // 🧪 bán tháo chủ động ≥ hk_ag → cỡ lệnh sàn thử × hk_agX (chỉ Long)
     const eq = this.equity(), lev = x.t === "F" ? c.lev : 1, free = Math.max(0, eq - this.used()) * lev, notional = Math.min(eq * c.hk_size / 100 * agX, free);
     const AD = this.hkLv(now), lvs = AD.lv; if (!lvs.length) { H.last.why = "không có mức chờ"; return; }
     // 🐛 21/12 (ZK 14:01 bị bỏ "không đủ vốn" dù tài khoản Binance còn trống): vốn ẢO của sàn thử hết (các danh mục phòng thử nghiệm 🧪 giữ hết) thì trước đây
     //   hàm dừng luôn → tài khoản Binance không nhận được tín hiệu. Tiền thật tự tính cỡ lệnh + kiểm vốn thật riêng (scalper/live.mjs) → vẫn gửi, chỉ bỏ lệnh ảo.
-    const paperOk = notional >= 10;
+    if (!pb && notional < 10) pb = "sàn thử hết vốn ảo – các danh mục 🧪 đang giữ hết";
+    const paperOk = !pb;
     const mv = Math.abs(Math.expm1(r)), c0 = b[1], each = notional / lvs.length;
     // vào ngay: chỉ cú SẬP (Long) khi 15 phút trước giá đã giảm ≥ hk_mk15 bps – kiểm chứng vòng 8; Short vào ngay chỉ +29 bps nên không dùng
     const mk = c.hk_mk && c.hk_mkS > 0 && side > 0 && x.t === "F" && r15 != null && r15 <= -c.hk_mk15 && x.ask > 0, mkN = mk ? Math.min(eq * c.hk_mkS / 100, Math.max(0, free - notional)) : 0;
     const LV = lvs.map((d) => { const px = c0 * (1 - side * d * mv); return { d, px, q: each / px, f: 0 }; });
     if (mk && (mkN >= 10 || !paperOk)) LV.unshift({ d: 0, mk: 1, px: x.ask, q: mkN / x.ask, f: 0 });
+    // mức chờ gửi TIỀN THẬT: "ngày vắng" tính theo số lần khớp của tài khoản Binance (sàn thử khớp ≠ tiền thật khớp)
+    const lvL = this.hkLv(now, true).lv, sigLv = (lvL.join() === lvs.join() ? LV : [...LV.filter((l) => l.mk), ...lvL.map((d) => ({ d, px: c0 * (1 - side * d * mv) }))]).map((l) => ({ d: l.d, px: l.px, mk: l.mk || 0 }));
     if (!c.hk_on || !paperOk) {      // 🧪 sàn thử tắt, 💰 tiền thật bật: chỉ gửi tín hiệu cho tài khoản Binance, không đặt lệnh ảo
-      S.hkc[x.id] = now + 30 * 60000; H.last.why = c.hk_on ? "sàn thử hết vốn ảo – chỉ gửi tiền thật" : "sàn thử tắt – chỉ gửi tiền thật";
-      try { this.io.onHook?.({ id: x.id, side, c0, mv, R: r2(R, 0), z: r2(z, 1), t0: now, exp: now + c.hk_w * 60000, hold: c.hk_h, stop: c.hk_stop, mkS: LV[0].mk ? c.hk_mkS : 0, lv: LV.map((l) => ({ d: l.d, px: l.px, mk: l.mk || 0 })), ag, grp: G?.grp ? 1 : 0, brd: G?.brd ?? null }); } catch (e) { this.err("live " + e.message); }
-      this.say(now, `🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(r * 1e4).toFixed(0)} bps → chỉ gửi tài khoản Binance (${c.hk_on ? "sàn thử hết vốn ảo – các danh mục 🧪 đang giữ hết" : "sàn thử Bắt râu sập đang tắt"})`, "info");
+      if (!(c.lv_on && c.lv_hk !== false)) { H.last.why = pb || "sàn thử tắt"; if (pb) this.say(now, `🪝 ${base} – BỎ QUA: ${pb}`, "info"); return; }      // tiền thật cũng tắt → không gửi đi đâu
+      S.hkc[x.id] = now + 30 * 60000; H.last.why = c.hk_on ? `${pb} – chỉ gửi tiền thật` : "sàn thử tắt – chỉ gửi tiền thật";
+      try { this.io.onHook?.({ id: x.id, side, c0, mv, R: r2(R, 0), z: r2(z, 1), t0: now, exp: now + c.hk_w * 60000, hold: c.hk_h, stop: c.hk_stop, mkS: LV[0].mk ? c.hk_mkS : 0, lv: sigLv, ag, grp: G?.grp ? 1 : 0, brd: G?.brd ?? null }); } catch (e) { this.err("live " + e.message); }
+      this.say(now, `🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(r * 1e4).toFixed(0)} bps → chỉ gửi tài khoản Binance (${c.hk_on ? pb : "sàn thử Bắt râu sập đang tắt"})`, "info");
       return;
     }
     S.hk[x.id] = { t: x.t, side, t0: now, exp: now + c.hk_w * 60000, mv, R: r2(R, 0), z: r2(z, 1), c0, grp: G?.grp ? 1 : 0, r15: r15 != null ? r2(r15, 0) : null, lv: LV, ag: ag != null ? r2(ag, 3) : null, agX };
     if (agX > 1) this.say(now, `🧪 ${base}: ${(ag * 100).toFixed(0)}% khối lượng nến sốc là bán tháo chủ động (≥ ${c.hk_ag}%) → cỡ lệnh sàn thử ×${c.hk_agX}`, "info");
     S.hkc[x.id] = now + 30 * 60000; H.placed++; this.dayRec(now).placed++; H.last.why = "đã đặt lệnh chờ"; if (LV[0].mk) H.mk = (H.mk || 0) + 1;
-    try { this.io.onHook?.({ id: x.id, side, c0, mv, R: r2(R, 0), z: r2(z, 1), t0: now, exp: now + c.hk_w * 60000, hold: c.hk_h, stop: c.hk_stop, mkS: LV[0].mk ? c.hk_mkS : 0, lv: LV.map((l) => ({ d: l.d, px: l.px, mk: l.mk || 0 })), ag, grp: G?.grp ? 1 : 0, brd: G?.brd ?? null }); } catch (e) { this.err("live " + e.message); }
+    try { this.io.onHook?.({ id: x.id, side, c0, mv, R: r2(R, 0), z: r2(z, 1), t0: now, exp: now + c.hk_w * 60000, hold: c.hk_h, stop: c.hk_stop, mkS: LV[0].mk ? c.hk_mkS : 0, lv: sigLv, ag, grp: G?.grp ? 1 : 0, brd: G?.brd ?? null }); } catch (e) { this.err("live " + e.message); }
     const pxs = LV.filter((l) => !l.mk).map((l) => +l.px.toPrecision(6)).join(" / ");
     const mkTx = LV[0].mk ? ` + MUA NGAY ${+x.ask.toPrecision(6)} (15 phút trước đã giảm ${(-r15 / 100).toFixed(1)}%)` : "";
     this.say(now, `🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(r * 1e4).toFixed(0)} bps trong 1 phút (z ${z.toFixed(1)}, khối lượng ${(b[4] / med).toFixed(1)}×) → chờ ${side > 0 ? "mua" : "bán"} ở ${pxs}${mkTx}${AD.ad ? " · ngày vắng → chờ gần" : ""}`, "info");

@@ -12,6 +12,15 @@
      "c": "fix",
      "a": "bot",
      "hi": 1,
+     "t": "Tiền thật không còn bị sàn thử chặn: Bắt râu sập và các phương pháp định lượng",
+     "te": "Real money no longer blocked by the paper account: wick catcher and quant methods",
+     "d": "Bắt râu sập: sàn thử đang có lệnh ảo trên coin, đang dừng vì lỗ ngày ảo, đã đủ số lần bắt ảo hoặc hết vốn ảo thì chỉ bỏ lệnh ảo; tín hiệu vẫn gửi sang Binance để tài khoản thật tự kiểm bằng số liệu thật của nó. Mức chờ \"ngày vắng\" gửi sang Binance giờ tính theo số lần khớp THẬT. Định lượng (RSI2, cặp coin, funding, ORB, VWAP, thác thanh lý): bật 💰 mà 🧪 tắt, đủ lệnh ảo hoặc hết vốn ảo thì bot mở lệnh \"bóng\" để theo dõi thoát lệnh và báo Binance, không ghi vào sổ sàn thử. Cần chạy cập nhật máy chủ (install.sh) mới có hiệu lực.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "hi": 1,
      "t": "Bắt râu sập: sàn thử hết vốn ảo không còn chặn lệnh tiền thật",
      "te": "Wick catcher: an exhausted paper account no longer blocks real-money signals",
      "d": "Trước đây, khi vốn ảo của sàn thử bị các danh mục 🧪 giữ hết, bot bỏ luôn cú sốc với lý do \"không đủ vốn\", nên tài khoản Binance không nhận được tín hiệu dù vẫn còn tiền. Giờ bot vẫn gửi tín hiệu cho tài khoản Binance (cỡ lệnh và kiểm vốn thật như cũ) và chỉ bỏ lệnh ảo; nhật ký ghi rõ \"sàn thử hết vốn ảo\". Cần chạy cập nhật máy chủ (install.sh) mới có hiệu lực.",

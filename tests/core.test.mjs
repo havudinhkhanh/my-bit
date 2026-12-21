@@ -101,7 +101,7 @@ test("Bắt râu sập: sàn thử HẾT vốn ảo vẫn gửi tín hiệu cho 
   const { ScalpCore } = await import("../worker/scalp_core.js");
   const sent = [], core = Object.create(ScalpCore.prototype);
   core.io = { onHook: (h) => sent.push(h) }; core.hkStat = { last: {} }; core.S = { hk: {}, hkc: {}, pos: {}, ord: {}, seq: 1, cash: 0 };
-  core.cfg = { lev: 20, hk_size: 7.5, hk_on: true, hk_w: 8, hk_h: 60, hk_stop: 0, hk_mk: 0, hk_mkS: 0, hk_mk15: 300, hk_ag: 0, hk_agX: 1 };
+  core.cfg = { lv_on: true, lev: 20, hk_size: 7.5, hk_on: true, hk_w: 8, hk_h: 60, hk_stop: 0, hk_mk: 0, hk_mkS: 0, hk_mk15: 300, hk_ag: 0, hk_agX: 1 };
   core.equity = () => 995; core.used = () => 1011;      // danh mục 🧪 giữ hết vốn ảo
   core.hkLv = () => ({ ad: false, lv: [1.25, 1.5] }); core.say = () => {}; core.note = () => {}; core.err = (m) => { throw new Error(m); }; core.dayRec = () => ({});
   const b = [Date.now(), 0.05, 0, 0, 0, -1];
@@ -112,4 +112,28 @@ test("Bắt râu sập: sàn thử HẾT vốn ảo vẫn gửi tín hiệu cho 
   core.used = () => 0; core.S.hkc = {}; sent.length = 0;
   core.hookPlace({ id: "ZK2:F", t: "F", ask: 0.05 }, 1, b, -0.033, 331, 12.6, 1, Date.now());
   assert.equal(sent.length, 1); assert.equal(Object.keys(core.S.hk).length, 1, "còn vốn ảo → vẫn đặt lệnh ảo như cũ");
+});
+test("Bắt râu sập: giới hạn của SÀN THỬ (lệnh ảo trên coin, dừng lỗ ngày ảo, đủ số lần bắt ảo) chỉ chặn lệnh ảo, vẫn gửi tiền thật", async () => {
+  const { ScalpCore } = await import("../worker/scalp_core.js");
+  const mk = (S, cfg = {}) => { const sent = [], core = Object.create(ScalpCore.prototype);
+    core.io = { onHook: (h) => sent.push(h) }; core.hkStat = { last: {} }; core.S = { hk: {}, hkc: {}, pos: {}, ord: {}, seq: 1, cash: 0, ...S };
+    core.cfg = { lv_on: true, lev: 20, hk_size: 7.5, hk_on: true, hk_max: 2, hk_gmax: 1, hk_w: 8, hk_h: 60, hk_stop: 0, hk_mk: 0, hk_mkS: 0, hk_mk15: 300, hk_ag: 0, hk_agX: 1, ...cfg };
+    core.equity = () => 1000; core.used = () => 0; core.hkLv = () => ({ ad: false, lv: [1.25, 1.5] }); core.say = () => {}; core.note = () => {}; core.err = (m) => { throw new Error(m); }; core.dayRec = () => ({});
+    return { core, sent, go() { const G = { grp: 0 }; core.hookPlace({ id: "ZK:F", t: "F", ask: 0.05 }, 1, [Date.now(), 0.05, 0, 0, 0, -1], -0.033, 331, 12.6, 1, Date.now(), null, G, core.hkPaperBlock({ id: "ZK:F" }, G)); } }; };
+  for (const S of [{ pos: { "ZK:F": { strat: "sec" } } }, { pause: { kind: "day" } }, { pos: { "A:F": { strat: "hook" }, "B:F": { strat: "hook" } } }]) {
+    const t = mk(S); t.go(); assert.equal(t.sent.length, 1, JSON.stringify(S)); assert.equal(Object.keys(t.core.S.hk).length, 0); assert.match(t.core.hkStat.last.why, /sàn thử/);
+  }
+  const off = mk({ pause: { kind: "day" } }, { lv_on: false }); off.go(); assert.equal(off.sent.length, 0, "tiền thật tắt → không gửi");
+  const ok = mk({}); ok.go(); assert.equal(ok.sent.length, 1); assert.equal(Object.keys(ok.core.S.hk).length, 1, "không bị chặn → đặt cả lệnh ảo");
+});
+test("Định lượng: sàn thử tắt / hết vốn ảo mà tiền thật bật → lệnh 'bóng' gửi tiền thật, không ghi sổ sàn thử; đóng cũng gửi", async () => {
+  const { QuantLab } = await import("../worker/quant.js");
+  const sent = [], core = { cfg: { lv_on: true, lq_rsi2: true, q_rsi2: false }, S: { cash: 1000, q: { rsi2: { pos: {}, st: { n: 0, win: 0, pnl: 0, fee: 0, fund: 0, skip: 0 }, hist: [] } } },
+    io: { onQuant: (x) => sent.push(x) }, say() {}, note() {}, err(m) { throw new Error(m); }, equity: () => 1000, used: () => 5000, M: { "ZK:F": { bid: 0.05, ask: 0.0501 } } };
+  const Q = new QuantLab(core), B = core.S.q.rsi2;
+  const P = Q.open("rsi2", B, [{ sym: "ZKUSDT", side: 1, w: 1 }], { why: "thử", sl: 0.04 });
+  assert.ok(P?.ghost, "mở lệnh bóng"); assert.equal(sent[0]?.act, "open"); assert.equal(core.S.cash, 1000, "không trừ tiền ảo"); assert.equal(Q.margin(), 0, "không tính ký quỹ ảo");
+  Q.close("rsi2", P, "SL"); assert.equal(sent[1]?.act, "close"); assert.equal(B.st.n, 0, "không ghi thống kê sàn thử"); assert.equal(Object.keys(B.pos).length, 0);
+  core.cfg.lq_rsi2 = false; sent.length = 0;
+  assert.equal(Q.open("rsi2", B, [{ sym: "ZKUSDT", side: 1, w: 1 }], { why: "thử" }), null, "cả hai sàn tắt → không mở"); assert.equal(sent.length, 0);
 });

@@ -139,7 +139,10 @@ export class QuantLab {
     for (const k of Object.keys(QS)) S.q[k] ||= { pos: {}, hist: [], st: { n: 0, win: 0, pnl: 0, fee: 0, fund: 0, skip: 0 } };
     return S.q;
   }
-  on(k) { const c = this.core.cfg || {}; return c.q_on !== false && c["q_" + k] !== false; }
+  pOn(k) { const c = this.core.cfg || {}; return c.q_on !== false && c["q_" + k] !== false; }      // 🧪 sàn thử bật
+  lOn(k) { const c = this.core.cfg || {}; return !!(c.lv_on && c["lq_" + k]); }      // 💰 tiền thật bật
+  // 🔌 21/12: phương pháp chạy khi 1 trong 2 sàn bật – tiền thật KHÔNG còn phụ thuộc sàn thử (tắt / hết vốn ảo / đủ số lệnh ảo)
+  on(k) { const c = this.core.cfg || {}; return c.q_on !== false && (this.pOn(k) || this.lOn(k)); }
   P(k) { const x = this.core.cfg?.qx?.[k] || {}, o = { ...QP[k] }; for (const [f, lim] of Object.entries(QLIM[k])) o[f] = qPick(x[f], lim, QP[k][f]); if (k === "liq") o.hold = Math.round(o.hold); return o; }      // tham số đang dùng
   R(k) { const x = this.core.cfg?.qx?.[k] || {}; return { ...QS[k], sz: qPick(x.sz, QLIM._.sz, QS[k].sz), max: Math.round(qPick(x.max, QLIM._.max, QS[k].max)) }; }      // cỡ lệnh & số lệnh tối đa (sàn thử)
   get(u) { return fetch(u, { signal: AbortSignal.timeout(15000) }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status} ${u.split("?")[0].split("/").pop()}`); return r.json(); }); }
@@ -147,8 +150,8 @@ export class QuantLab {
   note(key, title, body) { try { this.core.note(`q:${key}`, 2, title, body); } catch (e) { /* bỏ qua */ } }
   // giá: sổ lệnh trực tiếp của bot (websocket) → giá đánh dấu (🧪 premiumIndex mỗi phút)
   mid(sym) { const x = this.core.M?.[sym.replace(/USDT$/, "") + ":F"]; if (x?.bid > 0 && x?.ask > 0) return (x.bid + x.ask) / 2; const m = this.core.sw?.px?.[sym]?.m; return m > 0 ? m : null; }
-  upnl() { let u = 0; const W = this.core.S?.q; if (!W) return 0; for (const k of Object.keys(QS)) for (const P of Object.values(W[k]?.pos || {})) for (const L of P.legs) { const m = this.mid(L.sym) || L.last || L.e; u += L.side * L.q * (m - L.e); } return u; }
-  margin() { let m = 0; const W = this.core.S?.q; if (!W) return 0; for (const k of Object.keys(QS)) for (const P of Object.values(W[k]?.pos || {})) m += P.N / 2; return m; }      // ký quỹ x2
+  upnl() { let u = 0; const W = this.core.S?.q; if (!W) return 0; for (const k of Object.keys(QS)) for (const P of Object.values(W[k]?.pos || {})) if (!P.ghost) for (const L of P.legs) { const m = this.mid(L.sym) || L.last || L.e; u += L.side * L.q * (m - L.e); } return u; }
+  margin() { let m = 0; const W = this.core.S?.q; if (!W) return 0; for (const k of Object.keys(QS)) for (const P of Object.values(W[k]?.pos || {})) if (!P.ghost) m += P.N / 2; return m; }      // ký quỹ x2
 
   // ---------------------------------------------------------------- dữ liệu
   async kl(sym, iv, limit) {
@@ -217,22 +220,27 @@ export class QuantLab {
   // ---------------------------------------------------------------- mở / theo dõi / đóng lệnh sàn thử
   open(k, B, legs, o) {      // legs: [{sym, side, w}] (w = tỉ trọng giá trị); o: {sl, tp, exp, why, meta}
     const R = this.R(k), now = Date.now(), base = legs.map((L) => L.sym.replace(/USDT$/, "")).join("/");
-    if (Object.keys(B.pos).length >= R.max) { B.st.skip++; return null; }
     if (Object.values(B.pos).some((P) => P.legs.some((L) => legs.some((x) => x.sym === L.sym)))) { B.st.skip++; return null; }
     const eq = this.core.equity(), N = eq * R.sz / 100;
-    if (eq - this.core.used() < N / 2) { this.say(`${R.name}: ${base} – tài sản sàn thử còn trống không đủ, bỏ qua`); B.st.skip++; return null; }
+    // 👻 sàn thử không đặt được (tắt / đủ số lệnh ảo / hết vốn ảo) mà tiền thật bật → mở lệnh "bóng": KHÔNG tính tiền ảo / ký quỹ / thống kê sàn thử,
+    //   chỉ để theo dõi thoát lệnh (cắt lỗ / chốt / tín hiệu thoát) y như lệnh ảo rồi báo tiền thật. Tiền thật tự kiểm vốn & số lệnh thật của nó.
+    const real = Object.values(B.pos).filter((P) => !P.ghost).length;
+    const pb = !this.pOn(k) ? "sàn thử tắt" : real >= R.max ? `sàn thử đã đủ ${R.max} lệnh` : eq - this.core.used() < N / 2 ? "tài sản sàn thử còn trống không đủ" : "";
+    if (pb && !this.lOn(k)) { if (this.pOn(k)) this.say(`${R.name}: ${base} – ${pb}, bỏ qua`); B.st.skip++; return null; }
+    const ghost = !!pb;
     const L2 = [];
     for (const L of legs) {
       const m = this.mid(L.sym); if (!(m > 0)) { B.st.skip++; return null; }
       const e = m * (1 + L.side * SLIP / 100), n = N * L.w; L2.push({ sym: L.sym, side: L.side, w: L.w, e, q: n / e, last: m, fnext: this.core.sw?.px?.[L.sym]?.next || 0, frate: this.core.sw?.px?.[L.sym]?.r || 0 });
     }
-    const fee = N * FEE / 100, id = `${k}${Date.now() % 1e9}`;
-    this.core.S.cash -= fee; B.st.fee += fee;
-    const P = { id, k, legs: L2, N: r2(N, 2), t0: iso(now), exp: o.exp || now + 72 * HR, sl: o.sl ?? null, tp: o.tp ?? null, why: o.why, meta: o.meta || null, fee, fund: 0, hi: 0, lo: 0 };
+    const fee = ghost ? 0 : N * FEE / 100, id = `${k}${Date.now() % 1e9}`;
+    if (!ghost) { this.core.S.cash -= fee; B.st.fee += fee; }
+    const P = { id, k, legs: L2, N: r2(N, 2), t0: iso(now), exp: o.exp || now + 72 * HR, sl: o.sl ?? null, tp: o.tp ?? null, why: o.why, meta: o.meta || null, fee, fund: 0, hi: 0, lo: 0, ...(ghost ? { ghost: 1, pb } : {}) };
     B.pos[id] = P;
     const pxs = L2.map((L) => `${L.side > 0 ? "LONG" : "SHORT"} ${L.sym.replace(/USDT$/, "")} @ ${+L.e.toPrecision(6)}`).join(" + ");
-    this.say(`${R.ico} ${R.name}: ${pxs} · ${r2(N, 2)} USDT ảo (${o.why})`);
-    this.note(`o:${id}`, `${R.ico} ${R.name}: ${pxs}`, `${o.why} · ${r2(N, 2)} USDT ảo${P.sl ? ` · cắt lỗ ${+P.sl.toPrecision(6)}` : ""}${P.tp ? ` · chốt ${+P.tp.toPrecision(6)}` : ""}`);
+    if (ghost) this.say(`${R.ico} ${R.name}: ${pxs} → chỉ gửi tài khoản Binance (${pb}) · ${o.why}`);
+    else this.say(`${R.ico} ${R.name}: ${pxs} · ${r2(N, 2)} USDT ảo (${o.why})`);
+    if (!ghost) this.note(`o:${id}`, `${R.ico} ${R.name}: ${pxs}`, `${o.why} · ${r2(N, 2)} USDT ảo${P.sl ? ` · cắt lỗ ${+P.sl.toPrecision(6)}` : ""}${P.tp ? ` · chốt ${+P.tp.toPrecision(6)}` : ""}`);
     try { this.core.io.onQuant?.({ act: "open", id, k, name: R.name, legs: L2.map((L) => ({ sym: L.sym, side: L.side, w: L.w, px: L.e })), sl: P.sl, tp: P.tp, exp: P.exp, why: o.why }); } catch (e) { this.core.err("định lượng → tiền thật: " + e.message); }
     return P;
   }
@@ -242,7 +250,7 @@ export class QuantLab {
       for (const L of P.legs) {
         const m = this.mid(L.sym); if (!(m > 0)) { ok = false; continue; } L.last = m; u += L.side * L.q * (m - L.e);
         const x = this.core.sw?.px?.[L.sym];      // funding: Long trả khi dương, nhận khi âm
-        if (x) { if (L.fnext && now >= L.fnext) { const amt = -L.side * (L.frate || 0) * L.q * m; this.core.S.cash += amt; P.fund += amt; B.st.fund += amt; L.fnext = x.next > now ? x.next : 0; L.frate = x.r; } else if (!L.fnext && x.next > now) { L.fnext = x.next; L.frate = x.r; } else if (x.next === L.fnext) L.frate = x.r; }
+        if (x) { if (L.fnext && now >= L.fnext) { const amt = -L.side * (L.frate || 0) * L.q * m; if (!P.ghost) { this.core.S.cash += amt; B.st.fund += amt; } P.fund += amt; L.fnext = x.next > now ? x.next : 0; L.frate = x.r; } else if (!L.fnext && x.next > now) { L.fnext = x.next; L.frate = x.r; } else if (x.next === L.fnext) L.frate = x.r; }
       }
       if (!ok) { if (now > P.exp + HR) this.close(k, P, "NOPX", now); continue; }
       const pct = u / P.N * 100; P.hi = Math.max(P.hi, pct); P.lo = Math.min(P.lo, pct);
@@ -259,6 +267,11 @@ export class QuantLab {
     const B = this.core.S.q?.[k]; if (!B?.pos[P.id]) return;
     const R = this.R(k); let gross = 0, fee = 0;
     for (const L of P.legs) { const m = this.mid(L.sym) || L.last || L.e, x = m * (1 - L.side * SLIP / 100); L.x = x; gross += L.side * L.q * (x - L.e); fee += L.q * x * FEE / 100; }
+    if (P.ghost) {      // 👻 lệnh bóng: không ghi sổ sàn thử, chỉ báo tiền thật đóng
+      delete B.pos[P.id]; this.say(`${R.ico} ${R.name}: ${P.legs.map((L) => L.sym.replace(/USDT$/, "")).join("/")} – tín hiệu đóng (${why}) → gửi tài khoản Binance`);
+      try { this.core.io.onQuant?.({ act: "close", id: P.id, k, why }); } catch (e) { /* bỏ qua */ }
+      return;
+    }
     this.core.S.cash += gross - fee; B.st.fee += fee;
     const net = gross - P.fee - fee + P.fund, pct = net / P.N * 100;
     B.st.n++; B.st.pnl += net; if (net > 0) B.st.win++;
@@ -500,7 +513,7 @@ export class QuantLab {
       orb: W.orbP ? { day: W.orbDay, L: Object.entries(W.orbP).map(([s, x]) => ({ s, up: x.up, dn: x.dn, done: !!x.done })) } : null, QP: Object.fromEntries(Object.keys(QS).map((k) => [k, this.P(k)])), QP0: QP, QS0: QS, QLIM, QR };
     for (const k of Object.keys(QS)) {
       const B = W[k]; if (!B) continue;
-      o[k] = { ...this.R(k), on: this.on(k), st: { ...B.st, pnl: r2(B.st.pnl, 2), fee: r2(B.st.fee, 2), fund: r2(B.st.fund, 2) },
+      o[k] = { ...this.R(k), on: this.pOn(k), lon: this.lOn(k), st: { ...B.st, pnl: r2(B.st.pnl, 2), fee: r2(B.st.fee, 2), fund: r2(B.st.fund, 2) },
         pos: Object.values(B.pos).map((P) => { let u = 0; for (const L of P.legs) u += L.side * L.q * ((this.mid(L.sym) || L.last || L.e) - L.e); return { id: P.id, keep: P.keep ? 1 : 0, xm: P.xm || null, xu: P.xu || null, xs: P.xs || null, x0: P.x0 || null, legs: P.legs.map((L) => ({ sym: L.sym, side: L.side, e: L.e, q: L.q, m: this.mid(L.sym) || L.last })), N: P.N, xN: r2(P.legs.reduce((a, L) => a + L.q * (this.mid(L.sym) || L.last || L.e), 0), 4), fee: r2(P.fee, 4), fund: r2(P.fund, 4), t0: P.t0, exp: iso(P.exp), sl: P.sl, tp: P.tpDyn ?? P.tp, why: P.why, upnl: r2(u + P.fund - P.fee, 3), pct: r2((u + P.fund - P.fee) / P.N * 100, 2) }; }),
         hist: B.hist.slice(-15).map((h) => ({ ...h, note: undefined })) };
     }
