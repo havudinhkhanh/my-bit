@@ -2,6 +2,23 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.21",
+   "t": "Mục tiêu quy ra năm",
+   "te": "Goal as an annual rate",
+   "s": "Thẻ mục tiêu hôm nay hiện tương đương % tháng / năm.",
+   "se": "Today's goal card shows the monthly / yearly equivalent.",
+   "it": [
+    {
+     "c": "imp",
+     "a": "port",
+     "t": "Thẻ \"Mục tiêu hôm nay\" hiện mục tiêu quy ra % tháng và % năm",
+     "te": "\"Today's goal\" card shows the monthly and yearly equivalent",
+     "d": "Ví dụ 1%/ngày ≈ 34,8%/tháng ≈ 3.678%/năm nếu lời dồn vào vốn mỗi ngày (gộp lãi). Rê chuột / giữ vào dòng đó để xem con số không gộp lãi (30%/tháng, 365%/năm). Danh sách chọn mục tiêu cũng ghi kèm % năm.",
+     "go": "#/bot/scalp"
+    }
+   ]
+  },
+  {
    "v": "2026.12.20",
    "t": "MyBit v3 – giao diện mới & thông minh hơn",
    "te": "MyBit v3 – new look, smarter",
