@@ -1242,7 +1242,7 @@ function cusOpts() {
     if (href === "#/bot/scalp") [["live", "Tổng quan · Binance thật"], ...CUS_SUB].forEach(([k, st]) => out.push({ g, href, r: n.dataset.r, sc: k, t: `Bot Phản Xạ › ${st}`, tn: `Phản Xạ › ${st.replace("Tổng quan · Binance", "Binance").replace("Tổng quan · Sàn thử", "Sàn thử")}`, nsvg: k === "live" ? $('#tabs a[data-r="botbin"] svg')?.outerHTML : SC_SVG[k] || "", short: st.replace("Tổng quan · Binance", "Binance").replace("Tổng quan · Sàn thử", "Sàn thử").replace("Học & kiểm chứng", "Học"), emo: SC_ICON[k], svg: n.querySelector("svg")?.outerHTML || "" }));
   }
   out.push({ g: "Khác", href: "#/notifications", r: "", t: "Thông báo", short: "Thông báo", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' },
-    { g: "Khác", href: "#/account", r: "", t: "Hồ sơ & gói", short: "Tài khoản", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg>' },
+    { g: "Khác", href: "#/account", r: "", t: "Hồ sơ & bảo mật", short: "Tài khoản", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg>' },
     { g: "Khác", href: "#/settings", r: "", t: "Cài đặt", short: "Cài đặt", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>' });
   return out;
 }
@@ -7100,7 +7100,7 @@ const setGo = (q) => { window.__scFind = q; window.__scChgOnly = false; const h 
 function cmdkItems(q) {
   const t = fold(q.trim()), T = q.trim().toUpperCase(), out = [];
   const pages = $$("#tabs a[href^='#/']:not(.nav-cus)").map((a) => ({ g: "Trang", label: (a.querySelector(".nav-t")?.textContent || [...a.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && !n.matches("svg,.nav-s,.nav-d,i,em,small"))).map((n) => n.textContent).join("")).trim(), sub: a.dataset.h || a.title || "", go: () => { location.hash = a.getAttribute("href"); }, icon: a.querySelector("svg")?.outerHTML || "", right: ksHint(a.getAttribute("href")) }));
-  pages.push({ g: "Trang", label: "Hồ sơ & gói", sub: "Tên, email, mật khẩu, gói đang dùng", go: () => { location.hash = "#/account"; }, right: ksHint("#/account") });
+  pages.push({ g: "Trang", label: "Hồ sơ & bảo mật", sub: "Độ an toàn, thiết bị, kết nối, mật khẩu, tải dữ liệu", go: () => { location.hash = "#/account"; }, right: ksHint("#/account") });
   pages.push({ g: "Trang", label: "Cài đặt", sub: "Giao diện, khoá Binance, vốn & rủi ro, thông báo", go: () => { location.hash = "#/settings"; }, right: ksHint("#/settings") });
   pages.push({ g: "Trang", label: bi("Máy chủ bot", "Bot server"), sub: bi("Nơi chạy bot, khoá máy chủ riêng, cập nhật máy chủ VPS", "Where the bot runs, server key, update"), go: () => { location.hash = "#/settings"; let n = 0; const t = setInterval(() => { const e = document.getElementById("st-srv"); if (e || ++n > 40) { clearInterval(t); e?.scrollIntoView({ block: "center" }); } }, 150); } });
   if (!pages.some((p) => p.label === "Phím tắt" || p.label === "Shortcuts")) pages.push({ g: "Trang", label: bi("Phím tắt", "Shortcuts"), sub: bi("Danh sách mọi phím tắt · bấm ? ở bất kỳ đâu", "Every shortcut · press ? anywhere"), go: () => { location.hash = "#/keys"; }, right: ksHint("#/keys") });
@@ -7393,6 +7393,29 @@ function ntHeadH(M, fallback) {
     <span class="nh-l2 t-${M.tone}">${esc(M.verb || viDec(M.title))}${M.why && M.type === "close" ? ` <span class="nh-why">· ${esc(M.why)}</span>` : ""}</span>`;
 }
 // nút làm ngay theo LOẠI việc – mọi nút đổi tiền thật chỉ MỞ bảng xác nhận (không làm thẳng)
+// 🛡️ HỒ SƠ 2.0 (Jason 22/12 "revamp toàn bộ trang / cột profile"): dữ liệu tài khoản dùng chung cho trang Hồ sơ và cột ảnh đại diện (giữ 3 phút) + điểm an toàn tính từ các mục THẬT.
+//   mục chưa đọc được (ok = null) không tính vào điểm, không đoán.
+const ACD = { t: 0, p: null, d: null };
+function acData(force) {
+  if (!force && ACD.p && Date.now() - ACD.t < 180e3) return ACD.p; ACD.t = Date.now();
+  const q = (x) => x.catch(() => null);
+  return (ACD.p = Promise.all([q(api("auth/sessions")), q(api("push/list")), q(api("notify")), q(pushState()), q(api("auth/config")), LVS.d ? null : q(lvsPull()), q(vpsLatest())]).then(([ses, subs, np, ps, cfg]) => { ACD.d = { ses, subs, np, ps, cfg }; const S = acScore(); if (S.n) lsSet("ac_score", S.pct); if (!ses) ACD.t = 0; return ACD.d; }));
+}
+function acScore() {
+  const d = ACD.d || {}, L = LVS.d?.live, S = srvSt(), se = d.ses?.sessions, old = se ? se.filter((x) => !x.current && Date.now() - Date.parse(x.last_seen) > 14 * 864e5).length : null, nP = d.subs?.subs?.length, R = L?.env === "live" ? L.restr : null;
+  const A = [
+    { k: "pw", p: 20, ok: !!ME.has_pw, t: ME.has_pw ? bi("Đã đặt mật khẩu", "Password set") : bi("Chưa đặt mật khẩu", "No password set"), d: ME.has_pw ? bi("đăng nhập được khi Google lỗi", "works even if Google fails") : bi("mất Google là không vào được", "no fallback if Google fails"), f: bi("Đặt mật khẩu", "Set password") },
+    d.cfg?.google_client_id ? { k: "gg", p: 10, ok: !!ME.google, t: ME.google ? bi("Đã gắn tài khoản Google", "Google linked") : bi("Chưa gắn tài khoản Google", "Google not linked"), d: ME.google ? bi("đường đăng nhập thứ hai", "second way to sign in") : bi("đăng nhập bằng Google một lần, cùng email, là tự gắn", "sign in with Google once to link") } : null,
+    { k: "dev", p: 15, ok: old == null ? null : !old, t: old ? bi("Có thiết bị bỏ quên", "Forgotten devices") : bi("Không có thiết bị bỏ quên", "No forgotten devices"), d: old ? bi(`${old} máy không dùng quá 14 ngày vẫn còn đăng nhập`, `${old} idle for 14+ days still signed in`) : bi("máy nào cũng dùng trong 14 ngày qua", "all used within 14 days"), f: bi("Xem thiết bị", "See devices") },
+    { k: "push", p: 15, ok: nP == null || !d.np ? null : nP > 0 && d.np.push !== "off", t: nP > 0 && d.np?.push !== "off" ? bi("Đã bật báo động đẩy", "Push alerts on") : bi("Chưa bật báo động đẩy", "Push alerts off"), d: nP && d.np?.push !== "off" ? bi(`${nP} thiết bị đang nhận`, `${nP} device${nP > 1 ? "s" : ""}`) : bi("bot gặp sự cố anh sẽ không biết ngay", "you won't hear about bot trouble"), f: bi("Bật", "Turn on") },
+    R ? { k: "wd", p: 20, ok: !R.w, t: R.w ? bi("Khoá Binance đang rút được tiền", "Binance key can withdraw") : bi("Khoá Binance không rút được tiền", "Binance key can't withdraw"), d: R.w ? bi("lộ khoá là mất tiền, tắt quyền rút ngay", "disable withdrawals now") : bi("lộ khoá cũng không chuyển tiền đi được", "a leaked key can't move funds"), f: bi("Mở Binance", "Open Binance") } : null,
+    R ? { k: "ip", p: 10, ok: !!R.ip, t: R.ip ? bi("Khoá Binance đã giới hạn IP", "Binance key IP-locked") : bi("Khoá Binance chưa giới hạn IP", "Binance key not IP-locked"), d: R.ip ? bi("chỉ máy chủ của anh dùng được", "only your server can use it") : bi("ai có khoá cũng đặt lệnh được", "anyone with the key can trade"), f: bi("Mở Binance", "Open Binance") } : null,
+    S ? { k: "srv", p: 10, ok: !S.down && !S.old, t: S.down ? bi("Máy chủ bot mất liên lạc", "Bot server unreachable") : S.old ? bi("Máy chủ bot chưa cập nhật", "Bot server outdated") : bi("Máy chủ bot chạy tốt", "Bot server healthy"), d: S.t, f: S.old && !S.down ? bi("Cập nhật", "Update") : "" } : null,
+  ].filter(Boolean), K = A.filter((x) => x.ok != null), tot = K.reduce((a, x) => a + x.p, 0), got = K.reduce((a, x) => a + (x.ok ? x.p : 0), 0), pct = tot ? Math.round(got / tot * 100) : 0;
+  return { list: A, n: K.length, okN: K.filter((x) => x.ok).length, pct, cl: pct >= 85 ? "up" : pct >= 60 ? "warn" : "down", w: pct >= 85 ? bi("An toàn", "Strong") : pct >= 60 ? bi("Khá, còn việc nên làm", "Fair") : bi("Cần xử lý", "Needs work") };
+}
+// số lệnh thật đang mở (bot + tay) từ bản gọn
+const lvOpenN = (L) => (L ? (L.ev || []).filter((e) => e.pos?.q > 0).length + (L.swp || []).length + (L.qp || []).length + (L.man || []).length : 0);
 // 🔄 PHIÊN BẢN: máy chủ bot (bản gọn scalpbrief, có ở mọi trang) + app web → 2 dòng đầu menu ảnh đại diện (Jason 22/12 "để ra lúc bấm icon ava") và chấm trên ảnh đại diện khi có bản mới
 const VPSV = { t: 0, v: null };
 async function vpsLatest(force) { if (force || Date.now() - VPSV.t > 300e3) { VPSV.t = Date.now(); try { const r = await fetch("vpsver.json?t=" + Date.now()); if (r.ok) VPSV.v = (await r.json()).ver || VPSV.v; } catch (e) { VPSV.t = 0; } } return VPSV.v; }
@@ -7401,7 +7424,7 @@ function srvSt() {
   const down = Date.now() - at > 240e3 ? at : 0, old = !!(VPSV.v && s.ver && s.ver !== VPSV.v), hm = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false });
   return { up, old, down, can: s.can, cl: up || old ? "warn" : down ? "down" : "", t: up ? bi("đang cập nhật…", "updating…") : down ? bi(`mất liên lạc từ ${hm(down)}`, `unreachable since ${hm(down)}`) : !s.can ? bi("chưa bật nút cập nhật", "updater not enabled") : old ? bi("có bản mới", "update available") : VPSV.v && s.ver ? bi("bản mới nhất", "up to date") : bi("đang chạy", "running") };
 }
-function updDot() { const S = srvSt(); document.documentElement.classList.toggle("upd-dot", !!(window.__appNew || (S?.old && !S.up))); mmVerDraw(document.getElementById("meMenu")); }
+function updDot() { const S = srvSt(); document.documentElement.classList.toggle("upd-dot", !!(window.__appNew || (S?.old && !S.up))); mmVerDraw(document.getElementById("meMenu")); mmKDraw(document.getElementById("meMenu")); window.acxDraw?.(); }
 function mmVerDraw(m) {
   const o = m?.querySelector("#mmVer"); if (!o) return; const S = srvSt(), nw = !!window.__appNew;
   const row = (d, t, s, cl, k, b, pr, dis) => `<div class="mm-vr"><svg class="mm-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg><span class="mm-vt"><b>${t}</b><small class="${cl}">${s}</small></span><button type="button" class="btn sm${pr ? " primary" : ""}" ${k}${dis ? " disabled" : ""}>${b}</button></div>`;
@@ -7410,6 +7433,15 @@ function mmVerDraw(m) {
   if (o.__h === h) return; o.__h = h; o.innerHTML = h;
   const a = o.querySelector("[data-mmsrv]"); if (a) a.onclick = () => { m.remove(); if (S.can) srvUp(); else location.hash = "#/settings"; };
   o.querySelector("[data-mmapp]").onclick = () => (window.__appNew || (() => location.reload()))();
+}
+// số tiền thật + điểm an toàn trong cột ảnh đại diện
+function mmKDraw(m) {
+  const o = m?.querySelector("#mmK"); if (!o) return; const L = LVS.d?.live, sc = ACD.d ? acScore().pct : lsGet("ac_score", null), c = m.querySelector("#mmSc");
+  if (c && sc != null) { c.hidden = false; c.className = `pm-sc ${sc >= 85 ? "up" : sc >= 60 ? "warn" : "down"}`; c.innerHTML = `<b>${sc}</b><small>${bi("an toàn", "safety")}</small>`; }
+  { const T = m.querySelector("#mmTd"), F = ACD.d ? acScore().list.filter((x) => x.ok === false).sort((a, b) => b.p - a.p) : [], n = m.classList.contains("side") ? 4 : 1, ht = F.length ? `<small class="pm-h">${bi("Nên làm để an toàn hơn", "To be safer")}${F.length > n ? ` · ${bi(`${F.length} việc`, `${F.length} items`)}` : ""}</small>${F.slice(0, n).map((x) => `<a href="#/account" data-acj="${x.k}"><span><b>${x.t}</b><small>${x.d}</small></span><i>${bi("Xem", "View")}</i></a>`).join("")}` : "";
+    if (T && T.__h !== ht) { T.__h = ht; T.innerHTML = ht; T.hidden = !ht; T.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { window.__acxJ = a.dataset.acj; m.remove(); window.acxJump?.(); })); } }
+  const d = L?.day, h = L && L.bal != null ? `<a href="#/wallet"><small>${L.env === "live" ? bi("Binance thật", "Binance live") : "Binance Demo"}</small><b>$${nf(L.bal, 2)}</b></a><a href="#/bot/stats/live"><small>${bi("Hôm nay", "Today")}</small><b class="${cls(d)}">${d == null ? "—" : `${d > 0 ? "+" : d < 0 ? "−" : ""}$${nf(Math.abs(d), 2)}`}</b></a><a href="#/bot/scalp"><small>${bi("Đang mở", "Open")}</small><b>${lvOpenN(L)}</b></a>` : "";
+  if (o.__h !== h) { o.__h = h; o.innerHTML = h; o.hidden = !h; o.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => m.remove())); }
 }
 // 🔄 "Cập nhật máy chủ" từ chuông / banner / thông báo điện thoại: hỏi xác nhận ngay tại trang đang xem (phần làm việc nằm trong tệp bot, tải khi cần)
 async function srvUp() { try { await lazyJs("app-bot.js"); await window.srvUpdate?.(); } catch (e) { toast(e.message, { type: "err" }); } }
@@ -8406,7 +8438,7 @@ function initAccountUI() {
     let m = $("#meMenu"); if (m) { m.remove(); return; }
     m = document.createElement("div"); m.id = "meMenu"; m.className = "menu memenu" + (anc.id !== "navMe" && (matchMedia("(max-width:979px)").matches || PL.matches) ? " side" : "");
     const R = anc.getBoundingClientRect();
-    if (anc.id === "navMe") Object.assign(m.style, { top: "auto", bottom: Math.round(innerHeight - R.top + 6) + "px", left: Math.round(R.left) + "px", right: "auto", width: Math.max(240, Math.round(R.width)) + "px" });
+    if (anc.id === "navMe") Object.assign(m.style, { top: "auto", bottom: Math.round(innerHeight - R.top + 6) + "px", left: Math.round(R.left) + "px", right: "auto", width: "340px", maxHeight: Math.max(280, Math.round(R.top - 16)) + "px" });
     else m.style.top = Math.round(R.bottom + 6) + "px";
     // cấu trúc theo chuẩn app hiện đại (Linear / Notion / GitHub / ChatGPT): thẻ hồ sơ (bấm = trang tài khoản) → cài đặt → giao diện ngay tại chỗ → trợ giúp → quản trị (chỉ admin) → đăng xuất tách riêng ở cuối.
     // Bỏ "Thông báo" khỏi menu: đã có chuông riêng trên đầu trang. Biểu tượng nét mảnh cùng bộ với thanh bên (không dùng emoji).
@@ -8414,30 +8446,21 @@ function initAccountUI() {
     const I = { set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
       help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/>', key: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/>',
       adm: '<path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2 2 4-4"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/>' };
-    const pro = ME.eff_plan === "pro";
-    m.innerHTML = `<a class="mm-id" href="#/account" title="Mở trang tài khoản"><span class="nav-av" id="mmAv" aria-hidden="true"></span><span class="mm-who"><b>${esc(ME.name || ME.email)}</b><small>${esc(ME.email)}</small></span><span class="mm-plan ${pro ? "pro" : ""}">${pro ? "★ " : ""}${esc(ME.plan_name || ME.eff_plan || "")}</span></a>
+    // cột điều khiển nhanh: danh tính + điểm an toàn · số tiền thật · phiên bản · giao diện · 4 ô bật / tắt · lưới lối tắt · đăng xuất
+    const lk = (h, d, t, x = "") => `<a href="${h}"${x}>${ic(d)}<span>${t}</span></a>`;
+    m.innerHTML = `<a class="mm-id" href="#/account"><span class="nav-av" id="mmAv" aria-hidden="true"></span><span class="mm-who"><b>${esc(ME.name || ME.email)}</b><small>${esc(ME.email)}</small></span><span class="pm-sc" id="mmSc" hidden></span></a>
+      <div class="pm-k" id="mmK"></div>
+      <div class="pm-td" id="mmTd" hidden></div>
       <div class="mm-ver" id="mmVer" role="group" aria-label="${bi("Phiên bản", "Versions")}"></div>
-      <hr class="mm-sep">
-      <a href="#/settings">${ic(I.set)}<span>Cài đặt</span></a>
-      <div class="mm-th">${ic('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.6-1.3.3-2.7 1.8-2.7H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>')}<span class="mm-lb">Giao diện</span>${thSegHtml()}</div>
-      <div class="mm-nl">${nlHtml()}</div>
-      <div class="mm-th mm-lgr">${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<span class="mm-lb">Ngôn ngữ</span><div class="th-seg mm-lg" role="radiogroup" aria-label="Ngôn ngữ">${LANGS.map((l) => `<button type="button" role="radio" aria-checked="${l[0] === I18N.lang}" data-lgv="${l[0]}" title="${esc(l[1])}">${l[3]}</button>`).join("")}</div></div>
-      <hr class="mm-sep">
-      <div class="mm-nl mm-nt" id="mmNt" role="group" aria-label="${bi("Thông báo", "Notifications")}"></div>
-      <a href="#/settings" data-hl="st-nt">${ic('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>')}<span>${bi("Loại tin & mức gửi", "Notification types & levels")}</span><small class="mm-ct" id="mmNtK"></small></a>
-      <hr class="mm-sep">
-      <a href="#/methods">${ic(I.help)}<span>Hướng dẫn & FAQ</span></a>
-      <a href="#/defs">${ic('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/>')}<span>Định nghĩa</span></a>
-      <a href="#/keys" class="mm-kb">${ic(I.key)}<span>Phím tắt</span><kbd>?</kbd></a>
-      <a href="#/changes">${ic('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')}<span>Có gì mới</span><i class="chg-n" data-chgn hidden></i></a>
-      ${ME.role === "admin" ? `<hr class="mm-sep"><a href="#/admin">${ic(I.adm)}<span>Quản trị</span></a>` : ""}
-      <hr class="mm-sep">
-      <button type="button" id="meOut" class="mm-out">${ic(I.out)}<span>Đăng xuất</span></button>`;
+      <div class="pm-th">${thSegHtml()}</div>
+      <div class="pm-tiles"><div class="mm-nl">${nlHtml()}</div><div class="mm-nl mm-nt" id="mmNt" role="group" aria-label="${bi("Thông báo", "Notifications")}"></div>
+        <div class="pm-lg"><span class="nl-ic">${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}</span><span class="nl-t">${bi("Ngôn ngữ", "Language")}</span><div class="th-seg mm-lg" role="radiogroup" aria-label="Ngôn ngữ">${LANGS.map((l) => `<button type="button" role="radio" aria-checked="${l[0] === I18N.lang}" data-lgv="${l[0]}" title="${esc(l[1])}">${l[3]}</button>`).join("")}</div></div></div>
+      <nav class="pm-lk" aria-label="${bi("Lối tắt", "Shortcuts")}">${lk("#/account", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', bi("Hồ sơ", "Profile"))}${lk("#/settings", I.set, bi("Cài đặt", "Settings"))}${lk("#/settings", '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>', bi("Loại tin", "Alerts"), ' data-hl="st-nt"')}<a href="#/changes">${ic('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')}<span>${bi("Có gì mới", "What's new")}</span><i class="chg-n" data-chgn hidden></i></a>
+        ${lk("#/methods", I.help, bi("Hướng dẫn", "Guide"))}${lk("#/defs", '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/>', bi("Định nghĩa", "Glossary"))}${lk("#/keys", I.key, bi("Phím tắt", "Shortcuts"))}${ME.role === "admin" ? lk("#/admin", I.adm, bi("Quản trị", "Admin")) : ""}</nav>
+      <button type="button" id="meOut" class="mm-out">${ic(I.out)}<span>${bi("Đăng xuất", "Log out")}</span></button>`;
     document.body.appendChild(m);
     uiAvStyle(document.getElementById("mmAv")); thSegBind(m); nlBind?.(m); mmNtDraw(m);
-    mmVerDraw(m); window.__appChk?.(); Promise.all([vpsLatest(), lvsPull()]).then(updDot).catch(() => {});
-    m.querySelector(".mm-th")?.querySelectorAll(".th-seg span").forEach((x) => x.remove());      // gọn: chỉ biểu tượng ☀ / 🌙 / 🖥 (có nhãn khi rê chuột)
-    m.querySelectorAll(".mm-th [data-thv]").forEach((b) => { b.title = { light: "Sáng", dark: "Tối", system: "Theo hệ thống" }[b.dataset.thv] || ""; b.setAttribute("aria-label", b.title); });
+    mmVerDraw(m); mmKDraw(m); window.__appChk?.(); Promise.all([vpsLatest(), lvsPull()]).then(() => { updDot(); mmKDraw(m); }).catch(() => {}); acData().then(() => mmKDraw(m)).catch(() => {}); try { chgBadge(); } catch (e) { /* bỏ qua */ }
     $("#meOut").onclick = logout;
     m.querySelectorAll("[data-lgv]").forEach((b) => (b.onclick = () => { m.remove(); langSet(b.dataset.lgv); }));
     m.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => m.remove()));
@@ -8447,7 +8470,7 @@ function initAccountUI() {
   // 👤 hàng tài khoản cố định cuối thanh bên (máy tính): ảnh đại diện · tên · gói · ⚙ – bấm mở menu tài khoản
   const tabs = document.getElementById("tabs"), pin = document.getElementById("railPin");
   if (tabs && pin && !document.getElementById("navMe")) {
-    const nm = document.createElement("button"); nm.type = "button"; nm.id = "navMe"; nm.className = "nav-me"; nm.setAttribute("aria-haspopup", "menu"); nm.title = `${ME.name || ME.email} · Hồ sơ & gói`;
+    const nm = document.createElement("button"); nm.type = "button"; nm.id = "navMe"; nm.className = "nav-me"; nm.setAttribute("aria-haspopup", "menu"); nm.title = `${ME.name || ME.email} · Hồ sơ & bảo mật`;
     nm.innerHTML = `<span class="nav-av" id="navMeAv" aria-hidden="true"></span><span class="nav-t"><b>${esc(ME.name || ME.email)}</b><small>${ME.role === "admin" ? "Quản trị viên" : "Thành viên"}</small></span><svg class="nav-me-g" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5-5 5 5"/></svg>`;
     // ⚙️ CÀI ĐẶT là 1 dòng riêng NGAY TRÊN hàng tài khoản, biểu tượng thẳng cột với ảnh đại diện (không phải mở hồ sơ rồi mới tìm).
     // Bọc trong .nav-me-row để không lẫn vào danh sách "trang tuỳ chọn" (cusOpts chỉ duyệt con trực tiếp của #tabs); data-r → setTab tự sáng như mục menu khác
@@ -9463,7 +9486,7 @@ const KS = [
     { k: ["g", "h"], t: ["Cẩm nang chỉ báo", "Indicator guide"], h: "#/methods" },
     { k: ["g", "z"], t: ["Kiểm chứng", "Verification"], h: "#/backtest" },
     { k: ["g", "o"], t: ["Trang thông báo", "Notifications page"], h: "#/notifications" },
-    { k: ["g", "a"], t: ["Hồ sơ & gói", "Profile & plan"], h: "#/account" },
+    { k: ["g", "a"], t: ["Hồ sơ & bảo mật", "Profile & security"], h: "#/account" },
     { k: ["g", ","], t: ["Cài đặt", "Settings"], h: "#/settings" },
     { k: ["g", "p"], t: ["Lời/lỗ từng phương pháp · bật/tắt", "P/L per method · switches"], h: "#/bot/methods/perf" },
     { k: ["g", "w"], t: ["Có gì mới – nhật ký phiên bản", "What's new – release notes"], h: "#/changes" },

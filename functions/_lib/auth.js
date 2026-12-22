@@ -104,6 +104,13 @@ export async function auth(ctx, action) {
     }
     return withCookie(json({ current: cur, legacy, sessions: rows.map((r) => ({ ...r, current: r.id === cur })) }), s.setCookie);
   }
+  if (action === "activity" && m === "GET") {      // nhật ký tài khoản của CHÍNH người đang đăng nhập (đăng nhập, đổi mật khẩu / email, đăng xuất thiết bị…)
+    const s = await getSession(request, env);
+    if (!s) return err("Chưa đăng nhập", 401);
+    const rows = (await env.DB.prepare(`SELECT action, detail, at FROM audit WHERE user_id = ? AND action IN ('login', 'signup', 'password', 'reset', 'email', 'logout_all', 'logout_others', 'revoke')
+                                       ORDER BY id DESC LIMIT 30`).bind(s.ses.u).all()).results || [];
+    return withCookie(json({ items: rows.map((r) => ({ action: r.action, how: r.action === "login" && /^(password|google|signup|google-signup)$/.test(r.detail || "") ? r.detail : null, at: r.at })) }), s.setCookie);
+  }
   if (action === "logout" && m === "POST") {
     const s = await getSession(request, env);
     if (s && s.ses.d) await env.DB.prepare("UPDATE sessions SET revoked = 1 WHERE id = ? AND user_id = ?").bind(s.ses.d, s.ses.u).run();

@@ -329,7 +329,7 @@ export async function onRequest(ctx) {
           hkL: Object.entries(X.hk || {}).map(([k, h]) => ({ k, side: h.side, R: h.R, c0: h.c0, t0: h.t0, exp: h.exp, lv: (h.lv || []).map((l) => ({ px: l.px, f: l.f ? 1 : 0 })) })),
           posL: Object.entries(X.pos || {}).map(([k, p]) => ({ k, side: p.side, e: p.e, q: p.q, t0: p.t0, h: p.h, sl: p.sl, strat: p.strat || "sec", fee: p.fee || 0, fund: p.fund || 0, fr: p.t === "S" ? X.cfg?.fee_ts ?? 0.1 : X.cfg?.fee_t ?? 0.05 })), swL: sw, qL: qo,
           last: (X.trades || []).slice(-5).reverse().map((t) => ({ k: t.k, side: t.side, usd: t.usd, net: t.net, t1: t.t1, why: t.why, strat: t.strat || "sec" })) },
-        live: L ? { on: !!L.on, ready: !!L.ready, env: E, halt: L.halt || null, bal: L.st?.bal ?? null, av: L.st?.avail ?? null, cap: L.man?.cap || [],
+        live: L ? { on: !!L.on, ready: !!L.ready, env: E, halt: L.halt || null, restr: L.st?.restr ? { w: !!L.st.restr.withdraw, ip: !!L.st.restr.ip } : null, bal: L.st?.bal ?? null, av: L.st?.avail ?? null, cap: L.man?.cap || [],
           // 🚨 vị thế có giá thanh lý (cả lệnh bot lẫn lệnh tay) – trang tính độ gần thanh lý & hỏi nạp thêm ký quỹ ngay
           lq: L.man && L.man.env === E ? (L.man.pos || []).filter((p) => p.liq > 0).map((p) => ({ sym: p.sym, amt: p.amt, ep: p.ep, mk: p.mk, liq: p.liq, mt: p.mt, im: p.im, lev: p.lev, up: p.up, bot: !!p.bot }))
             : (L.wal?.[E]?.pos || []).filter((x) => x[6] > 0).map(([sym, amt, ep, mk, lev, up, liq, mt, im]) => ({ sym, amt, ep, mk, liq, mt: /iso/i.test(String(mt)) ? "iso" : "cross", im: +im || 0, lev, up })),

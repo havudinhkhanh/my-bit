@@ -10,6 +10,24 @@
    "it": [
     {
      "c": "new",
+     "a": "acct",
+     "t": "Trang Hồ sơ làm lại hoàn toàn",
+     "te": "Profile page rebuilt",
+     "d": "Đầu trang có số dư, lời lỗ hôm nay và số lệnh đang mở. Thêm điểm an toàn tài khoản kèm nút sửa ngay từng mục, danh sách kết nối, hoạt động gần đây và nút tải bản sao dữ liệu. Máy tính chia 2–3 cột.",
+     "de": "Balance, today's result and open trades on top. Adds an account safety score with fixes, connections, recent activity and a data download. 2–3 columns on desktop.",
+     "go": "#/account",
+     "hi": 1
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Cột mở ra khi bấm ảnh đại diện: gọn và nhiều việc làm được hơn",
+     "te": "Avatar menu: tidier and more useful",
+     "d": "Có số tiền thật, điểm an toàn, việc nên làm, phiên bản, sáng / tối, thông báo, ngôn ngữ và 8 lối tắt.",
+     "de": "Live money, safety score, to-dos, versions, theme, alerts, language and 8 shortcuts."
+    },
+    {
+     "c": "new",
      "a": "notif",
      "hi": 1,
      "t": "Báo động khi máy chủ bot mất liên lạc",

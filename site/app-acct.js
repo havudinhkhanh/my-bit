@@ -95,8 +95,7 @@ const ST_SEC = [["st-trade", "💹", "Giao dịch"], ["st-bx", "🔑", "Binance"
 // 2 trang con Hồ sơ | Cài đặt. Máy tính ở trang Cài đặt: nằm CHUNG hàng với thanh mục (Jason 22/12 "trống quá") – bản .in; điện thoại vẫn 1 hàng riêng
 const acTabs = (T, c = "") => `<nav class="acp-tabs ${c}" role="tablist" aria-label="${bi("Tài khoản & cài đặt", "Account & settings")}"><a role="tab" href="#/account" class="${T === "me" ? "on" : ""}" aria-selected="${T === "me"}">👤 ${bi("Hồ sơ & bảo mật", "Profile & security")}</a><a role="tab" href="#/settings" class="${T === "set" ? "on" : ""}" aria-selected="${T === "set"}">⚙️ ${bi("Cài đặt", "Settings")}</a></nav>`;
 function acPage(o) {
-  const ini = esc(((ME.name || ME.email || "?").trim()[0] || "?").toUpperCase()), pro = ME.eff_plan === "pro";
-  const login = [ME.has_pw ? "Mật khẩu" : "", ME.google ? "Google" : ""].filter(Boolean).join(" + ") || "—";
+  const ini = esc(((ME.name || ME.email || "?").trim()[0] || "?").toUpperCase());
   const lv = (k, v) => `<select id="${k}">${[["all", "Tất cả"], ["normal", "Bình thường (bỏ tin nhỏ)"], ["important", "Chỉ việc quan trọng"], ["off", "Tắt"]].map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${b}</option>`).join("")}</select>`;
   const { N, ps, subs } = o;
   const push = !can("notify_push") ? `<span class="acp-lock">🔒 Gói Pro</span>` : !ps.ok ? `<span class="acp-warn">${esc(ps.why)}</span>`
@@ -104,21 +103,29 @@ function acPage(o) {
   const T = window.__acT === "set" ? "set" : "me";
   return `<div class="acp" data-t="${T}">
   ${acTabs(T)}
-  <header class="acp-hero" data-acg="me"><span class="acp-avw"><button type="button" class="acp-av" id="acAv" aria-haspopup="dialog" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện">${ini}</button><i class="acp-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></span><div class="acp-id"><h1>${esc(ME.name || "Tài khoản")}</h1><p>${esc(ME.email)}</p>
-    <div class="acp-tags"><span class="acp-tag">${ME.role === "admin" ? "Quản trị viên" : "Thành viên"}</span><span class="acp-tag">Đăng nhập: ${esc(login)}</span></div></div></header>
-  <div class="acp-grid">
-  <section class="acp-card" data-acg="me"><h2>Hồ sơ</h2>
-    ${acRow("Tên hiển thị", "Hiện trên đầu trang & trong thông báo", `<input id="acName" value="${esc(ME.name || "")}" placeholder="Tên của anh/chị"><button class="btn" id="acSave">Lưu</button>`)}
-    ${acRow("Email đăng nhập", ME.has_pw ? "Đổi email cần mật khẩu hiện tại · email cũ sẽ nhận thư báo" : "Đặt mật khẩu ở mục Bảo mật trước rồi mới đổi được email", `<span class="acp-v" id="acEmV">${esc(ME.email)}</span>${ME.has_pw ? `<button class="btn" id="acEmEdit">Đổi email</button>` : ""}`)}
-    <div class="acp-row acp-emf" id="acEmF" hidden><div class="acp-l"><b>Email mới</b><small>Sau khi đổi, các thiết bị khác phải đăng nhập lại bằng email mới</small></div><div class="acp-c acp-emc"><input id="acEm" type="email" autocomplete="email" placeholder="email@vidu.com"><input id="acEmPw" type="password" autocomplete="current-password" placeholder="Mật khẩu hiện tại"><button class="btn primary" id="acEmSave">Lưu email</button><button class="btn" id="acEmX">Huỷ</button></div></div>
-  </section>
-  <section class="acp-card" data-acg="me"><h2>Bảo mật</h2>
-    ${ME.has_pw ? acRow("Mật khẩu hiện tại", "", `<input id="pwOld" type="password" autocomplete="current-password" placeholder="••••••••">`) : ""}
-    ${acRow(ME.has_pw ? "Mật khẩu mới" : "Đặt mật khẩu", "Ít nhất 8 ký tự", `<input id="pwNew" type="password" autocomplete="new-password" placeholder="••••••••"><button class="btn" id="pwSave">${ME.has_pw ? "Đổi" : "Đặt"}</button>`)}
-    <h3 class="acp-sub">Thiết bị đang đăng nhập</h3>
+  <header class="acp-hero acx-hero" data-acg="me"><div class="acx-me"><span class="acp-avw"><button type="button" class="acp-av" id="acAv" aria-haspopup="dialog" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện">${ini}</button><i class="acp-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></span><div class="acp-id"><h1 id="acNm">${esc(ME.name || "Tài khoản")}</h1><p>${esc(ME.email)}</p>
+    <small>${ME.role === "admin" ? bi("Quản trị viên", "Administrator") : bi("Thành viên", "Member")}${ME.created_at ? ` · ${bi("dùng từ", "since")} ${new Date(ME.created_at).toLocaleDateString(NLOC)}` : ""}</small></div></div><div class="acx-k" id="acxK"></div></header>
+  <div class="acx-cols" data-acg="me">
+  <section class="acp-card acx-card" id="acx-sc"><h2>${bi("Độ an toàn tài khoản", "Account safety")}</h2><div id="acxSc" aria-live="polite"><p class="acp-d">${bi("Đang kiểm tra…", "Checking…")}</p></div></section>
+  <section class="acp-card acx-card" id="acx-cn"><h2>${bi("Kết nối", "Connections")}</h2><p class="acp-d">${bi("Những nơi đang nối với tài khoản này.", "What's linked to this account.")}</p><div id="acxCn"></div></section>
+  <section class="acp-card acx-card" id="acx-dv"><h2>${bi("Thiết bị đang đăng nhập", "Signed-in devices")}</h2>
     <div class="acp-dev" id="acDev" aria-live="polite"><div class="acp-dv sk"><span class="acp-di"></span><span class="acp-dt"><b>Đang tải…</b></span></div></div>
     <div class="acp-foot acp-devf"><button class="btn" id="acOut">Đăng xuất thiết bị này</button><button class="btn" id="acOutOth" hidden>Đăng xuất mọi thiết bị khác</button><button class="btn danger" id="acOutAll">Đăng xuất tất cả</button>
-      <small>Nghi bị lộ mật khẩu: đổi mật khẩu (tự đăng xuất các thiết bị khác) hoặc bấm “Đăng xuất mọi thiết bị khác”. Thiết bị bị đăng xuất không sửa được dữ liệu ngay lập tức và mất quyền xem trong tối đa 10 phút.</small></div>
+      <small>${bi("Máy bị đăng xuất không sửa được dữ liệu ngay lập tức, và mất quyền xem trong tối đa 10 phút.", "A logged-out device can't change anything right away and loses viewing within 10 minutes.")}</small></div>
+  </section>
+  <section class="acp-card acx-card" id="acx-lg"><h2>${bi("Hoạt động gần đây", "Recent activity")}</h2><p class="acp-d">${bi("Thấy lần đăng nhập lạ thì đổi mật khẩu ngay: các máy khác tự bị đăng xuất.", "See a sign-in you don't recognise? Change the password: other devices are logged out.")}</p><div id="acxLg"><p class="acp-d">${bi("Đang tải…", "Loading…")}</p></div></section>
+  <section class="acp-card acx-card" id="acx-pf"><h2>${bi("Thông tin cá nhân", "Personal info")}</h2>
+    ${acRow("Tên hiển thị", "Hiện trên đầu trang & trong thông báo", `<input id="acName" value="${esc(ME.name || "")}" placeholder="Tên của anh/chị"><button class="btn" id="acSave">Lưu</button>`)}
+    ${acRow("Email đăng nhập", ME.has_pw ? "Đổi email cần mật khẩu hiện tại · email cũ sẽ nhận thư báo" : "Đặt mật khẩu ở mục Mật khẩu trước rồi mới đổi được email", `<span class="acp-v" id="acEmV">${esc(ME.email)}</span>${ME.has_pw ? `<button class="btn" id="acEmEdit">Đổi email</button>` : ""}`)}
+    <div class="acp-row acp-emf" id="acEmF" hidden><div class="acp-l"><b>Email mới</b><small>Sau khi đổi, các thiết bị khác phải đăng nhập lại bằng email mới</small></div><div class="acp-c acp-emc"><input id="acEm" type="email" autocomplete="email" placeholder="email@vidu.com"><input id="acEmPw" type="password" autocomplete="current-password" placeholder="Mật khẩu hiện tại"><button class="btn primary" id="acEmSave">Lưu email</button><button class="btn" id="acEmX">Huỷ</button></div></div>
+  </section>
+  <section class="acp-card acx-card" id="acx-pw"><h2>${bi("Mật khẩu", "Password")}</h2>
+    ${ME.has_pw ? acRow("Mật khẩu hiện tại", "", `<input id="pwOld" type="password" autocomplete="current-password" placeholder="••••••••">`) : ""}
+    ${acRow(ME.has_pw ? "Mật khẩu mới" : "Đặt mật khẩu", `<span id="pwHint">${bi("Ít nhất 8 ký tự", "At least 8 characters")}</span>`, `<input id="pwNew" type="password" autocomplete="new-password" placeholder="••••••••"><button class="btn" id="pwSave">${ME.has_pw ? "Đổi" : "Đặt"}</button>`)}
+  </section>
+  <section class="acp-card acx-card" id="acx-dt"><h2>${bi("Dữ liệu của anh", "Your data")}</h2>
+    ${acRow(bi("Tải bản sao", "Download a copy"), bi("Danh mục, nhật ký, theo dõi, cài đặt, sổ lệnh bot. Không có mật khẩu hay khoá.", "Portfolio, journal, watchlist, settings, bot ledger. No passwords or keys."), `<button class="btn" id="acxEx">${bi("Tải về", "Download")}</button>`)}
+    ${acRow(bi("Làm mới bộ nhớ máy này", "Reset this device's cache"), bi("Dùng khi trang hiện số cũ hoặc giao diện lạ. Không mất dữ liệu.", "For stale numbers or odd layout. Nothing is lost."), `<button class="btn" id="acxCl">${bi("Làm mới", "Reset")}</button>`)}
   </section>
   </div>
   <div class="st-wrap" data-acg="set">
@@ -169,11 +176,64 @@ function planTable() {
 
 // chia 8 nhóm vào 1 / 2 / 3 cột theo bề rộng thật (bảng phụ mở / đóng cũng tính) – chuyển nguyên thẻ nên nút, ô đang nhập giữ nguyên
 const ST_LAY = { 1: [["acTrade", "pvBx", "st-srv", "st-nt", "st-ui", "st-deco", "st-wx", "st-mun"]], 2: [["acTrade", "pvBx", "st-srv", "st-ui", "st-mun"], ["st-nt", "st-deco", "st-wx"]], 3: [["acTrade", "pvBx", "st-srv", "st-deco"], ["st-nt", "st-ui"], ["st-wx", "st-mun"]] };
-function stLay() {
-  const g = $(".st-cols"); if (!g) return;
+const ACX_LAY = { 1: [["acx-sc", "acx-dv", "acx-cn", "acx-pf", "acx-pw", "acx-lg", "acx-dt"]], 2: [["acx-sc", "acx-dv", "acx-dt"], ["acx-cn", "acx-pf", "acx-pw", "acx-lg"]], 3: [["acx-sc", "acx-dt"], ["acx-dv", "acx-lg"], ["acx-cn", "acx-pf", "acx-pw"]] };
+function stLay(sel = ".st-cols", LAY = ST_LAY) {
+  const g = $(sel); if (!g) return;
   const fit = () => { const w = g.clientWidth; if (!w) return; const n = w >= 1180 ? 3 : w >= 760 ? 2 : 1; if (+g.dataset.n === n) return; g.dataset.n = n; g.style.setProperty("--stn", n);
-    const E = Object.fromEntries(ST_LAY[1][0].map((id) => [id, document.getElementById(id)])), cols = ST_LAY[n].map((ids) => { const c = document.createElement("div"); c.className = "st-col"; ids.forEach((id) => E[id] && c.append(E[id])); return c; }); g.replaceChildren(...cols); };
+    const E = Object.fromEntries(LAY[1][0].map((id) => [id, document.getElementById(id)])), cols = LAY[n].map((ids) => { const c = document.createElement("div"); c.className = "st-col"; ids.forEach((id) => E[id] && c.append(E[id])); return c; }); g.replaceChildren(...cols); };
   fit(); new ResizeObserver(fit).observe(g);
+}
+// ---- 👤 HỒ SƠ 2.0 (Jason 22/12): số thật ở đầu trang · độ an toàn · kết nối · hoạt động · dữ liệu. Vẽ lại mỗi lượt cập nhật nhẹ (updDot gọi window.acxDraw), chỉ thay phần đổi.
+const acxSet = (el, h) => { if (!el || el.__h === h) return false; el.__h = h; el.innerHTML = h; return true; };
+const BX_KEYS = "https://www.binance.com/en/my/settings/api-management";
+function acxPaint() {
+  if (!$("#acxK")) return;
+  const L = LVS.d?.live, S = srvSt(), d = L?.day, sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : ""), b0 = L && d != null ? L.bal - d : 0;
+  acxSet($("#acxK"), L && L.bal != null ? `<a href="#/wallet"><small>${L.env === "live" ? bi("Binance thật", "Binance live") : "Binance Demo"}</small><b>$${nf(L.bal, 2)}</b></a>
+    <a href="#/bot/stats/live"><small>${bi("Hôm nay", "Today")}</small><b class="${cls(d)}">${d == null ? "—" : `${sg(d)}$${nf(Math.abs(d), 2)}`}</b>${b0 > 0 ? `<i class="${cls(d)}">${sg(d)}${nf(Math.abs(d / b0 * 100), 2)}%</i>` : ""}</a>
+    <a href="#/bot/scalp"><small>${bi("Lệnh đang mở", "Open trades")}</small><b>${lvOpenN(L)}</b></a>` : "");
+  const A = acScore(), box = $("#acxSc");
+  if (ACD.d && acxSet(box, `<div class="acx-s ${A.cl}"><b>${A.pct}</b><span><strong>${A.w}</strong><small>${bi(`đạt ${A.okN} trong ${A.n} mục kiểm tra`, `${A.okN} of ${A.n} checks passed`)}</small></span></div>
+    <div class="acx-bar" aria-hidden="true">${A.list.map((x) => `<i style="flex:${x.p}" class="${x.ok == null ? "na" : x.ok ? "ok" : "no"}"></i>`).join("")}</div>
+    <ul class="acx-l">${[...A.list].sort((a, b) => (a.ok === false ? 0 : a.ok == null ? 1 : 2) - (b.ok === false ? 0 : b.ok == null ? 1 : 2) || b.p - a.p).map((x) => `<li data-k="${x.k}" class="${x.ok == null ? "na" : x.ok ? "ok" : "no"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${x.ok == null ? bi("chưa rõ", "unknown") : x.ok ? bi("đạt", "passed") : bi("chưa đạt", "failed")}">${x.ok ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : x.ok == null ? '<path d="M6 12h12"/>' : '<path d="M12 6v7M12 17.5v.01"/>'}</svg><span><b>${x.t}</b><small>${x.ok == null ? bi("chưa đọc được, không tính điểm", "couldn't check, not scored") : x.d}</small></span>${x.ok === false && x.f ? `<button type="button" class="btn sm" data-acx="${x.k}">${x.f}</button>` : ""}</li>`).join("")}</ul>`)) $$("[data-acx]", box).forEach((b) => (b.onclick = () => acxFix(b)));
+  const cn = (ic, t, sub, st, cl, act = "") => `<div class="acp-dv"><span class="acp-di" aria-hidden="true">${ic}</span><span class="acp-dt"><b>${t}</b><small>${sub ? sub + " · " : ""}<span class="${cl}">${st}</span></small></span>${act}</div>`, sv = (p) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const R = L?.restr, P = ACD.d?.subs?.subs, np = ACD.d?.np, go = (h, t, hl) => `<a class="btn sm" href="${h}"${hl ? ` data-hl="${hl}"` : ""}>${t}</a>`, mo = bi("Mở", "Open");
+  acxSet($("#acxCn"), (L ? cn(sv('<path d="M12 3 7.5 7.5 12 12l4.5-4.5zM12 12l-4.5 4.5L12 21l4.5-4.5zM3 12l2.5-2.5L8 12l-2.5 2.5zM16 12l2.5-2.5L21 12l-2.5 2.5z"/>'), L.env === "live" ? bi("Binance thật", "Binance live") : "Binance Demo", R ? [R.w ? bi("rút được tiền", "can withdraw") : bi("không rút được tiền", "no withdrawals"), R.ip ? bi("giới hạn IP", "IP-locked") : bi("chưa giới hạn IP", "no IP limit")].join(" · ") : "", L.on ? bi("bot đang nối", "bot connected") : bi("bot đang tắt", "bot off"), L.on ? "on" : "", go("#/settings", mo, "st-bx")) : "")
+    + (S ? cn(sv('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'), bi("Máy chủ bot", "Bot server"), "", S.t, S.down ? "dn" : S.old || S.up ? "" : "on", go("#/settings", mo, "st-srv")) : "")
+    + cn(sv('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 12h-8"/>'), "Google", "", ME.google ? bi("đã gắn, dùng để đăng nhập", "linked for sign-in") : bi("chưa gắn", "not linked"), ME.google ? "on" : "")
+    + (np ? cn(sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'), bi("Email nhận tin", "Alert email"), esc(np.email_to || ME.email), np.email === "off" ? bi("đang tắt", "off") : bi("đang bật", "on"), np.email === "off" ? "" : "on", go("#/settings", mo, "st-nt")) : "")
+    + (P || []).map((x) => { const u = uaInfo(x.ua); return cn(DEV_IC[u.kind], bi(`Báo về ${u.name}`, `Push to ${u.name}`), x.last_ok ? bi(`tin gần nhất ${agoShort(x.last_ok)}`, `last alert ${agoShort(x.last_ok)}`) : bi("chưa gửi tin nào", "nothing sent yet"), np?.push === "off" ? bi("mức gửi đang tắt", "level is off") : x.fails > 0 ? bi(`lỗi ${x.fails} lần`, `${x.fails} failures`) : bi("đang nhận", "receiving"), np?.push === "off" ? "" : x.fails > 0 ? "dn" : "on"); }).join(""));
+}
+window.acxDraw = acxPaint;
+// từ cột ảnh đại diện bấm "Xem" → cuộn tới đúng dòng và nháy viền cho dễ thấy
+window.acxJump = () => { const k = window.__acxJ, b = k && $("#acxSc")?.querySelector(`[data-k="${k}"]`); if (!b || !b.offsetParent) return; window.__acxJ = null; b.scrollIntoView({ block: "center", behavior: "smooth" }); b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 2600); };
+async function acxFix(b) {
+  const k = b.dataset.acx, to = (id, f) => { $(id)?.scrollIntoView({ block: "center", behavior: "smooth" }); if (f) setTimeout(() => $(f)?.focus({ preventScroll: true }), 350); };
+  if (k === "pw") to("#acx-pw", "#pwNew"); else if (k === "dev") to("#acx-dv"); else if (k === "srv") srvUp(); else if (k === "wd" || k === "ip") window.open(BX_KEYS, "_blank", "noopener");
+  else if (k === "push") { b.disabled = true;
+    try { if (!ACD.d?.ps?.on) await pushEnable(); const np = ACD.d?.np; if (np?.push === "off") await api("notify", "PUT", { ...np, push: "normal", updated: new Date().toISOString() }); window.__acC = null; await acData(true); acxPaint(); toast(bi("Đã bật báo động về máy này", "Alerts turned on for this device"), { type: "ok" }); } catch (e) { b.disabled = false; toast(e.message, { type: "err" }); } }
+}
+async function acxLog() {
+  const o = $("#acxLg"); if (!o) return; let j; try { j = await api("auth/activity"); } catch (e) { o.innerHTML = `<p class="acp-d">${bi("Chưa tải được nhật ký", "Couldn't load activity")} – ${esc(e.message)}</p>`; return; }
+  const N = { login: bi("Đăng nhập", "Signed in"), signup: bi("Tạo tài khoản", "Account created"), password: bi("Đổi mật khẩu", "Password changed"), reset: bi("Đặt lại mật khẩu", "Password reset"), email: bi("Đổi email đăng nhập", "Login email changed"), logout_all: bi("Đăng xuất tất cả thiết bị", "Logged out everywhere"), logout_others: bi("Đăng xuất các thiết bị khác", "Logged out other devices"), revoke: bi("Đăng xuất một thiết bị", "Logged out a device") };
+  const how = { password: bi("bằng mật khẩu", "with password"), google: bi("bằng Google", "with Google"), "google-signup": bi("bằng Google", "with Google"), signup: bi("lần đầu", "first time") }, I = j?.items || [], row = (x) => `<li><b>${N[x.action] || esc(x.action)}</b>${x.how ? `<span>${how[x.how]}</span>` : ""}<time>${new Date(x.at).toLocaleString(NLOC, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</time></li>`;
+  o.innerHTML = I.length ? `<ul class="acx-log">${I.slice(0, 6).map(row).join("")}</ul>${I.length > 6 ? `<button type="button" class="btn sm" id="acxMore">${bi(`Xem thêm ${I.length - 6} mục`, `Show ${I.length - 6} more`)}</button>` : ""}` : `<p class="acp-d">${bi("Chưa có hoạt động nào được ghi.", "Nothing recorded yet.")}</p>`;
+  const m = $("#acxMore"); if (m) m.onclick = () => { $(".acx-log").innerHTML = I.map(row).join(""); m.remove(); };
+}
+// bản sao dữ liệu: chỉ các mục của chính người dùng; KHÔNG lấy scalpkey (khoá máy chủ) hay phiên đăng nhập
+const ACX_KEYS = ["portfolio", "watchlist", "journal", "groups", "assumptions", "profile", "views", "notify", "ui", "risk", "manalert", "botplan", "scalp", "scalpledger"];
+async function acxExport(b) {
+  const t = b.textContent, bad = [], data = {}; b.disabled = true; b.textContent = bi("Đang gom…", "Collecting…");
+  await Promise.all(ACX_KEYS.map((k) => api(k).then((v) => { data[k] = v; }).catch(() => bad.push(k)))); b.disabled = false; b.textContent = t;
+  if (bad.length === ACX_KEYS.length) { toast(bi("Không tải được dữ liệu – kiểm tra mạng rồi thử lại", "Couldn't load your data – check the connection"), { type: "err" }); return; }
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify({ app: "MyBit", exported: new Date().toISOString(), missing: bad, data }, null, 1)], { type: "application/json" })); a.href = u; a.download = `mybit-${new Date().toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
+  toast(bad.length ? bi(`Đã tải, nhưng thiếu ${bad.length} mục: ${bad.join(", ")}`, `Downloaded, ${bad.length} missing: ${bad.join(", ")}`) : bi("Đã tải bản sao dữ liệu", "Copy downloaded"), { type: bad.length ? "warn" : "ok" });
+}
+function acxBind() {
+  stLay(".acx-cols", ACX_LAY); acxPaint(); acData().then(() => { acxPaint(); window.acxJump(); }); acxLog();
+  $("#acxEx").onclick = (e) => acxExport(e.currentTarget);
+  $("#acxCl").onclick = async () => { clearLocal(); await clearCaches(); location.reload(); };
+  const n = $("#pwNew"), h = $("#pwHint"); if (n) n.oninput = () => { const v = n.value, k = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((x) => x.test(v)).length, c = !v ? "" : v.length < 8 ? "dn" : v.length >= 14 || (v.length >= 10 && k >= 3) ? "on" : "wn"; h.className = c; h.textContent = !v ? bi("Ít nhất 8 ký tự", "At least 8 characters") : c === "dn" ? bi(`Còn thiếu ${8 - v.length} ký tự`, `${8 - v.length} more needed`) : c === "on" ? bi("Mạnh", "Strong") : bi("Tạm được, dài hơn sẽ an toàn hơn", "OK, longer is safer"); };
 }
 // 🖥️ Máy chủ bot: phần này nằm trong tệp bot (tải khi cần) → gọi qua cửa window.srvCard
 async function stSrv() { try { await lazyJs("app-bot.js"); await window.srvCard?.($("#srvOut")); } catch (e) { const o = $("#srvOut"); if (o) o.innerHTML = `<p class="acp-d">${bi("Chưa tải được phần máy chủ", "Couldn't load")} – ${esc(e.message)}</p>`; } }
@@ -192,14 +252,14 @@ async function viewAccount(tab) {
   const N = { push: np?.push || "normal", email: np?.email || "important", email_to: np?.email_to || "", kinds: np?.kinds || {} };
   const lv = (k, v) => `<select id="${k}">${[["all", "Tất cả"], ["normal", "Bình thường (bỏ tin nhỏ)"], ["important", "Chỉ việc quan trọng"], ["off", "Tắt"]].map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${b}</option>`).join("")}</select>`;
   app().innerHTML = acPage({ N, ps, subs, extra: acTradeHtml() + '<section class="panel" id="pvBx"></section>', pushWhen: "gửi ngay sau mỗi lượt cập nhật", levels: "“Quan trọng” = vị thế gần thanh lý, chạm cắt lỗ, xu hướng coin đang giữ đảo chiều, cảnh báo giá. “Bình thường” thêm đám đông futures cực đoan, mở khoá token lớn, đèn thị trường." });
-  thSegBind(app()); uiPrefBind(); thPrefBind(); munPrefBind(); wxPlBind(); stLay(); acBx(); if (window.__acT === "set") { stSrv(); window.__stkChk?.(); }
+  thSegBind(app()); uiPrefBind(); thPrefBind(); munPrefBind(); wxPlBind(); stLay(); acBx(); if (window.__acT === "me") acxBind(); if (window.__acT === "set") { stSrv(); window.__stkChk?.(); }
   if ($("#acEmEdit")) { const F = $("#acEmF");
     $("#acEmEdit").onclick = () => { F.hidden = false; $("#acEm").value = ""; $("#acEmPw").value = ""; $("#acEm").focus(); };
     $("#acEmX").onclick = () => { F.hidden = true; };
     $("#acEmSave").onclick = async () => { const em = $("#acEm").value.trim(), pw = $("#acEmPw").value; if (!em || !pw) { toast(bi("Nhập email mới và mật khẩu hiện tại", "Enter the new email and your current password")); return; }
       try { const j = await api("auth/email", "POST", { email: em, password: pw }); ME = { ...ME, ...j.me }; $("#acEmV").textContent = ME.email; const hp = $(".acp-id p"); if (hp) hp.textContent = ME.email; F.hidden = true; toast(bi(`Đã đổi email đăng nhập sang ${ME.email}`, `Login email changed to ${ME.email}`)); } catch (e) { toast(e.message); } }; }
-  $("#acSave").onclick = async () => { try { const j = await api("auth/profile", "POST", { name: $("#acName").value }); ME = { ...ME, ...j.me }; toast("Đã lưu"); } catch (e) { toast(e.message); } };
-  $("#pwSave").onclick = async () => { try { await api("auth/password", "POST", { old: $("#pwOld")?.value || "", new: $("#pwNew").value }); toast("Đã đổi mật khẩu"); viewAccount(); } catch (e) { toast(e.message); } };
+  $("#acSave").onclick = async () => { try { const j = await api("auth/profile", "POST", { name: $("#acName").value }); ME = { ...ME, ...j.me }; $("#acNm").textContent = ME.name || "Tài khoản"; uiAvStyle($("#acAv")); toast("Đã lưu"); } catch (e) { toast(e.message); } };
+  $("#pwSave").onclick = async () => { try { await api("auth/password", "POST", { old: $("#pwOld")?.value || "", new: $("#pwNew").value }); ME.has_pw = true; ACD.t = 0; toast("Đã đổi mật khẩu"); viewAccount(); } catch (e) { toast(e.message); } };
   acTradeBind();
   $("#acOut").onclick = logout;
   $("#acOutAll").onclick = async () => { if (!confirmIn($("#acOutAll"), bi("Bấm lần nữa để đăng xuất TẤT CẢ", "Click again to log out EVERYWHERE"))) return; await api("auth/logout_all", "POST").catch(() => {}); clearLocal(); await clearCaches(); location.href = "/login"; };
@@ -258,9 +318,9 @@ async function acDevLoad() {
   if (bo) { bo.hidden = !oth.length && !j?.legacy; bo.textContent = bo.dataset.t0 = !oth.length ? bi("Đăng xuất mọi thiết bị khác", "Log out all other devices") : bi(`Đăng xuất ${oth.length} thiết bị khác`, `Log out ${oth.length} other device${oth.length > 1 ? "s" : ""}`); bo.dataset.cf = "";
     bo.onclick = async () => { if (!confirmIn(bo, bi("Bấm lần nữa để xác nhận", "Click again to confirm"))) return; bo.disabled = true;
       try { const r = await api("auth/logout_others", "POST"); toast(r.n ? bi(`Đã đăng xuất ${r.n} thiết bị khác`, `Logged out ${r.n} other device${r.n > 1 ? "s" : ""}`) : bi("Không còn thiết bị nào khác", "No other devices")); } catch (e) { toast(e.message); }
-      bo.disabled = false; acDevLoad(); }; }
+      bo.disabled = false; acDevLoad(); acData(true).then(acxPaint); acxLog(); }; }
   $$("[data-rv]", box).forEach((b) => { b.onclick = async () => { if (!confirmIn(b, bi("Chắc chắn?", "Sure?"))) return; b.disabled = true;
-    try { await api("auth/revoke", "POST", { id: b.dataset.rv }); b.closest(".acp-dv").classList.add("gone"); toast(bi("Đã đăng xuất thiết bị", "Device logged out")); setTimeout(acDevLoad, 260); }
+    try { await api("auth/revoke", "POST", { id: b.dataset.rv }); b.closest(".acp-dv").classList.add("gone"); toast(bi("Đã đăng xuất thiết bị", "Device logged out")); setTimeout(acDevLoad, 260); acData(true).then(acxPaint); }
     catch (e) { b.disabled = false; toast(e.message); } }; });
 }
 
