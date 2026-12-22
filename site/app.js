@@ -7393,6 +7393,24 @@ function ntHeadH(M, fallback) {
     <span class="nh-l2 t-${M.tone}">${esc(M.verb || viDec(M.title))}${M.why && M.type === "close" ? ` <span class="nh-why">· ${esc(M.why)}</span>` : ""}</span>`;
 }
 // nút làm ngay theo LOẠI việc – mọi nút đổi tiền thật chỉ MỞ bảng xác nhận (không làm thẳng)
+// 🔄 PHIÊN BẢN: máy chủ bot (bản gọn scalpbrief, có ở mọi trang) + app web → 2 dòng đầu menu ảnh đại diện (Jason 22/12 "để ra lúc bấm icon ava") và chấm trên ảnh đại diện khi có bản mới
+const VPSV = { t: 0, v: null };
+async function vpsLatest(force) { if (force || Date.now() - VPSV.t > 300e3) { VPSV.t = Date.now(); try { const r = await fetch("vpsver.json?t=" + Date.now()); if (r.ok) VPSV.v = (await r.json()).ver || VPSV.v; } catch (e) { VPSV.t = 0; } } return VPSV.v; }
+function srvSt() {
+  const d = LVS.d, s = d?.srv; if (!s) return null; const at = Date.parse(d.at + "Z"), up = window.__scUpAt && Date.now() - window.__scUpAt < 300e3;
+  const down = Date.now() - at > 240e3 ? at : 0, old = !!(VPSV.v && s.ver && s.ver !== VPSV.v), hm = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return { up, old, down, can: s.can, cl: up || old ? "warn" : down ? "down" : "", t: up ? bi("đang cập nhật…", "updating…") : down ? bi(`mất liên lạc từ ${hm(down)}`, `unreachable since ${hm(down)}`) : !s.can ? bi("chưa bật nút cập nhật", "updater not enabled") : old ? bi("có bản mới", "update available") : VPSV.v && s.ver ? bi("bản mới nhất", "up to date") : bi("đang chạy", "running") };
+}
+function updDot() { const S = srvSt(); document.documentElement.classList.toggle("upd-dot", !!(window.__appNew || (S?.old && !S.up))); mmVerDraw(document.getElementById("meMenu")); }
+function mmVerDraw(m) {
+  const o = m?.querySelector("#mmVer"); if (!o) return; const S = srvSt(), nw = !!window.__appNew;
+  const row = (d, t, s, cl, k, b, pr, dis) => `<div class="mm-vr"><svg class="mm-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg><span class="mm-vt"><b>${t}</b><small class="${cl}">${s}</small></span><button type="button" class="btn sm${pr ? " primary" : ""}" ${k}${dis ? " disabled" : ""}>${b}</button></div>`;
+  const h = (S ? row('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>', bi("Máy chủ bot", "Bot server"), S.t, S.cl, "data-mmsrv", S.can ? bi("Cập nhật", "Update") : bi("Cách bật", "How to"), S.old, S.up || !!S.down) : "")
+    + row('<path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/>', bi("App web", "Web app"), nw ? bi("có bản mới", "new version") : bi("bản mới nhất", "up to date"), nw ? "warn" : "", "data-mmapp", bi("Tải lại", "Reload"), nw);
+  if (o.__h === h) return; o.__h = h; o.innerHTML = h;
+  const a = o.querySelector("[data-mmsrv]"); if (a) a.onclick = () => { m.remove(); if (S.can) srvUp(); else location.hash = "#/settings"; };
+  o.querySelector("[data-mmapp]").onclick = () => (window.__appNew || (() => location.reload()))();
+}
 // 🔄 "Cập nhật máy chủ" từ chuông / banner / thông báo điện thoại: hỏi xác nhận ngay tại trang đang xem (phần làm việc nằm trong tệp bot, tải khi cần)
 async function srvUp() { try { await lazyJs("app-bot.js"); await window.srvUpdate?.(); } catch (e) { toast(e.message, { type: "err" }); } }
 document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href*="do=srvup"]'); if (!a || e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); srvUp(); }, true);
@@ -8398,6 +8416,7 @@ function initAccountUI() {
       adm: '<path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2 2 4-4"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/>' };
     const pro = ME.eff_plan === "pro";
     m.innerHTML = `<a class="mm-id" href="#/account" title="Mở trang tài khoản"><span class="nav-av" id="mmAv" aria-hidden="true"></span><span class="mm-who"><b>${esc(ME.name || ME.email)}</b><small>${esc(ME.email)}</small></span><span class="mm-plan ${pro ? "pro" : ""}">${pro ? "★ " : ""}${esc(ME.plan_name || ME.eff_plan || "")}</span></a>
+      <div class="mm-ver" id="mmVer" role="group" aria-label="${bi("Phiên bản", "Versions")}"></div>
       <hr class="mm-sep">
       <a href="#/settings">${ic(I.set)}<span>Cài đặt</span></a>
       <div class="mm-th">${ic('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.6-1.3.3-2.7 1.8-2.7H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>')}<span class="mm-lb">Giao diện</span>${thSegHtml()}</div>
@@ -8416,6 +8435,7 @@ function initAccountUI() {
       <button type="button" id="meOut" class="mm-out">${ic(I.out)}<span>Đăng xuất</span></button>`;
     document.body.appendChild(m);
     uiAvStyle(document.getElementById("mmAv")); thSegBind(m); nlBind?.(m); mmNtDraw(m);
+    mmVerDraw(m); window.__appChk?.(); Promise.all([vpsLatest(), lvsPull()]).then(updDot).catch(() => {});
     m.querySelector(".mm-th")?.querySelectorAll(".th-seg span").forEach((x) => x.remove());      // gọn: chỉ biểu tượng ☀ / 🌙 / 🖥 (có nhãn khi rê chuột)
     m.querySelectorAll(".mm-th [data-thv]").forEach((b) => { b.title = { light: "Sáng", dark: "Tối", system: "Theo hệ thống" }[b.dataset.thv] || ""; b.setAttribute("aria-label", b.title); });
     $("#meOut").onclick = logout;
@@ -9106,7 +9126,7 @@ async function lvwPx() {
 }
 async function lvsPull() {
   if (document.hidden || LVS.busy || !ME || ME.legacy) return; LVS.busy = true;
-  try { const r = await lvsFetch(), same = r.status === 304 && !!LVS.d; if (same || (r.ok && (r.headers.get("content-type") || "").includes("json"))) { if (!same) { LVS.d = await r.json(); LVS.e = r.headers.get("etag"); } LVS.t = Date.now(); lvsDraw(); try { attnDraw(); } catch (e) { /* bỏ qua */ } if (LVW.mode === "full" || !LVW.cfg) lvwCfg(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
+  try { const r = await lvsFetch(), same = r.status === 304 && !!LVS.d; if (same || (r.ok && (r.headers.get("content-type") || "").includes("json"))) { if (!same) { LVS.d = await r.json(); LVS.e = r.headers.get("etag"); } LVS.t = Date.now(); lvsDraw(); vpsLatest().then(updDot); try { attnDraw(); } catch (e) { /* bỏ qua */ } if (LVW.mode === "full" || !LVW.cfg) lvwCfg(); try { lqCheck(LVS.d); } catch (e) { /* bỏ qua */ } if (!TK.lv) { TK.lv = 1; setTimeout(tkRefresh, 300); } if (document.getElementById("lvsPop")) { /* giữ bảng đang mở */ } } } catch (e) { /* mất mạng: thử lại lần sau */ }
   LVS.busy = false;
 }
 setTimeout(lvsPull, 1500); setInterval(() => { if (!LVW.open && !document.hidden) lvsPull(); }, 15000); setInterval(() => { if (LVW.open && !document.hidden) lvsPull(); }, 10000); document.addEventListener("visibilitychange", () => { if (!document.hidden) lvsPull(); });      // trang đang mở: 15 giây / lần (trước 30) · mở rộng: 10 giây · quay lại tab: kéo ngay
@@ -9647,9 +9667,10 @@ setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => chgBadge().c
       const v = (await r.text()).match(/app\.js\?v=([\w]+)/)?.[1]; if (!v || v === cur()) return;
       const go = () => { try { sessionStorage.setItem("mb_upd", "1"); } catch (e) { /* bỏ qua */ } location.reload(); };      // tải lại vì bản mới → sau khi mở lại mời xem "Có gì mới"
       if (resume && !document.getElementById("iosSheet") && !document.querySelector(".ios-menu")) { go(); return; }
-      if (!told) { told = true; window.__appNew = go; toast(bi("Tải lại để dùng bản mới nhất.", "Reload to use the latest version."), { type: "info", title: bi("App có bản mới", "New app version"), ms: 20000, act: { t: bi("Tải lại", "Reload"), fn: go } }); }      // __appNew: dòng ghim đầu chuông có nút Tải lại (lỡ thẻ này vẫn bấm được)
+      if (!told) { told = true; window.__appNew = go; updDot(); toast(bi("Tải lại để dùng bản mới nhất.", "Reload to use the latest version."), { type: "info", title: bi("App có bản mới", "New app version"), ms: 20000, act: { t: bi("Tải lại", "Reload"), fn: go } }); }      // __appNew: dòng ghim đầu chuông có nút Tải lại (lỡ thẻ này vẫn bấm được)
     } catch (e) { /* mất mạng – bỏ qua */ }
   };
+  window.__appChk = () => check(false);
   document.addEventListener("visibilitychange", () => { if (document.hidden) hidAt = Date.now(); else check(hidAt && Date.now() - hidAt > 120e3); });
   setInterval(() => { if (!document.hidden) check(false); }, 10 * 60e3);
 })();

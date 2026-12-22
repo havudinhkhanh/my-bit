@@ -99,8 +99,8 @@ async function lvResume(C) {
 // 🔄 PHIÊN BẢN MÁY CHỦ BOT (Jason 22/12 "bấm 1 nút trên web thay vì lệnh sh"): máy chủ tự báo dấu vân tay mã đang chạy (sys.ver), so với site/vpsver.json
 //   old = đang chạy bản cũ · can = máy chủ đã cài phần tự cập nhật (cần chạy install.sh 1 lần cuối)
 async function scVer(X = (/^#\/settings/.test(location.hash) && window.__srvX) || window.__scCache?.d?.[1]?.data) {
-  const V = (window.__scVr ||= { t: 0 }); if (Date.now() - V.t > 300e3) { V.t = Date.now(); try { const r = await fetch("vpsver.json?t=" + Math.floor(Date.now() / 3e5)); if (r.ok) V.new = (await r.json()).ver; } catch (e) { /* bỏ qua */ } }
-  const s = X?.sys || {}; return { run: s.ver || null, new: V.new || null, old: !!V.new && X?.where === "vps" && s.ver !== V.new, can: !!s.canUpd, last: s.upd || null };
+  const nw = await vpsLatest();
+  const s = X?.sys || {}; return { run: s.ver || null, new: nw || null, old: !!nw && X?.where === "vps" && s.ver !== nw, can: !!s.canUpd, last: s.upd || null };
 }
 // 🖥️ thẻ "Máy chủ bot" trong Cài đặt chung (Jason 22/12 "sao không để vào settings luôn"): nơi chạy, khoá, phiên bản + nút cập nhật. app-acct.js gọi qua window.srvCard
 window.srvCard = async function srvCard(o) {
@@ -128,14 +128,14 @@ window.srvCard = async function srvCard(o) {
 //   force = bấm từ nút trong Cài đặt: cho chạy lại cả khi đã là bản mới nhất
 window.srvUpdate = async function srvUpdate(force = false) {
   if (window.__scUpAt && Date.now() - window.__scUpAt < 300e3) { toast(bi("Máy chủ đang cập nhật, chờ khoảng 1 phút", "Update in progress")); return; }
-  if (window.__scVr) window.__scVr.t = 0; let X = null; try { X = (await Store.net("scalpstate"))?.data; } catch (e) { /* báo bên dưới */ }
+  await vpsLatest(true); let X = null; try { X = (await Store.net("scalpstate"))?.data; } catch (e) { /* báo bên dưới */ }
   if (!X) { toast(bi("Chưa đọc được trạng thái máy chủ (mất mạng?)", "Couldn't read the server status"), { type: "err" }); return; }
   window.__srvX = X; const v = await scVer(X);
   if (!v.can) { toast(bi("Máy chủ chưa bật nút cập nhật. Xem lệnh cần chạy trong Cài đặt → Máy chủ bot.", "The updater isn't enabled yet – see Settings → Bot server."), { type: "warn", ms: 10000, href: "#/settings" }); return; }
   if (!v.old && !force) { toast(bi("Máy chủ đang chạy bản mới nhất", "Server is on the latest version"), { type: "ok" }); return; }
   if (!(await askOk(bi("Cập nhật bot trên máy chủ? Bot tải bản mới rồi khởi động lại, ngừng khoảng 1 phút. Lệnh đang mở và lệnh hẹn vẫn giữ nguyên; bản mới lỗi thì máy chủ tự quay về bản cũ.", "Update the server bot? It restarts (about 1 minute). Open trades and schedules are kept; it rolls back if the new version fails.")))) return;
-  const t0 = Date.now(), at = new Date(t0).toISOString(), was = v.old; window.__scUpAt = t0; scVerDraw(); await scCmd("close", "mup:" + at, at);
-  const end = (m, o) => { clearInterval(tm); window.__scUpAt = 0; toast(m, o); scVerDraw(); };
+  const t0 = Date.now(), at = new Date(t0).toISOString(), was = v.old; window.__scUpAt = t0; scVerDraw(); updDot(); await scCmd("close", "mup:" + at, at);
+  const end = (m, o) => { clearInterval(tm); window.__scUpAt = 0; toast(m, o); scVerDraw(); lvsPull().then(updDot); };
   const tm = setInterval(async () => {
     let d = null; try { d = (await Store.net("scalpstate"))?.data; } catch (e) { /* đang khởi động lại – thử lượt sau */ } if (window.__scUpAt !== t0) { clearInterval(tm); return; }
     if (d) { window.__srvX = d; const w = await scVer(d), L = w.last && Date.parse(w.last.at) > t0 - 5000 ? w.last : null;

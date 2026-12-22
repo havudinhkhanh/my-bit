@@ -109,6 +109,15 @@
      "de": "When the bot server has an update, the bell and phone show an Update server button. New app versions show a Reload button pinned to the bell.",
      "go": "#/notifications",
      "hi": 1
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Cập nhật máy chủ và tải lại app ngay trong menu ảnh đại diện",
+     "te": "Update server and reload app from the avatar menu",
+     "d": "Bấm ảnh đại diện: 2 dòng đầu cho biết máy chủ bot và app web đang chạy bản nào, kèm nút Cập nhật và Tải lại. Có bản mới thì ảnh đại diện có chấm đỏ. Các menu bung cũng đổi sang nền đặc, dễ đọc hơn.",
+     "de": "The avatar menu starts with bot server and web app versions plus Update and Reload buttons; a red dot marks new versions. Pop-up menus are now solid.",
+     "hi": 1
     }
    ]
   },

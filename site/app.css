@@ -10398,3 +10398,14 @@ html:not(#v4):not(#v5) #app #pvBx.st-card{padding:18px 20px 16px!important;box-s
 /* nút làm ngay trong thẻ báo (App có bản mới → Tải lại) · dòng ghim đầu chuông */
 .toast .t-act{flex:none;align-self:center;margin:0 4px 0 8px}.nt-upd{margin:8px 0!important}.nt-upd .nt-a{cursor:default}.nt-upd .nt-acts button.nt-ab{border:0;font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer}
 .toast.has-act time{display:none}@media (max-width:979px){.nt-i:not(.nt-tr) .nt-acts:not(#_x):not(#_y) .nt-ab{padding:0 10px!important}}      /* thẻ báo có nút: bỏ chữ "bây giờ" đè nút · chuông điện thoại: 2 nút vừa 1 hàng */
+/* 🔄 2 dòng phiên bản đầu menu ảnh đại diện (máy chủ bot · app web) + chấm trên ảnh đại diện khi có bản mới (22/12) */
+.mm-ver{display:grid;gap:2px;padding:2px 0}.mm-vr{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px 4px 10px}
+.mm-vt{display:grid;gap:1px;min-width:0;flex:1}.mm-vt b{font-size:.84375rem;font-weight:600;line-height:1.25}.mm-vt small{font-size:.71875rem;color:var(--ink-3);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-vt small.warn{color:var(--brand);font-weight:600}.mm-vt small.down{color:var(--down);font-weight:600}
+#meMenu .mm-vr .btn{flex:none;min-width:84px;min-height:32px;padding:0 10px;justify-content:center;font-size:.8125rem;font-weight:600;border-radius:8px}
+#meMenu .mm-vr .btn.primary{background:var(--brand)!important;color:#fff!important}:root[data-theme="dark"] #meMenu .mm-vr .btn.primary{color:#0b0f1a!important}
+#meBtn,#navMe{position:relative}html.upd-dot :is(#meBtn,#navMe)::before{content:"";position:absolute;z-index:3;width:10px;height:10px;border-radius:50%;background:var(--down);box-shadow:0 0 0 2px var(--surface)}
+html.upd-dot #meBtn::before{right:-3px;bottom:-3px}html.upd-dot #navMe::before{left:32px;bottom:9px}
+/* menu bung: nền đặc, không mờ (Jason 20/12 "mờ, nhoè nhoẹt") – trước: kính 80% → trên điện thoại ra màu xám lem */
+:root,:root:not([data-theme=light]){--mn-bg:var(--surface)!important}
+:is(.ios-menu.ios-menu .ios-menu-in,.sc-more .sc-menu,.hz .sc-menu,.hz2 .sc-menu,.menu.memenu,.pop):not(#_m):not(#_n){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
