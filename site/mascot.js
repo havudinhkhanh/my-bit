@@ -291,7 +291,8 @@
       cvShape(R, sh, 1, skin, dark, blink, true); return true; };
     const go = () => { if (!raf && vis && !dead && !opt.still) raf = requestAnimationFrame(tick); };
     function tick(t) {
-      raf = 0; if (!vis || dead) return; const dt = Math.min(0.1, (t - (last || t)) / 1000); last = t;
+      raf = 0; if (!vis || dead) return; if (last && t - last < 30) return go();      // A Mía / mèo nhỏ: 30 hình / giây là đủ mượt (bảng video 24 hình) – trước vẽ 60 lần / giây suốt cả lúc ngồi yên
+      const dt = Math.min(0.1, (t - (last || t)) / 1000); last = t;
       if (!SHEET[cur.nm]) cur = IDLE; if (!SHEET[IDLE.nm]) return;
       let F = SHEET[cur.nm], b = lastOf(cur, F), span = cur.loop ? b - cur.a + 1 : b - cur.a, sh;
       if (mor) { const u = (t - mor.t0) / mor.d; if (u < 1) sh = morphMap(mor.map, easeIO(u)); else mor = null; }

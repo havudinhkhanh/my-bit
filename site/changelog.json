@@ -25,6 +25,15 @@
      "d": "Hàng lọc mang đúng màu nền trang từ đầu và đứng yên một chỗ; nội dung cuộn lên thì mờ dần rồi khuất. Thanh mục trong Thiết lập cũng vậy.",
      "de": "The bar now matches the page background and stays put; content fades out beneath it. Same for the Settings section bar.",
      "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "perf",
+     "t": "App mượt lại: cuộn trang nhẹ hơn khoảng 4 lần",
+     "te": "App is smooth again: scrolling about 4× lighter",
+     "d": "Từ đợt đổi giao diện 20/12, xe tuần lộc cử động ngầm cả lúc không bay và vài hiệu ứng nền khiến máy vẽ lại cả trang liên tục. Giờ xe chỉ xuất hiện lúc bay, chấm nhấp nháy và mèo con cũng nhẹ hơn.",
+     "de": "Since the 20 Dec redesign the hidden sleigh kept animating and some background effects repainted the whole page. The sleigh now exists only while flying; pulsing dots and the kitten are lighter too.",
+     "hi": 1
     }
    ]
   },

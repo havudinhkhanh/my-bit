@@ -8299,13 +8299,19 @@ function xmasDecor() {
   let sl = document.getElementById("xmSled"); const onS = on && xmd("sled") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (onS && !sl) { sl = document.createElement("div"); sl.id = "xmSled"; sl.className = "xm-sled"; sl.setAttribute("aria-hidden", "true"); sl.innerHTML = XM_SLED; document.body.appendChild(sl); }
   else if (!onS && sl) sl.remove();
-  if (onS && !window.__xmGiftT) window.__xmGiftT = setInterval(xmGiftTick, 250); else if (!onS && window.__xmGiftT) { clearInterval(window.__xmGiftT); window.__xmGiftT = 0; }
+  if (onS && !window.__xmFlyT) { window.__xmFlyT = setInterval(xmFly, 180e3); setTimeout(xmFly, 8000); } else if (!onS && window.__xmFlyT) { clearInterval(window.__xmFlyT); window.__xmFlyT = 0; }
   R.classList.toggle("xm-cane", on && xmd("cane"));
   try { window.MUN?.apply?.(); } catch (e) { /* bỏ qua */ }
 }
 // 🎁 ông già thả quà khi bay ngang: mỗi lượt 3 hộp (lúc xe qua ¼ · ½ · ¾ màn). Đúng chỗ quà rơi, 1 mái nhà có ỐNG KHÓI nhô lên ở đáy màn
 //   (trên thanh dưới điện thoại) đón quà → quà chui vào ống khói, phụt khói + sao → nhà thụt xuống. Không nhận chuột, không che lâu (Jason 20/12)
 const XM_GIFT_C = [["#2F9E62", "#F4D06F"], ["#3B7BD6", "#fff"], ["#D23B3B", "#F4D06F"], ["#8E5BD6", "#fff"], ["#F29A2E", "#fff"]];
+// 🛷 mỗi 3 phút bay 1 lượt 11,5 giây rồi ẩn hẳn; đồng hồ thả quà cũng chỉ chạy trong lúc bay
+function xmFly() {
+  const sl = document.getElementById("xmSled"); if (!sl || document.hidden || sl.classList.contains("fly")) return;
+  sl.__gp = 0; sl.classList.add("fly"); const g = setInterval(xmGiftTick, 250);
+  setTimeout(() => { clearInterval(g); sl.classList.remove("fly"); }, 11600);
+}
 function xmGiftTick() {
   const sl = document.getElementById("xmSled"); if (!sl || document.hidden) return; const r = sl.getBoundingClientRect(), W = innerWidth, cx = r.left + r.width * 0.2;      // túi quà ở đuôi xe (bên trái hình)
   if (r.right < 0 || r.left > W || +getComputedStyle(sl).opacity < 0.5) { sl.__gp = 0; return; }
@@ -8748,6 +8754,12 @@ function lvwPlace(el, anim = true) {
 const RAILQ0 = () => matchMedia("(min-width:980px)").matches;
 // viên lệnh đang ghim? máy tính: nút ghim / thả lên thanh trên · điện thoại: thêm trường hợp viên đậu ở mép trên (trước nằm đè hàng đường dẫn)
 const lvwPinned = () => !!LVW.pin || (MOB.matches && LVW.pos?.e === "t");
+// nền của hàng dính (hàng lọc lệnh, thanh mục Thiết lập) trên máy tính = đúng mảng nền trang phía sau nó: ghi cỡ màn hình + chỗ đứng vào biến (chỉ ghi khi đổi – lúc dính đứng yên nên không ghi gì)
+function pgBar(e) {
+  if (!e || innerWidth < 1100) return; const r = e.getBoundingClientRect(); if (!r.width) return;
+  const v = [22 - Math.round(r.left), 8 - Math.round(r.top), document.documentElement.clientWidth, innerHeight], k = v.join(); if (e.__pg === k) return; e.__pg = k;
+  ["--pgx", "--pgy", "--pgw", "--pgh"].forEach((n, i) => e.style.setProperty(n, v[i] + "px")); e.style.setProperty("--pgo", 1);
+}
 // thanh tab dính (Bot Phản Xạ…) khi ĐANG DÍNH → lớp .stuck: nền che kín khoảng hở phía trên & 2 bên (nội dung cuộn qua không lộ ra) – chỉ đổi lớp khi đổi trạng thái
 { let q = 0; const chk = () => { q = 0; let any = false; for (const b of document.querySelectorAll("#app .sc-tbar")) {
     // dính ĐÚNG chỗ thanh đang đứng ở đầu trang (Jason 13/12 "tổng quan / lệnh / phương pháp có cảm giác bị trượt lên xuống vài px"): phía trên chỉ là khoảng trống
@@ -8774,6 +8786,7 @@ const lvwPinned = () => !!LVW.pin || (MOB.matches && LVW.pos?.e === "t");
       for (const k of ["--sbL", "--sbR"]) { const x = tb.style.getPropertyValue(k); if (x && H.style.getPropertyValue(k + "0") !== x) H.style.setProperty(k + "0", x); } }
     const os = !!of && of.getBoundingClientRect().top <= (parseFloat(H.style.getPropertyValue("--oflt")) || 0) + 0.5 && scrollY > 0;
     if (of && !of.__seen) { of.__seen = 1; if (os) { of.classList.add("stk-now"); requestAnimationFrame(() => requestAnimationFrame(() => of.classList.remove("stk-now"))); } }
+    pgBar(of); pgBar(document.querySelector("#scForm .sc-stop"));
     if (of && of.classList.contains("stuck") !== os) of.classList.toggle("stuck", os); if (H.classList.contains("ofl-stuck") !== os) H.classList.toggle("ofl-stuck", os); };
   window.__stkChk = () => { if (!q) q = requestAnimationFrame(chk); };
   addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(chk); }, { passive: true }); addEventListener("resize", () => { if (!q) q = requestAnimationFrame(chk); }); addEventListener("hashchange", () => setTimeout(chk, 300));
