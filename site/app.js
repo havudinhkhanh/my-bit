@@ -1428,7 +1428,7 @@ const botCur = (h = location.hash) => (h.startsWith("#/bot/home") ? "bothome" : 
 //      tiêu đề trái + nút ✕, nội dung trên nền mặt thẻ, 2 nút cạnh nhau (phụ = nền tô, chính = nền đặc theo ý nghĩa: lời xanh / lỗ đỏ / thường đậm);
 //      máy tính: hộp giữa màn hình phóng nhẹ ra; điện thoại: tấm trượt từ dưới lên có tay nắm. Lệnh tiền thật: nút chính đếm giờ (tô dần) rồi mới bấm được.
 //      ok: chuỗi hoặc hàm trả [nhãn, nguy hiểm?, tông "up"|"down"|"ink"]; body: chuỗi hoặc hàm (vẽ lại mỗi giây để số liệu chạy theo giá).
-function iosSheet({ title = "", body = "", ok = "OK", danger = false, cancel = "Huỷ", wait = 0, sub = "" } = {}) {
+function iosSheet({ title = "", body = "", ok = "OK", danger = false, cancel = "Huỷ", wait = 0, sub = "", hold = 0 } = {}) {
   return new Promise((res) => {
     document.getElementById("iosSheet")?.remove();
     const m = document.createElement("div"), live = typeof body === "function" || typeof ok === "function", B = () => { try { return typeof body === "function" ? body() : body; } catch (e) { return ""; } };
@@ -1444,10 +1444,17 @@ function iosSheet({ title = "", body = "", ok = "OK", danger = false, cancel = "
     if (wait) { const w = m.querySelector(".ios-sheet-wt"); w.style.animationDuration = wait + "ms"; setTimeout(() => { okB.disabled = !!okB.dataset.lock; w.remove(); }, wait); }      // data-lock: bảng tự khoá nút (vd số tiền chưa đủ 1 lệnh) → hết giờ chờ vẫn khoá
     const iv = live ? setInterval(() => { if (!document.body.contains(m)) return clearInterval(iv); const h = B(); if (h !== bd.__h) { bd.__h = h; morphHtml(bd, h); } const o = O();      /* bảng xác nhận đang mở: chỉ vá số đổi (giữ cuộn, không nháy) – trước dựng lại cả thân bảng mỗi giây */ okB.firstChild.innerHTML = o[0]; okB.classList.toggle("red", !!o[1]); okB.className = okB.className.replace(/\bt-\w+/, "t-" + tone(o)); }, 1000) : 0;
     const fin = (v) => { if (done) return; done = true; clearInterval(iv); removeEventListener("keydown", kd); m.classList.add("out"); setTimeout(() => m.remove(), 200); res(v); };
-    const kd = (e) => { if (e.key === "Escape") fin(false); else if (e.key === "Enter" && !okB.disabled && document.activeElement === okB) fin(true); };
+    const kd = (e) => { if (e.key === "Escape") fin(false); else if (e.key === "Enter" && !hold && !okB.disabled && document.activeElement === okB) fin(true); };
     addEventListener("keydown", kd); addEventListener("hashchange", () => fin(false), { once: true });
     m.querySelectorAll("[data-x]").forEach((x) => (x.onclick = () => fin(false)));
-    okB.onclick = () => { if (!okB.disabled) fin(true); };
+    if (!hold) okB.onclick = () => { if (!okB.disabled) fin(true); };
+    else {      // ✋ GIỮ ĐỂ XÁC NHẬN (Jason 22/12 "nhìn hơi phèn" – thay gõ TIEN THAT): giữ đủ thời gian mới chạy, thả sớm là về 0; chuột, chạm và phím Enter / Cách đều được
+      const lb = okB.querySelector("span"), t0 = lb.innerHTML; let s = 0, iv2 = 0, hit = false; okB.classList.add("hold"); okB.style.setProperty("--hold", hold + "ms"); okB.setAttribute("aria-label", `${lb.textContent} – ${bi(`giữ ${hold / 1000} giây`, `hold ${hold / 1000} seconds`)}`);
+      const stop = (early) => { if (!s) return; s = 0; clearInterval(iv2); okB.classList.remove("on"); lb.innerHTML = early ? bi("Thả sớm quá, giữ lại nhé", "Too soon, keep holding") : t0; if (early) setTimeout(() => { if (!s && !hit) lb.innerHTML = t0; }, 1400); };
+      const go = () => { if (s || okB.disabled || hit) return; s = Date.now(); okB.classList.add("on"); const tick = () => { const l = hold - (Date.now() - s); if (l <= 0) { hit = true; stop(false); try { navigator.vibrate?.(30); } catch (e) { /* máy không rung được */ } fin(true); return; } lb.textContent = bi(`Giữ nguyên… ${Math.ceil(l / 1000)}`, `Keep holding… ${Math.ceil(l / 1000)}`); }; tick(); iv2 = setInterval(tick, 80); };
+      okB.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); try { okB.setPointerCapture(e.pointerId); } catch (x) { /* bỏ qua */ } go(); }; okB.onpointerup = okB.onpointercancel = okB.onlostpointercapture = () => stop(true); okB.oncontextmenu = (e) => e.preventDefault(); okB.onclick = (e) => e.preventDefault();
+      okB.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); go(); } }; okB.onkeyup = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stop(true); } }; okB.onblur = () => stop(true);
+    }
     m.querySelector(".ios-sheet-bg").addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
     // điện thoại: kéo tay nắm / đầu tấm xuống để đóng
     const w = m.querySelector(".mbd-w"); let y0 = null, dy = 0;
@@ -1467,6 +1474,8 @@ function askOk(msg, o = {}) {
   const [t, rest] = askParts(msg), dz = o.danger ?? ASK_DANGER.test(String(msg));
   return iosSheet({ title: esc(t), body: askBody(rest), ok: o.ok || (dz ? bi("Xác nhận", "Confirm") : bi("Đồng ý", "OK")), danger: dz, cancel: o.cancel || bi("Huỷ", "Cancel") });
 }
+// bảng xác nhận việc KHÔNG được bấm nhầm (tiền thật, xoá sạch): nêu đúng con số liên quan rồi phải giữ nút 3 giây. F = [[nhãn, giá trị, ghi chú?]]
+const askHold = (o) => iosSheet({ title: o.title, sub: o.sub || "", body: `${o.lead ? `<p>${o.lead}</p>` : ""}${o.F?.length ? `<dl class="hold-f">${o.F.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}</dd>${c ? `<small>${c}</small>` : ""}</div>`).join("")}</dl>` : ""}${o.note ? `<p class="hold-n">${o.note}</p>` : ""}`, ok: o.ok, danger: true, cancel: o.cancel || bi("Thôi", "Cancel"), hold: o.ms || 3000 });
 function askText(msg, def = "", o = {}) {
   const [t, rest] = askParts(msg), mm = String(msg).match(/Gõ\s+["“]?([A-Z][A-Z ]*[A-Z])\b/), need = o.expect || (mm ? mm[1] : ""), id = "askIn" + Date.now();
   const pr = iosSheet({ title: esc(t), body: askBody(rest) + `<input id="${id}" class="ask-in" type="text" value="${esc(def ?? "")}" autocomplete="off" autocapitalize="${need ? "characters" : "off"}" spellcheck="false"${need ? ` placeholder="${esc(need)}"` : ""}>`,

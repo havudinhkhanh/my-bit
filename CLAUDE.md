@@ -13,7 +13,7 @@
 ## Phòng thử nghiệm phương pháp (research/lab.py, lab_methods.py)
 - Quy tắc của Jason (27/11/2026): phương pháp nào kiểm chứng cả giai đoạn CÓ LỜI là phải có công tắc 🧪 sàn thử + 💰 tiền thật ngay, không cần nhắc.
 - Cơ chế đã có sẵn và tự động: phương pháp trả ma trận tỉ trọng qua `_out(D, W)` → lab.py ghi `site/lab_targets.json` mỗi ngày → máy chủ riêng giữ danh mục (`worker/labx.js` sàn thử, `scalper/live.mjs` → `lxSync` tiền thật) → web tự hiện 2 công tắc (`lxM` trong `site/app-bot.js`). Thêm phương pháp mới: LUÔN đi qua `_out(D, W)`.
-- Công tắc mặc định TẮT; bật tiền thật luôn qua xác nhận 2 bước. Không tự bật thay Jason.
+- Công tắc mặc định TẮT; bật tiền thật luôn qua xác nhận 2 bước, bước cuối là `askHold` (giữ nút 3 giây, nêu số dư / số được dùng / đòn bẩy / mức tự ngừng – Jason 22/12/2026 bỏ gõ chữ). Không tự bật thay Jason.
 
 ## Lệnh tay của Jason trên Binance (✋, scalper/live.mjs → mSync / mHist)
 - Nguyên tắc: bot KHÔNG tự đụng tới lệnh tay (không đóng, không sửa / huỷ lệnh của Jason); mọi thao tác chỉ chạy khi Jason bấm trên trang.

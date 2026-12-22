@@ -9,6 +9,14 @@
    "se": "Push alert when the bot server is silent; commands are no longer shown as accepted.",
    "it": [
     {
+     "c": "imp",
+     "a": "bot",
+     "t": "Bật tiền thật: giữ nút 3 giây thay cho gõ chữ",
+     "te": "Going live: hold for 3 seconds instead of typing",
+     "d": "Bảng xác nhận nêu rõ số dư, số tiền bot được dùng, đòn bẩy và mức tự ngừng. Giữ đủ 3 giây mới bật, thả sớm là thôi. Xoá sổ thuế cũng dùng cách này.",
+     "de": "The sheet shows balance, how much the bot may use, leverage and the daily brake. Hold 3 seconds to go live; let go early and nothing happens. Deleting the tax journal works the same way."
+    },
+    {
      "c": "new",
      "a": "acct",
      "t": "Đăng nhập 2 lớp bằng mã 6 số",
