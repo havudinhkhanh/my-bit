@@ -60,3 +60,12 @@ test("app.js không còn khai báo lại tên đã chuyển đi", () => {
     assert.ok(!appNames.has(n) || isStub, `${n} có ở cả app.js và ${f}`);
   }
 });
+
+// 23/12/2026: window.lvRows = async … đè mất hàm lvRows() vẽ dòng cắt lỗ / chốt lời → thẻ lệnh hiện "[object Promise]"
+test("window.X = … không trùng tên hàm / biến đã khai báo ở cấp ngoài cùng (tệp thường: cùng một chỗ chứa → đè nhau)", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs"), D = new URL("../site/", import.meta.url), F = readdirSync(D).filter((x) => /^(app.*|mascot)\.js$/.test(x)), decl = {}, bad = [];
+  const T = Object.fromEntries(F.map((f) => [f, readFileSync(new URL(f, D), "utf8")]));
+  for (const f of F) for (const m of T[f].matchAll(/^(?:async )?(?:function\*? (\w+)|(?:const|let|var) (\w+))/gm)) (decl[m[1] || m[2]] ||= []).push(f);
+  for (const f of F) for (const m of T[f].matchAll(/\bwindow\.(\w+) = (?:async\b\s*)?(function\b\s*(\w*)|\(?[\w\s,={}\[\]"'.]*\)?\s*=>)/g)) if (decl[m[1]] && m[3] !== m[1] && !(f === "mascot.js" && m[1] === "toast")) /* mèo cố ý bọc toast() để tự nói */ bad.push(`${f}: window.${m[1]} đè ${decl[m[1]].join(", ")}`);
+  assert.deepEqual(bad, []);
+});

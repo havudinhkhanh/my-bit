@@ -1995,13 +1995,17 @@
   }
   function miaDrop() { clearTimeout(M.scT); clearTimeout(M.wkT); clearInterval(M.iv); M.iv = 0; M.ctl?.stop(); if (M.el) { const el = M.el; el.classList.add("away"); setTimeout(() => el.remove(), 300); } M.el = null; M.ctl = null; }
   function miaSync() { const on = !!(S.el && S.cfg.on !== false && S.cfg.mia !== false); if (on && !M.el) miaBuild(); else if (!on && M.el) miaDrop(); if (M.el) M.el.style.setProperty("--s", S.s); }
+  // giữ bóng nói trong màn hình: tính từ CHỖ A Mía sẽ đứng (M.x) và bề rộng thật – trước đo 1 lần lúc bóng còn đang phóng to, A Mía đi tiếp là tràn mép (Jason 23/12)
+  function miaFit() {
+    const b = M.el?.querySelector(".mia-say"); if (!b || b.hidden || b._a == null) return; const a0 = b._a, w = b.offsetWidth, o = miaW() / 2 - w * a0 / 100, xs = [M.x, M.el.getBoundingClientRect().left], lo = Math.min(...xs) + o, hi = Math.max(...xs) + o + w /* đang đi: cả chỗ đang đứng lẫn chỗ sẽ tới */, d = Math.round(hi > VW - 8 ? VW - 8 - hi : lo < 8 ? 8 - lo : 0);
+    b.style.translate = `calc(-${a0}% + ${d}px) 0`; b.style.setProperty("--tx", `${Math.max(12, Math.min(w - 12, w * a0 / 100 - d))}px`);
+  }
   function miaSay(text, ms = 3600) {
     const b = M.el?.querySelector(".mia-say"); if (!b || M.el.classList.contains("away")) return false;
     // bóng nói của mèo con ngả về phía XA mẹ (mẹ đang nói cũng không đè nhau); sát mép màn hình → dời vào trong, mũi nhọn vẫn chỉ mèo con
     const away = M.x + miaW() / 2 >= S.x + 345 * S.s / 2 ? 1 : -1, a0 = away > 0 ? 18 : 82;
     b.querySelector(".tx").innerHTML = `<span>${esc2(text)}</span>`; b.hidden = false; b.classList.remove("out"); b.style.translate = `-${a0}% 0`; b.style.setProperty("--tx", a0 + "%");
-    requestAnimationFrame(() => { if (b.hidden) return; const r = b.getBoundingClientRect(), d = r.left < 8 ? 8 - r.left : r.right > VW - 8 ? VW - 8 - r.right : 0;
-      if (d) { b.style.translate = `calc(-${a0}% + ${Math.round(d)}px) 0`; b.style.setProperty("--tx", `calc(${a0}% - ${Math.round(d)}px)`); } });
+    b._a = a0; miaFit();
     clearTimeout(M.sayT); M.sayT = setTimeout(() => { b.classList.add("out"); setTimeout(() => { if (b.classList.contains("out")) b.hidden = true; }, 220); }, ms);
     return true;
   }
@@ -2022,7 +2026,7 @@
     if (!moving && Math.abs(dx) > kw * 0.7) {      // mẹ đi xa → đi bộ theo bằng bước chân thật (bảng đi video, bước nhanh kiểu mèo con – chân không trượt), tới nơi ngồi xuống, quay về phía mẹ
       const FPS = 34, u = (272 * S.s * 1.17 * 0.55) / 275, v = (CLIP.walk?.upf || 1.45) * FPS * u, dur = Math.max(0.6, Math.abs(dx) / Math.max(v, 1));
       miaFace(dx > 0 ? 1 : -1); M.x = tx; M.mvT = now() + dur * 1000 + 350; M.ctl?.walk(true, FPS);
-      M.el.style.transition = `transform ${dur.toFixed(2)}s linear`; M.el.style.transform = `translate3d(${Math.round(tx)}px,0,0)`;
+      M.el.style.transition = `transform ${dur.toFixed(2)}s linear`; M.el.style.transform = `translate3d(${Math.round(tx)}px,0,0)`; miaFit();
       clearTimeout(M.wkT); M.wkT = setTimeout(() => { if (!M.el) return; M.ctl?.walk(false); miaFace(S.x + 345 * S.s / 2 > M.x + kw / 2 ? 1 : -1); }, dur * 1000);
     } else if (!moving) { const f = nc > M.x + kw / 2 ? 1 : -1; if (f !== M.face && Math.random() < 0.25) miaFace(f); }
     // 💬 hỏi mẹ – chỉ khi na rảnh (không đang nói, không thông báo, không rượt / ngủ), không ở chế độ ít nói

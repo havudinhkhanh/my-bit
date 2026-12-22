@@ -187,7 +187,7 @@ function stLay(sel = ".st-cols", LAY = ST_LAY) {
     const E = Object.fromEntries(LAY[1][0].map((id) => [id, document.getElementById(id)])), cols = LAY[n].map((ids) => { const c = document.createElement("div"); c.className = "st-col"; ids.forEach((id) => E[id] && c.append(E[id])); return c; }); g.replaceChildren(...cols); };
   fit(); new ResizeObserver(fit).observe(g);
 }
-// ---- ✨ PHẦN RIÊNG CỦA ANH (Jason 22/12 "wow hơn nữa, personalized hơn nữa"): tính từ lệnh THẬT đã đóng của chính anh (window.lvRows – cùng nguồn trang Kết quả)
+// ---- ✨ PHẦN RIÊNG CỦA ANH (Jason 22/12 "wow hơn nữa, personalized hơn nữa"): tính từ lệnh THẬT đã đóng của chính anh (window.lvClosed – cùng nguồn trang Kết quả)
 const ACX = { R: null, D: null };
 const acxM = (v, d) => { const k = d ?? 2, z = +(+v).toFixed(k); return `${z > 0 ? "+" : z < 0 ? "−" : ""}$${nf(Math.abs(z), k)}`; };
 const acxDM = (d) => `${+d.slice(8)}/${+d.slice(5, 7)}`;
@@ -254,7 +254,7 @@ function acxMiles(o, R, D) {
 }
 async function acxMine() {
   const J = $("#acxJr"); if (!J) return;
-  try { await lazyJs("app-bot.js"); const R = await window.lvRows(); if (!$("#acxJr")) return; if (!R.length) return; ACX.R = R; ACX.D = acxDays(R);
+  try { await lazyJs("app-bot.js"); const R = await window.lvClosed(); if (!$("#acxJr")) return; if (!R.length) return; ACX.R = R; ACX.D = acxDays(R);
     [["#acxJr", (o) => acxJourney(o, ACX.D)], ["#acx-st", (o) => acxStyle(o, R)], ["#acx-ms", (o) => acxMiles(o, R, ACX.D)]].forEach(([q, f]) => { const o = $(q); if (!o) return; o.hidden = false; f(o); }); acxPaint(); acxPickDraw(); window.acxJump?.();
   } catch (e) { J.hidden = false; J.innerHTML = `<p class="acp-d">${bi("Chưa tải được phần hành trình", "Couldn't load your journey")} – ${esc(e.message)}</p>`; }
 }

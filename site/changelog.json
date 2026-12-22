@@ -2,6 +2,30 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.23",
+   "t": "Sửa thẻ lệnh",
+   "te": "Trade card fixes",
+   "s": "Dòng cắt lỗ và chốt lời hiện lại trên thẻ lệnh.",
+   "se": "Stop and target rows are back on trade cards.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "live",
+     "t": "Thẻ lệnh hiện lại cắt lỗ, chốt lời, thanh lý",
+     "te": "Trade cards show stop, target and liquidation again",
+     "d": "Chỗ này bị hiện chữ [object Promise] từ ngày 22/12. Chỉ hỏng phần hiển thị, lệnh đặt trên sàn không bị ảnh hưởng.",
+     "de": "This spot showed [object Promise] since 22 Dec. Display only; orders on the exchange were not affected.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thẻ lệnh thẳng hàng hơn, bóng nói của A Mía không tràn mép",
+     "te": "Tidier trade cards, kitten bubble stays on screen"
+    }
+   ]
+  },
+  {
    "v": "2026.12.22",
    "t": "Báo khi máy chủ bot mất liên lạc",
    "te": "Alerts when the bot server goes silent",
