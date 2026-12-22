@@ -40,3 +40,8 @@
 - Hàm / biến khai báo trong tệp tải khi cần KHÔNG được gọi từ app.js hay tệp khác (lúc tệp chưa tải sẽ lỗi) – cần dùng chung thì chuyển về app.js. tests/split.test.mjs kiểm tra.
 - Thêm tệp tải khi cần mới: hàm tạm `async function viewX(...a) { await lazyJs("tệp.js"); return viewX(...a); }` trong app.js + JSV + optimize_site.py (thu gọn & gắn phiên bản).
 
+## Máy chủ riêng (VPS) – phiên bản & nút cập nhật (Jason 22/12/2026)
+- Sửa bất kỳ tệp nào trong scalper/ hay worker/ mà máy chủ dùng → chạy `node scalper/ver.mjs --write` trong CÙNG commit (tests/vpsver.test.mjs kiểm tra). Trang tự hiện "Máy chủ bot có bản mới" + nút Cập nhật máy chủ.
+- Nút chỉ tạo tệp hiệu `data/update.req`; dịch vụ `mybit-update` (root) chạy scalper/update.sh. KHÔNG cho trang / bot truyền tham số, địa chỉ hay lệnh vào đó. Không tự bấm cập nhật thay Jason.
+- Lỗi không im lặng: thao tác hỏng phải báo bằng toast hoặc thông báo điện thoại; không viết `catch {}` rỗng ở chỗ đụng tới lệnh, lưu thiết lập, gửi thông báo.
+- App mượt: không `background-attachment:fixed`, không hoạt ảnh vô hạn đổi box-shadow / SVG lúc không thấy (tests/perf_css.test.mjs).

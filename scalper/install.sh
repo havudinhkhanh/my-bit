@@ -52,7 +52,11 @@ echo "== 4/5 Kiểm tra kết nối Binance từ máy này"
 for u in https://fapi.binance.com/fapi/v1/ping https://api.binance.com/api/v3/ping; do printf "   %s → " "$u"; curl -s -o /dev/null -w "%{http_code}\n" "$u" || echo lỗi; done
 echo "== 5/5 Tạo dịch vụ tự chạy"
 cp /opt/my-bit/scalper/mybit-scalper.service /etc/systemd/system/mybit-scalper.service
-systemctl daemon-reload && systemctl enable -q mybit-scalper && systemctl restart mybit-scalper && sleep 8
+# nút "Cập nhật máy chủ" trên trang: bot đặt 1 tệp hiệu trong thư mục data → systemd chạy scalper/update.sh bằng quyền root (bot không có quyền root)
+cp /opt/my-bit/scalper/mybit-update.service /opt/my-bit/scalper/mybit-update.path /etc/systemd/system/
+mkdir -p /var/lib/mybit-update && chmod 755 /var/lib/mybit-update && rm -f /opt/my-bit/scalper/data/update.req && touch /var/lib/mybit-update/ready
+systemctl daemon-reload && systemctl enable -q --now mybit-update.path
+systemctl enable -q mybit-scalper && systemctl restart mybit-scalper && sleep 8
 systemctl --no-pager --lines=15 status mybit-scalper || true
 echo
-echo "Xong. Xem nhật ký trực tiếp: journalctl -u mybit-scalper -f    ·    Cập nhật bản mới: sudo bash /opt/my-bit/scalper/install.sh"
+echo "Xong. Xem nhật ký trực tiếp: journalctl -u mybit-scalper -f    ·    Cập nhật bản mới: bấm \"Cập nhật máy chủ\" trên trang (hoặc sudo bash /opt/my-bit/scalper/install.sh)"

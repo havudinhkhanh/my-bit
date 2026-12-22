@@ -1,0 +1,9 @@
+[Unit]
+Description=MyBit – chờ hiệu "Cập nhật máy chủ" từ trang
+
+[Path]
+PathExists=/opt/my-bit/scalper/data/update.req
+Unit=mybit-update.service
+
+[Install]
+WantedBy=multi-user.target

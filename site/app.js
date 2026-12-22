@@ -263,7 +263,7 @@ const Store = {
       const r = await fetch(`api/${key}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
       if (r.ok) { SCACHE[key] = { t: Date.now(), v: { data, remote: true } }; return true; }
       if (multi) { let m = `Chưa lưu được (HTTP ${r.status})`; try { m = (await r.json()).error || m; } catch (e) { /* rỗng */ } setTimeout(() => toast("⚠️ " + m), 60); }
-    } catch (e) { /* bỏ qua */ }
+    } catch (e) { if (multi) { setTimeout(() => { toast(bi("Chưa lưu được – không gửi được lên máy chủ (mất mạng?). Thử lại sau.", "Not saved – could not reach the server. Try again."), { type: "err", ms: 10000 }); window.__scMuteOk = Date.now() + 2500; }, 0); } }      // trước: im lặng, trang vẫn báo "Đã…" như lưu xong
     return multi ? false : true;
   },
 };

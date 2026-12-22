@@ -34,6 +34,35 @@
      "d": "Từ đợt đổi giao diện 20/12, xe tuần lộc cử động ngầm cả lúc không bay và vài hiệu ứng nền khiến máy vẽ lại cả trang liên tục. Giờ xe chỉ xuất hiện lúc bay, chấm nhấp nháy và mèo con cũng nhẹ hơn.",
      "de": "Since the 20 Dec redesign the hidden sleigh kept animating and some background effects repainted the whole page. The sleigh now exists only while flying; pulsing dots and the kitten are lighter too.",
      "hi": 1
+    },
+    {
+     "c": "new",
+     "a": "bot",
+     "t": "Cập nhật bot trên máy chủ bằng 1 nút bấm",
+     "te": "Update the server bot with one button",
+     "d": "Có bản mới thì trang Bot hiện dòng nhắc kèm nút \"Cập nhật máy chủ\"; cũng có trong Thiết lập → Máy chủ. Bản mới không chạy được thì máy chủ tự quay về bản cũ. Cần chạy lệnh cài đặt một lần cuối để bật nút.",
+     "de": "When a new version exists the Bot page shows an Update server button (also in Settings → Server). It rolls back if the new version fails. Run the installer one last time to enable it.",
+     "go": "#/bot/scalp",
+     "hi": 1,
+     "aud": "admin"
+    },
+    {
+     "c": "fix",
+     "a": "notif",
+     "t": "Lỗi không còn im lặng",
+     "te": "Errors are no longer silent",
+     "d": "Lỗi khi đặt, đóng, cắt lỗ báo ngay về điện thoại; bot đang ngừng mở lệnh thì nhắc mỗi 2 giờ và báo từng tín hiệu bị bỏ lỡ; thông báo gửi hỏng vì mất mạng được giữ lại gửi sau. Bấm nút trên trang mà không gửi được cũng báo rõ.",
+     "de": "Order errors push at once; while halted you get a reminder every 2 hours and each missed signal; notifications that fail to send are kept and retried. Failed button presses are reported too.",
+     "hi": 1
+    },
+    {
+     "c": "imp",
+     "a": "live",
+     "t": "Nút \"Chạy lại\" có tác dụng trong vài giây",
+     "te": "Resume now takes effect in seconds",
+     "d": "Trước đây phải chờ tới 5 phút.",
+     "de": "It used to take up to 5 minutes.",
+     "go": "#/bot/scalp"
     }
    ]
   },

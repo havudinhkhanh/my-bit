@@ -1,0 +1,9 @@
+[Unit]
+Description=MyBit – cập nhật bot theo nút bấm trên trang
+StartLimitIntervalSec=900
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash /opt/my-bit/scalper/update.sh
+TimeoutStartSec=420

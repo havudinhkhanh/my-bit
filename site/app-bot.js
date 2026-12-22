@@ -89,6 +89,40 @@ async function scDown() {
     try { const d = (await Store.net("scalpstate"))?.data; if (d?.where !== "vps" || !d.at) { D.vps = 0; return 0; } D.vps = 1; D.last = Date.parse(d.at + "Z"); D.ok = 1; } catch (e) { return 0; } }
   return D.vps && D.ok && old() ? D.last : 0;
 }
+// ▶ chạy lại tài khoản thật sau khi bot tự ngừng: ghi thiết lập + gửi đường nhanh (máy chủ làm trong ~1 giây; trước: chờ tới 5 phút)
+async function lvResume(C) {
+  const at = new Date().toISOString(); C.lv_resume_at = at; delete C.syms; if (!(await Store.put("scalp", C))) return;
+  if (window.__scCache?.d?.[1]?.data?.sys?.ver) { toast(bi("Đã gửi – máy chủ chạy lại trong vài giây", "Sent – resuming in a few seconds")); await scCmd("close", "mrs:" + at, at); }
+  else toast(bi("Đã gửi – máy chủ chạy lại trong ≤ 5 phút (cập nhật máy chủ để nhận ngay)", "Sent – resumes within 5 minutes (update the server for instant resume)"));      // máy chủ bản cũ chưa hiểu đường nhanh
+  viewScalp();
+}
+// 🔄 PHIÊN BẢN MÁY CHỦ BOT (Jason 22/12 "bấm 1 nút trên web thay vì lệnh sh"): máy chủ tự báo dấu vân tay mã đang chạy (sys.ver), so với site/vpsver.json
+//   old = đang chạy bản cũ · can = máy chủ đã cài phần tự cập nhật (cần chạy install.sh 1 lần cuối)
+async function scVer(X = window.__scCache?.d?.[1]?.data) {
+  const V = (window.__scVr ||= { t: 0 }); if (Date.now() - V.t > 300e3) { V.t = Date.now(); try { const r = await fetch("vpsver.json?t=" + Math.floor(Date.now() / 3e5)); if (r.ok) V.new = (await r.json()).ver; } catch (e) { /* bỏ qua */ } }
+  const s = X?.sys || {}; return { run: s.ver || null, new: V.new || null, old: !!V.new && X?.where === "vps" && s.ver !== V.new, can: !!s.canUpd, last: s.upd || null };
+}
+const scVerCmd = "sudo bash /opt/my-bit/scalper/install.sh";
+async function scVerDraw() {
+  const o = document.getElementById("scVerOut"), bar = document.getElementById("scVerBar"), on = /^#\/bot\/scalp/.test(location.hash), v = await scVer(), up = window.__scUpAt && Date.now() - window.__scUpAt < 300e3;
+  if (up && v.run && !v.old) { window.__scUpAt = 0; toast(bi("Máy chủ đang chạy bản mới nhất", "Server is on the latest version"), { type: "ok", title: bi("Đã cập nhật máy chủ", "Server updated"), ms: 8000 }); return scVerDraw(); }
+  if (up && v.last && !v.last.ok && Date.parse(v.last.at) > window.__scUpAt - 5000) { window.__scUpAt = 0; toast(v.last.m, { type: "err", title: bi("Chưa cập nhật được máy chủ", "Server update failed"), ms: 15000 }); return scVerDraw(); }
+  const btn = (c) => `<button type="button" class="btn sm ${c}" data-scup ${up ? "disabled" : ""}>${up ? bi("Đang cập nhật…", "Updating…") : bi("Cập nhật máy chủ", "Update server")}</button>`;
+  const cmd = `<span class="sc-vcmd"><code>${scVerCmd}</code><button type="button" class="btn sm" data-scvcp>${bi("Chép lệnh", "Copy")}</button></span>`;
+  const st = !v.new ? bi("chưa đọc được phiên bản mới nhất", "latest version unknown") : !v.old ? bi("đang chạy bản mới nhất", "up to date") : bi("đang chạy bản cũ", "running an old version");
+  const lastT = v.last ? ` · ${bi("lần gần nhất", "last")}: ${esc(v.last.m)} (${dt(v.last.at)})` : "";
+  if (o) { const h = `<div class="sc-ver"><p>${bi("Bot trên máy chủ", "Server bot")}: <b class="${v.old ? "warn" : "up"}">${st}</b>${lastT}</p>${v.can ? btn(v.old ? "primary" : "") : `<p class="faint">${bi("Chạy lệnh này trên VPS một lần cuối để có nút cập nhật; từ lần sau chỉ cần bấm nút ở đây.", "Run this once on the VPS to enable the update button.")}</p>${cmd}`}</div>`; if (o.__h !== h) { o.__h = h; o.innerHTML = h; } }
+  if (!on || !v.old || (window.__scVerX === v.new && !up)) bar?.remove();
+  else { const h = `<span>${bi("Máy chủ bot có bản mới", "Bot server update available")}</span>${v.can ? btn("primary") : cmd}<button type="button" class="btn sm" data-scvx>${bi("Để sau", "Later")}</button>`;
+    const e = bar || document.createElement("div"); if (!bar) { e.id = "scVerBar"; e.className = "sc-verb"; e.setAttribute("role", "status"); document.querySelector("#app")?.prepend(e); } if (e.__h !== h) { e.__h = h; e.innerHTML = h; } }
+}
+document.addEventListener("click", async (ev) => {
+  const t = ev.target.closest?.("[data-scup],[data-scvx],[data-scvcp]"); if (!t) return;
+  if (t.matches("[data-scvx]")) { window.__scVerX = (await scVer()).new; document.getElementById("scVerBar")?.remove(); return; }
+  if (t.matches("[data-scvcp]")) { try { await navigator.clipboard.writeText(scVerCmd); toast(bi("Đã chép lệnh – dán vào cửa sổ VPS", "Copied")); } catch (e) { toast(scVerCmd, { ms: 12000 }); } return; }
+  if (!(await askOk(bi("Cập nhật bot trên máy chủ? Bot tải bản mới rồi khởi động lại, ngừng khoảng 1 phút. Lệnh đang mở và lệnh hẹn vẫn giữ nguyên; bản mới lỗi thì máy chủ tự quay về bản cũ.", "Update the server bot? It restarts (about 1 minute). Open trades and schedules are kept; it rolls back if the new version fails.")))) return;
+  const at = new Date().toISOString(); window.__scUpAt = Date.now(); scVerDraw(); await scCmd("close", "mup:" + at, at);
+});
 const scDownHM = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false });
 async function scDownBar() {      // dải báo đỏ đầu trang bot, tự hiện / tự mất (trang chỉ vẽ lại khi có trạng thái mới nên không trông vào lượt vẽ)
   const t = await scDown(), app = document.querySelector("#app"), b = document.getElementById("scDownBar");
@@ -100,7 +134,8 @@ async function scDownBar() {      // dải báo đỏ đầu trang bot, tự hi�
 }
 async function scCmd(act, k, at) {
   const L = (window.__scCmdL || []).filter((x) => Date.now() - Date.parse(x.at) < 10 * 60e3); L.push({ act, k, at }); window.__scCmdL = L;
-  try { await Store.put("scalpcmd", { list: L.slice(-20) }); } catch (e) { /* còn đường thiết lập dự phòng */ }
+  let sent = false; try { sent = await Store.put("scalpcmd", { list: L.slice(-20) }); } catch (e) { /* báo bên dưới */ }
+  if (!sent && act === "close" && SC_RCPT.test(k)) { toast(bi("Lệnh CHƯA gửi được tới máy chủ bot (mất mạng?). Bấm lại, cần gấp thì thao tác trên app Binance.", "NOT sent to the bot server. Try again, or act in the Binance app."), { type: "err", title: scCmdName(k), ms: 15000 }); window.__scMuteOk = Date.now() + 2500; return; }
   window.__scFast = Date.now() + 30e3;      // vừa bấm lệnh → 30 giây đọc trạng thái mỗi 1 giây, có thay đổi là vẽ ngay (không chờ nhịp thường 3–5 giây)
   if (act === "close" && mCondMark(k)) mCondRedraw(k);
   if (act === "enter" || SC_RCPT.test(k)) { const dn = await scDown();
@@ -120,12 +155,12 @@ function ocRefresh(sym) {      // biểu đồ lệnh đang mở đúng mã này
 // 🧾 PHẢN HỒI LỆNH: sau khi gửi 1 lệnh tiền thật / Demo (vào thêm, chép, lệnh chờ, đóng, cắt lỗ / chốt, hẹn đóng…), trang đọc lại trạng thái máy chủ riêng
 // tới khi thấy phản hồi đúng lần bấm này (cres[].at) → báo NGAY: ✅ đã làm · ⚠️ máy chủ không làm + lý do (vd chưa đủ 1 lệnh của sàn) · ⛔ sàn báo lỗi.
 // Trước đây máy chủ chỉ ghi lý do vào Sự kiện → anh tưởng đã vào lệnh. Máy chủ cũ (chưa có cres) → không chờ. Quá 2 phút chưa có phản hồi → báo để anh kiểm tra.
-const SC_RCPT = /^((lv|swp|swa|lq|qsl|mx|mst|mtp|mlk|mcp|mlo|mlc|mln|madd):|(kp|kz|ux):(lv|swp|lq):)/;
+const SC_RCPT = /^((lv|swp|swa|lq|qsl|mx|mst|mtp|mlk|mcp|mlo|mlc|mln|madd|mrs|mup):|(kp|kz|ux):(lv|swp|lq):)/;
 const BN_ERR = [[/-2019|insufficient/i, "số dư ký quỹ khả dụng không đủ"], [/-4164|notional/i, "giá trị lệnh dưới mức tối thiểu của sàn"], [/-1111|precision/i, "số lẻ khối lượng / giá không hợp lệ"], [/-2021|immediately trigger/i, "giá kích hoạt đã bị giá hiện tại vượt qua"],
   [/-4131|PERCENT_PRICE|counterparty/i, "giá lệch quá xa giá thị trường"], [/-2022|ReduceOnly/i, "lệnh giảm vị thế bị từ chối (vị thế đã đổi)"], [/-4061|position side/i, "sai chế độ vị thế (1 chiều / 2 chiều)"], [/-1021|timestamp/i, "đồng hồ máy chủ lệch giờ sàn"]];
 function scCmdName(k) {
   const [t, a] = k.split(":"), c = (x) => String(x || "").replace(/USDT$/, "");
-  return { mcp: /:0:0:0:$/.test(k) ? bi(`Vào thêm ${c(a)}`, `Add to ${c(a)}`) : bi(`Vào lệnh ${c(a)}`, `Order ${c(a)}`), swa: bi("Vào thêm Short bơm", "Add to pump Short"), madd: bi(`Nạp ký quỹ ${c(a)}`, `Add margin ${c(a)}`), mx: bi(`Đóng ${c(a)}`, `Close ${c(a)}`), mst: bi(`Cắt lỗ ${c(a)}`, `Stop ${c(a)}`), mtp: bi(`Chốt lời ${c(a)}`, `Target ${c(a)}`),
+  return { mrs: bi("Chạy lại tài khoản thật", "Resume live account"), mup: bi("Cập nhật máy chủ", "Update server"), mcp: /:0:0:0:$/.test(k) ? bi(`Vào thêm ${c(a)}`, `Add to ${c(a)}`) : bi(`Vào lệnh ${c(a)}`, `Order ${c(a)}`), swa: bi("Vào thêm Short bơm", "Add to pump Short"), madd: bi(`Nạp ký quỹ ${c(a)}`, `Add margin ${c(a)}`), mx: bi(`Đóng ${c(a)}`, `Close ${c(a)}`), mst: bi(`Cắt lỗ ${c(a)}`, `Stop ${c(a)}`), mtp: bi(`Chốt lời ${c(a)}`, `Target ${c(a)}`),
     mlo: bi(`Lệnh chờ ${c(a)}`, `Price order ${c(a)}`), mlc: bi("Huỷ lệnh chờ", "Cancel order"), mln: bi("Vào ngay lệnh chờ", "Enter now"), mlk: bi(`Hẹn đóng ${c(a)}`, `Auto-close ${c(a)}`), ux: bi("Hẹn đóng theo giá", "Close at price"),
     kp: bi("Gia hạn lệnh", "Extend trade"), kz: bi("Hoãn nhắc", "Snooze"), lv: bi("Đóng lệnh bot", "Close bot trade"), swp: bi("Đóng Short bơm", "Close pump Short"), lq: bi("Đóng lệnh định lượng", "Close quant trade"), qsl: bi("Cắt lỗ lệnh 📐 / 🔬", "Stop for 📐 / 🔬 trade") }[t] || bi("Lệnh", "Order");
 }
@@ -2232,7 +2267,7 @@ async function viewScalp() { const H0 = location.hash;
     $$("[data-scwal]").forEach((b) => (b.onclick = () => { window.__scWal = b.dataset.scwal; viewScalp(); }));
     $$("[data-scenvgo]").forEach((a) => (a.onclick = () => { window.__scEnv = "live"; lsSet("scenv", "live"); window.__scTab = "ov"; lsSet("sctab", "ov"); }));
     $$("[data-sctab]").forEach((b) => (b.onclick = () => { window.__scTab = scNormTab(b.dataset.sctab); lsSet("sctab", window.__scTab); location.hash = "#/bot/scalp"; }));
-    if ($("#lvRes")) $("#lvRes").onclick = async () => { C.lv_resume_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Tài khoản thật chạy lại trong ≤ 5 phút"); viewScalp(); };
+    if ($("#lvRes")) $("#lvRes").onclick = async () => { await lvResume(C); };
     if (typeof bxPanel === "function") bxPanel();
     ahPanel();
     return;
@@ -2455,7 +2490,7 @@ async function viewScalp() { const H0 = location.hash;
             ${row(bi("☀️ Bản tin sáng 8 giờ", "☀️ 8 am briefing"), bi("hôm qua lời / lỗ · sáng nay danh mục mở / đóng gì · vị thế chưa có cắt lỗ · gần thanh lý nhất – gửi về điện thoại", "yesterday's P/L · this morning's portfolio changes · positions without a stop – pushed to your phone"), sw('data-scmal="lv_mb"', C.lv_mb !== false))}`; })()}`)}
         ${info(`<p><b>🛡️ Lưới an toàn lệnh tay:</b> ngoại lệ duy nhất của nguyên tắc "bot không tự đụng tới lệnh tay", mặc định tắt. Chỉ áp cho lệnh tay <b>Short</b> mở <b>sau khi bật</b> (mở trên MyBit hay trên app Binance); lệnh đang mở lúc bật không bị đụng. Sau 60 giây lệnh chưa có cắt lỗ nào → máy chủ đặt 1 lệnh cắt lỗ trên sàn (đóng cả vị thế, theo giá mark) ở giá vào + mức đã chọn; nếu mức đó nằm sát giá thanh lý thì lùi về 90% quãng tới thanh lý. Anh đã đặt cắt lỗ riêng, hoặc huỷ / sửa lệnh bot đặt → bot không đặt lại. Vào thêm không làm mức cắt tự nới. Giá đã vượt mức lúc xét → bot không đặt, không đóng, chỉ báo. Bot không bao giờ tự đóng lệnh tay bằng lệnh thị trường. Tắt → thôi đặt cho lệnh mới; lệnh đã đặt vẫn nằm trên sàn. Chạy theo công tắc riêng này (kể cả khi "Đặt lệnh trên Binance" đang tắt hay bot đang tạm ngừng mở lệnh); chỉ chạy ở chế độ vị thế One-way; mã bot đang có lệnh thì bỏ qua. Sàn không nhận lệnh hoặc máy chủ không đọc được lệnh đang treo → bot báo, không đặt mù.</p><p><b>Chọn mức nào?</b> Chưa có kiểm chứng. Mức chặt cắt bớt lệnh thua lớn nhưng cũng cắt oan lệnh lẽ ra quay về lời. Xem bảng <a href="#/bot/stats/${LVL ? "live" : "demo"}">Kết quả → "Nếu lệnh tay Short có cắt lỗ"</a>: tính trên chính các lệnh tay đã đóng của anh, mỗi mức cắt oan bao nhiêu lệnh và lời / lỗ thay đổi ra sao. Với Short coin vừa bơm, kiểm chứng vòng 40 cho thấy cắt ở +30…50% làm kết quả xấu đi, +85% thì không.</p>`)}`)}
 
-      ${sec("sys", bi("Máy chủ & phạm vi quét", "Server & scan scope"), "", `${grp("", `${row("Nơi chạy bot", C.where === "vps" ? "Binance trực tiếp, không giới hạn" : "miễn phí, ~2 triệu tin nhắn/ngày (hết sau ~nửa giờ quét toàn thị trường)", seg("data-scw", C.where === "vps" ? "vps" : "cf", [["cf", "Cloudflare"], ["vps", "Máy chủ riêng"]]))}${C.where === "vps" ? row("Khoá máy chủ riêng", KEYH ? `đã có khoá từ ${dt(KEYH.at)} – tạo mới thì khoá cũ hết hiệu lực` : "chưa có khoá – khoá chỉ hiện 1 lần, dán vào tệp .env trên máy chủ", `<button type="button" class="btn sm" id="scKey">🔑 ${KEYH ? "Tạo khoá mới" : "Tạo khoá"}</button>`) + '<div id="scKeyOut"></div>' : ""}`)}
+      ${sec("sys", bi("Máy chủ & phạm vi quét", "Server & scan scope"), "", `${grp("", `${row("Nơi chạy bot", C.where === "vps" ? "Binance trực tiếp, không giới hạn" : "miễn phí, ~2 triệu tin nhắn/ngày (hết sau ~nửa giờ quét toàn thị trường)", seg("data-scw", C.where === "vps" ? "vps" : "cf", [["cf", "Cloudflare"], ["vps", "Máy chủ riêng"]]))}${C.where === "vps" ? row("Khoá máy chủ riêng", KEYH ? `đã có khoá từ ${dt(KEYH.at)} – tạo mới thì khoá cũ hết hiệu lực` : "chưa có khoá – khoá chỉ hiện 1 lần, dán vào tệp .env trên máy chủ", `<button type="button" class="btn sm" id="scKey">🔑 ${KEYH ? "Tạo khoá mới" : "Tạo khoá"}</button>`) + '<div id="scKeyOut"></div>' : ""}${C.where === "vps" ? '<div id="scVerOut"></div>' : ""}`)}
         ${grp("Phạm vi quét", `${row("Thị trường", "chọn ít nhất 1", `<div class="bseg sc-seg">${[["fut", "Futures"], ["spot", "Spot"]].map(([k, t]) => `<button type="button" data-sct="${k}" class="${C[k] ? "on" : ""}">${C[k] ? "✓ " : ""}${t}</button>`).join("")}</div>`)}${nr("min_vol", "Khối lượng 24h tối thiểu", "", "triệu USD")}${nr("max_mk", "Số thị trường tối đa", "", "")}`)}
         ${C.where === "vps" ? `<p class="faint sc-foot">Hướng dẫn cài máy chủ: <a href="https://github.com/havudinhkhanh/bot-status/blob/main/my-bit/SETUP.md" target="_blank" rel="noopener">tài liệu nội bộ (riêng tư)</a></p>` : ""}`)}
       <div class="sc-savebar"><span id="scDirtyMsg" class="faint">${window.__scDirty ? "● Có thay đổi chưa lưu" : "Chưa có thay đổi"}</span><details class="sc-diff" id="scDiff" hidden><summary>${bi("Xem", "Show")}</summary><div class="sc-diffl"></div></details><button type="button" class="btn" id="scUndo" hidden>${bi("Bỏ thay đổi", "Discard")}</button><button type="button" class="btn" id="scStd" title="${bi("Đưa Bắt râu sập & giới hạn lỗ ngày về mức chuẩn", "Reset Wick Catcher & daily-loss limits to defaults")}">↺ ${bi("Khôi phục chuẩn", "Defaults")}</button><button class="btn primary" id="scSave">💾 Lưu</button></div></div>`;
@@ -2775,7 +2810,7 @@ async function viewScalp() { const H0 = location.hash;
     mv(e); raf = requestAnimationFrame(auto);
     g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
   }));
-  if ($("#lvRes")) $("#lvRes").onclick = async () => { C.lv_resume_at = new Date().toISOString(); delete C.syms; await Store.put("scalp", C); toast("Tài khoản thật chạy lại trong ≤ 5 phút"); viewScalp(); };
+  if ($("#lvRes")) $("#lvRes").onclick = async () => { await lvResume(C); };
   // ⏸ tạm dừng do anh chọn: lưu mốc pz_until vào thiết lập – trang API gửi cho máy chủ riêng bản đã TẮT mở lệnh mới tới mốc đó, hết giờ tự chạy lại
   if ($("#scPz")) $("#scPz").onclick = async () => { if (await scPauseAsk(C)) viewScalp(); };
   if ($("#scPzOff")) $("#scPzOff").onclick = async () => { if (await scResumeNow(C)) viewScalp(); };
@@ -3115,7 +3150,7 @@ async function viewScalp() { const H0 = location.hash;
   clearInterval(window.__scT);
   window.__scT = setInterval(async () => {
     if (location.hash !== "#/bot/scalp" && location.hash !== "#/bot/methods") { clearInterval(window.__scT); document.body.classList.remove("sc-set-on"); return; }
-    if (!document.hidden && C.where === "vps") scDownBar();      // 🔌 máy chủ im > 3 phút → dải báo đỏ
+    if (!document.hidden && C.where === "vps") { scDownBar(); scVerDraw(); }      // 🔌 máy chủ im > 3 phút → dải báo đỏ
     // 📲 vừa mở lại app sau khi thu nhỏ (≥ 15 giây): số liệu trên trang đã cũ → tải mới & vẽ lại NGAY, không chờ anh ngừng chạm / vuốt
     //    (trước: chạm, cuộn liên tục ngay khi mở lại thì trang hoãn làm mới → lệnh chờ anh đã huỷ vẫn nằm đó tới khi để yên đủ lâu)
     const resume = Date.now() - (window.__resumeAt || 0) < 30e3;

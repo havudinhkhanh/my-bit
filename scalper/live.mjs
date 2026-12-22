@@ -392,7 +392,7 @@ export class LiveExec {
   onHook(h) { this.q.push(h); }
   async place(h) {
     const c = this.cfg(), env = this.env(), now = Date.now(), base = h.id.split(":")[0];
-    const skip = (why) => { this.say(`Bỏ qua ${base}: ${why}`); this.missAdd({ k: h.id, side: h.side, R: h.R, t0: iso(now), what: "skip", why }); };
+    const skip = (why) => { this.say(`Bỏ qua ${base}: ${why}`); this.missAdd({ k: h.id, side: h.side, R: h.R, t0: iso(now), what: "skip", why }); if (env === "live" && this.enabled() && (this.S.halt || !this.st.ok)) this.note(`mshl:${h.id}:${now}`, 2, `💰 TIỀN THẬT · ⚠️ Bỏ lỡ tín hiệu ${base}`, String(why).slice(0, 200), null, "#/bot/scalp"); };
     if (!this.enabled()) return;
     if (c.lv_hk === false) return;      // 🪝 Bắt râu sập trên Binance tắt riêng (các phương pháp khác trên tài khoản vẫn chạy)
     if (!h.id.endsWith(":F")) return skip("chỉ đánh futures");
@@ -505,6 +505,7 @@ export class LiveExec {
     try { this.remindKept(); } catch (e) { /* bỏ qua */ }
     try { this.expDigest(); } catch (e) { /* bỏ qua */ }
     try { this.morningBrief(); } catch (e) { /* bỏ qua */ }
+    try { this.haltRemind(); } catch (e) { /* bỏ qua */ }
     if (this.busy) { this.again = true; return; } this.busy = true; this.again = false;
     try { await this.fast(); } catch (e) { /* đường nhanh lỗi → cách cũ vẫn chạy */ }
     try {
@@ -777,6 +778,8 @@ export class LiveExec {
     else if (k.startsWith("mst:") || k.startsWith("mtp:")) { const [kd, sym, pxs] = k.split(":"); await this.mCond(sym, kd === "mst" ? "sl" : "tp", +pxs || 0); }
     else if (k.startsWith("mtq:")) { const [, sym, pxs, fr] = k.split(":"); await this.mPart(sym, +pxs || 0, Math.min(0.99, Math.max(0.05, +fr || 0.5))); }      // chốt MỘT PHẦN ở giá đặt sẵn (chuột phải trên biểu đồ)
     else if (k.startsWith("mco:")) { const [, sym, id, al] = k.split(":"); await this.mCancelOne(sym, id, al === "1"); }
+    else if (k.startsWith("mrs:")) { if (!this.S.halt) this.say("Tài khoản thật đang chạy bình thường", "info"); this.resume(k.slice(4)); }      // ▶ "Chạy lại" từ trang – làm ngay
+    else if (k.startsWith("mup:")) { const r = this.selfUpd?.() || { ok: 0, m: "Máy chủ này chưa hỗ trợ" }; this.say(r.m, r.ok ? "info" : "no"); }      // 🔄 cập nhật bot từ trang
     else if (k.startsWith("mw:")) { this.mAt = 0; await this.mSync(true); }
     else if (k.startsWith("mcp:")) { const [, sym, sd, usd, lev, sl, tp, ex, ...rest] = k.split(":"); const pk = rest.join(":"), add = !pk && !+sl && !+tp && !+ex;      // ➕ "Vào thêm ngay" từ thẻ lệnh tay / biểu đồ: không cắt lỗ / chốt / hẹn mới
       const re = pk === "re";      // 🔁 vào lại từ trang chi tiết lệnh (không gắn lệnh sàn thử)
@@ -1886,7 +1889,22 @@ export class LiveExec {
       this.save(); return;
     }
     this.S.errs++; this.say(`⚠️ ${what}: ${e.message}`, "stop");
+    this.errNote(what, e);
     if (this.S.errs >= 5 && !this.S.halt) { this.S.halt = `${this.S.errs} lỗi API liên tiếp (gần nhất: ${e.message.slice(0, 80)}) – ngừng mở mới, lệnh đang mở vẫn được quản lý; bấm "Chạy lại" trên trang sau khi xử lý`; this.note(`err:${Date.now()}`, 3, "⚠️ Tài khoản Binance thật: tạm ngừng do lỗi", this.S.halt); }
+  }
+  // 🔔 lỗi KHÔNG im lặng (Jason 22/12): lỗi đụng tới lệnh (đặt / đóng / cắt lỗ / vào ngay / hẹn đóng) → báo ngay; lỗi quản lý, đọc dữ liệu → báo khi lặp lại lần 3 trong 10 phút
+  //   (hết giờ chờ 1 lần rồi tự qua thì không làm phiền). Mỗi loại tối đa 1 lần / 30 phút. Mất mạng thì tin nằm chờ, có mạng lại là gửi.
+  errNote(what, e, now = Date.now()) {
+    const act = /đặt lệnh|đóng|mở |huỷ|cắt lỗ|vào ngay|chốt|Short|lệnh trên trang|open|exit/i.test(what) && !/đọc/i.test(what), key = act ? "act" : "io", E = (this._en ||= {}), x = (E[key] ||= { t: [], sent: 0 });
+    x.t = [...x.t.filter((t) => now - t < 600e3), now]; if ((!act && x.t.length < 3) || now - x.sent < 1800e3 || this.env() !== "live") return false;
+    x.sent = now; this.note(`en:${key}:${now}`, 3, `💰 TIỀN THẬT · ⚠️ ${act ? "Lỗi khi " + what : "Bot đang lỗi liên tục"}`, `${act ? "" : what + ": "}${String(e?.message || e).slice(0, 160)}${act ? " – kiểm tra lệnh trên app Binance" : ""}`, null, "#/bot/scalp"); return true;
+  }
+  // 🛑 đang ngừng mở lệnh vì lỗi / tụt vốn → nhắc mỗi 2 giờ tới khi anh bấm "Chạy lại" (ngừng do lỗ trong ngày thì tự hết, không nhắc)
+  haltRemind(now = Date.now()) {
+    if (!this.S.halt || /hôm nay/.test(this.S.halt) || !this.cfg().lv_on) { this.S.haltR = 0; return false; }
+    if (!this.S.haltR) { this.S.haltR = now; return false; }
+    if (now - this.S.haltR < 7200e3) return false;
+    this.S.haltR = now; this.note(`haltr:${now}`, 3, "💰 TIỀN THẬT · 🛑 Vẫn đang ngừng mở lệnh mới", `${String(this.S.halt).slice(0, 160)}. Mở trang Bot rồi bấm "Chạy lại".`, null, "#/bot/scalp"); return true;
   }
   resume(at) { if (at && at !== this.S.resumeSeen) { this.S.resumeSeen = at; this.S.halt = null; this.S.errs = 0; if (this.st.bal > 0) (this.S.peak ||= {})[this.env()] = this.st.bal; this.say("Anh cho chạy lại tài khoản thật"); } }
   summary() {

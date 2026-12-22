@@ -10365,3 +10365,8 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 .xm-sled.fly:not(#_z){animation:xmFly 11.5s linear 1 both!important}
 .xm-sled:not(#_z) .xr{animation-timing-function:steps(4)}.xm-sled:not(#_z) .xw{animation-timing-function:steps(4)}
 @keyframes xmFly{0%{transform:translate(-360px,90px) rotate(-6deg);opacity:0}7%{opacity:1}48%{transform:translate(calc(50vw - 160px),-10px) rotate(0deg)}96%{transform:translate(calc(100vw + 60px),40px) rotate(5deg);opacity:1}100%{transform:translate(calc(100vw + 80px),40px);opacity:0}}
+/* 🔄 phiên bản máy chủ bot + nút cập nhật (22/12) */
+.sc-verb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border-radius:8px;background:var(--surface);box-shadow:0 0 0 1px var(--ring1);font-size:.875rem;font-weight:600}
+.sc-verb>span:first-child{margin-right:auto}
+.sc-ver{padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sc-ver p{margin:0;font-size:.875rem;flex:1 1 260px}
+.sc-vcmd{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.sc-vcmd code{font-size:.75rem;padding:6px 8px;border-radius:6px;background:var(--sunk);overflow-wrap:anywhere}

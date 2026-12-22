@@ -1389,7 +1389,7 @@ export class ScalpCore {
       LP: Object.fromEntries(Object.entries(S.LP).map(([g, Lg]) => [g, Lg.map((row) => row.map((q) => [q[0], r2(q[1], 3), r2(Math.sqrt(q[2]), 2)]))])),
       sh: this.shSummary(), why: this.whyAgg(), HS, BW, TIERS, CTX, brain: S.brainAt ? { at: S.brainAt, n: S.brainN, coins: S.brainCoins } : null, eqs: S.eq.slice(-720), log: S.log.slice(-200), cfg: this.cfg, sw: this.sw.out(), q: this.q.out(), lx: this.lx.out() };
     try { await this.io.writeState(this.uid, out); } catch (e) { this.err("lưu trạng thái " + e.message); }
-    if (this.notes.length && this.io.notify) { const L = this.notes.splice(0); try { await this.io.notify(this.uid, L); } catch (e) { this.err("thông báo " + e.message); } }
+    await this.flushNotes();      // gửi hỏng → GIỮ lại gửi lượt sau (trước: vứt luôn – 22/12 mất mạng nên báo "tạm ngừng do lỗi" không bao giờ tới điện thoại)
     this.dirty++;
     if (this.dirty % 3 === 0 || !this.cfg?.enabled) await this.kv.put("S", S);
     if (this.dirty % 60 === 5) await this.saveBrain();

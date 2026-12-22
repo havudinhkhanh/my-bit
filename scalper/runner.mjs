@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ScalpCore, ORD_VPS } from "../worker/scalp_core.js";
 import { LiveExec } from "./live.mjs";
+import { vpsVer } from "./ver.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // ---------------------------------------------------------------- cấu hình (.env cạnh tệp này, hoặc biến môi trường)
@@ -47,8 +48,10 @@ async function api(method, body, sub = "", tmo = 20000) {
   const r = await fetch(`${SITE}/api/scalp-runner${sub}`, { method, headers: { authorization: `Bearer ${KEY}`, "content-type": "application/json", "user-agent": "mybit-scalper" }, body, signal: AbortSignal.timeout(tmo) });
   const t = await r.text();
   if (!r.ok) { let m = t; try { m = JSON.parse(t).error || t; } catch (e) { /* để nguyên */ } throw new Error(`HTTP ${r.status}: ${String(m).slice(0, 200)}`); }
+  if (Date.now() - aliveAt > 5000) { aliveAt = Date.now(); try { fs.writeFileSync(path.join(DIR, "alive"), ""); } catch (e) { /* bỏ qua */ } }      // dấu "nói chuyện được với trang" – scalper/update.sh xem để biết bản mới chạy tốt
   return JSON.parse(t);
 }
+let aliveAt = 0;
 let UID = null;
 const readCfg = async () => { const j = await api("GET"); UID = j.uid; return j.cfg; };
 let live = null;
@@ -154,11 +157,18 @@ function adapt() {
   if (hot && lv < 2) { core.lite = lv + 1; liteAt = Date.now(); log(`⚠️ máy bận (trễ ${p90.toFixed(0)} ms, RAM ${mem.toFixed(0)} MB, CPU bot ${cpu != null ? cpu.toFixed(0) + "%" : "?"} / giới hạn ${CPU_MAX}%) → ${core.lite === 1 ? "lướt giây chỉ học 150 coin lớn nhất" : "tạm dừng lướt giây"} · vẫn theo dõi đủ mọi coin`); }
   else if (cool && lv > 0 && Date.now() - liteAt > 900000) { core.lite = lv - 1; liteAt = Date.now(); log(`máy rảnh (CPU bot ${cpu.toFixed(0)}%) → ${core.lite ? "lướt giây học 150 coin lớn nhất" : "lướt giây chạy đầy đủ"}`); }
 }
-const sys = () => ({ lag50: Math.round(lagP(0.5)), lag90: Math.round(lagP(0.9)), rss: Math.round(process.memoryUsage().rss / 1048576), load: os.loadavg()[0].toFixed(2), cpus: os.cpus().length, mem: Math.round(os.totalmem() / 1048576), cap: { ...CAP }, lite: core.lite || 0, cpu: CPU.me, cpuMax: CPU_MAX, sysCpu: CPU.sys, steal: CPU.steal, iow: CPU.io, top: CPU.top });
+// 🔄 cập nhật từ trang: phiên bản đang chạy (băm mã) + kết quả lần cập nhật gần nhất. Bot chỉ tạo được tệp hiệu; việc cập nhật do dịch vụ mybit-update làm (scalper/update.sh)
+const UPD = "/var/lib/mybit-update", VER = (() => { try { return vpsVer(); } catch (e) { return null; } })();
+const updLast = () => { try { const j = JSON.parse(fs.readFileSync(`${UPD}/last.json`, "utf8")); return { at: String(j.at).slice(0, 25), ok: !!j.ok, m: String(j.m).slice(0, 160) }; } catch (e) { return null; } };
+const selfUpd = () => {
+  if (!fs.existsSync(`${UPD}/ready`)) return { ok: 0, m: "Máy chủ chưa cài phần tự cập nhật – chạy lệnh cài đặt 1 lần cuối trên VPS" };
+  try { fs.writeFileSync(path.join(DIR, "update.req"), ""); return { ok: 1, m: "🔄 Máy chủ đang tải bản mới và khởi động lại (khoảng 1 phút)" }; } catch (e) { return { ok: 0, m: "Không tạo được hiệu cập nhật: " + e.message }; }
+};
+const sys = () => ({ ver: VER, upd: updLast(), canUpd: fs.existsSync(`${UPD}/ready`), lag50: Math.round(lagP(0.5)), lag90: Math.round(lagP(0.9)), rss: Math.round(process.memoryUsage().rss / 1048576), load: os.loadavg()[0].toFixed(2), cpus: os.cpus().length, mem: Math.round(os.totalmem() / 1048576), cap: { ...CAP }, lite: core.lite || 0, cpu: CPU.me, cpuMax: CPU_MAX, sysCpu: CPU.sys, steal: CPU.steal, iow: CPU.io, top: CPU.top });
 
 // ---------------------------------------------------------------- chạy
 const core = new ScalpCore({ kv, where: "vps", ord: ORD_VPS, host: os.hostname(), openWS, readCfg, writeState, loadBrain, saveBrain, saveDays, notify, cap: (t) => CAP[t], sys });
-live = new LiveExec({ core, dir: DIR, log });
+live = new LiveExec({ core, dir: DIR, log }); live.selfUpd = selfUpd;
 { let t = 0; live.onCmd = () => { clearTimeout(t); t = setTimeout(() => { if (core.here()) core.snapshot().catch(() => {}); }, 700); }; }      // lệnh tay / lệnh chờ / đóng từ trang → trang thấy sau ~1 giây thay vì tới 10 giây
 core.io.onHook = (h) => live.onHook(h);
 core.io.onSwing = (s) => live.onSwing(s);
@@ -214,6 +224,7 @@ async function main() {
   await lvCheck(); setInterval(lvCheck, 300000);
   setTimeout(ledSave, 60000); setInterval(ledSave, 300000);      // 📒 sổ lệnh: lần đầu sau 1 phút (đợi nạp trạng thái), rồi 5 phút/lần
   setInterval(() => live.tick().catch((e) => log("💵", e.message)), 2000);
+  setInterval(() => live.resume(core.cfg?.lv_resume_at), 5000);      // ▶ "Chạy lại": trước chỉ xét mỗi 5 phút (Jason 22/12 "vẫn chưa mở lại"); đường nhanh là lệnh mrs:
   let lvOn = null; setInterval(() => { const on = !!core.cfg?.lv_on; if (on !== lvOn) { lvOn = on; if (on) lvCheck(); } }, 15000);
   setTimeout(() => setInterval(() => { if (!busy && core.here()) core.snapshot().catch(() => {}); }, 10000), 5000);
   let pxOff = false;      // chuyển tiếp giá Binance thật cho các bot phút (chỉ máy chủ của quản trị viên – trang trả 403 nếu không phải)
