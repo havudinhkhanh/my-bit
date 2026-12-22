@@ -29,3 +29,16 @@ test("thông báo gửi hỏng được giữ lại gửi lượt sau", async ()
   await c.flushNotes(); assert.equal(c.notes.length, 1); bad = false; await c.flushNotes(); assert.equal(got.length, 1); assert.equal(c.notes.length, 0);
   assert.ok(!/splice\(0\); try \{ await this\.io\.notify\(this\.uid, L\); \} catch \(e\) \{ this\.err/.test(fs.readFileSync(new URL("../worker/scalp_core.js", import.meta.url), "utf8")));
 });
+test("máy chủ có bản mới → 1 thông báo kèm nút sau 10 phút, lên bản mới thì tự đánh dấu xong", async (t) => {
+  let sq; try { sq = await import("node:sqlite"); } catch (e) { t.skip("node không có sqlite"); return; }
+  const { vpsNew } = await import("../worker/vpswatch.js"); const db = new sq.DatabaseSync(":memory:"), T0 = Date.parse("2026-12-22T07:00:00Z"); let ver = "aaaaaaaaaa", last = "aaaaaaaaaa"; const sent = [];
+  db.exec("CREATE TABLE user_data(user_id INT, key TEXT, value TEXT, updated_at TEXT, PRIMARY KEY(user_id, key)); CREATE TABLE notifications(id INTEGER PRIMARY KEY, user_id INT, key TEXT, title TEXT, body TEXT, read_at TEXT)");
+  const env = { DB: { prepare: (s) => ({ bind: (...a) => ({ first: async () => db.prepare(s).get(...a) || null, run: async () => db.prepare(s).run(...a) }) }) } };
+  const say = async (e, u, k, L) => { sent.push(L[0]); db.prepare("INSERT INTO notifications(user_id, key, title, body) VALUES(?, ?, ?, ?)").run(u, L[0].key, L[0].title, L[0].body); };
+  const go = (min) => { const now = T0 + min * 60e3; db.prepare("INSERT OR REPLACE INTO user_data VALUES(1, 'scalpstate', ?, ?)").run(JSON.stringify({ sys: { ver, canUpd: true } }), new Date(now).toISOString()); return vpsNew(env, 1, now, say, async () => last); };
+  assert.equal(await go(0), "ok"); last = "bbbbbbbbbb"; assert.equal(await go(5), "wait"); last = "cccccccccc"; assert.equal(await go(10), "wait"); assert.equal(await go(15), "wait"); assert.equal(await go(20), "alert"); assert.equal(await go(25), "told");
+  assert.equal(sent.length, 1); assert.equal(sent[0].acts[0].u, "#/settings?do=srvup");
+  last = "dddddddddd"; await go(30); assert.equal(await go(40), "alert"); assert.equal(db.prepare("SELECT COUNT(*) n FROM notifications").get().n, 1, "bản cũ hơn được thay, không xếp chồng");
+  ver = last; assert.equal(await go(45), "done"); const n = db.prepare("SELECT title, read_at FROM notifications").get(); assert.match(n.title, /^✅/); assert.ok(n.read_at); assert.equal(await go(50), "ok");
+  last = "<html>"; assert.equal(await go(55), "none");
+});

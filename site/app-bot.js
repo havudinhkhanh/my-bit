@@ -124,11 +124,29 @@ window.srvCard = async function srvCard(o) {
   scVerDraw(); clearInterval(window.__srvT);
   window.__srvT = setInterval(async () => { if (!o.isConnected) { clearInterval(window.__srvT); return; } if (document.hidden) return; try { const d = (await Store.net("scalpstate"))?.data; if (d) window.__srvX = d; } catch (e) { return; } scVerDraw(); }, 8000);
 };
+// bấm "Cập nhật máy chủ" ở bất kỳ đâu (Cài đặt, thanh nhắc, chuông, thông báo điện thoại): xem lại phiên bản thật → hỏi xác nhận → gửi → theo dõi tới khi xong rồi báo kết quả
+//   force = bấm từ nút trong Cài đặt: cho chạy lại cả khi đã là bản mới nhất
+window.srvUpdate = async function srvUpdate(force = false) {
+  if (window.__scUpAt && Date.now() - window.__scUpAt < 300e3) { toast(bi("Máy chủ đang cập nhật, chờ khoảng 1 phút", "Update in progress")); return; }
+  if (window.__scVr) window.__scVr.t = 0; let X = null; try { X = (await Store.net("scalpstate"))?.data; } catch (e) { /* báo bên dưới */ }
+  if (!X) { toast(bi("Chưa đọc được trạng thái máy chủ (mất mạng?)", "Couldn't read the server status"), { type: "err" }); return; }
+  window.__srvX = X; const v = await scVer(X);
+  if (!v.can) { toast(bi("Máy chủ chưa bật nút cập nhật. Xem lệnh cần chạy trong Cài đặt → Máy chủ bot.", "The updater isn't enabled yet – see Settings → Bot server."), { type: "warn", ms: 10000, href: "#/settings" }); return; }
+  if (!v.old && !force) { toast(bi("Máy chủ đang chạy bản mới nhất", "Server is on the latest version"), { type: "ok" }); return; }
+  if (!(await askOk(bi("Cập nhật bot trên máy chủ? Bot tải bản mới rồi khởi động lại, ngừng khoảng 1 phút. Lệnh đang mở và lệnh hẹn vẫn giữ nguyên; bản mới lỗi thì máy chủ tự quay về bản cũ.", "Update the server bot? It restarts (about 1 minute). Open trades and schedules are kept; it rolls back if the new version fails.")))) return;
+  const t0 = Date.now(), at = new Date(t0).toISOString(), was = v.old; window.__scUpAt = t0; scVerDraw(); await scCmd("close", "mup:" + at, at);
+  const end = (m, o) => { clearInterval(tm); window.__scUpAt = 0; toast(m, o); scVerDraw(); };
+  const tm = setInterval(async () => {
+    let d = null; try { d = (await Store.net("scalpstate"))?.data; } catch (e) { /* đang khởi động lại – thử lượt sau */ } if (window.__scUpAt !== t0) { clearInterval(tm); return; }
+    if (d) { window.__srvX = d; const w = await scVer(d), L = w.last && Date.parse(w.last.at) > t0 - 5000 ? w.last : null;
+      if (L && !L.ok) return end(L.m, { type: "err", title: bi("Chưa cập nhật được máy chủ", "Server update failed"), ms: 15000 });
+      if (L?.ok || (was && w.run && !w.old)) return end(bi("Máy chủ đang chạy bản mới nhất", "Server is on the latest version"), { type: "ok", title: bi("Đã cập nhật máy chủ", "Server updated"), ms: 8000 }); }
+    if (Date.now() - t0 > 300e3) end(bi("Đã quá 5 phút mà máy chủ chưa báo xong. Xem Cài đặt → Máy chủ bot.", "No confirmation after 5 minutes. See Settings → Bot server."), { type: "err", title: bi("Chưa cập nhật được máy chủ", "Server update failed"), ms: 15000 });
+  }, 5000);
+};
 const scVerCmd = "sudo bash /opt/my-bit/scalper/install.sh";
 async function scVerDraw() {
   const o = document.getElementById("scVerOut"), bar = document.getElementById("scVerBar"), on = /^#\/bot\/scalp/.test(location.hash), v = await scVer(), up = window.__scUpAt && Date.now() - window.__scUpAt < 300e3;
-  if (up && v.run && !v.old) { window.__scUpAt = 0; toast(bi("Máy chủ đang chạy bản mới nhất", "Server is on the latest version"), { type: "ok", title: bi("Đã cập nhật máy chủ", "Server updated"), ms: 8000 }); return scVerDraw(); }
-  if (up && v.last && !v.last.ok && Date.parse(v.last.at) > window.__scUpAt - 5000) { window.__scUpAt = 0; toast(v.last.m, { type: "err", title: bi("Chưa cập nhật được máy chủ", "Server update failed"), ms: 15000 }); return scVerDraw(); }
   const btn = (c) => `<button type="button" class="btn sm ${c}" data-scup ${up ? "disabled" : ""}>${up ? bi("Đang cập nhật…", "Updating…") : bi("Cập nhật máy chủ", "Update server")}</button>`;
   const cmd = `<span class="sc-vcmd"><code>${scVerCmd}</code><button type="button" class="btn sm" data-scvcp>${bi("Chép lệnh", "Copy")}</button></span>`;
   const st = !v.new ? bi("chưa đọc được phiên bản mới nhất", "latest version unknown") : !v.old ? bi("đang chạy bản mới nhất", "up to date") : bi("đang chạy bản cũ", "running an old version");
@@ -142,8 +160,7 @@ document.addEventListener("click", async (ev) => {
   const t = ev.target.closest?.("[data-scup],[data-scvx],[data-scvcp]"); if (!t) return;
   if (t.matches("[data-scvx]")) { window.__scVerX = (await scVer()).new; document.getElementById("scVerBar")?.remove(); return; }
   if (t.matches("[data-scvcp]")) { try { await navigator.clipboard.writeText(scVerCmd); toast(bi("Đã chép lệnh – dán vào cửa sổ VPS", "Copied")); } catch (e) { toast(scVerCmd, { ms: 12000 }); } return; }
-  if (!(await askOk(bi("Cập nhật bot trên máy chủ? Bot tải bản mới rồi khởi động lại, ngừng khoảng 1 phút. Lệnh đang mở và lệnh hẹn vẫn giữ nguyên; bản mới lỗi thì máy chủ tự quay về bản cũ.", "Update the server bot? It restarts (about 1 minute). Open trades and schedules are kept; it rolls back if the new version fails.")))) return;
-  const at = new Date().toISOString(); window.__scUpAt = Date.now(); scVerDraw(); await scCmd("close", "mup:" + at, at);
+  window.srvUpdate(true);
 });
 const scDownHM = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false });
 async function scDownBar() {      // dải báo đỏ đầu trang bot, tự hiện / tự mất (trang chỉ vẽ lại khi có trạng thái mới nên không trông vào lượt vẽ)

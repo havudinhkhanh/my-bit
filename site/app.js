@@ -197,6 +197,7 @@ function toast(msg, o = {}) {
   t.addEventListener("pointerenter", hold); t.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") run(); });      // rê chuột lên = dừng đếm, rời ra = chạy tiếp
   t.addEventListener("touchstart", hold, { passive: true }); t.addEventListener("touchend", () => { if (!gone) run(); }, { passive: true });      // điện thoại: ngón tay đang chạm = dừng
   t.querySelector(".tx").addEventListener("click", (e) => { e.stopPropagation(); out(); });
+  if (o.act) { const b = document.createElement("button"); b.type = "button"; b.className = "btn sm primary t-act"; b.textContent = o.act.t; b.addEventListener("click", (e) => { e.stopPropagation(); out(); o.act.fn(); }); t.classList.add("has-act"); t.querySelector(".tb").after(b); }      // nút làm ngay trong thẻ báo
   t.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; t.style.transition = "none"; }, { passive: true });
   t.addEventListener("touchmove", (e) => { if (y0 != null) t.style.transform = `translateY(${Math.min(0, e.touches[0].clientY - y0)}px)`; }, { passive: true });
   t.addEventListener("touchend", (e) => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; t.style.transition = ""; t.style.transform = ""; if (dy < -24) { t.__swiped = 1; out(); } });
@@ -2620,7 +2621,7 @@ async function route() { if (!/^#\/bot\/scalp/.test(location.hash)) { document.g
   if (SR_H && SR_P && location.hash !== SR_H) await Promise.race([SR_P, new Promise((r) => setTimeout(r, 4000))]);
   if (SR_H && location.hash !== SR_H) { SR_H = null; SR_DUMMY = null; }      // lượt cũ treo quá lâu → trang mới vẫn được vẽ
   // đường dẫn từ thông báo: #/bot/scalp?do=close|ext|snz|show&k=<ref> → nhớ việc cần làm, bỏ phần ?… khỏi địa chỉ (bấm lùi / tải lại không làm lại lần nữa)
-  if (location.hash.includes("?")) { const [h0, q] = location.hash.split("?"); const P = new URLSearchParams(q); if (P.get("do") === "topup" && P.get("k")) { const k = P.get("k"); setTimeout(() => topupSheet(k, { from: "nt" }), 600); } else if (P.get("do") === "exp") window.__ntDo = { do: "exp", k: "", at: Date.now() }; else if (P.get("do") && P.get("k")) window.__ntDo = { do: P.get("do"), k: P.get("k"), at: Date.now() }; history.replaceState(null, "", h0 || "#/"); }
+  if (location.hash.includes("?")) { const [h0, q] = location.hash.split("?"); const P = new URLSearchParams(q); if (P.get("do") === "topup" && P.get("k")) { const k = P.get("k"); setTimeout(() => topupSheet(k, { from: "nt" }), 600); } else if (P.get("do") === "srvup") setTimeout(srvUp, 700); else if (P.get("do") === "exp") window.__ntDo = { do: "exp", k: "", at: Date.now() }; else if (P.get("do") && P.get("k")) window.__ntDo = { do: P.get("do"), k: P.get("k"), at: Date.now() }; history.replaceState(null, "", h0 || "#/"); }
   disposeCharts();
   const h = location.hash.replace(/^#\/?/, "");
   const parts = h.split("/");
@@ -7343,7 +7344,7 @@ function ntPL(t) {
 }
 function ntActsHtml(n) {
   { const M = ntModel(n), un = !n.read_at || n._un;      // revamp: nút theo loại việc (gần thanh lý → nạp ký quỹ, đóng → xem lại / sổ lệnh, cảnh báo giá → mở coin)
-    if (!(n._ref && n._st !== "closed") && (ntNeedsMe(n) || (un && ["close", "alert", "idea", "stop"].includes(M.type)))) { const A = ntActsM(M, n);
+    if (!(n._ref && n._st !== "closed") && (ntNeedsMe(n) || M.type === "upd" || (un && ["close", "alert", "idea", "stop"].includes(M.type)))) { const A = ntActsM(M, n);
       return A.length ? `<div class="nt-acts">${A.map(([h, t, c]) => `<a class="nt-ab${c === "dn" ? " dn" : c === "pr" ? " pr" : ""}" data-ntdo href="${esc(h)}">${t}</a>`).join("")}</div>` : ""; } }
   if (!n._ref || n._st === "closed") return "";
   const A = n._st === "open" ? [["show", bi("Xem lệnh", "View")], ["close", bi("Huỷ lệnh chờ…", "Cancel…")]]
@@ -7362,13 +7363,13 @@ function ntModel(n) {
   const acc = /^💰 TIỀN THẬT|LỆNH THẬT/.test(T) ? "real" : /^🟡 DEMO|^💵 Demo/.test(T) ? "demo" : /^🧪 SÀN THỬ/.test(T) || (/^scalp/.test(n.kind || "") && /^[🪝⚡]/u.test(T)) ? "paper" : "";
   const tu = ntTradeUrl(n), sym = (n.sym ? String(n.sym).replace(/USDT$/, "") : null) || decodeURIComponent((String(tu || "").match(/#\/t\/[a-z]+\/([^/]+)/) || [])[1] || "") || null;
   const sd = /\bLong\b|\bMUA\b/.test(T + " " + B) ? 1 : /\bShort\b|\bBÁN\b/.test(T + " " + B) ? -1 : 0, st = NT_STRAT.find(([e]) => T.includes(e));
-  const type = r?.st === "closed" ? "close" : r?.st === "fill" ? "fill" : r?.st === "open" ? "wait" : r?.st === "ask" ? "ask" : r?.st === "keep" ? "keep"
+  const type = /^upd:/.test(K) ? (/^🔄/u.test(T) ? "upd" : "sys") : r?.st === "closed" ? "close" : r?.st === "fill" ? "fill" : r?.st === "open" ? "wait" : r?.st === "ask" ? "ask" : r?.st === "keep" ? "keep"
     : /(^|:)lqw?:/.test(K) || /thanh lý/i.test(T) ? "liq" : /sắp hết giờ|sắp tự đóng/i.test(T) ? "ask" : /cắt lỗ|🛑/.test(T) ? "stop" : pl && /Đóng|đóng|🟢|🔴|🏁/u.test(T) ? "close" : /Khớp|khớp/.test(T) ? "fill"
     : n.kind === "alert" ? "alert" : ["idea", "carry"].includes(n.kind) ? "idea" : ["system", "admin"].includes(n.kind) ? "sys" : "info";
   const why = (B.match(NT_WHY) || T.match(NT_WHY) || [])[0] || "", pct = +((T + " " + B).match(/(?:đã )?đi\s*(\d{1,3})\s*%/) || [])[1] || null;
   const V = { close: pl ? (pl.v >= 0 ? bi("Đã đóng · lời", "Closed · profit") : bi("Đã đóng · lỗ", "Closed · loss")) : bi("Đã đóng lệnh", "Closed"), fill: bi("Đã khớp – bot đang giữ lệnh", "Filled – holding"),
     wait: bi("Đã đặt lệnh chờ khớp", "Order placed"), ask: bi("Sắp tự đóng mà đang lỗ – anh quyết?", "Closing soon in the red – your call"), keep: bi("Lệnh anh giữ đã quá hạn – nhắc anh", "Held past its time"),
-    liq: bi("Gần giá thanh lý", "Near liquidation"), stop: bi("Chạm cắt lỗ", "Stop hit"), alert: bi("Cảnh báo giá", "Price alert"), idea: bi("Cơ hội mới", "New idea"), sys: "", info: "" }[type];
+    liq: bi("Gần giá thanh lý", "Near liquidation"), stop: bi("Chạm cắt lỗ", "Stop hit"), alert: bi("Cảnh báo giá", "Price alert"), idea: bi("Cơ hội mới", "New idea"), upd: "", sys: "", info: "" }[type];
   const tone = (n.sev || 0) >= 3 || type === "liq" ? "crit" : type === "close" ? (pl ? (pl.v >= 0 ? "up" : "down") : "info") : type === "stop" ? "down" : type === "ask" || type === "keep" ? "warn" : type === "fill" ? "go" : type === "alert" || type === "idea" ? "info" : "mute";
   // tiêu đề gọn: bỏ nhãn tài khoản, biểu tượng lẻ, số lời/lỗ (đã có nhãn riêng)
   let title = T.replace(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍|\p{Extended_Pictographic}|\p{Regional_Indicator})*)\s*/u, "");
@@ -7392,6 +7393,12 @@ function ntHeadH(M, fallback) {
     <span class="nh-l2 t-${M.tone}">${esc(M.verb || viDec(M.title))}${M.why && M.type === "close" ? ` <span class="nh-why">· ${esc(M.why)}</span>` : ""}</span>`;
 }
 // nút làm ngay theo LOẠI việc – mọi nút đổi tiền thật chỉ MỞ bảng xác nhận (không làm thẳng)
+// 🔄 "Cập nhật máy chủ" từ chuông / banner / thông báo điện thoại: hỏi xác nhận ngay tại trang đang xem (phần làm việc nằm trong tệp bot, tải khi cần)
+async function srvUp() { try { await lazyJs("app-bot.js"); await window.srvUpdate?.(); } catch (e) { toast(e.message, { type: "err" }); } }
+document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href*="do=srvup"]'); if (!a || e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); srvUp(); }, true);
+document.addEventListener("click", (e) => { if (e.target.closest?.("[data-appnew]")) window.__appNew?.(); });
+// dòng ghim đầu chuông khi app web có bản mới mà trang đang mở vẫn chạy bản cũ
+const ntAppNew = () => (window.__appNew ? `<div class="nt-i new nt-upd"><div class="nt-a"><span class="nt-dot" aria-hidden="true"></span><span class="nh-av nh-ic" aria-hidden="true"><i>🔄</i></span><span class="nt-b"><span class="nt-h1"><span class="nh-l1"><b>${bi("App có bản mới", "New app version")}</b></span></span><span class="nt-t">${bi("Trang đang mở vẫn chạy bản cũ.", "This page is still on the old version.")}</span></span></div><div class="nt-acts"><button type="button" class="nt-ab pr" data-appnew>${bi("Tải lại", "Reload")}</button><a class="nt-ab" href="#/changes" data-ntdo>${bi("Có gì mới", "What's new")}</a></div></div>` : "");
 function ntActsM(M, n) {
   const u = (d) => `#/bot/scalp?do=${d}&k=${encodeURIComponent(M.r.ref)}`, A = [];
   if (M.r && M.r.st !== "closed") {
@@ -7403,6 +7410,7 @@ function ntActsM(M, n) {
     A.push([tp, bi("Nạp thêm ký quỹ…", "Add margin…"), "pr"], ["#/bot/scalp", bi("Xem lệnh", "View"), ""]); }
   else if (M.type === "close" && M.url) A.push([M.url.replace(/^.*?(#\/)/, "#/"), bi("Xem lại lệnh", "Review"), "pr"], [`#/bot/journal/${M.acc === "real" ? "live" : M.acc === "demo" ? "demo" : "paper"}`, bi("Sổ lệnh", "Trade book")]);
   else if ((M.type === "alert" || M.type === "idea" || M.type === "stop") && M.sym) A.push([`#/c/${encodeURIComponent(M.sym)}`, bi(`Mở ${M.sym}`, `Open ${M.sym}`), "pr"], [`#/plan/${encodeURIComponent(M.sym)}`, bi("Lên kế hoạch", "Plan a trade")]);
+  else if (M.type === "upd") A.push(["#/settings?do=srvup", bi("Cập nhật máy chủ", "Update server"), "pr"], ["#/changes", bi("Có gì mới", "What's new")]);
   if (!A.length && M.trade && M.type !== "sys") A.push([M.url && /#\/t\//.test(M.url) ? M.url.replace(/^.*?(#\/)/, "#/") : "#/bot/scalp", bi("Xem lệnh", "View"), "pr"]);
   return A;
 }
@@ -7440,12 +7448,13 @@ function ntfRow(n) {
 function ntfList(items, f) {
   nteShown(items.slice(0, 60));
   const L = ntThread(items.filter((n) => f === "all" || (f === "new" ? !n.read_at : f === "mine" ? nteMine(n) : ntfGrp(n.kind)[0] === f)));
-  if (!L.length) return `<p class="nt-empty">${items.length ? "Không có thông báo nào trong mục này." : NEMPTY}</p>`;
+  const top = f === "all" || f === "new" ? ntAppNew() : "";
+  if (!L.length) return top + `<p class="nt-empty">${items.length ? "Không có thông báo nào trong mục này." : NEMPTY}</p>`;
   // kiểu iOS / Android mới: CHƯA ĐỌC gom lên đầu (mục "Mới"), ĐÃ ĐỌC xếp dưới theo ngày, nhạt hơn → nhìn là biết
   // ⚡ CẦN ANH QUYẾT (gần thanh lý · sắp tự đóng mà lỗ · lệnh giữ quá hạn – chưa xử lý) ghim trên cùng, rồi Mới, rồi Đã xem theo ngày
   const Dm = L.filter(ntNeedsMe), U = L.filter((n) => (!n.read_at || n._un) && !Dm.includes(n)), Rd = L.filter((n) => !(!n.read_at || n._un));
   const by = []; for (const n of Rd) { const d = ntfDay(n.created_at); if (!by.length || by[by.length - 1][0] !== d) by.push([d, []]); by[by.length - 1][1].push(n); }
-  return ntSum(items, f) + (Dm.length ? `<h4 class="nt-d nt-dq"><span>⚡ ${bi("Cần anh quyết", "Needs you")}</span><em>${Dm.length}</em></h4>${Dm.map(ntfRow).join("")}` : "")
+  return top + ntSum(items, f) + (Dm.length ? `<h4 class="nt-d nt-dq"><span>⚡ ${bi("Cần anh quyết", "Needs you")}</span><em>${Dm.length}</em></h4>${Dm.map(ntfRow).join("")}` : "")
     + (U.length ? `<h4 class="nt-d nt-dn"><span>${bi("Mới", "New")}</span><em>${U.length}</em></h4>${U.map(ntfRow).join("")}` : "")
     + by.map(([d, X], i) => `<h4 class="nt-d${U.length && i === 0 ? " nt-do" : ""}">${U.length && i === 0 ? `${bi("Đã xem", "Earlier")} · ` : ""}${esc(d)}</h4>${X.map(ntfRow).join("")}`).join("");
 }
@@ -9638,7 +9647,7 @@ setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => chgBadge().c
       const v = (await r.text()).match(/app\.js\?v=([\w]+)/)?.[1]; if (!v || v === cur()) return;
       const go = () => { try { sessionStorage.setItem("mb_upd", "1"); } catch (e) { /* bỏ qua */ } location.reload(); };      // tải lại vì bản mới → sau khi mở lại mời xem "Có gì mới"
       if (resume && !document.getElementById("iosSheet") && !document.querySelector(".ios-menu")) { go(); return; }
-      if (!told) { told = true; toast(bi("🔄 Có bản app mới – chạm để tải lại", "🔄 New version – tap to reload"), { type: "info", ms: 15000, onclick: go }); }
+      if (!told) { told = true; window.__appNew = go; toast(bi("Tải lại để dùng bản mới nhất.", "Reload to use the latest version."), { type: "info", title: bi("App có bản mới", "New app version"), ms: 20000, act: { t: bi("Tải lại", "Reload"), fn: go } }); }      // __appNew: dòng ghim đầu chuông có nút Tải lại (lỡ thẻ này vẫn bấm được)
     } catch (e) { /* mất mạng – bỏ qua */ }
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden) hidAt = Date.now(); else check(hidAt && Date.now() - hidAt > 120e3); });

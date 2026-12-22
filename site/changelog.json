@@ -99,6 +99,16 @@
      "te": "Inputs and buttons no longer squashed",
      "d": "Ở Cài đặt, Thuế và thanh Lưu của Thiết lập bot.",
      "de": "In Settings, Tax and the bot settings save bar."
+    },
+    {
+     "c": "new",
+     "a": "notif",
+     "t": "Có bản mới: bấm cập nhật ngay trên thông báo",
+     "te": "New version: update right from the notification",
+     "d": "Máy chủ bot có bản mới thì chuông và điện thoại báo kèm nút Cập nhật máy chủ. App có bản mới thì hiện nút Tải lại và ghim lên đầu chuông tới khi anh tải lại.",
+     "de": "When the bot server has an update, the bell and phone show an Update server button. New app versions show a Reload button pinned to the bell.",
+     "go": "#/notifications",
+     "hi": 1
     }
    ]
   },

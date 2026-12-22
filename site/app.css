@@ -10395,3 +10395,6 @@ html:not(#v4):not(#v5) #app #pvBx.st-card{padding:18px 20px 16px!important;box-s
 .tx-f>select,.tx-f>input,.tx-add :is(select,input),.tx-set :is(select,input:not([type=checkbox])){height:var(--ctl)}      /* trang Thuế: ô chọn / ô nhập cùng chiều cao với nút */
 #app .acp-tabs.in{display:none}
 @media (min-width:1100px){.acp[data-t="set"]>.acp-tabs{display:none!important}#app .st-idx>.acp-tabs.in{display:inline-flex;margin:0 6px 0 0;align-self:center}#app .st-ix{padding:6px 10px}#app .st-idx{align-items:center}}
+/* nút làm ngay trong thẻ báo (App có bản mới → Tải lại) · dòng ghim đầu chuông */
+.toast .t-act{flex:none;align-self:center;margin:0 4px 0 8px}.nt-upd{margin:8px 0!important}.nt-upd .nt-a{cursor:default}.nt-upd .nt-acts button.nt-ab{border:0;font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer}
+.toast.has-act time{display:none}@media (max-width:979px){.nt-i:not(.nt-tr) .nt-acts:not(#_x):not(#_y) .nt-ab{padding:0 10px!important}}      /* thẻ báo có nút: bỏ chữ "bây giờ" đè nút · chuông điện thoại: 2 nút vừa 1 hàng */

@@ -80,7 +80,7 @@ export async function pushNotify(env, uid, items, opt = {}) {
   const bySev = (L) => [...L].sort((a, b) => (b.sev || 0) - (a.sev || 0)), G = new Map(), loose = [];
   for (const x of want) { if (x.grp) { if (!G.has(x.grp)) G.set(x.grp, []); G.get(x.grp).push(x); } else loose.push(x); }
   // mốc MỚI NHẤT của lệnh quyết định nút (chờ → khớp → đóng); bấm vào thông báo = mở đúng lệnh trên tab Lệnh
-  const rich = (t, L) => { const r = ntRef(t.key); return { ref: r?.ref || null, st: r?.st || null, acts: ntActs(r), keys: L.map((x) => x.key), url: r && r.st !== "closed" ? `#/bot/scalp?do=show&k=${encodeURIComponent(r.ref)}` : t.url || "#/" }; };
+  const rich = (t, L) => { const r = ntRef(t.key); return { ref: r?.ref || null, st: r?.st || null, acts: r ? ntActs(r) : t.acts || [], keys: L.map((x) => x.key), url: r && r.st !== "closed" ? `#/bot/scalp?do=show&k=${encodeURIComponent(r.ref)}` : t.url || "#/" }; };
   const msgs = [...G.entries()].slice(0, 4).map(([g, L]) => { const t = L[L.length - 1], top = bySev(L)[0], R = rich(t, L), F = pushFmt(t.title, t.body || ""); return { sev: top.sev || 0, title: F.title, body: F.body || "", tag: "mybit-o-" + String(g).slice(0, 60), ...R }; });
   if (loose.length) {
     const top = bySev(loose), one = top.length === 1;

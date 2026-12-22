@@ -4,7 +4,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { ScalpCore, ORD_CF, SCALP_DEF } from "./scalp_core.js";
 import { notifyNow } from "../functions/_lib/push.js";
-import { vpsWatch } from "./vpswatch.js";
+import { vpsWatch, vpsNew } from "./vpswatch.js";
 
 export { SCALP_DEF };
 const cfOpenWS = async (url) => {
@@ -52,7 +52,8 @@ export async function scalpPing(env, canBot) {
   let n = 0;
   for (const r of results || []) {
     let c = null; try { c = JSON.parse(r.value); } catch (e) { continue; }
-    if (c?.where === "vps" && (c.enabled || c.lv_on)) { try { await vpsWatch(env, r.user_id); } catch (e) { console.log("vps watch", r.user_id, e.message); } }
+    if (c?.where === "vps" && (c.enabled || c.lv_on)) { try { await vpsWatch(env, r.user_id); } catch (e) { console.log("vps watch", r.user_id, e.message); }
+      if (new Date().getUTCMinutes() % 5 === 0) try { await vpsNew(env, r.user_id); } catch (e) { console.log("vps new", r.user_id, e.message); } }      // 🔄 có bản mới cho máy chủ? (5 phút / lần)
     if (!c?.enabled || c.where === "vps") continue;      // chạy ở máy chủ riêng → Cloudflare không đánh thức
     if (!canBot(r)) continue;
     const stub = env.SCALP.get(env.SCALP.idFromName("u" + r.user_id), { locationHint: "apac" });

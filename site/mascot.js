@@ -1277,7 +1277,7 @@
   };
   const NE = { err: [["Sửa đi.", "Fix it."], ["Đừng để nhắc lần hai.", "Don't make me repeat."]], warn: [["Xử luôn.", "Handle it."], ["Để đó là quên.", "Leave it, forget it."]], ok: [["Giữ phong độ.", "Keep it up."], ["Lần sau tự giác.", "Self-start next time."]], info: [["Bấm mà xem.", "Tap it."], ["Xem rồi tính.", "Look, then decide."]] };
   // câu nhắc dưới thông báo KHÔNG có nút: nói đúng việc của thông báo (trước: "Bấm mà xem." trong khi chẳng có gì để bấm)
-  const ntTip = (m, tp) => { const T = [[/tự cập nhật|đã cập nhật|làm mới|đồng bộ/i, ["Số liệu vừa làm mới, khỏi tải lại trang.", "Fresh numbers. No need to reload."]], [/sao chép|đã chép|copy/i, ["Nằm sẵn trong bộ nhớ tạm, dán đâu cũng được.", "It's on the clipboard. Paste anywhere."]],
+  const ntTip = (m, tp) => { const T = [[/cập nhật máy chủ/i, ["Bot chạy bản mới rồi.", "The bot runs the new version."]], [/tự cập nhật|đã cập nhật|làm mới|đồng bộ/i, ["Số liệu vừa làm mới, khỏi tải lại trang.", "Fresh numbers. No need to reload."]], [/sao chép|đã chép|copy/i, ["Nằm sẵn trong bộ nhớ tạm, dán đâu cũng được.", "It's on the clipboard. Paste anywhere."]],
       [/đã lưu|lưu xong|saved/i, ["Lưu trên tài khoản rồi, máy khác cũng thấy.", "Saved to the account. Other devices see it too."]], [/đã bật|đã tắt|bật rồi|tắt rồi/i, ["Có hiệu lực ngay, không cần làm gì thêm.", "Takes effect now. Nothing else to do."]],
       [/đã đóng|chốt lời|cắt lỗ/i, ["Ghi vào sổ lệnh rồi, xem lại ở tab Lệnh.", "Logged. Review it in the Orders tab."]], [/đã đặt|lệnh chờ/i, ["Lệnh nằm trên sàn rồi, khớp thì na báo.", "Order is on the exchange. I'll tell you when it fills."]]];
     for (const [re, v] of T) if (re.test(m)) return L(v[0], v[1]);
@@ -1286,17 +1286,17 @@
   function notify(msg, o = {}) { NT.q.push([String(msg ?? ""), o]); if (NT.q.length > 4) NT.q.splice(0, NT.q.length - 4); if (!NT.cur) ntNext(); return true; }
   function ntNext() {
     const it = NT.q.shift(); if (!it) return; if (!canTalkNotify()) { orig?.(it[0], it[1]); return ntNext(); }
-    const [msg, o] = it, tp = ntType(msg, o), ICO = { ok: "✓", warn: "!", err: "✕", info: "i" }, body = msg.replace(/^(✅|⚠️|⛔|❌)\s*/u, ""), act = !!(o.href || o.onclick);
+    const [msg, o] = it, tp = ntType(msg, o), ICO = { ok: "✓", warn: "!", err: "✕", info: "i" }, body = msg.replace(/^(✅|⚠️|⛔|❌)\s*/u, ""), act = !!(o.href || o.onclick || o.act);
     const pk = (A) => { const x = A[Math.floor(Math.random() * A.length)]; return L(x[0], x[1]); };
     const ms = (o.ms || (o.title ? 6500 : tp === "err" ? 6000 : tp === "warn" ? 4500 : 3400)) + 2600;
     NT.cur = { o, ms }; S.busy = false;
     const html = `<span class="q">${esc2(pk(NI[tp]))}</span><div class="nc t-${tp}${act ? " lnk" : ""}" role="${tp === "err" ? "alert" : "status"}"><i class="ic">${esc2(o.icon || ICO[tp])}</i><span class="m"><b>${esc2(o.title ? (o.icon && o.title.startsWith(o.icon) ? o.title.slice(o.icon.length).trim() : o.title) : body)}</b>${o.title ? `<small>${esc2(body)}</small>` : ""}</span></div>
-      <div class="na"><span class="e">${act ? "" : esc2(ntTip(body + " " + (o.title || ""), tp) || pk(NE[tp]))}</span>${act ? `<button type="button" class="go">${esc2(L("Xem ngay", "Open"))}</button>` : ""}<button type="button" class="x">${esc2(L("Biết rồi", "Got it"))}</button></div><i class="tp" style="animation-duration:${ms}ms"></i>`;
+      <div class="na"><span class="e">${act ? "" : esc2(ntTip(body + " " + (o.title || ""), tp) || pk(NE[tp]))}</span>${act ? `<button type="button" class="go">${esc2(o.act?.t || L("Xem ngay", "Open"))}</button>` : ""}<button type="button" class="x">${esc2(L("Biết rồi", "Got it"))}</button></div><i class="tp" style="animation-duration:${ms}ms"></i>`;
     if (!bubble(html, ms, 9, "nt")) { NT.cur = null; orig?.(msg, o); return ntNext(); }
     if (tp === "err" || Math.random() < 0.35) meow(1);
     if (!S.chasing && !S.bsk && !(tp === "err" ? hasV("startle") && startleV() : hasV("look") && lookV(tp === "ok"))) { halt(); play(tp === "err" ? "crouch" : "lookup"); setTimeout(() => { if (S.pose === "lookup" || S.pose === "crouch") play(tp === "ok" ? "licklip" : "sit"); }, 1800); }      // 🎬 có video: lỗi → giật mình thủ thế · khác → ngước nhìn (tin tốt thì liếm mép)
     sched(idle, ms + 2000);
-    const b = S.el.querySelector(".mun-say"), go = () => { sayOut(); if (o.onclick) o.onclick(); if (o.href) location.hash = o.href.replace(/^[^#]*#/, "#"); };
+    const b = S.el.querySelector(".mun-say"), go = () => { sayOut(); if (o.act) o.act.fn(); if (o.onclick) o.onclick(); if (o.href) location.hash = o.href.replace(/^[^#]*#/, "#"); };
     b.querySelector(".x").onclick = (e) => { e.stopPropagation(); sayOut(); };
     const g = b.querySelector(".go"); if (g) g.onclick = (e) => { e.stopPropagation(); go(); };
     b.querySelector(".nc").onclick = () => { if (act) go(); };
