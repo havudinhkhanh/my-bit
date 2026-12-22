@@ -3,6 +3,7 @@
 // Chế độ cũ (chưa gắn D1): một chủ sở hữu, đăng nhập qua Cloudflare Access, dữ liệu trong Workers KV.
 import { admin } from "../_lib/admin.js";
 import { auth } from "../_lib/auth.js";
+import { liveLoosen, sudoNeed } from "../_lib/mfa.js";
 import { notifyNow } from "../_lib/push.js";
 import {
   can, ensureSchema, err, getSession, json, limits, nowIso, sameOrigin, scalpPause, sha256Hex, USER_KEYS, vapidPublic, withCookie,
@@ -364,6 +365,8 @@ export async function onRequest(ctx) {
       try { body = await request.json(); } catch (e) { return err("Dữ liệu không hợp lệ"); }
       const text = JSON.stringify(body);
       if (text.length > 400000) return err("Dữ liệu quá lớn", 413);
+      // 🔐 đã bật 2 lớp: nới tiền thật (bật, sang tiền thật, tăng vốn / đòn bẩy, tắt phanh lỗ ngày) hoặc thay khoá máy chủ bot → hỏi lại mã. Tắt / giảm / đóng lệnh không bao giờ hỏi.
+      if (key === "scalpkey" || (key === "scalp" && liveLoosen(await getData(env, uid, "scalp"), body))) { const q = await sudoNeed(env, ses); if (q) return q; }
       const why = checkLimits(key, body, limits(ses.r, ses.p));
       if (why) return err(why, 402, { limit: true });
       await putData(env, uid, key, text);

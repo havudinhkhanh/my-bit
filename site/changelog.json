@@ -11,6 +11,32 @@
     {
      "c": "new",
      "a": "acct",
+     "t": "Đăng nhập 2 lớp bằng mã 6 số",
+     "te": "Two-step sign-in",
+     "d": "Tự bật ở trang Hồ sơ. Lộ mật khẩu cũng không vào được. Khi đã bật, trang hỏi lại mã trước việc nới tiền thật, đổi khoá máy chủ hay đổi mật khẩu. Tắt bot và đóng lệnh không bao giờ bị hỏi.",
+     "de": "Turn it on in Profile. A leaked password isn't enough. The code is also asked before loosening real-money access, changing the server key or password. Stopping the bot or closing trades never asks.",
+     "go": "#/account",
+     "hi": 1
+    },
+    {
+     "c": "new",
+     "a": "notif",
+     "t": "Báo động khi có máy lạ đăng nhập hoặc dò mật khẩu",
+     "te": "Alerts for new-device sign-ins and password guessing",
+     "d": "Báo về điện thoại kèm loại máy và thành phố. Nhật ký ở trang Hồ sơ cũng ghi máy và nơi đăng nhập.",
+     "de": "Pushed to your phone with device and city. The activity log shows them too."
+    },
+    {
+     "c": "imp",
+     "a": "acct",
+     "t": "Trình duyệt chặn mã lạ và chặn gửi dữ liệu ra ngoài",
+     "te": "Browser blocks foreign code and data leaks",
+     "d": "Trang chỉ chạy mã của chính nó và chỉ kết nối tới các nơi thật sự dùng. Thư viện đọc Excel nay nằm ngay trên trang. Địa chỉ IP đăng nhập sai tự xoá sau 7 ngày.",
+     "de": "Only the site's own code runs, and it connects only where needed. Excel libraries are now self-hosted. Failed sign-in IPs are deleted after 7 days."
+    },
+    {
+     "c": "new",
+     "a": "acct",
      "t": "Trang Hồ sơ có phần riêng của anh",
      "te": "Your own story on the Profile page",
      "d": "Hành trình lời lỗ từng ngày, phong cách vào lệnh so với bot, giờ và chiều hợp tay, cột mốc. Tự chọn số hiện ở đầu trang, và che số tiền khi mở app trước mặt người khác.",

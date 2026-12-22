@@ -263,7 +263,7 @@ const Store = {
     try {
       const r = await fetch(`api/${key}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
       if (r.ok) { SCACHE[key] = { t: Date.now(), v: { data, remote: true } }; return true; }
-      if (multi) { let m = `Chưa lưu được (HTTP ${r.status})`; try { m = (await r.json()).error || m; } catch (e) { /* rỗng */ } setTimeout(() => toast("⚠️ " + m), 60); }
+      if (multi) { let m = `Chưa lưu được (HTTP ${r.status})`, j = {}; try { j = await r.json(); m = j.error || m; } catch (e) { /* rỗng */ } if (r.status === 403 && j.sudo && await sudoAsk()) return Store.put(key, data); setTimeout(() => toast("⚠️ " + m), 60); }
     } catch (e) { if (multi) { setTimeout(() => { toast(bi("Chưa lưu được – không gửi được lên máy chủ (mất mạng?). Thử lại sau.", "Not saved – could not reach the server. Try again."), { type: "err", ms: 10000 }); window.__scMuteOk = Date.now() + 2500; }, 0); } }      // trước: im lặng, trang vẫn báo "Đã…" như lưu xong
     return multi ? false : true;
   },
@@ -7277,8 +7277,20 @@ async function api(path, method = "GET", body) {
   const r = await fetch("api/" + path, { method, cache: "no-store", headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
   let j = {};
   try { j = await r.json(); } catch (e) { /* rỗng */ }
+  if (r.status === 403 && j.sudo && await sudoAsk()) return api(path, method, body);
   if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
+}
+// 🔐 đã bật đăng nhập 2 lớp: việc nhạy cảm (nới tiền thật, đổi khoá máy chủ, đổi mật khẩu, quản trị) → hỏi mã 6 số rồi tự gửi lại. Đúng mã thì 15 phút sau mới hỏi tiếp.
+let SUDO_P = null;
+function sudoAsk() {
+  return (SUDO_P ||= (async () => { let er = "";
+    for (;;) {
+      const p = iosSheet({ title: bi("Nhập mã 6 số", "Enter the 6-digit code"), body: `<p>${bi("Việc này nới quyền dùng tiền thật hoặc đổi bảo mật. Mở ứng dụng mã trên điện thoại rồi nhập mã đang hiện.", "This loosens real-money access or changes security. Enter the code from your authenticator app.")}</p>${er ? `<p class="down">${esc(er)}</p>` : ""}<input id="sudoIn" class="ask-in mfa-in" inputmode="numeric" autocomplete="one-time-code" maxlength="11" aria-label="${bi("Mã 6 số", "Code")}">`, ok: bi("Xác nhận", "Confirm"), cancel: bi("Huỷ", "Cancel") });
+      const i = document.getElementById("sudoIn"); if (i) { i.focus({ preventScroll: true }); i.oninput = () => { if (/^\d{6}$/.test(i.value.trim())) document.querySelector("#iosSheet [data-ok]")?.click(); }; i.onkeydown = (e) => { if (e.key === "Enter") document.querySelector("#iosSheet [data-ok]")?.click(); }; }
+      let v = ""; i?.addEventListener("input", () => { v = i.value; }); if (!(await p)) return false;
+      try { await api("auth/sudo", "POST", { code: v || i?.value || "" }); return true; } catch (e) { er = e.message; }
+    } })().finally(() => { SUDO_P = null; }));
 }
 
 // ---- khoá tính năng theo gói
@@ -7399,11 +7411,12 @@ const ACD = { t: 0, p: null, d: null };
 function acData(force) {
   if (!force && ACD.p && Date.now() - ACD.t < 180e3) return ACD.p; ACD.t = Date.now();
   const q = (x) => x.catch(() => null);
-  return (ACD.p = Promise.all([q(api("auth/sessions")), q(api("push/list")), q(api("notify")), q(pushState()), q(api("auth/config")), LVS.d ? null : q(lvsPull()), q(vpsLatest())]).then(([ses, subs, np, ps, cfg]) => { ACD.d = { ses, subs, np, ps, cfg }; const S = acScore(); if (S.n) lsSet("ac_score", S.pct); if (!ses) ACD.t = 0; return ACD.d; }));
+  return (ACD.p = Promise.all([q(api("auth/mfa")), q(api("auth/sessions")), q(api("push/list")), q(api("notify")), q(pushState()), q(api("auth/config")), LVS.d ? null : q(lvsPull()), q(vpsLatest())]).then(([mfa, ses, subs, np, ps, cfg]) => { ACD.d = { mfa, ses, subs, np, ps, cfg }; const S = acScore(); if (S.n) lsSet("ac_score", S.pct); if (!ses) ACD.t = 0; return ACD.d; }));
 }
 function acScore() {
   const d = ACD.d || {}, L = LVS.d?.live, S = srvSt(), se = d.ses?.sessions, old = se ? se.filter((x) => !x.current && Date.now() - Date.parse(x.last_seen) > 14 * 864e5).length : null, nP = d.subs?.subs?.length, R = L?.env === "live" ? L.restr : null;
   const A = [
+    { k: "mfa", p: 30, ok: d.mfa ? !!d.mfa.on : null, t: d.mfa?.on ? bi("Đã bật đăng nhập 2 lớp", "Two-step sign-in on") : bi("Chưa bật đăng nhập 2 lớp", "Two-step sign-in off"), d: d.mfa?.on ? bi(`lộ mật khẩu cũng không vào được · còn ${d.mfa.left} mã dự phòng`, `a leaked password isn't enough · ${d.mfa.left} backup codes left`) : bi("ai có mật khẩu là vào được", "a password alone gets in"), f: bi("Bật", "Turn on") },
     { k: "pw", p: 20, ok: !!ME.has_pw, t: ME.has_pw ? bi("Đã đặt mật khẩu", "Password set") : bi("Chưa đặt mật khẩu", "No password set"), d: ME.has_pw ? bi("đăng nhập được khi Google lỗi", "works even if Google fails") : bi("mất Google là không vào được", "no fallback if Google fails"), f: bi("Đặt mật khẩu", "Set password") },
     d.cfg?.google_client_id ? { k: "gg", p: 10, ok: !!ME.google, t: ME.google ? bi("Đã gắn tài khoản Google", "Google linked") : bi("Chưa gắn tài khoản Google", "Google not linked"), d: ME.google ? bi("đường đăng nhập thứ hai", "second way to sign in") : bi("đăng nhập bằng Google một lần, cùng email, là tự gắn", "sign in with Google once to link") } : null,
     { k: "dev", p: 15, ok: old == null ? null : !old, t: old ? bi("Có thiết bị bỏ quên", "Forgotten devices") : bi("Không có thiết bị bỏ quên", "No forgotten devices"), d: old ? bi(`${old} máy không dùng quá 14 ngày vẫn còn đăng nhập`, `${old} idle for 14+ days still signed in`) : bi("máy nào cũng dùng trong 14 ngày qua", "all used within 14 days"), f: bi("Xem thiết bị", "See devices") },

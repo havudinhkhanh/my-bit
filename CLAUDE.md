@@ -49,3 +49,4 @@
 ## Riêng tư (Jason 22/12/2026 – "đảm bảo privacy tối đa")
 - Kho này CÔNG KHAI: mã, ghi chú, lời commit, nhật ký Actions, artifact và bộ nhớ đệm đều coi như ai cũng đọc được. KHÔNG đưa số dư, lời / lỗ, danh sách lệnh, vị thế, email, IP hay ảnh chụp tài khoản thật vào đó – kể cả làm ví dụ trong ghi chú nghiên cứu.
 - Số liệu bot cần xem lại → ghi vào `priv/` (plog trong app/bot.py) và chỉ đẩy sang kho riêng tư bot-status. tests/privacy.test.mjs kiểm tra.
+- Bảo mật web (22/12/2026): kết nối tới trang ngoài mới → phải thêm vào connect-src trong functions/_middleware.js (tests/mfa.test.mjs kiểm tra); thư viện JS đặt trong site/vendor, không tải từ CDN. API mới làm NỚI tiền thật / đổi khoá / quản trị → gọi `sudoNeed()` (functions/_lib/mfa.js); việc TẮT, giảm, đóng lệnh thì không bao giờ được chặn bằng hỏi mã. Không tự bật / tắt đăng nhập 2 lớp thay Jason.

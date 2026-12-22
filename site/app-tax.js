@@ -100,7 +100,7 @@ function txCsv(text) {
 async function txSheets(file) {
   const nm = file.name.toLowerCase();
   if (nm.endsWith(".zip")) {
-    await txCdn("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", () => window.JSZip);
+    await txCdn("vendor/jszip.min.js", () => window.JSZip);
     const z = await window.JSZip.loadAsync(file), out = [];
     for (const f of Object.values(z.files)) { if (f.dir) continue; const n = f.name.toLowerCase(); if (n.endsWith(".csv")) out.push({ name: f.name, rows: txCsv(await f.async("string")) }); else if (/\.xlsx?$/.test(n)) out.push(...(await txXlsx(await f.async("arraybuffer"), f.name))); }
     return out;
@@ -109,7 +109,7 @@ async function txSheets(file) {
   return [{ name: file.name, rows: txCsv(await file.text()) }];
 }
 async function txXlsx(buf, name) {
-  await txCdn("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", () => window.XLSX);
+  await txCdn("vendor/xlsx.full.min.js", () => window.XLSX);
   const wb = window.XLSX.read(buf, { type: "array", cellDates: true });
   return wb.SheetNames.map((s) => ({ name: `${name} · ${s}`, rows: window.XLSX.utils.sheet_to_json(wb.Sheets[s], { header: 1, raw: false, dateNF: "yyyy-mm-dd hh:mm:ss", defval: "" }).map((r) => r.map((x) => String(x ?? ""))) }));
 }
@@ -683,7 +683,7 @@ async function txExport(kind) {
   const det = C.map(({ r, c }) => ({ [bi("Thời gian (giờ VN)", "Time (VN)")]: txTime(r.t), [bi("Ngày", "Date")]: c.d, [bi("Loại", "Type")]: (TXC[r.cat] || TXC.other)[1], [bi("Bên", "Side")]: TXS[r.side] || r.side, Coin: r.base, [bi("Đối ứng", "Against")]: r.quote, [bi("Số lượng", "Qty")]: r.qty, [bi("Giá", "Price")]: r.px, [bi("Giá trị USD", "Value USD")]: r.usd, [bi("Tỷ giá USD/VND", "USD/VND")]: isNum(r.vnd) ? null : c.fx.v, [bi("Nguồn tỷ giá", "Rate source")]: isNum(r.vnd) ? "P2P" : c.fx.s, [bi("Giá chuyển nhượng VND", "Transfer value VND")]: isNum(c.vnd) ? Math.round(c.vnd) : null, [bi("Thuế hẹp 0,1%", "Narrow 0.1%")]: Math.round(c.n), [bi("Thuế rộng 0,1%", "Broad 0.1%")]: Math.round(c.b), "Futures F1": Math.round(c.f1), "Futures F2": Math.round(c.f2), [bi("Phí", "Fee")]: r.fee, [bi("Coin phí", "Fee coin")]: r.feeC, [bi("Lời/lỗ (futures)", "P/L (futures)")]: r.pnl, [bi("Nguồn dữ liệu", "Data source")]: TXSRC[r.src] || r.src, [bi("Tham chiếu", "Reference")]: r.ref, [bi("Ghi chú", "Note")]: r.note }));
   const hash = await txSha(JSON.stringify(det));
   if (kind === "json") { const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), sha256: hash, book: { ...B, used: undefined } })], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `so-thue-tncn-${stamp}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return; }
-  await txCdn("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", () => window.XLSX);
+  await txCdn("vendor/xlsx.full.min.js", () => window.XLSX);
   const X = window.XLSX, wb = X.utils.book_new(), sum = (from, k) => Math.round(C.filter((x) => x.c.d >= from).reduce((a, x) => a + x.c[k], 0));
   const S = [[bi("SỔ THUẾ TNCN – TÀI SẢN MÃ HOÁ (bảng tính chuẩn bị, không phải tờ khai)", "PIT JOURNAL – CRYPTO ASSETS (preparation worksheet, not a return)")], [bi("Xuất lúc (giờ VN)", "Exported (VN time)"), txTime(Date.now())], [bi("Số dòng", "Rows"), C.length], ["SHA-256 (" + bi("sổ chi tiết", "detail sheet") + ")", hash], [], [bi("Tính từ", "From"), bi("Spot/Convert/P2P – hẹp", "Spot/Convert/P2P – narrow"), bi("– rộng", "– broad"), "Futures F0", "Futures F1", "Futures F2"],
     ["27/03/2026", sum(TAX.A, "n"), sum(TAX.A, "b"), 0, sum(TAX.A, "f1"), sum(TAX.A, "f2")], ["01/07/2026", sum(TAX.B, "n"), sum(TAX.B, "b"), 0, sum(TAX.B, "f1"), sum(TAX.B, "f2")], [],

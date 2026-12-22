@@ -1,5 +1,6 @@
 // /api/admin/*: người dùng, gói, mã mời, liên kết đặt lại mật khẩu, cấu hình hệ thống, thống kê.
 import { audit, effPlan, err, getConfig, getUser, json, notify, nowIso, PLANS, randHex, setConfig, sha256Hex } from "./core.js";
+import { mfaDrop, sudoNeed } from "./mfa.js";
 
 const CFG_KEYS = ["google_client_id", "signup_mode", "site_url", "mail_from", "resend_key", "smtp_host", "smtp_port", "smtp_user", "smtp_pass"];
 const SECRET_KEYS = new Set(["resend_key", "smtp_pass"]);
@@ -13,9 +14,10 @@ export async function admin(ctx, action, ses) {
   let b = {};
   if (m !== "GET") { try { b = await request.json(); } catch (e) { b = {}; } }
 
+  if (m !== "GET") { const q = await sudoNeed(env, ses); if (q) return q; }      // 🔐 đã bật 2 lớp → mọi thay đổi quản trị hỏi lại mã (15 phút / lần)
   if (action === "users" && m === "GET") {
     const { results } = await env.DB.prepare(`SELECT u.id, u.email, u.name, u.role, u.plan, u.plan_until, u.status, u.invite, u.note, u.created_at, u.last_login, u.last_seen,
-        (u.pw IS NOT NULL) AS has_pw, (u.google_sub IS NOT NULL) AS google,
+        (u.pw IS NOT NULL) AS has_pw, (u.google_sub IS NOT NULL) AS google, EXISTS(SELECT 1 FROM mfa m WHERE m.user_id = u.id AND m.on_at IS NOT NULL) AS mfa,
         (SELECT COUNT(*) FROM push_subs p WHERE p.user_id = u.id) AS push,
         (SELECT length(value) FROM user_data d WHERE d.user_id = u.id AND d.key = 'portfolio') AS pf_size
       FROM users u ORDER BY (u.status = 'pending') DESC, u.id`).all();
@@ -39,6 +41,10 @@ export async function admin(ctx, action, ses) {
     if (set.plan && set.plan !== u.plan) await notify(env, u.id, `plan:${set.plan}:${nowIso().slice(0, 16)}`, `Gói của anh/chị: ${PLANS.plans[set.plan].name}`, set.plan_until ? `Hiệu lực tới ${set.plan_until}` : "", { kind: "system", url: "#/account" });
     await audit(env, ses.u, "admin_user", `${u.email} ${JSON.stringify(set)}`);
     return json({ ok: true });
+  }
+  if (action === "mfa_off" && m === "POST") {      // người dùng mất điện thoại lẫn mã dự phòng
+    const u = await getUser(env, Number(b.id)); if (!u) return err("Không có người dùng", 404); if (u.id === ses.u) return err("Tắt của chính mình thì làm ở trang Hồ sơ (cần mã)");
+    await mfaDrop(env, u.id); await audit(env, ses.u, "admin_mfa_off", u.email); return json({ ok: true });
   }
   if (action === "reset_link" && m === "POST") {
     const u = await getUser(env, Number(b.id));
@@ -104,7 +110,7 @@ export async function admin(ctx, action, ses) {
     const at = (k) => (keys || []).find((x) => x.key === k)?.at || null, g = {};
     for (const x of keys || []) { const k = /^taxbook/.test(x.key) ? "taxbook" : x.key; (g[k] ||= { key: k, n: 0 }).n += x.n || 0; }
     return json({ now, beat: { minute: hb.value || null, quarter: at("botplan"), server: at("scalpstate") }, bytes: (keys || []).reduce((a, x) => a + (x.n || 0), 0), top: Object.values(g).sort((a, b2) => b2.n - a.n).slice(0, 6),
-      sessions: ses30.n ?? null, push: { n: bad.n || 0, bad: bad.f || 0 }, attempts: (att || []).map((x) => ({ kind: String(x.k).split(":")[0], who: String(x.k).slice(String(x.k).indexOf(":") + 1), n: x.n, at: x.first_at, blocked: !!(x.until && x.until > now) })) });
+      sessions: ses30.n ?? null, push: { n: bad.n || 0, bad: bad.f || 0 }, attempts: (att || []).map((x) => ({ kind: String(x.k).split(":")[0], who: String(x.k).slice(String(x.k).indexOf(":") + 1).replace(/^(\d+\.\d+\.\d+)\.\d+$/, "$1.…").replace(/^((?:[0-9a-f]*:){3})[0-9a-f:]+$/i, "$1…"), n: x.n, at: x.first_at, blocked: !!(x.until && x.until > now) })) });
   }
   if (action === "audit" && m === "GET") {
     const { results } = await env.DB.prepare("SELECT a.*, u.email FROM audit a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 200").all();

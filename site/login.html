@@ -67,6 +67,13 @@
       <button class="btn primary wide" type="submit">Lưu mật khẩu mới</button>
     </form>
 
+    <form id="f-mfa" data-pane="mfa" hidden autocomplete="off">
+      <p class="muted">Mở ứng dụng mã trên điện thoại rồi nhập 6 số đang hiện. Mất điện thoại thì nhập 1 mã dự phòng.</p>
+      <label>Mã 6 số<input name="code" id="mfaIn" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required></label>
+      <button class="btn primary wide" type="submit">Xác nhận</button>
+      <p class="links"><a href="#" data-go="login">← Quay lại đăng nhập</a></p>
+    </form>
+
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
   </section>
 </main>

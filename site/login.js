@@ -20,7 +20,7 @@
     "Tạo tài khoản": "Create account", "Nhập email đã đăng ký. Hệ thống gửi liên kết đặt lại mật khẩu (hoặc báo quản trị viên gửi cho anh/chị).": "Enter your registered email. The system sends a password reset link (or asks the admin to send it to you).",
     "Gửi yêu cầu": "Send request", "← Quay lại đăng nhập": "← Back to sign in", "Đặt mật khẩu mới cho tài khoản.": "Set a new password for your account.", "Mật khẩu mới": "New password", "Lưu mật khẩu mới": "Save new password",
     "Đã gửi yêu cầu. Quản trị viên sẽ duyệt và báo cho anh/chị – sau đó đăng nhập bằng email vừa đăng ký.": "Request sent. The admin will approve it and let you know – then sign in with the email you registered.",
-    "Đăng nhập thành công…": "Signed in…", "Nếu email có trong hệ thống, liên kết đặt lại đã được gửi (kiểm tra cả hộp thư rác).": "If the email exists, a reset link has been sent (check your spam folder too).",
+    "Đăng nhập thành công…": "Signed in…", "Mã 6 số": "6-digit code", "Xác nhận": "Confirm", "Mở ứng dụng mã trên điện thoại rồi nhập 6 số đang hiện. Mất điện thoại thì nhập 1 mã dự phòng.": "Open your authenticator app and enter the 6 digits. Lost your phone? Use a backup code.", "Nếu email có trong hệ thống, liên kết đặt lại đã được gửi (kiểm tra cả hộp thư rác).": "If the email exists, a reset link has been sent (check your spam folder too).",
     "Đã ghi nhận. Quản trị viên sẽ gửi liên kết đặt lại mật khẩu cho anh/chị.": "Noted. The admin will send you a password reset link.", "(đã điền từ liên kết mời)": "(filled from the invite link)",
   };
   let LANG = "vi";
@@ -54,12 +54,14 @@
     const r = await fetch("/api/auth/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     let j = {};
     try { j = await r.json(); } catch (e) { /* rỗng */ }
-    if (!r.ok) { const e = new Error(j.error || `Lỗi ${r.status}`); e.pending = j.pending; throw e; }
+    if (!r.ok) { const e = new Error(j.error || `Lỗi ${r.status}`); e.pending = j.pending; e.again = j.again; throw e; }
     return j;
   }
   const form = (f) => Object.fromEntries(new FormData(f).entries());
   const busy = (f, on) => f.querySelectorAll("button,input").forEach((x) => (x.disabled = on));
+  let ticket = "";
   function done(j) {
+    if (j.mfa) { ticket = j.ticket; show("mfa"); const i = $("#mfaIn"); i.value = ""; setTimeout(() => i.focus(), 60); return; }      // 🔐 đúng mật khẩu / Google → còn lớp 2
     if (j.pending) { msg("Đã gửi yêu cầu. Quản trị viên sẽ duyệt và báo cho anh/chị – sau đó đăng nhập bằng email vừa đăng ký.", true); return; }
     msg("Đăng nhập thành công…", true);
     location.replace(next);
@@ -73,6 +75,8 @@
     };
   }
   handle($("#f-login"), async (d) => done(await post("login", d)));
+  handle($("#f-mfa"), async (d) => { try { done(await post("mfa_login", { ticket, code: d.code })); } catch (e) { if (e.again) { show("login"); } throw e; } });
+  $("#mfaIn").addEventListener("input", (e) => { if (/^\d{6}$/.test(e.target.value.trim())) $("#f-mfa").requestSubmit(); });
   handle($("#f-signup"), async (d) => done(await post("signup", { ...d, invite: (d.invite || "").trim().toUpperCase() })));
   handle($("#f-forgot"), async (d) => {
     const j = await post("forgot", d);

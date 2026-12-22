@@ -65,6 +65,9 @@ const SCHEMA = [
      revoked INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS ix_ses_user ON sessions(user_id, revoked)`,
   `CREATE INDEX IF NOT EXISTS ix_audit_user ON audit(user_id, at)`,
+  // 🔐 12/2026: đăng nhập 2 lớp (khoá gốc đã mã hoá, mã dự phòng dạng băm) + "vừa nhập lại mã" theo từng phiên
+  `CREATE TABLE IF NOT EXISTS mfa(user_id INTEGER PRIMARY KEY, secret TEXT NOT NULL, on_at TEXT, step INTEGER, codes TEXT)`,
+  `CREATE TABLE IF NOT EXISTS sudo(sid TEXT PRIMARY KEY, user_id INTEGER NOT NULL, until TEXT NOT NULL)`,
 ];
 let schemaOk = false;
 export async function ensureSchema(env) {
@@ -123,6 +126,12 @@ async function hmac(env, data) {
   const key = await crypto.subtle.importKey("raw", enc.encode(await secret(env)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return b64u(await crypto.subtle.sign("HMAC", key, enc.encode(data)));
 }
+// hộp kín: mã hoá chuỗi nhỏ trước khi lưu D1 (AES-GCM, khoá suy ra từ khoá phiên) · phiếu ký: chuỗi có chữ ký, dùng một mục đích (tiền tố "tk:" tách hẳn khỏi cookie)
+const boxKey = async (env) => crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", enc.encode("box:" + await secret(env))), "AES-GCM", false, ["encrypt", "decrypt"]);
+export async function sealBox(env, s) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64u(iv) + "." + b64u(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await boxKey(env), enc.encode(s))); }
+export async function openBox(env, x) { const [iv, ct] = String(x).split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv) }, await boxKey(env), unb64u(ct))); }
+export async function signTok(env, o) { const p = b64u(enc.encode(JSON.stringify(o))); return `${p}.${await hmac(env, "tk:" + p)}`; }
+export async function readTok(env, t) { const [p, s] = String(t || "").split("."); if (!p || !s || !eqBytes(enc.encode(s), enc.encode(await hmac(env, "tk:" + p)))) return null; try { return JSON.parse(new TextDecoder().decode(unb64u(p))); } catch (e) { return null; } }
 /** sid = mã phiên (bảng sessions) – gắn vào cookie để đăng xuất từng thiết bị. e = hạn của phiên (giữ nguyên khi làm mới). */
 export async function makeCookie(env, u, url, sid, e) {
   const t = Math.floor(Date.now() / 1000);
@@ -134,7 +143,7 @@ export async function makeCookie(env, u, url, sid, e) {
   return `${COOKIE}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.max(60, o.e - t)}${secure}`;
 }
 /** Thông tin thiết bị lưu cho phiên: trình duyệt (cắt ngắn), IP che bớt, thành phố / quốc gia do Cloudflare đoán. */
-function devOf(request) {
+export function devOf(request) {
   const ua = String(request.headers.get("user-agent") || "").slice(0, 300);
   const ip = String(request.headers.get("cf-connecting-ip") || "");
   const mip = ip.includes(":") ? ip.split(":").slice(0, 3).join(":") + ":…" : ip.replace(/\.\d+$/, ".…");
@@ -226,6 +235,7 @@ export async function failAttempt(env, k, max = 8, minutes = 15) {
   const until = n >= max ? new Date(now.getTime() + minutes * 60000).toISOString() : null;
   await env.DB.prepare("INSERT INTO attempts(k, n, first_at, until) VALUES(?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET n = excluded.n, first_at = excluded.first_at, until = excluded.until")
     .bind(k, n, fresh ? now.toISOString() : r.first_at, until).run();
+  return n === max;      // đúng lần vừa chạm ngưỡng khoá → nơi gọi báo cho chủ tài khoản 1 lần
 }
 export async function clearAttempts(env, k) { await env.DB.prepare("DELETE FROM attempts WHERE k = ?").bind(k).run(); }
 
