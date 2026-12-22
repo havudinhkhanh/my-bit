@@ -68,4 +68,4 @@
 | khối lượng 24h ≥ 10 / 20 triệu USD | +63% / +59% | 8,1% / 5,2% |
 
 Giá rơi xuyên cả 2 mức chờ ngay phút đầu (như UAI 08/11) lại là nhóm TỐT nhất: TB +253 bps/lệnh, thắng 91% (khớp phút 2–3: +9 bps; phút 4–8: +17 bps).
-Kết luận: giữ nguyên cách vào & thoát hiện tại. UAI 08/11 tiền thật: cắt lỗ đuổi đóng sau 38 giây, −0,33 USDT (−274 bps); cùng cú sốc sàn thử giữ 60 phút −2.922 bps.
+Kết luận: giữ nguyên cách vào & thoát hiện tại. Cùng một cú sốc, cắt lỗ đuổi thoát sớm lỗ nhỏ hơn hẳn giữ đủ 60 phút.

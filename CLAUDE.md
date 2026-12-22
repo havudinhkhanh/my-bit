@@ -45,3 +45,7 @@
 - Nút chỉ tạo tệp hiệu `data/update.req`; dịch vụ `mybit-update` (root) chạy scalper/update.sh. KHÔNG cho trang / bot truyền tham số, địa chỉ hay lệnh vào đó. Không tự bấm cập nhật thay Jason.
 - Lỗi không im lặng: thao tác hỏng phải báo bằng toast hoặc thông báo điện thoại; không viết `catch {}` rỗng ở chỗ đụng tới lệnh, lưu thiết lập, gửi thông báo.
 - App mượt: không `background-attachment:fixed`, không hoạt ảnh vô hạn đổi box-shadow / SVG lúc không thấy (tests/perf_css.test.mjs).
+
+## Riêng tư (Jason 22/12/2026 – "đảm bảo privacy tối đa")
+- Kho này CÔNG KHAI: mã, ghi chú, lời commit, nhật ký Actions, artifact và bộ nhớ đệm đều coi như ai cũng đọc được. KHÔNG đưa số dư, lời / lỗ, danh sách lệnh, vị thế, email, IP hay ảnh chụp tài khoản thật vào đó – kể cả làm ví dụ trong ghi chú nghiên cứu.
+- Số liệu bot cần xem lại → ghi vào `priv/` (plog trong app/bot.py) và chỉ đẩy sang kho riêng tư bot-status. tests/privacy.test.mjs kiểm tra.

@@ -164,7 +164,7 @@ def track(be, u: dict, pf: dict, price) -> dict:
             users.save(be, u["id"], "risk", st)
         return st
     except Exception as e:  # noqa: BLE001
-        log.warning("risk %s: %s", u.get("email"), e)
+        log.warning("risk #%s: %s", u.get("id"), e)
         return {}
 
 
@@ -226,7 +226,7 @@ def run(market: dict, rows: list[dict], details: dict) -> dict:
                 out["users"] += 1
                 out["new"] += res.get("new", 0)
             except Exception as e:  # noqa: BLE001
-                log.warning("deliver %s: %s", u.get("email"), e)
+                log.warning("deliver #%s: %s", u.get("id"), e)
     elif common:
         telegram("\n".join(f"{x['title']}\n{x['body']}" for x in common))
     log.info("Thông báo: %s", out)

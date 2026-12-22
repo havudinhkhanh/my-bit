@@ -1,5 +1,5 @@
 """Vòng 43 – Bắt râu sập: vì sao 3 tuần qua lệnh SHORT (bán cú vọt) lỗ trên tiền thật, và cấu hình nào sửa được? (Jason 15/12/2026: "critical review kết quả 2–3 tuần qua").
-Sổ tiền thật 01/11–14/12: Long (bắt cú sập) 90 lệnh TB +1,05%, Short (bán cú vọt) 75 lệnh TB −0,17% (21 ngày gần nhất −1,19%); 2 lệnh chạm cắt lỗ −35% = −7,5 USDT.
+(Số liệu tài khoản riêng đã bỏ khỏi kho công khai.)
 Dữ liệu như vòng 7/38 (mọi cú sốc từ 01/2025, nến 1 phút, khớp 2 mức chờ, thoát đang chạy: 60 phút + đuổi lời 1,5%/1%). Thử:
   1) Long vs Short theo THÁNG (để biết Short lỗ gần đây là do thị trường hay do khớp lệnh thật)
   2) cắt lỗ thảm hoạ 35% (đang chạy) → 25 / 20 / 15 / 10 / 7% (lệnh cắt lỗ trượt thêm 0,3%) – riêng Long, riêng Short, và Long 35% + Short chặt hơn

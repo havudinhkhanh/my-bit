@@ -83,6 +83,9 @@ jobs:
           key: data-${{ github.run_id }}
           restore-keys: data-
 
+      - name: Bỏ tệp chẩn đoán riêng còn sót trong bộ nhớ đệm cũ
+        run: rm -f data/diag.json
+
       - name: Kết nối Cloudflare
         if: env.CF_API_TOKEN != ''
         run: |
@@ -193,7 +196,7 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.m.outputs.mode }}" = "fast" ]; then
-            bash scripts/publish_status.sh live data/live.log data/live_last.json data/cf.txt data/diag.json
+            bash scripts/publish_status.sh live data/live.log data/live_last.json data/cf.txt priv/diag.json priv/bot_diag.log
           else
             mkdir -p data/debug && cp site/data/market.json site/data/meta.json site/data/ideas.json site/data/sectors.json site/data/c/BTC.json data/debug/ 2>/dev/null || true
             bash scripts/publish_status.sh update data/update.log data/update_report.json data/meta.json data/build.log data/site_check.txt data/cf.txt data/deploy.txt data/scheduler.txt data/debug

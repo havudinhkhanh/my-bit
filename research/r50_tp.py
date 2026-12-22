@@ -5,7 +5,7 @@ Cách làm (cùng danh mục ngày, cùng giờ vào 00 UTC = 7 giờ sáng VN n
   · GIỮ   = đúng luật hiện tại (giữ tới khi danh mục hôm sau đổi) – kết quả của research/lab.py
   · CHỐT 1 LẦN tp% = trong ngày chạm lời +tp% (theo nến 1 giờ) thì đóng bằng lệnh giới hạn, đứng ngoài tới hết ngày
   · CHỐT + VÀO LẠI tp% = chạm +tp% thì đóng, giờ kế tiếp vào lại ở giá mở cửa nến giờ, lặp tới hết ngày
-  Lệnh ~6 $ của Jason: 0,01 $ ≈ 0,16% · 0,02 $ ≈ 0,32% · phí 1 vòng (vào taker 5 bps + trượt, ra giới hạn 2 bps) ≈ 0,07–0,12%.
+  Ví dụ lệnh ~6 $: 0,01 $ ≈ 0,16% · 0,02 $ ≈ 0,32% · phí 1 vòng (vào taker 5 bps + trượt, ra giới hạn 2 bps) ≈ 0,07–0,12%.
 Phí: vào / vào lại = phí taker + trượt như phòng thử nghiệm (6–10 bps), chốt bằng lệnh giới hạn = 2 bps; đứng ngoài cuối ngày mà hôm sau còn giữ
      = trả thêm phí vào lại hôm sau. Funding giữ như GIỮ (chênh nhỏ). Nến 1 giờ không biết đường đi trong giờ → vào lại ở giờ KẾ TIẾP (thận trọng).
 Chỉ dữ liệu giá công khai."""

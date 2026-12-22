@@ -2,7 +2,7 @@
 # Đẩy báo cáo chạy (log, tóm tắt, dữ liệu chẩn đoán) để Claude đọc khi cần sửa lỗi.
 #   Có secret STATUS_SSH_KEY → đẩy vào repo RIÊNG TƯ havudinhkhanh/bot-status, nhánh "my-bit" (chỉ chủ repo đọc được, không lộ thông tin cá nhân).
 #   Hoặc STATUS_TOKEN (token GitHub sẵn có, nếu có quyền với bot-status) → như trên.
-#   Chưa có → nhánh `status` của chính repo này (công khai) như trước.
+#   Chưa có → DỪNG, không đẩy đi đâu cả (Jason 22/12/2026: kho này công khai, báo cáo có dữ liệu riêng – không được lùi về nhánh công khai).
 # Nhánh luôn chỉ có 1 commit (ghi đè) để repo không phình to.
 # Dùng: bash scripts/publish_status.sh <thư-mục-con> <file-hoặc-thư-mục> ...
 #       bash scripts/publish_status.sh --get <đường-dẫn-trong-nhánh> <file-ra>     (đọc lại 1 file đã đẩy, vd keep/fwd_log.parquet)
@@ -19,6 +19,7 @@ if [ "$REMOTE" = origin ] && [ -n "${STATUS_TOKEN:-}" ]; then
   U="https://x-access-token:${STATUS_TOKEN}@github.com/havudinhkhanh/bot-status.git"
   if git -c http.https://github.com/.extraheader= ls-remote "$U" >/dev/null 2>&1; then REMOTE="$U"; BR="my-bit"; GX=(-c http.https://github.com/.extraheader=); fi
 fi
+if [ "$REMOTE" = origin ]; then echo "Chưa có khoá vào kho riêng tư – bỏ qua, không đẩy báo cáo ra nhánh công khai"; rm -rf "$tmp"; [ "${1:-}" = "--get" ] && exit 1; exit 0; fi
 if [ "${1:-}" = "--get" ]; then
   git "${GX[@]}" fetch -q --depth 1 "$REMOTE" "$BR" 2>/dev/null && git show "FETCH_HEAD:$2" > "$3"; rc=$?; rm -rf "$tmp"; exit $rc
 fi

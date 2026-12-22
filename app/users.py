@@ -192,7 +192,7 @@ def send_push(be, cfg: dict, u: dict, items: list[dict], site_url: str = "") -> 
         try:
             code = webpush.send({"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}}, payload, key, subject)
         except Exception as e:  # noqa: BLE001
-            log.warning("Đẩy tới %s lỗi %s", u["email"], e)
+            log.warning("Đẩy tới #%s lỗi %s", u["id"], type(e).__name__)
             continue
         if code in (200, 201, 202):
             be.q("UPDATE push_subs SET last_ok = ?, fails = 0 WHERE id = ?", [now_iso(), s["id"]])
@@ -201,7 +201,7 @@ def send_push(be, cfg: dict, u: dict, items: list[dict], site_url: str = "") -> 
             be.q("DELETE FROM push_subs WHERE id = ?", [s["id"]])
         else:
             be.q("UPDATE push_subs SET fails = fails + 1 WHERE id = ?", [s["id"]])
-            log.warning("Đẩy tới %s: HTTP %s", u["email"], code)
+            log.warning("Đẩy tới #%s: HTTP %s", u["id"], code)
     return ok
 
 
@@ -244,7 +244,7 @@ def send_html(cfg: dict, to: str, subject: str, body: str) -> bool:
                               json={"from": sender, "to": [to], "subject": subject, "html": body}, timeout=20)
             return r.ok
     except Exception as e:  # noqa: BLE001
-        log.warning("Email tới %s lỗi: %s", to, e)
+        log.warning("Gửi email lỗi: %s", type(e).__name__)
     return False
 
 

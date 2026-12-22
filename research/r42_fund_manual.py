@@ -1,6 +1,6 @@
 """Vòng 42 – "Funding cực âm → Long": chép lại cách ĐÓNG TAY của Jason thành luật (Jason 15/12/2026: "bạn replicate khả năng đóng tay của tôi được không?").
-Sổ tiền thật 29/11–14/12: 12 lệnh anh đóng tay đều sớm (3 phút → 4 giờ, 1 lệnh 37 giờ) khi lời ~ +0,5–3%: tổng +1,1 USDT; 5 lệnh để bot tự đóng
-(hết 72 giờ / chạm cắt lỗ −20% trên sàn): −4,8 USDT. Câu hỏi: luật "lời ≥ x% thì chốt ngay" có lời thật không, hay chỉ là may?
+(Số liệu tài khoản riêng đã bỏ khỏi kho công khai.)
+Câu hỏi: luật "lời ≥ x% thì chốt ngay" có lời thật không, hay chỉ là may?
 Sự kiện ĐÚNG LUẬT BOT (worker/quant.js fund): kỳ funding chốt ÂM và thấp nhất 5% của chính coin đó trong 90 ngày (≥ 150 kỳ lịch sử),
 8 giờ trước đó giá KHÔNG giảm (đã hấp thụ) → Long ở giá mở cây 1 giờ ngay sau chốt; cùng coin không vào lại khi lệnh trước còn giữ (72 giờ).
 Mọi hợp đồng USDT Binance (kể cả đã huỷ niêm yết) 01/2024 → hết tháng trước, nến 1 GIỜ (cùng cây chạm cả chốt & cắt → tính cắt), phí + trượt 30 bps khứ hồi,

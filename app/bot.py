@@ -24,6 +24,20 @@ from .analysis import risk
 
 log = logging.getLogger("bot")
 
+# 🔒 Kho mã này CÔNG KHAI nên nhật ký GitHub Actions ai cũng đọc được. Số liệu bot (tài sản, lệnh, cài đặt) KHÔNG in ra log mà ghi vào priv/ –
+# thư mục nằm ngoài data/ (không vào bộ nhớ đệm Actions), chỉ được đẩy sang kho riêng tư bot-status.
+PRIV = "priv"
+
+
+def plog(msg, *a):
+    try:
+        os.makedirs(PRIV, exist_ok=True)
+        with open(f"{PRIV}/bot_diag.log", "a", encoding="utf-8") as fh:
+            fh.write(f"{datetime.now(timezone.utc):%H:%M:%S} {(msg % a) if a else msg}\n")
+    except Exception as e:  # noqa: BLE001
+        log.warning("Không ghi được nhật ký riêng: %s", type(e).__name__)
+
+
 FEE = {"spot": 0.001, "fut": 0.0005}
 SLIP = 0.0005
 FAMILY = {"trend": {"pullback_up", "pullback_dn", "breakout_up", "breakout_dn"},
@@ -538,39 +552,39 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
         worker = bool(hb) and (_now() - datetime.fromisoformat(hb.replace("Z", "")[:19])).total_seconds() < 300
     except ValueError:
         worker = False
-    log.info("Bot: bộ khớp lệnh mỗi phút %s (nhịp tim %s)", "ĐANG CHẠY" if worker else "chưa chạy – lượt 15 phút tự xử lý", hb or "chưa có")
+    plog("Bot: bộ khớp lệnh mỗi phút %s (nhịp tim %s)", "ĐANG CHẠY" if worker else "chưa chạy – lượt 15 phút tự xử lý", hb or "chưa có")
     if (cfg_d1 or {}).get("bot_px"):
-        log.info("Bot: nguồn giá lần gần nhất %s", str(cfg_d1["bot_px"])[:600])
+        plog("Bot: nguồn giá lần gần nhất %s", str(cfg_d1["bot_px"])[:600])
     try:     # tình trạng bot giám sát (Worker ghi mỗi phút) – để kiểm tra từ log
         rs, _ = be.q("SELECT updated_at, length(value) AS n, json_extract(value, '$.think.head') AS head, json_array_length(json_extract(value, '$.lessons')) AS nl, "
                      "json_array_length(json_extract(value, '$.watch')) AS nw, json_extract(value, '$.eng.pace') AS pace, json_extract(value, '$.eng.acct') AS acct, "
                      "json_extract(value, '$.eng.idx') AS idx, json_extract(value, '$.mc.p_x') AS px FROM user_data WHERE key = 'supstate'", [])
         for r in rs or []:
-            log.info("Bot giám sát: cập nhật %s · %s byte · %s bài học đã xét · %s đang theo dõi · %s", r.get("updated_at"), r.get("n"), r.get("nl"), r.get("nw"), (r.get("head") or "")[:200])
-            log.info("Cỗ máy vốn: chỉ số %s · trạng thái %s · cỡ lệnh chung ×%s · P(×2) %s", r.get("idx"), r.get("pace"), r.get("acct"), r.get("px"))
+            plog("Bot giám sát: cập nhật %s · %s byte · %s bài học đã xét · %s đang theo dõi · %s", r.get("updated_at"), r.get("n"), r.get("nl"), r.get("nw"), (r.get("head") or "")[:200])
+            plog("Cỗ máy vốn: chỉ số %s · trạng thái %s · cỡ lệnh chung ×%s · P(×2) %s", r.get("idx"), r.get("pace"), r.get("acct"), r.get("px"))
     except Exception as e:  # noqa: BLE001
-        log.info("Bot giám sát: chưa đọc được (%s)", e)
+        plog("Bot giám sát: chưa đọc được (%s)", e)
     try:     # tình trạng bot lướt giây (Durable Object ghi mỗi ~10 giây)
         rs, _ = be.q("SELECT updated_at, json_extract(value, '$.enabled') AS en, json_extract(value, '$.feeds') AS src, json_extract(value, '$.cnt') AS ws, "
                      "json_extract(value, '$.bn') AS lm, json_extract(value, '$.eq') AS eq, json_extract(value, '$.stats.n') AS n, json_extract(value, '$.stats.net') AS net, "
                      "json_extract(value, '$.stats.fees') AS fees, json_extract(value, '$.diag') AS diag FROM user_data WHERE key = 'scalpstate'", [])
         for r in rs or []:
-            log.info("Bot lướt giây: cập nhật %s · bật %s · luồng %s · mỗi giây %s · Binance %s · tài sản %s · %s lệnh · ròng %s · phí %s · chẩn đoán %s", r.get("updated_at"), r.get("en"), r.get("src"),
+            plog("Bot lướt giây: cập nhật %s · bật %s · luồng %s · mỗi giây %s · Binance %s · tài sản %s · %s lệnh · ròng %s · phí %s · chẩn đoán %s", r.get("updated_at"), r.get("en"), r.get("src"),
                      r.get("ws"), r.get("lm"), r.get("eq"), r.get("n"), r.get("net"), r.get("fees"), str(r.get("diag") or "")[:400])
         rs, _ = be.q("SELECT value FROM user_data WHERE key = 'scalpping'", [])
         for r in rs or []:
-            log.info("Bot lướt giây – lần đánh thức gần nhất: %s", str(r.get("value"))[:800])
+            plog("Bot lướt giây – lần đánh thức gần nhất: %s", str(r.get("value"))[:800])
         rs, _ = be.q("SELECT json_extract(value, '$.why') AS why, json_extract(value, '$.sh.all') AS sha, json_extract(value, '$.sh.best') AS shb, json_extract(value, '$.sh.open') AS sho, "
                      "json_extract(value, '$.cfg.mode') AS mode, json_extract(value, '$.cfg.hmax') AS hmax, json_extract(value, '$.cfg.sh_min') AS shmin, json_extract(value, '$.pause') AS pause, json_extract(value, '$.sys') AS sys, "
                      "json_extract(value, '$.log') AS lg FROM user_data WHERE key = 'scalpstate'", [])
         for r in rs or []:
-            log.info("Bot lướt giây – cài đặt: cách khớp %s · giữ tối đa %s · lệnh ảo tối thiểu %s · tạm dừng %s · máy %s", r.get("mode"), r.get("hmax"), r.get("shmin"), str(r.get("pause"))[:200], str(r.get("sys"))[:700])
-            log.info("Bot lướt giây – vì sao: %s", str(r.get("why"))[:900])
-            log.info("Bot lướt giây – lệnh ảo đang chạy %s · tổng: %s", r.get("sho"), str(r.get("sha"))[:1500])
-            log.info("Bot lướt giây – lệnh ảo tốt nhất: %s", str(r.get("shb"))[:1500])
+            plog("Bot lướt giây – cài đặt: cách khớp %s · giữ tối đa %s · lệnh ảo tối thiểu %s · tạm dừng %s · máy %s", r.get("mode"), r.get("hmax"), r.get("shmin"), str(r.get("pause"))[:200], str(r.get("sys"))[:700])
+            plog("Bot lướt giây – vì sao: %s", str(r.get("why"))[:900])
+            plog("Bot lướt giây – lệnh ảo đang chạy %s · tổng: %s", r.get("sho"), str(r.get("sha"))[:1500])
+            plog("Bot lướt giây – lệnh ảo tốt nhất: %s", str(r.get("shb"))[:1500])
             try:
                 for l in (json.loads(r.get("lg") or "[]"))[-8:]:
-                    log.info("Bot lướt giây – nhật ký: %s %s", l.get("t"), str(l.get("m"))[:300])
+                    plog("Bot lướt giây – nhật ký: %s %s", l.get("t"), str(l.get("m"))[:300])
             except Exception:  # noqa: BLE001
                 pass
         # kiểm tra: kỳ vọng lúc vào lệnh so với thực tế, theo mốc giữ / lý do thoát / loại thị trường
@@ -583,19 +597,19 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
                 n = len(xs)
                 f = lambda k: round(sum((t.get(k) or 0) for t in xs) / n, 2)
                 return f"{n} lệnh: kỳ vọng {f('exp')} · gộp thực {f('gross')} · phí {f('fee')} · ròng {f('net')} bps · thắng {round(sum(1 for t in xs if (t.get('net') or 0) > 0) / n * 100)}% · giữ TB {f('hold')}s"
-            log.info("Bot lướt giây – kiểm tra %s", agg(T))
+            plog("Bot lướt giây – kiểm tra %s", agg(T))
             for key in ("why", "h", "t", "g", "how"):
                 G = {}
                 for t in T:
                     G.setdefault(str(t.get(key)), []).append(t)
-                log.info("Bot lướt giây – theo %s: %s", key, " | ".join(f"{k}: {agg(v)}" for k, v in sorted(G.items())))
+                plog("Bot lướt giây – theo %s: %s", key, " | ".join(f"{k}: {agg(v)}" for k, v in sorted(G.items())))
             top = {}
             for t in T:
                 top.setdefault(t.get("k"), []).append(t.get("net") or 0)
-            log.info("Bot lướt giây – coin vào nhiều nhất: %s", ", ".join(f"{k} {len(v)} lệnh ròng {round(sum(v), 1)} bps" for k, v in sorted(top.items(), key=lambda x: -len(x[1]))[:10]))
+            plog("Bot lướt giây – coin vào nhiều nhất: %s", ", ".join(f"{k} {len(v)} lệnh ròng {round(sum(v), 1)} bps" for k, v in sorted(top.items(), key=lambda x: -len(x[1]))[:10]))
     except Exception as e:  # noqa: BLE001
-        log.info("Bot lướt giây: chưa đọc được (%s)", e)
-    try:     # bản chi tiết để chẩn đoán (chỉ tài khoản quản trị, sàn thử): lệnh, đường tài sản, bài học → data/diag.json (đẩy lên nhánh status)
+        plog("Bot lướt giây: chưa đọc được (%s)", e)
+    try:     # bản chi tiết để chẩn đoán (chỉ tài khoản quản trị, sàn thử): lệnh, đường tài sản, bài học → priv/diag.json (chỉ đẩy sang kho riêng tư)
         out = {}
         for key in ("scalpstate", "botstate", "supstate"):
             rs, _ = be.q("SELECT d.value FROM user_data d JOIN users u ON u.id = d.user_id WHERE u.role = 'admin' AND d.key = ?", [key])
@@ -638,11 +652,11 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
             out["ledger"] = agg
         except Exception as e:  # noqa: BLE001
             out["ledger"] = {"err": str(e)[:200]}
-        os.makedirs("data", exist_ok=True)
-        with open("data/diag.json", "w") as fh:
+        os.makedirs(PRIV, exist_ok=True)
+        with open(f"{PRIV}/diag.json", "w") as fh:
             json.dump(out, fh, ensure_ascii=False, default=str)
     except Exception as e:  # noqa: BLE001
-        log.info("Chẩn đoán chi tiết: lỗi %s", e)
+        plog("Chẩn đoán chi tiết: lỗi %s", e)
     n = 0
     for u in us:
         d = u.get("data") or {}
@@ -692,5 +706,5 @@ def run_all(be, us: list, items, rows, sectors, fut, prices, bars_of, light, btc
             users.save(be, u["id"], "botplan", pl)
             n += len(plans)
         except Exception as e:  # noqa: BLE001
-            log.warning("bot %s: %s", u.get("email"), e)
+            log.warning("bot #%s: %s", u.get("id"), e)
     return n

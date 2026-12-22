@@ -51,7 +51,7 @@ export function ntActs(r) {
   return [];
 }
 // 📲 tiêu đề thông báo điện thoại: COIN & kết quả lên đầu (màn khoá iPhone chỉ thấy ~40 ký tự) – nhãn tài khoản chuyển xuống cuối nội dung
-//    "💰 TIỀN THẬT · 🔴 📐 SAPIEN -0.05 USDT (-0.02% tổng tài sản)" → tiêu đề "🔴 📐 SAPIEN -0.05 USDT (-0.02% tổng tài sản)", nội dung "… \n💰 Binance thật"
+//    "💰 TIỀN THẬT · 🔴 📐 COIN -x USDT (-y% tổng tài sản)" → tiêu đề "🔴 📐 COIN -x USDT (-y% tổng tài sản)", nội dung "… \n💰 Binance thật"
 const ACC_RX = /^\s*(💰\s*TIỀN THẬT|🟡\s*DEMO|🧪\s*SÀN THỬ)\s*[·:–-]\s*/u;
 export function pushFmt(title, body) {
   const m = String(title || "").match(ACC_RX); if (!m) return { title, body };

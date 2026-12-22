@@ -9,6 +9,14 @@
    "se": "Push alert when the bot server is silent; commands are no longer shown as accepted.",
    "it": [
     {
+     "c": "fix",
+     "a": "acct",
+     "t": "Siết riêng tư: số liệu bot không còn xuất hiện trong nhật ký công khai",
+     "te": "Privacy: bot figures no longer appear in public logs",
+     "d": "Nhật ký chạy tự động chỉ còn thông tin kỹ thuật. Số liệu tài khoản chỉ lưu ở nơi riêng tư, có bài kiểm tra tự động chặn lộ lại.",
+     "de": "Automated run logs now hold technical info only. Account figures stay private, with an automatic check against leaks."
+    },
+    {
      "c": "new",
      "a": "acct",
      "t": "Trang Hồ sơ làm lại hoàn toàn",

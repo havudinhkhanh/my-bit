@@ -9,3 +9,6 @@ __pycache__/
 research_out/
 rs_cache*/
 lab_cache/
+
+# số liệu bot riêng tư (chỉ đẩy sang kho bot-status)
+/priv/
