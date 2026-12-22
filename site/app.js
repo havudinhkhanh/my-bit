@@ -7414,6 +7414,8 @@ function acScore() {
   ].filter(Boolean), K = A.filter((x) => x.ok != null), tot = K.reduce((a, x) => a + x.p, 0), got = K.reduce((a, x) => a + (x.ok ? x.p : 0), 0), pct = tot ? Math.round(got / tot * 100) : 0;
   return { list: A, n: K.length, okN: K.filter((x) => x.ok).length, pct, cl: pct >= 85 ? "up" : pct >= 60 ? "warn" : "down", w: pct >= 85 ? bi("An toàn", "Strong") : pct >= 60 ? bi("Khá, còn việc nên làm", "Fair") : bi("Cần xử lý", "Needs work") };
 }
+// 🙈 che số tiền trên MÁY NÀY (trang Hồ sơ, cột ảnh đại diện, viên lệnh nổi) – khi mở app trước mặt người khác
+const amtOff = (v) => { if (v !== undefined) lsSet("amt_off", !!v); const on = !!lsGet("amt_off", false); document.documentElement.classList.toggle("amt-off", on); return on; }; amtOff();
 // số lệnh thật đang mở (bot + tay) từ bản gọn
 const lvOpenN = (L) => (L ? (L.ev || []).filter((e) => e.pos?.q > 0).length + (L.swp || []).length + (L.qp || []).length + (L.man || []).length : 0);
 // 🔄 PHIÊN BẢN: máy chủ bot (bản gọn scalpbrief, có ở mọi trang) + app web → 2 dòng đầu menu ảnh đại diện (Jason 22/12 "để ra lúc bấm icon ava") và chấm trên ảnh đại diện khi có bản mới
@@ -8454,6 +8456,7 @@ function initAccountUI() {
       <div class="mm-ver" id="mmVer" role="group" aria-label="${bi("Phiên bản", "Versions")}"></div>
       <div class="pm-th">${thSegHtml()}</div>
       <div class="pm-tiles"><div class="mm-nl">${nlHtml()}</div><div class="mm-nl mm-nt" id="mmNt" role="group" aria-label="${bi("Thông báo", "Notifications")}"></div>
+        <div class="mm-nl"><button type="button" class="nl-row" data-amt role="switch" aria-checked="${amtOff()}"><span class="nl-ic">${ic('<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-2.6 3.4M6.5 7.6A14 14 0 0 0 2.5 12c1 2 4.500 6 9.500 6a9.500 9.500 0 0 0 4-.9"/><path d="M9.900 10a3 3 0 0 0 4.100 4.100"/>')}</span><span class="nl-t">${bi("Che số tiền", "Hide amounts")}</span><i class="nl-sw" aria-hidden="true"></i></button></div>
         <div class="pm-lg"><span class="nl-ic">${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}</span><span class="nl-t">${bi("Ngôn ngữ", "Language")}</span><div class="th-seg mm-lg" role="radiogroup" aria-label="Ngôn ngữ">${LANGS.map((l) => `<button type="button" role="radio" aria-checked="${l[0] === I18N.lang}" data-lgv="${l[0]}" title="${esc(l[1])}">${l[3]}</button>`).join("")}</div></div></div>
       <nav class="pm-lk" aria-label="${bi("Lối tắt", "Shortcuts")}">${lk("#/account", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', bi("Hồ sơ", "Profile"))}${lk("#/settings", I.set, bi("Cài đặt", "Settings"))}${lk("#/settings", '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>', bi("Loại tin", "Alerts"), ' data-hl="st-nt"')}<a href="#/changes">${ic('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')}<span>${bi("Có gì mới", "What's new")}</span><i class="chg-n" data-chgn hidden></i></a>
         ${lk("#/methods", I.help, bi("Hướng dẫn", "Guide"))}${lk("#/defs", '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/>', bi("Định nghĩa", "Glossary"))}${lk("#/keys", I.key, bi("Phím tắt", "Shortcuts"))}${ME.role === "admin" ? lk("#/admin", I.adm, bi("Quản trị", "Admin")) : ""}</nav>
@@ -8461,7 +8464,7 @@ function initAccountUI() {
     document.body.appendChild(m);
     uiAvStyle(document.getElementById("mmAv")); thSegBind(m); nlBind?.(m); mmNtDraw(m);
     mmVerDraw(m); mmKDraw(m); window.__appChk?.(); Promise.all([vpsLatest(), lvsPull()]).then(() => { updDot(); mmKDraw(m); }).catch(() => {}); acData().then(() => mmKDraw(m)).catch(() => {}); try { chgBadge(); } catch (e) { /* bỏ qua */ }
-    $("#meOut").onclick = logout;
+    $("#meOut").onclick = logout; { const b = m.querySelector("[data-amt]"); b.onclick = (e) => { e.stopPropagation(); b.setAttribute("aria-checked", String(amtOff(!amtOff()))); window.acxDraw?.(); }; }
     m.querySelectorAll("[data-lgv]").forEach((b) => (b.onclick = () => { m.remove(); langSet(b.dataset.lgv); }));
     m.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => m.remove()));
     setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", off); } }), 0);

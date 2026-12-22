@@ -126,6 +126,8 @@ window.srvCard = async function srvCard(o) {
 };
 // bấm "Cập nhật máy chủ" ở bất kỳ đâu (Cài đặt, thanh nhắc, chuông, thông báo điện thoại): xem lại phiên bản thật → hỏi xác nhận → gửi → theo dõi tới khi xong rồi báo kết quả
 //   force = bấm từ nút trong Cài đặt: cho chạy lại cả khi đã là bản mới nhất
+// lệnh thật đã đóng cho trang Hồ sơ – cùng một hàm gộp sổ với trang Kết quả & sổ lệnh nên số luôn khớp
+window.lvRows = async () => { const [rl, rs] = await Promise.all([Store.get("scalpledger"), Store.get("scalpstate")]); return jRows(rl.data || null, rs.data || {}).filter((x) => x.env === "live"); };
 window.srvUpdate = async function srvUpdate(force = false) {
   if (window.__scUpAt && Date.now() - window.__scUpAt < 300e3) { toast(bi("Máy chủ đang cập nhật, chờ khoảng 1 phút", "Update in progress")); return; }
   await vpsLatest(true); let X = null; try { X = (await Store.net("scalpstate"))?.data; } catch (e) { /* báo bên dưới */ }

@@ -9,6 +9,16 @@
    "se": "Push alert when the bot server is silent; commands are no longer shown as accepted.",
    "it": [
     {
+     "c": "new",
+     "a": "acct",
+     "t": "Trang Hồ sơ có phần riêng của anh",
+     "te": "Your own story on the Profile page",
+     "d": "Hành trình lời lỗ từng ngày, phong cách vào lệnh so với bot, giờ và chiều hợp tay, cột mốc. Tự chọn số hiện ở đầu trang, và che số tiền khi mở app trước mặt người khác.",
+     "de": "Daily journey, your style versus the bot, best hours and side, milestones. Pick the headline figures, and hide amounts when others can see.",
+     "go": "#/account",
+     "hi": 1
+    },
+    {
      "c": "imp",
      "a": "acct",
      "aud": "admin",

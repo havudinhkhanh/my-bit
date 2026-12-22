@@ -103,9 +103,12 @@ function acPage(o) {
   const T = window.__acT === "set" ? "set" : "me";
   return `<div class="acp" data-t="${T}">
   ${acTabs(T)}
-  <header class="acp-hero acx-hero" data-acg="me"><div class="acx-me"><span class="acp-avw"><button type="button" class="acp-av" id="acAv" aria-haspopup="dialog" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện">${ini}</button><i class="acp-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></span><div class="acp-id"><h1 id="acNm">${esc(ME.name || "Tài khoản")}</h1><p>${esc(ME.email)}</p>
-    <small>${ME.role === "admin" ? bi("Quản trị viên", "Administrator") : bi("Thành viên", "Member")}${ME.created_at ? ` · ${bi("dùng từ", "since")} ${new Date(ME.created_at).toLocaleDateString(NLOC)}` : ""}</small></div></div><div class="acx-k" id="acxK"></div></header>
+  <header class="acp-hero acx-hero" data-acg="me"><div class="acx-me"><span class="acp-avw"><button type="button" class="acp-av" id="acAv" aria-haspopup="dialog" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện">${ini}</button><i class="acp-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></span><div class="acp-id"><span class="acx-hi" id="acxHi"></span><h1 id="acNm">${esc(ME.name || "Tài khoản")}</h1><p>${esc(ME.email)}</p>
+    <small>${ME.role === "admin" ? bi("Quản trị viên", "Administrator") : bi("Thành viên", "Member")}${ME.created_at ? ` · ${bi("dùng từ", "since")} ${new Date(ME.created_at).toLocaleDateString(NLOC)}` : ""}</small><div class="acx-ha"><button type="button" class="btn sm" id="acxPk" aria-expanded="false">${bi("Chọn số hiện ở đây", "Choose figures")}</button><button type="button" class="btn sm" id="acxAm"></button></div></div></div><div class="acx-k" id="acxK"></div><div class="acx-pk" id="acxPl" hidden></div></header>
+  <section class="acp-card acx-card acx-jr" id="acxJr" data-acg="me" hidden></section>
   <div class="acx-cols" data-acg="me">
+  <section class="acp-card acx-card" id="acx-st" hidden></section>
+  <section class="acp-card acx-card" id="acx-ms" hidden></section>
   <section class="acp-card acx-card" id="acx-sc"><h2>${bi("Độ an toàn tài khoản", "Account safety")}</h2><div id="acxSc" aria-live="polite"><p class="acp-d">${bi("Đang kiểm tra…", "Checking…")}</p></div></section>
   <section class="acp-card acx-card" id="acx-cn"><h2>${bi("Kết nối", "Connections")}</h2><p class="acp-d">${bi("Những nơi đang nối với tài khoản này.", "What's linked to this account.")}</p><div id="acxCn"></div></section>
   <section class="acp-card acx-card" id="acx-dv"><h2>${bi("Thiết bị đang đăng nhập", "Signed-in devices")}</h2>
@@ -176,22 +179,95 @@ function planTable() {
 
 // chia 8 nhóm vào 1 / 2 / 3 cột theo bề rộng thật (bảng phụ mở / đóng cũng tính) – chuyển nguyên thẻ nên nút, ô đang nhập giữ nguyên
 const ST_LAY = { 1: [["acTrade", "pvBx", "st-srv", "st-nt", "st-ui", "st-deco", "st-wx", "st-mun"]], 2: [["acTrade", "pvBx", "st-srv", "st-ui", "st-mun"], ["st-nt", "st-deco", "st-wx"]], 3: [["acTrade", "pvBx", "st-srv", "st-deco"], ["st-nt", "st-ui"], ["st-wx", "st-mun"]] };
-const ACX_LAY = { 1: [["acx-sc", "acx-dv", "acx-cn", "acx-pf", "acx-pw", "acx-lg", "acx-dt"]], 2: [["acx-sc", "acx-dv", "acx-dt"], ["acx-cn", "acx-pf", "acx-pw", "acx-lg"]], 3: [["acx-sc", "acx-dt"], ["acx-dv", "acx-lg"], ["acx-cn", "acx-pf", "acx-pw"]] };
+const ACX_LAY = { 1: [["acx-st", "acx-ms", "acx-sc", "acx-dv", "acx-cn", "acx-pf", "acx-pw", "acx-lg", "acx-dt"]], 2: [["acx-st", "acx-sc", "acx-dv", "acx-dt"], ["acx-ms", "acx-cn", "acx-pf", "acx-pw", "acx-lg"]], 3: [["acx-st", "acx-sc"], ["acx-ms", "acx-dv", "acx-dt"], ["acx-cn", "acx-pf", "acx-pw", "acx-lg"]] };
 function stLay(sel = ".st-cols", LAY = ST_LAY) {
   const g = $(sel); if (!g) return;
   const fit = () => { const w = g.clientWidth; if (!w) return; const n = Math.min(w >= 1180 ? 3 : w >= 760 ? 2 : 1, Object.keys(LAY).length); if (+g.dataset.n === n) return; g.dataset.n = n; g.style.setProperty("--stn", n);
     const E = Object.fromEntries(LAY[1][0].map((id) => [id, document.getElementById(id)])), cols = LAY[n].map((ids) => { const c = document.createElement("div"); c.className = "st-col"; ids.forEach((id) => E[id] && c.append(E[id])); return c; }); g.replaceChildren(...cols); };
   fit(); new ResizeObserver(fit).observe(g);
 }
+// ---- ✨ PHẦN RIÊNG CỦA ANH (Jason 22/12 "wow hơn nữa, personalized hơn nữa"): tính từ lệnh THẬT đã đóng của chính anh (window.lvRows – cùng nguồn trang Kết quả)
+const ACX = { R: null, D: null };
+const acxM = (v, d) => { const k = d ?? 2, z = +(+v).toFixed(k); return `${z > 0 ? "+" : z < 0 ? "−" : ""}$${nf(Math.abs(z), k)}`; };
+const acxDM = (d) => `${+d.slice(8)}/${+d.slice(5, 7)}`;
+const acxDay = (d, k) => new Date(Date.parse(d + "T00:00:00Z") + k * 864e5).toISOString().slice(0, 10);
+const acxPick = () => (Array.isArray(UIP.pk) && UIP.pk.length ? UIP.pk : ["bal", "day", "open", "mon"]);
+function acxKpis() {
+  const L = LVS.d?.live, d = L?.day, b0 = L && d != null ? L.bal - d : 0, sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : ""), R = ACX.R, D = ACX.D, o = {}, S = "#/bot/stats/live";
+  if (L && L.bal != null) { o.bal = { n: bi("Số dư", "Balance"), t: L.env === "live" ? bi("Binance thật", "Binance live") : "Binance Demo", v: `$${nf(L.bal, 2)}`, h: "#/wallet" }; o.day = { n: bi("Hôm nay", "Today"), t: bi("Hôm nay", "Today"), v: d == null ? "—" : acxM(d), c: cls(d), s: b0 > 0 ? `${sg(d)}${nf(Math.abs(d / b0 * 100), 2)}%` : "", h: S }; o.open = { n: bi("Lệnh đang mở", "Open trades"), t: bi("Lệnh đang mở", "Open trades"), v: lvOpenN(L), h: "#/bot/scalp" }; }
+  if (R?.length) { const m = vnToday().slice(0, 7), M = R.filter((x) => x.d.startsWith(m)).reduce((a, x) => a + x.pnl, 0), w30 = acxDay(vnToday(), -29), Q = R.filter((x) => x.d >= w30), tot = R.reduce((a, x) => a + x.pnl, 0);
+    o.mon = { n: bi("Tháng này", "This month"), t: bi(`Tháng ${+m.slice(5)}`, "This month"), v: acxM(M), c: cls(M), h: S }; o.tot = { n: bi("Tổng từ đầu", "All time"), t: bi("Tổng từ đầu", "All time"), v: acxM(tot), c: cls(tot), h: S };
+    if (Q.length >= 10) o.win = { n: bi("Tỉ lệ thắng 30 ngày", "30-day win rate"), t: bi("Thắng, 30 ngày", "Win rate, 30 d"), v: `${nf(Q.filter((x) => x.pnl > 0).length / Q.length * 100, 0)}%`, h: S };
+    o.str = { n: bi("Chuỗi ngày lời", "Green streak"), t: bi("Chuỗi ngày lời", "Green streak"), v: bi(`${D.cur} ngày`, `${D.cur} d`), h: S }; o.num = { n: bi("Số lệnh đã đóng", "Closed trades"), t: bi("Lệnh đã đóng", "Closed trades"), v: nf(R.length, 0), h: S }; }
+  return o;
+}
+function acxPickDraw() {
+  const o = $("#acxPl"), KP = acxKpis(), P = acxPick(); if (!o || o.hidden) return;
+  o.innerHTML = `<small>${bi("Bấm để thêm hoặc bỏ, tối đa 5 số. Áp dụng cho mọi máy của anh.", "Tap to add or remove, up to 5. Applies to all your devices.")}</small><div>${Object.entries(KP).map(([k, x]) => `<button type="button" class="chip sm${P.includes(k) ? " on" : ""}" data-pk="${k}" aria-pressed="${P.includes(k)}">${x.n}</button>`).join("")}</div>`;
+  $$("[data-pk]", o).forEach((b) => (b.onclick = async () => { const k = b.dataset.pk, h = P.includes(k); if (!h && P.length >= 5) { toast(bi("Tối đa 5 số – bỏ bớt một số trước", "Up to 5 – remove one first"), { type: "info" }); return; } if (h && P.length <= 1) { toast(bi("Giữ lại ít nhất 1 số", "Keep at least one"), { type: "info" }); return; }
+    UIP = { ...UIP, pk: h ? P.filter((x) => x !== k) : [...P, k] }; acxPaint(); acxPickDraw(); try { await uiSave(); } catch (e) { toast(e.message, { type: "err" }); } }));
+}
+function acxDays(R) {      // gom theo ngày đóng lệnh (giờ VN), đủ mọi ngày từ lệnh đầu tới hôm nay
+  const G = {}; for (const x of R) { const g = (G[x.d] ||= { p: 0, n: 0, w: 0 }); g.p += x.pnl; g.n++; g.w += x.pnl > 0; }
+  const d0 = Object.keys(G).sort()[0], td = vnToday(), A = []; let c = 0; for (let d = d0; d <= td; d = acxDay(d, 1)) { const g = G[d] || { p: 0, n: 0, w: 0 }; c += g.p; A.push({ d, ...g, c }); }
+  let cur = 0, best = 0, bE = null, k = 0; for (const x of A) { if (!x.n) continue; k = x.p > 0 ? k + 1 : 0; if (k > best) { best = k; bE = x.d; } } cur = k;
+  return { A, cur, best, bE, top: A.reduce((a, x) => (x.p > a.p ? x : a), A[0]), low: A.reduce((a, x) => (x.p < a.p ? x : a), A[0]) };
+}
+function acxJourney(o, D) {
+  const A = D.A, T = A[A.length - 1].c, W = 640, H = 150, lo = Math.min(0, ...A.map((x) => x.c)), hi = Math.max(0, ...A.map((x) => x.c)), Y = (v) => 8 + (hi - v) / Math.max(1e-9, hi - lo) * (H - 16), X = (i) => A.length < 2 ? W : i / (A.length - 1) * W;
+  const V = A.filter((x) => x.n).map((x) => Math.abs(x.p)).sort((a, b) => a - b), q = (f) => V[Math.floor((V.length - 1) * f)] || 0, L = [q(0.35), q(0.7), q(0.9)], lv = (v) => 1 + L.filter((t) => Math.abs(v) > t).length, dow = (d) => (new Date(d + "T00:00:00Z").getUTCDay() + 6) % 7, pad = dow(A[0].d);
+  const gd = A.filter((x) => x.n && x.p > 0).length, td = A.filter((x) => x.n).length, info = (x) => `<b>${acxDM(x.d)}</b> ${x.n ? `<span class="${cls(x.p)}"><s>${acxM(x.p)}</s></span> · ${bi(`${x.n} lệnh, lời ${x.w}`, `${x.n} trades, ${x.w} green`)} · ${bi("cộng dồn", "running")} <s>${acxM(x.c)}</s>` : bi("không đóng lệnh nào", "no trades closed")}`;
+  const P = A.map((x, i) => `${X(i).toFixed(1)},${Y(x.c).toFixed(1)}`).join(" ");
+  o.innerHTML = `<div class="jr-h"><h2>${bi("Hành trình của anh", "Your journey")}</h2><b class="${cls(T)}"><s>${acxM(T)}</s></b><small>${bi(`lời lỗ mọi lệnh thật đã đóng trong ${A.length} ngày, từ ${acxDM(A[0].d)}. ${gd} trong ${td} ngày có lệnh là ngày lời.`, `all closed live trades over ${A.length} days since ${acxDM(A[0].d)}. ${gd} of ${td} trading days were green.`)}</small></div>
+    <div class="jr-c" id="jrC"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${bi("Đường lời lỗ cộng dồn", "Running profit line")}"><line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="z"/><polygon points="0,${Y(0).toFixed(1)} ${P} ${W},${Y(0).toFixed(1)}" class="a ${cls(T)}"/><polyline points="${P}" class="l ${cls(T)}"/></svg><i class="jr-v" hidden></i></div>
+    <div class="jr-g" role="group" aria-label="${bi("Lời lỗ từng ngày", "Daily results")}"><div class="jr-w" aria-hidden="true">${(EN ? ["Mon", "", "Wed", "", "Fri", "", "Sun"] : ["T2", "", "T4", "", "T6", "", "CN"]).map((t) => `<span>${t}</span>`).join("")}</div><div class="jr-d">${"<u></u>".repeat(pad)}${A.map((x, i) => `<button type="button" data-jd="${i}" class="${x.n ? (x.p >= 0 ? "g" : "r") + lv(x.p) : "n"}" aria-label="${acxDM(x.d)}: ${x.n ? acxM(x.p) : bi("không có lệnh", "no trades")}"></button>`).join("")}</div></div>
+    <p class="jr-i" id="jrI" aria-live="polite">${info(A[A.length - 1])}</p>`;
+  const c = $("#jrC"), v = c.querySelector(".jr-v"), sh = (i) => { const x = A[i]; if (!x) return; $("#jrI").innerHTML = info(x); v.hidden = false; v.style.left = X(i) / W * 100 + "%"; v.style.top = Y(x.c) / H * 100 + "%"; $$(".jr-d .on").forEach((b) => b.classList.remove("on")); $(`[data-jd="${i}"]`)?.classList.add("on"); };
+  c.onpointermove = c.onpointerdown = (e) => { const b = c.getBoundingClientRect(); sh(Math.max(0, Math.min(A.length - 1, Math.round((e.clientX - b.left) / b.width * (A.length - 1))))); };
+  $$("[data-jd]", o).forEach((b) => { b.onpointerenter = b.onfocus = b.onclick = () => sh(+b.dataset.jd); }); const g = o.querySelector(".jr-g"); g.scrollLeft = g.scrollWidth;
+}
+function acxStyle(o, R) {
+  const G = (F) => ({ n: F.length, p: F.reduce((a, x) => a + x.pnl, 0), w: F.filter((x) => x.pnl > 0).length / Math.max(1, F.length) * 100, b: F.reduce((a, x) => a + x.bps, 0) / Math.max(1, F.length) }), me = R.filter((x) => x.strat === "man"), bot = R.filter((x) => x.strat !== "man"), hand = bot.filter((x) => /^(MANUAL|UX|EXCH)$/.test(x.why || "")), auto = bot.filter((x) => !/^(MANUAL|UX|EXCH)$/.test(x.why || ""));
+  const row = [[bi("Lệnh anh tự vào", "Your own entries"), G(me)], [bi("Bot vào, anh đóng", "Bot entry, your exit"), G(hand)], [bi("Bot tự vào tự đóng", "Fully automatic"), G(auto)]].filter((x) => x[1].n), mx = Math.max(...row.map((x) => Math.abs(x[1].p)), 1e-9);
+  const best = (F, f, min) => { const M = {}; for (const x of F) { const k = f(x); (M[k] ||= []).push(x); } return Object.entries(M).filter(([, v]) => v.length >= min).map(([k, v]) => ({ k, ...G(v) })).sort((a, b) => b.b - a.b); }, L = [], pc = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf(Math.abs(v) / 100, 2)}%`;
+  if (me.length >= 20) {
+    const H = best(me, (x) => { const h = (new Date(jTms(x.t1)).getUTCHours() + 7) % 24; return h < 6 ? bi("0 đến 6 giờ", "0–6h") : h < 12 ? bi("6 đến 12 giờ", "6–12h") : h < 18 ? bi("12 đến 18 giờ", "12–18h") : bi("18 đến 24 giờ", "18–24h"); }, 10), S = best(me, (x) => (x.side > 0 ? "Long" : "Short"), 10);
+    if (H.length > 1) L.push([bi("Giờ vào lệnh hợp với anh", "Your best hours"), H[0].k, bi(`trung bình ${pc(H[0].b)} mỗi lệnh, ${H[0].n} lệnh. Kém nhất là ${H[H.length - 1].k}, ${pc(H[H.length - 1].b)}`, `${pc(H[0].b)} per trade over ${H[0].n}. Weakest: ${H[H.length - 1].k}, ${pc(H[H.length - 1].b)}`)]);
+    if (S.length > 1) L.push([bi("Chiều hợp tay", "Better side"), S[0].k, bi(`thắng ${nf(S[0].w, 0)}% trong ${S[0].n} lệnh. ${S[1].k} thắng ${nf(S[1].w, 0)}% trong ${S[1].n} lệnh`, `${nf(S[0].w, 0)}% of ${S[0].n}. ${S[1].k}: ${nf(S[1].w, 0)}% of ${S[1].n}`)]);
+    const C = {}; me.forEach((x) => { const k = x.k.split(":")[0]; (C[k] ||= []).push(x); }); const c = Object.entries(C).sort((a, b) => b[1].length - a[1].length)[0]; if (c && c[1].length >= 3) { const g = G(c[1]); L.push([bi("Coin anh đánh nhiều nhất", "Most traded coin"), esc(c[0]), bi(`${g.n} lệnh, thắng ${nf(g.w, 0)}%, `, `${g.n} trades, ${nf(g.w, 0)}% won, `) + `<s>${acxM(g.p)}</s>`]); }
+    const hw = me.filter((x) => x.pnl > 0 && x.hold > 0).map((x) => x.hold).sort((a, b) => a - b), hl = me.filter((x) => x.pnl <= 0 && x.hold > 0).map((x) => x.hold).sort((a, b) => a - b), md = (a) => a[a.length >> 1], ht = (s) => (s < 7200 ? bi(`${nf(s / 60, 0)} phút`, `${nf(s / 60, 0)} min`) : s < 172800 ? bi(`${nf(s / 3600, 1)} giờ`, `${nf(s / 3600, 1)} h`) : bi(`${nf(s / 86400, 1)} ngày`, `${nf(s / 86400, 1)} d`));
+    if (hw.length >= 10 && hl.length >= 10) { const x = md(hl) / md(hw); L.push([bi("Giữ lệnh lời thường", "Typical winner held"), ht(md(hw)), x > 1.5 ? bi(`lệnh lỗ thường giữ ${ht(md(hl))}, lâu gấp ${nf(x, 1)} lần. Đáng xem lại cách cắt lỗ`, `losers ${ht(md(hl))}, ${nf(x, 1)}× longer. Worth reviewing how you cut losses`) : bi(`lệnh lỗ thường giữ ${ht(md(hl))}`, `losers ${ht(md(hl))}`)]); }
+  }
+  o.innerHTML = `<h2>${bi("Phong cách của anh", "Your style")}</h2><ul class="st-cmp">${row.map(([t, g]) => `<li><span>${t}<small>${bi(`${g.n} lệnh, thắng ${nf(g.w, 0)}%`, `${g.n} trades, ${nf(g.w, 0)}% won`)}</small></span><b class="${cls(g.p)}"><s>${acxM(g.p)}</s></b><i><u class="${g.p >= 0 ? "g" : "r"}" style="width:${Math.max(1.5, Math.abs(g.p) / mx * 100)}%"></u></i></li>`).join("")}</ul>${L.length ? `<dl class="st-f">${L.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}</dd><small>${c}.</small></div>`).join("")}</dl><p class="acp-d">${bi("Rút từ quá khứ của chính anh, mẫu còn nhỏ nên chỉ để tham khảo.", "From your own history; small sample, for reference only.")}</p>` : `<p class="acp-d">${bi("Đủ 20 lệnh tự vào thì phần này sẽ chỉ ra giờ, chiều và coin hợp với anh.", "After 20 manual trades this shows your best hours, side and coins.")}</p>`}`;
+}
+const jTms = (s) => Date.parse(/Z$/.test(s) ? s : s + "Z");
+function acxMiles(o, R, D) {
+  const A = [...R].sort((a, b) => jTms(a.t2) - jTms(b.t2)), T = [100, 250, 500, 1000, 2000, 5000], nx = T.find((t) => t > A.length), dn = T.filter((t) => t <= A.length).slice(-2), bt = A.reduce((a, x) => (x.pnl > a.pnl ? x : a), A[0]), I = [];
+  I.push([1, bi("Lệnh thật đầu tiên", "First live trade"), `${esc(A[0].k.split(":")[0])} ${A[0].side > 0 ? "Long" : "Short"}`, acxDM(A[0].d)]);
+  dn.forEach((t) => I.push([1, bi(`Đủ ${nf(t, 0)} lệnh`, `${nf(t, 0)} trades`), bi("đã đóng trên Binance thật", "closed on Binance live"), acxDM(A[t - 1].d)]));
+  if (bt.pnl > 0) I.push([1, bi("Lệnh lời nhất", "Best trade"), `${esc(bt.k.split(":")[0])} ${bt.side > 0 ? "Long" : "Short"}, <s>${acxM(bt.pnl)}</s>`, acxDM(bt.d)]);
+  if (D.top.p > 0) I.push([1, bi("Ngày lời nhất", "Best day"), `<s>${acxM(D.top.p)}</s>, ${bi(`${D.top.n} lệnh`, `${D.top.n} trades`)}`, acxDM(D.top.d)]);
+  if (D.best > 1) I.push([1, bi(`Chuỗi ${D.best} ngày lời liền`, `${D.best} green days in a row`), D.cur === D.best ? bi("đang kéo dài, kỷ lục của anh", "still going, your record") : bi(`kỷ lục của anh. Hiện tại: ${D.cur} ngày`, `your record. Now: ${D.cur}`), D.bE ? acxDM(D.bE) : ""]);
+  const pr = nx ? A.length / nx * 100 : 0;
+  o.innerHTML = `<h2>${bi("Cột mốc", "Milestones")}</h2><ul class="acx-l ms-l">${I.map(([, t, s, d]) => `<li class="ok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.500a3.500 3.500 0 0 0 3.800 4M16 6h3.500a3.500 3.500 0 0 1-3.800 4M12 13v4M8.500 20h7"/></svg><span><b>${t}</b><small>${s}</small></span><time>${d}</time></li>`).join("")}</ul>${nx ? `<div class="ms-n"><span>${bi(`Mốc kế: ${nf(nx, 0)} lệnh`, `Next: ${nf(nx, 0)} trades`)}</span><small>${bi(`còn ${nf(nx - A.length, 0)}`, `${nf(nx - A.length, 0)} to go`)}</small><i><u style="width:${pr.toFixed(1)}%"></u></i></div>` : ""}`;
+}
+async function acxMine() {
+  const J = $("#acxJr"); if (!J) return;
+  try { await lazyJs("app-bot.js"); const R = await window.lvRows(); if (!$("#acxJr")) return; if (!R.length) return; ACX.R = R; ACX.D = acxDays(R);
+    [["#acxJr", (o) => acxJourney(o, ACX.D)], ["#acx-st", (o) => acxStyle(o, R)], ["#acx-ms", (o) => acxMiles(o, R, ACX.D)]].forEach(([q, f]) => { const o = $(q); if (!o) return; o.hidden = false; f(o); }); acxPaint(); acxPickDraw(); window.acxJump?.();
+  } catch (e) { J.hidden = false; J.innerHTML = `<p class="acp-d">${bi("Chưa tải được phần hành trình", "Couldn't load your journey")} – ${esc(e.message)}</p>`; }
+}
 // ---- 👤 HỒ SƠ 2.0 (Jason 22/12): số thật ở đầu trang · độ an toàn · kết nối · hoạt động · dữ liệu. Vẽ lại mỗi lượt cập nhật nhẹ (updDot gọi window.acxDraw), chỉ thay phần đổi.
 const acxSet = (el, h) => { if (!el || el.__h === h) return false; el.__h = h; el.innerHTML = h; return true; };
 const BX_KEYS = "https://www.binance.com/en/my/settings/api-management";
 function acxPaint() {
   if (!$("#acxK")) return;
-  const L = LVS.d?.live, S = srvSt(), d = L?.day, sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : ""), b0 = L && d != null ? L.bal - d : 0;
-  acxSet($("#acxK"), L && L.bal != null ? `<a href="#/wallet"><small>${L.env === "live" ? bi("Binance thật", "Binance live") : "Binance Demo"}</small><b>$${nf(L.bal, 2)}</b></a>
-    <a href="#/bot/stats/live"><small>${bi("Hôm nay", "Today")}</small><b class="${cls(d)}">${d == null ? "—" : `${sg(d)}$${nf(Math.abs(d), 2)}`}</b>${b0 > 0 ? `<i class="${cls(d)}">${sg(d)}${nf(Math.abs(d / b0 * 100), 2)}%</i>` : ""}</a>
-    <a href="#/bot/scalp"><small>${bi("Lệnh đang mở", "Open trades")}</small><b>${lvOpenN(L)}</b></a>` : "");
+  const L = LVS.d?.live, S = srvSt(), KP = acxKpis(), on = acxPick().filter((k) => KP[k]);
+  $("#acxK").dataset.n = on.length;
+  acxSet($("#acxK"), on.map((k) => { const x = KP[k]; return `<a href="${x.h}"><small>${x.t}</small><b class="${x.c || ""}">${x.v}</b>${x.s ? `<i class="${x.c || ""}">${x.s}</i>` : ""}</a>`; }).join(""));
+  { const o = $("#acxHi"), h = (new Date(Date.now() + 7 * 36e5)).getUTCHours(), T = ACX.R?.filter((x) => x.d === vnToday()), n = T?.length, w = T?.filter((x) => x.pnl > 0).length;
+    acxSet(o, `${h < 5 ? bi("Khuya rồi, nghỉ sớm nhé", "It's late") : h < 11 ? bi("Chào buổi sáng", "Good morning") : h < 14 ? bi("Chào buổi trưa", "Good day") : h < 18 ? bi("Chào buổi chiều", "Good afternoon") : bi("Chào buổi tối", "Good evening")}${n ? ` · ${n === w ? bi(`hôm nay ${n} lệnh đóng đều lời`, `all ${n} trades closed green today`) : bi(`hôm nay đóng ${n} lệnh, lời ${w}`, `${n} closed today, ${w} green`)}` : ""}`);
+    const a = $("#acxAm"); if (a) a.textContent = amtOff() ? bi("Hiện số tiền", "Show amounts") : bi("Che số tiền", "Hide amounts"); }
   const A = acScore(), box = $("#acxSc");
   if (ACD.d && acxSet(box, `<div class="acx-s ${A.cl}"><b>${A.pct}</b><span><strong>${A.w}</strong><small>${bi(`đạt ${A.okN} trong ${A.n} mục kiểm tra`, `${A.okN} of ${A.n} checks passed`)}</small></span></div>
     <div class="acx-bar" aria-hidden="true">${A.list.map((x) => `<i style="flex:${x.p}" class="${x.ok == null ? "na" : x.ok ? "ok" : "no"}"></i>`).join("")}</div>
@@ -230,7 +306,9 @@ async function acxExport(b) {
   toast(bad.length ? bi(`Đã tải, nhưng thiếu ${bad.length} mục: ${bad.join(", ")}`, `Downloaded, ${bad.length} missing: ${bad.join(", ")}`) : bi("Đã tải bản sao dữ liệu", "Copy downloaded"), { type: bad.length ? "warn" : "ok" });
 }
 function acxBind() {
-  stLay(".acx-cols", ACX_LAY); acxPaint(); acData().then(() => { acxPaint(); window.acxJump(); }); acxLog();
+  stLay(".acx-cols", ACX_LAY); acxPaint(); acxMine();
+  $("#acxPk").onclick = (e) => { const o = $("#acxPl"); o.hidden = !o.hidden; e.currentTarget.setAttribute("aria-expanded", String(!o.hidden)); e.currentTarget.textContent = o.hidden ? bi("Chọn số hiện ở đây", "Choose figures") : bi("Xong", "Done"); acxPickDraw(); };
+  $("#acxAm").onclick = () => { amtOff(!amtOff()); acxPaint(); }; acData().then(() => { acxPaint(); window.acxJump(); }); acxLog();
   $("#acxEx").onclick = (e) => acxExport(e.currentTarget);
   $("#acxCl").onclick = async () => { clearLocal(); await clearCaches(); location.reload(); };
   const n = $("#pwNew"), h = $("#pwHint"); if (n) n.oninput = () => { const v = n.value, k = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((x) => x.test(v)).length, c = !v ? "" : v.length < 8 ? "dn" : v.length >= 14 || (v.length >= 10 && k >= 3) ? "on" : "wn"; h.className = c; h.textContent = !v ? bi("Ít nhất 8 ký tự", "At least 8 characters") : c === "dn" ? bi(`Còn thiếu ${8 - v.length} ký tự`, `${8 - v.length} more needed`) : c === "on" ? bi("Mạnh", "Strong") : bi("Tạm được, dài hơn sẽ an toàn hơn", "OK, longer is safer"); };
