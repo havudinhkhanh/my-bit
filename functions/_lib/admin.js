@@ -27,7 +27,7 @@ export async function admin(ctx, action, ses) {
     const set = {};
     if (b.plan !== undefined) { if (!PLANS.plans[b.plan]) return err("Gói không hợp lệ"); set.plan = b.plan; }
     if (b.plan_until !== undefined) set.plan_until = b.plan_until ? String(b.plan_until).slice(0, 10) : null;
-    if (b.status !== undefined) { if (!["active", "pending", "disabled"].includes(b.status)) return err("Trạng thái không hợp lệ"); set.status = b.status; }
+    if (b.status !== undefined) { if (!["active", "pending", "disabled"].includes(b.status)) return err("Trạng thái không hợp lệ"); if (u.id === ses.u && b.status !== "active") return err("Không tự khoá tài khoản của chính mình"); set.status = b.status; }
     if (b.role !== undefined) { if (!["user", "admin"].includes(b.role)) return err("Vai trò không hợp lệ"); if (u.id === ses.u && b.role !== "admin") return err("Không tự bỏ quyền quản trị của chính mình"); set.role = b.role; }
     if (b.note !== undefined) set.note = String(b.note || "").slice(0, 300) || null;
     if (b.name !== undefined) set.name = String(b.name || "").slice(0, 80) || null;
@@ -92,6 +92,19 @@ export async function admin(ctx, action, ses) {
       q(`SELECT COUNT(*) n FROM users WHERE status='active' AND plan='pro' AND (plan_until IS NULL OR plan_until >= '${nowIso().slice(0, 10)}')`),
       q(`SELECT COUNT(*) n FROM users WHERE last_seen >= '${d7}'`), q("SELECT COUNT(*) n FROM push_subs"), q(`SELECT COUNT(*) n FROM notifications WHERE created_at >= '${d7}'`)]);
     return json({ users: all.n, active: act.n, pending: pend.n, pro: pro.n, active7: week.n, push: subs.n, notif7: notif.n });
+  }
+  if (action === "health" && m === "GET") {      // 🩺 tình trạng hệ thống cho trang Quản trị: nhịp tim các phần tự động, dung lượng, đăng nhập sai, thiết bị nhận báo lỗi. Chỉ đọc.
+    const all = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all().catch(() => ({ results: null }))).results, one = async (sql, ...a) => ((await all(sql, ...a)) || [])[0] || {};
+    const now = nowIso(), [hb, keys, ses30, bad, att] = await Promise.all([
+      one("SELECT value FROM config WHERE key = 'bot_hb'"),
+      all("SELECT key, SUM(length(value)) n, COUNT(*) c, MAX(updated_at) at FROM user_data GROUP BY key ORDER BY n DESC"),
+      one("SELECT COUNT(*) n FROM sessions WHERE revoked = 0 AND last_seen > ?", new Date(Date.now() - 30 * 86400000).toISOString()),
+      one("SELECT COUNT(*) n, SUM(fails > 0) f FROM push_subs"),
+      all("SELECT k, n, first_at, until FROM attempts WHERE first_at > ? ORDER BY first_at DESC LIMIT 12", new Date(Date.now() - 86400000).toISOString())]);
+    const at = (k) => (keys || []).find((x) => x.key === k)?.at || null, g = {};
+    for (const x of keys || []) { const k = /^taxbook/.test(x.key) ? "taxbook" : x.key; (g[k] ||= { key: k, n: 0 }).n += x.n || 0; }
+    return json({ now, beat: { minute: hb.value || null, quarter: at("botplan"), server: at("scalpstate") }, bytes: (keys || []).reduce((a, x) => a + (x.n || 0), 0), top: Object.values(g).sort((a, b2) => b2.n - a.n).slice(0, 6),
+      sessions: ses30.n ?? null, push: { n: bad.n || 0, bad: bad.f || 0 }, attempts: (att || []).map((x) => ({ kind: String(x.k).split(":")[0], who: String(x.k).slice(String(x.k).indexOf(":") + 1), n: x.n, at: x.first_at, blocked: !!(x.until && x.until > now) })) });
   }
   if (action === "audit" && m === "GET") {
     const { results } = await env.DB.prepare("SELECT a.*, u.email FROM audit a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 200").all();

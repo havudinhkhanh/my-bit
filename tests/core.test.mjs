@@ -148,3 +148,10 @@ test("canh máy chủ riêng: im > 4 phút báo 1 lần, nhắc lại sau 1 gi�
   D.scalpstate.updated_at = new Date(T0 + 70 * 60e3).toISOString();
   assert.equal(await go(71), "up"); assert.equal(await go(72), "ok"); assert.equal(sent.length, 3); assert.match(sent[2].body, /08:11/);
 });
+
+test("quản trị: không tự khoá mình; người thường không xem được tình trạng hệ thống", async () => {
+  const { admin } = await import("../functions/_lib/admin.js"), J = (x) => x.json(), RQ = (a, b) => ({ request: new Request("https://x/api/admin/" + a, b ? { method: "POST", body: JSON.stringify(b) } : {}), env: { DB: { prepare: (q) => ({ bind() { return this; }, first: async () => (/FROM users/.test(q) ? { id: 1, email: "a@b.c", status: "active", role: "admin", plan: "pro" } : null), all: async () => ({ results: [] }), run: async () => ({}) }) } } });
+  assert.equal((await admin(RQ("health"), "health", { r: "user", u: 2 })).status, 403);
+  const h = await J(await admin(RQ("health"), "health", { r: "admin", u: 1 })); assert.equal(h.bytes, 0); assert.deepEqual(h.attempts, []);
+  const k = await admin(RQ("user", { id: 1, status: "disabled" }), "user", { r: "admin", u: 1 }); assert.notEqual(k.status, 200);
+});

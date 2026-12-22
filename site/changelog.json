@@ -9,6 +9,17 @@
    "se": "Push alert when the bot server is silent; commands are no longer shown as accepted.",
    "it": [
     {
+     "c": "imp",
+     "a": "acct",
+     "aud": "admin",
+     "t": "Trang Quản trị làm lại",
+     "te": "Admin page rebuilt",
+     "d": "Mở ra thấy ngay tình trạng hệ thống, người chờ duyệt, đăng nhập sai và dung lượng dữ liệu. Duyệt, khoá, tạo link đặt mật khẩu ngay trên hàng. Mã mời có nút sao chép link, nhật ký đọc được và lọc được.",
+     "de": "System health, pending users, failed sign-ins and storage at a glance. Approve, lock and reset right in the row. Copyable invites and a readable, filterable log.",
+     "go": "#/admin",
+     "hi": 1
+    },
+    {
      "c": "fix",
      "a": "acct",
      "t": "Siết riêng tư: số liệu bot không còn xuất hiện trong nhật ký công khai",
