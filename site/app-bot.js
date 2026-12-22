@@ -112,8 +112,8 @@ async function scVerDraw() {
   const st = !v.new ? bi("chưa đọc được phiên bản mới nhất", "latest version unknown") : !v.old ? bi("đang chạy bản mới nhất", "up to date") : bi("đang chạy bản cũ", "running an old version");
   const lastT = v.last ? ` · ${bi("lần gần nhất", "last")}: ${esc(v.last.m)} (${dt(v.last.at)})` : "";
   if (o) { const h = `<div class="sc-ver"><p>${bi("Bot trên máy chủ", "Server bot")}: <b class="${v.old ? "warn" : "up"}">${st}</b>${lastT}</p>${v.can ? btn(v.old ? "primary" : "") : `<p class="faint">${bi("Chạy lệnh này trên VPS một lần cuối để có nút cập nhật; từ lần sau chỉ cần bấm nút ở đây.", "Run this once on the VPS to enable the update button.")}</p>${cmd}`}</div>`; if (o.__h !== h) { o.__h = h; o.innerHTML = h; } }
-  if (!on || !v.old || (window.__scVerX === v.new && !up)) bar?.remove();
-  else { const h = `<span>${bi("Máy chủ bot có bản mới", "Bot server update available")}</span>${v.can ? btn("primary") : cmd}<button type="button" class="btn sm" data-scvx>${bi("Để sau", "Later")}</button>`;
+  if (!on || !v.run && !v.old || !v.old && v.can || (window.__scVerX === v.new && !up)) bar?.remove();      // bản mới nhất nhưng máy chủ chưa bật phần tự cập nhật → vẫn nhắc, không thì không thấy nút ở đâu
+  else { const h = `<span>${v.can ? bi("Máy chủ bot có bản mới", "Bot server update available") : bi("Chạy lệnh này trên VPS để bật nút Cập nhật máy chủ", "Run this on the VPS to enable the Update server button")}</span>${v.can ? btn("primary") : cmd}<button type="button" class="btn sm" data-scvx>${bi("Để sau", "Later")}</button>`;
     const e = bar || document.createElement("div"); if (!bar) { e.id = "scVerBar"; e.className = "sc-verb"; e.setAttribute("role", "status"); document.querySelector("#app")?.prepend(e); } if (e.__h !== h) { e.__h = h; e.innerHTML = h; } }
 }
 document.addEventListener("click", async (ev) => {

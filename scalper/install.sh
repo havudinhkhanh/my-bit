@@ -5,6 +5,7 @@
 # Làm gì: cài Node.js 22 (nếu thiếu) + git, tải mã MyBit về /opt/my-bit, hỏi khoá, tạo dịch vụ tự chạy lại khi máy khởi động / lỗi.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Hãy chạy bằng: sudo bash install.sh"; exit 1; }
+S0=$(sha256sum < "$0" 2>/dev/null || true)
 echo "== 1/5 Cài Node.js 22 và git"
 apt-get update -qq && apt-get install -y -qq git curl ca-certificates >/dev/null
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
@@ -19,6 +20,8 @@ if ! swapon --show | grep -q .; then     # bộ nhớ dự phòng 1 GB: máy 1 G
 fi
 echo "== 2/5 Tải mã MyBit về /opt/my-bit"
 if [ -d /opt/my-bit/.git ]; then git -C /opt/my-bit pull -q --ff-only; else git clone -q --depth 1 https://github.com/havudinhkhanh/my-bit.git /opt/my-bit; fi
+# vừa tải về bản cài đặt mới hơn bản đang chạy → chạy tiếp bằng bản mới (22/12: bản cũ chạy nốt nên phần mới trong tệp cài đặt bị bỏ qua, phải chạy 2 lần)
+if [ -z "${MYBIT_RE:-}" ] && [ "$S0" != "$(sha256sum < /opt/my-bit/scalper/install.sh)" ]; then echo "   có bản cài đặt mới → chạy bằng bản mới"; MYBIT_RE=1 exec bash /opt/my-bit/scalper/install.sh "$@"; fi
 id mybit >/dev/null 2>&1 || useradd --system --home /opt/my-bit --shell /usr/sbin/nologin mybit
 mkdir -p /opt/my-bit/scalper/data
 echo "== 3/5 Khoá máy chủ riêng"

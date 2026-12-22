@@ -63,6 +63,14 @@
      "d": "Trước đây phải chờ tới 5 phút.",
      "de": "It used to take up to 5 minutes.",
      "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "bot",
+     "t": "Nút cập nhật máy chủ: nhắc rõ khi còn thiếu bước bật nút",
+     "te": "Update server button: clear prompt when setup is incomplete",
+     "go": "#/bot/scalp",
+     "aud": "admin"
     }
    ]
   },
