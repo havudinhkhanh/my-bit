@@ -174,6 +174,7 @@ async function tryLoad(path) { try { return await load(path); } catch (e) { retu
 // thông báo nhỏ: thẻ kính mờ có biểu tượng theo loại (✓ xong · ! cảnh báo · ✕ lỗi · i thông tin), thanh thời gian, nút đóng, xếp chồng tối đa 3;
 // máy tính: góc dưới phải · điện thoại: trên cùng như iOS (vuốt lên để tắt). Rê chuột vào thì dừng đếm giờ.
 function toast(msg, o = {}) {
+  if (window.__scMuteOk > Date.now() && o.type !== "err") return;      // vừa báo "máy chủ bot mất liên lạc" → không hiện tiếp "Đã hẹn / Đã gửi" (22/12)
   msg = String(msg ?? "");
   const tp = o.type || (/^(⛔|❌|Lỗi|Error|Không lưu|Chưa lưu được)/i.test(msg) ? "err" : /^(⚠️|Chưa|Không|Cần|Hãy)/.test(msg) ? "warn" : /^(✅|Đã|Đang lưu|Saved)/.test(msg) ? "ok" : "info");
   const ICO = { ok: "✓", warn: "!", err: "✕", info: "i" };

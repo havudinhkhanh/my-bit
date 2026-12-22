@@ -80,11 +80,31 @@ async function manFund() {
     el.innerHTML = `💸 funding ${fsT ? `${fsT} · ${bi("kỳ tới", "next")} ` : ""}${pay >= 0 ? bi("nhận", "receive") : bi("trả", "pay")} ${Math.abs(pay) < 0.01 ? "<$0,01".replace(",", EN ? "." : ",") : "~" + usd2(Math.abs(pay))} ${bi("sau", "in")} <span data-fnt="${f.t}">${durMs(f.t - Date.now())}</span> <span class="faint">(${f.r >= 0 ? "+" : ""}${nf(f.r * 100, 4)}%)</span>`;
   });
 }
+// 🔌 máy chủ riêng còn sống không? (22/12: máy chủ im 30 phút mà trang vẫn báo "Đã hẹn – máy chủ đóng khi giá chạm")
+//   trả về giờ (ms) của lần liên lạc cuối nếu im > 3 phút, 0 = đang chạy / không rõ. Bản trạng thái trong tay cũ thì tải lại từ mạng trước khi kết luận (tối đa 15 giây / lần).
+async function scDown() {
+  const D = (window.__scDn ||= { last: 0, chk: 0 }), old = () => Date.now() - D.last > 180e3;
+  if (D.last && !old()) return 0;
+  if (Date.now() - D.chk > 15e3) { D.chk = Date.now();
+    try { const d = (await Store.net("scalpstate"))?.data; if (d?.where !== "vps" || !d.at) { D.vps = 0; return 0; } D.vps = 1; D.last = Date.parse(d.at + "Z"); D.ok = 1; } catch (e) { return 0; } }
+  return D.vps && D.ok && old() ? D.last : 0;
+}
+const scDownHM = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false });
+async function scDownBar() {      // dải báo đỏ đầu trang bot, tự hiện / tự mất (trang chỉ vẽ lại khi có trạng thái mới nên không trông vào lượt vẽ)
+  const t = await scDown(), app = document.querySelector("#app"), b = document.getElementById("scDownBar");
+  if (!t || !/^#\/bot\/scalp/.test(location.hash)) { b?.remove(); return; }
+  if (b || !app) return;
+  const e = document.createElement("div"); e.id = "scDownBar"; e.className = "sc-down"; e.setAttribute("role", "alert");
+  e.innerHTML = `<b>${bi(`Máy chủ bot mất liên lạc từ ${scDownHM(t)}`, `Bot server unreachable since ${scDownHM(t)}`)}</b><span>${bi("Bot không theo dõi giá, không đóng / mở lệnh, lệnh hẹn không chạy. Khởi động lại VPS; cần gấp thì thao tác thẳng trên app Binance.", "No price tracking, closing, opening or scheduled closes. Restart the VPS; if urgent, act in the Binance app.")}</span>`;
+  app.prepend(e);
+}
 async function scCmd(act, k, at) {
   const L = (window.__scCmdL || []).filter((x) => Date.now() - Date.parse(x.at) < 10 * 60e3); L.push({ act, k, at }); window.__scCmdL = L;
   try { await Store.put("scalpcmd", { list: L.slice(-20) }); } catch (e) { /* còn đường thiết lập dự phòng */ }
   window.__scFast = Date.now() + 30e3;      // vừa bấm lệnh → 30 giây đọc trạng thái mỗi 1 giây, có thay đổi là vẽ ngay (không chờ nhịp thường 3–5 giây)
   if (act === "close" && mCondMark(k)) mCondRedraw(k);
+  if (act === "enter" || SC_RCPT.test(k)) { const dn = await scDown();
+    if (dn) { toast(bi(`Máy chủ bot mất liên lạc từ ${scDownHM(dn)} nên lệnh này CHƯA chạy. Cần gấp thì thao tác thẳng trên app Binance; máy chủ chạy lại thì đặt lại.`, `The bot server has been unreachable since ${scDownHM(dn)} – NOT done. If urgent, act in the Binance app.`), { type: "err", title: scCmdName(k), ms: 15000 }); window.__scMuteOk = Date.now() + 2500; return; } }
   if (act === "close") scCmdWatch(k, at);
 }
 function mCondRedraw(k) {
@@ -622,6 +642,7 @@ async function viewScalp() { const H0 = location.hash;
   //    Giờ: so với lúc máy chủ chụp bản lưu (X.at; bản lưu cũ thì đã có nhánh "Đang khởi động / chờ máy chủ" lo) + phải mất 2 lượt liền mới báo mất kết nối.
   const anyLive = anyLive0 || (window.__scFeedOk = window.__scFeedOk && (window.__scFeedMiss = (window.__scFeedMiss || 0) + 1) < 2); if (anyLive0) { window.__scFeedOk = true; window.__scFeedMiss = 0; }
   const st = !C.enabled ? ["Đang tắt", "", "Bật để bot quét mọi cặp spot & futures USDT, nghe sổ lệnh & khớp lệnh liên tục và tự đánh giá mỗi giây – chạy trên máy chủ kể cả khi anh tắt máy."]
+    : VW && X.where === "vps" && age > 180 ? ["Máy chủ mất liên lạc", "sell", `máy chủ riêng im từ ${scDownHM(Date.parse(X.at + "Z"))} – bot không theo dõi giá, không đóng / mở lệnh. Khởi động lại VPS`]
     : VW && (X.where !== "vps" || age > 90) ? ["Đang chờ máy chủ riêng", "warn", "chưa nhận được tin từ máy chủ riêng trong 90 giây qua – kiểm tra chương trình trên VPS đang chạy và đã dán đúng khoá (xem Thiết lập → 🖥️ Máy chủ)"]
     : !X.at || age > 90 || !X.feeds || (X.where || "cf") !== (VW ? "vps" : "cf") ? ["Đang khởi động", "warn", "máy chủ đánh thức bot trong vòng 1 phút sau khi bật"]
     : !anyLive ? ["Mất kết nối dữ liệu", "sell", `đang thử nguồn khác${X.diag?.err?.length ? " · " + X.diag.err.slice(-2).join(" · ") : ""}`]
@@ -3094,6 +3115,7 @@ async function viewScalp() { const H0 = location.hash;
   clearInterval(window.__scT);
   window.__scT = setInterval(async () => {
     if (location.hash !== "#/bot/scalp" && location.hash !== "#/bot/methods") { clearInterval(window.__scT); document.body.classList.remove("sc-set-on"); return; }
+    if (!document.hidden && C.where === "vps") scDownBar();      // 🔌 máy chủ im > 3 phút → dải báo đỏ
     // 📲 vừa mở lại app sau khi thu nhỏ (≥ 15 giây): số liệu trên trang đã cũ → tải mới & vẽ lại NGAY, không chờ anh ngừng chạm / vuốt
     //    (trước: chạm, cuộn liên tục ngay khi mở lại thì trang hoãn làm mới → lệnh chờ anh đã huỷ vẫn nằm đó tới khi để yên đủ lâu)
     const resume = Date.now() - (window.__resumeAt || 0) < 30e3;

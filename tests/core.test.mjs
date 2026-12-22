@@ -137,3 +137,14 @@ test("Định lượng: sàn thử tắt / hết vốn ảo mà tiền thật b�
   core.cfg.lq_rsi2 = false; sent.length = 0;
   assert.equal(Q.open("rsi2", B, [{ sym: "ZKUSDT", side: 1, w: 1 }], { why: "thử" }), null, "cả hai sàn tắt → không mở"); assert.equal(sent.length, 0);
 });
+test("canh máy chủ riêng: im > 4 phút báo 1 lần, nhắc lại sau 1 giờ, có lại thì báo", async () => {
+  const { vpsWatch } = await import("../worker/vpswatch.js");
+  const T0 = Date.parse("2026-12-22T01:11:18Z"), D = { scalpstate: { updated_at: new Date(T0).toISOString() } }, sent = [];
+  const env = { DB: { prepare: (q) => ({ bind: (...a) => ({ first: async () => (/scalpdown/.test(q) ? D.down || null : D.scalpstate), run: async () => { if (/^DELETE/.test(q)) delete D.down; else D.down = { value: a[1] }; } }) }) } };
+  const go = (min) => vpsWatch(env, 1, T0 + min * 60e3, async (e, u, k, items) => { sent.push(items[0]); });
+  assert.equal(await go(3), "ok"); assert.equal(sent.length, 0);
+  assert.equal(await go(5), "alert"); assert.equal(await go(6), "down"); assert.equal(sent.length, 1); assert.match(sent[0].title, /08:11/); assert.equal(sent[0].sev, 3);
+  assert.equal(await go(61), "alert"); assert.equal(await go(62), "down"); assert.equal(sent.length, 2);
+  D.scalpstate.updated_at = new Date(T0 + 70 * 60e3).toISOString();
+  assert.equal(await go(71), "up"); assert.equal(await go(72), "ok"); assert.equal(sent.length, 3); assert.match(sent[2].body, /08:11/);
+});
