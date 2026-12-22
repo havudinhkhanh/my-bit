@@ -9642,10 +9642,10 @@ html:not(#v4) .sx-i::after{display:none!important}
 /* ===================== AURORA DS – 1 ngôn ngữ cho mọi nút, chip, thanh chọn, bảng (Jason 20/12 "unify, cùng 1 ngôn ngữ, năng lượng, mới mẻ") =====================
    Hình: mọi thứ bấm được = viên thuốc (pill) · thẻ bo 16 · ô nhập bo 12.  Màu: xám mờ = nút thường · màu thương hiệu = nút chính / đang chọn · đỏ nhạt = nút nguy hiểm.
    Chuyển động: rê chuột nổi 1px, bấm lún 0.97, viền sáng khi dùng phím. */
-:root:not(#v4){--ctl:color-mix(in srgb,var(--ink) 6%,transparent);--ctl-h:color-mix(in srgb,var(--ink) 10.5%,transparent);--ring:color-mix(in srgb,var(--ink) 13%,transparent);--ring-h:color-mix(in srgb,var(--ink) 24%,transparent);
+:root:not(#v4){--ctl-bg:color-mix(in srgb,var(--ink) 6%,transparent);--ctl-h:color-mix(in srgb,var(--ink) 10.5%,transparent);--ring:color-mix(in srgb,var(--ink) 13%,transparent);--ring-h:color-mix(in srgb,var(--ink) 24%,transparent);
   --acc-s:color-mix(in srgb,var(--brand) 12%,transparent);--acc-r:color-mix(in srgb,var(--brand) 38%,transparent);--dn-s:color-mix(in srgb,var(--down) 11%,transparent);--up-s:color-mix(in srgb,var(--up) 12%,transparent);--ease-s:cubic-bezier(.2,.8,.2,1)}
 /* 1 · NÚT */
-html:not(#v4) :is(.btn,.lvt-c:not(.lvt-p),.oc-ab,.goal-set):not(.primary):not(.danger):not(.tre-b):not(.sellb):not(.buyb):not(.on){background:var(--ctl)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+html:not(#v4) :is(.btn,.lvt-c:not(.lvt-p),.oc-ab,.goal-set):not(.primary):not(.danger):not(.tre-b):not(.sellb):not(.buyb):not(.on){background:var(--ctl-bg)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
 html:not(#v4) :is(.btn,.sc-mx,.lvt-c,.oc-ab,.goal-set){border-radius:8px!important;font-weight:600;letter-spacing:-.005em;transition:background .16s,box-shadow .16s,transform .16s var(--ease-s),color .16s!important}
 html:not(#v4) :is(.btn,.lvt-c:not(.lvt-p),.oc-ab,.goal-set):not(.primary):not(.danger):not(.tre-b):not(.sellb):not(.buyb):not(.on):hover{background:var(--ctl-h)!important}
 html:not(#v4) :is(.btn,.sc-mx,.lvt-c,.oc-ab,.goal-set,.chip,.mchip,.ddb,.sx-i):hover{transform:translateY(-1px)}
@@ -9660,7 +9660,7 @@ html:not(#v4) :is(.chip,.mchip,.ext-c,.sc-qf,.ddb){border-radius:8px!important;b
 html:not(#v4) :is(.chip,.mchip,.ext-c,.sc-qf,.ddb):hover{box-shadow:inset 0 0 0 1px var(--ring-h)!important;color:var(--ink)!important}
 html:not(#v4) :is(.chip,.mchip,.ext-c,.sc-qf,.ddb):is(.on,[aria-pressed="true"],[aria-selected="true"]){background:var(--acc-s)!important;box-shadow:inset 0 0 0 1px var(--acc-r)!important;color:var(--brand)!important}
 /* 3 · THANH CHỌN (segmented): rãnh xám mờ hình viên thuốc, mục đang chọn = viên nổi (trắng / đen tuyền) – như công tắc vật lý */
-html:not(#v4) :is(.bseg,.gseg,.views,.seg):not(.sc-env){background:var(--ctl)!important;border:0!important;border-radius:8px!important;padding:3px!important;box-shadow:none!important}
+html:not(#v4) :is(.bseg,.gseg,.views,.seg):not(.sc-env){background:var(--ctl-bg)!important;border:0!important;border-radius:8px!important;padding:3px!important;box-shadow:none!important}
 html:not(#v4) :is(.bseg,.gseg,.views,.seg):not(.sc-env)>:is(button,a){border-radius:8px!important;border:0!important;background:transparent!important;color:var(--ink-2)!important;box-shadow:none!important;transition:background .18s,color .18s,box-shadow .18s,transform .16s var(--ease-s)!important}
 html:not(#v4) :is(.bseg,.gseg,.views,.seg):not(.sc-env)>:is(button,a):hover{color:var(--ink)!important}
 html:not(#v4) :is(.bseg,.gseg,.views,.seg):not(.sc-env)>:is(button,a):is(.on,[aria-selected="true"],[aria-pressed="true"]){background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)!important}
@@ -9685,7 +9685,7 @@ html:not(#v4) :is(#app,main,[tabindex="-1"]):focus:not(:focus-visible),html:not(
   html:not(#v4) body.pn-on:not(.pn-sheet) .pn-in{background:var(--surface)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:20px!important;box-shadow:var(--card-sh)!important;padding:12px!important}
 }
 html:not(#v4) .pn-card{border:0!important;border-radius:14px!important;background:color-mix(in srgb,var(--ink) 3.5%,var(--surface))!important;padding:6px 8px 8px!important}
-html:not(#v4) .pn-tabs2{border-radius:8px!important;background:var(--ctl)!important}
+html:not(#v4) .pn-tabs2{border-radius:8px!important;background:var(--ctl-bg)!important}
 html:not(#v4) .pn-tabs2 [data-t]{border-radius:8px!important;flex-direction:row!important;justify-content:center;gap:6px!important;padding:7px 6px!important}
 html:not(#v4) .pn-tabs2 [data-t]:is(.on,[aria-selected="true"]){background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)!important}
 html:not(#v4) .pn-tabs2 [data-t]::after{display:none!important}
@@ -9746,7 +9746,7 @@ html:not(#v4) .lvw-it{background:color-mix(in srgb,var(--ink) 4%,var(--surface))
 html:not(#v4) .lvw-it:hover{background:color-mix(in srgb,var(--ink) 7%,var(--surface))!important}
 html:not(#v4) .lvw-it :is(small,.faint){color:var(--ink-2)!important;opacity:1!important}
 html:not(#v4) .lvw-card :is(.lvw-h,h4,.lvw-hot){color:var(--ink-2)!important;opacity:1!important}
-html:not(#v4) .lvw-seg{background:var(--ctl)!important;border-radius:8px!important;padding:3px!important;margin:8px 10px 2px!important;gap:2px!important;border:0!important}
+html:not(#v4) .lvw-seg{background:var(--ctl-bg)!important;border-radius:8px!important;padding:3px!important;margin:8px 10px 2px!important;gap:2px!important;border:0!important}
 html:not(#v4) .lvw-seg button{border-radius:8px!important;border:0!important;background:transparent!important;color:var(--ink-2)!important;box-shadow:none!important}
 html:not(#v4) .lvw-seg button.on{background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)!important}
 html:not(#v4)[data-theme="dark"] .lvw-seg button.on{background:color-mix(in srgb,var(--ink) 14%,var(--surface))!important}
@@ -9835,7 +9835,7 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="all"]::before{backg
 html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="open"]::before{background:var(--up)}
 html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="closed"]::before{background:var(--ink-2)}
 html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="miss"]::before{background:var(--ink-3)}
-html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="cmp"]{margin-left:6px;box-shadow:none!important;background:var(--ctl)!important}
+html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="cmp"]{margin-left:6px;box-shadow:none!important;background:var(--ctl-bg)!important}
 html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="cmp"]::before{content:"⇄";width:auto;height:auto;border-radius:0;background:none!important;font-size:.875rem;line-height:1;color:currentColor}
 html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on{background:color-mix(in srgb,var(--brand) 11%,var(--surface))!important;color:var(--brand)!important;box-shadow:inset 0 0 0 1.5px var(--brand)!important}
 html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button[data-scol="cmp"].on{background:var(--brand)!important;color:var(--brand-ink,#fff)!important}
@@ -10340,25 +10340,25 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
    KHÔNG dùng background-attachment:fixed (trình duyệt vẽ lại CẢ TRANG mỗi khung khi cuộn – đo 22/12: 20 ms/khung) → vị trí nền do pgBar() trong app.js ghi vào --pgx / --pgy / --pgw / --pgh. ===== */
 @media (min-width:1100px){
   html:not(#v4):not(#v5) #app.sx-docked>.sc-tbar.sx-empty{display:none!important}      /* thanh tab rỗng vẫn chừa 12px → hàng lọc trượt 12px rồi mới dính; bỏ → đứng yên, ngang mép thanh bên */
-  html:not(#v4):not(#v5) #app.sx-docked .sc-body>.sc-ofl::before,html:not(#v4):not(#v5) #app.sx-docked .sc-body>.sc-ofl.stuck::before,html:not(#v4):not(#v5) #app.sx-docked #scForm .sc-stop::before{
+  html:not(#v4):not(#v5) #app.sx-docked .sc-body>.sc-ofl::before,html:not(#v4):not(#v5) #app.sx-docked .sc-body>.sc-ofl.stuck::before,html:not(#v4):not(#v5) #app.sx-docked #scForm .sc-stop::before,html:not(#v4):not(#v5) #app .st-idx::before{
     content:""!important;display:block!important;position:absolute!important;z-index:-1!important;pointer-events:none;left:-22px!important;right:-16px!important;top:-8px!important;bottom:-12px!important;
     opacity:var(--pgo,0)!important;transition:--mood-c 2.4s ease!important;border:0!important;box-shadow:none!important;
     background:radial-gradient(110% 65% at 92% -12%,var(--mood-c),transparent 62%),radial-gradient(80% 55% at -8% 108%,var(--mood-c),transparent 64%),
       radial-gradient(52% 42% at 78% -6%,var(--aur1,transparent),transparent 70%),radial-gradient(42% 38% at 8% -4%,var(--aur2,transparent),transparent 70%),radial-gradient(40% 40% at 50% 110%,var(--aur3,transparent),transparent 70%),var(--bg)!important;
     background-size:var(--pgw,100vw) var(--pgh,100vh)!important;background-position:var(--pgx,0) var(--pgy,0)!important;background-repeat:no-repeat!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 10px),transparent)!important;mask-image:linear-gradient(#000 calc(100% - 10px),transparent)!important}
-  html:not(#v4):not(#v5).wx-snow #app.sx-docked .sc-body>.sc-ofl::before,html:not(#v4):not(#v5).wx-snow #app.sx-docked .sc-body>.sc-ofl.stuck::before,html:not(#v4):not(#v5).wx-snow #app.sx-docked #scForm .sc-stop::before{
+  html:not(#v4):not(#v5).wx-snow #app.sx-docked .sc-body>.sc-ofl::before,html:not(#v4):not(#v5).wx-snow #app.sx-docked .sc-body>.sc-ofl.stuck::before,html:not(#v4):not(#v5).wx-snow #app.sx-docked #scForm .sc-stop::before,html:not(#v4):not(#v5).wx-snow #app .st-idx::before{
     background:radial-gradient(120% 70% at 92% -14%,var(--mood-c),transparent 62%),radial-gradient(90% 60% at -8% 108%,var(--mood-c),transparent 60%),var(--bg)!important;background-size:var(--pgw,100vw) var(--pgh,100vh)!important;background-position:var(--pgx,0) var(--pgy,0)!important;background-repeat:no-repeat!important}
   html:not(#v4):not(#v5) #app.sx-docked .sc-body>.sc-ofl.stuck::after{content:none!important}
   html:not(#v4):not(#v5) #app.sx-docked #scForm .sc-stop{box-shadow:0 0 0 1px var(--ring1)!important;isolation:isolate}
-  :root[data-mood="green"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(16,150,90,.11)}
-  :root[data-mood="yellow"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(214,158,30,.12)}
-  :root[data-mood="red"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(214,48,56,.10)}
-  :root[data-theme="dark"][data-mood="green"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(44,192,138,.09)}
-  :root[data-theme="dark"][data-mood="yellow"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(227,184,58,.08)}
-  :root[data-theme="dark"][data-mood="red"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(242,90,96,.085)}
-  :root.mood-off #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(0,0,0,0)}
-  html.wx-snow #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(120,170,235,.16)!important}
-  :root[data-theme="dark"].wx-snow #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(140,190,255,.12)!important}
+  :root[data-mood="green"] #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(16,150,90,.11)}
+  :root[data-mood="yellow"] #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(214,158,30,.12)}
+  :root[data-mood="red"] #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(214,48,56,.10)}
+  :root[data-theme="dark"][data-mood="green"] #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(44,192,138,.09)}
+  :root[data-theme="dark"][data-mood="yellow"] #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(227,184,58,.08)}
+  :root[data-theme="dark"][data-mood="red"] #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(242,90,96,.085)}
+  :root.mood-off #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(0,0,0,0)}
+  html.wx-snow #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(120,170,235,.16)!important}
+  :root[data-theme="dark"].wx-snow #app :is(.sc-ofl,.sc-stop,.st-idx)::before{--mood-c:rgba(140,190,255,.12)!important}
 }
 /* 🛷 xe tuần lộc CHỈ có mặt lúc bay (lớp .fly – xmFly trong app.js). Trước: chân tuần lộc, tay ông già cử động ngầm suốt cả lúc không thấy → máy vẽ lại cả trang 60 lần / giây (đo 22/12). Cử động theo nấc → đỡ vẽ */
 .xm-sled:not(#_z):not(.fly){display:none!important}
@@ -10370,3 +10370,28 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 .sc-verb>span:first-child{margin-right:auto}
 .sc-ver{padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sc-ver p{margin:0;font-size:.875rem;flex:1 1 260px}
 .sc-vcmd{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.sc-vcmd code{font-size:.75rem;padding:6px 8px;border-radius:6px;background:var(--sunk);overflow-wrap:anywhere}
+
+/* ===== ⚙️ CÀI ĐẶT NHIỀU CỘT (Jason 22/12 "2 bên trống nhiều quá, đỡ scroll"): stLay() trong app-acct.js chia nhóm vào 1 / 2 / 3 cột theo bề rộng thật của trang ===== */
+.acp[data-t="set"]{max-width:none}.acp[data-t="me"]{max-width:1280px;margin-left:0;margin-right:auto}
+.st-wrap[data-acg]{gap:12px}
+.st-cols{display:grid;width:100%;align-self:stretch;grid-template-columns:repeat(var(--stn,1),minmax(0,1fr));gap:12px;align-items:start}.st-col{display:flex;flex-direction:column;gap:12px;min-width:0;container:stcol/inline-size}
+.st-col>.st-card{width:100%!important;max-width:none!important;box-sizing:border-box;margin:0!important}
+#app .st-idx{align-self:stretch;overflow:visible;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;top:calc(var(--stick,57px) + 8px);z-index:19;isolation:isolate}
+#app .st-ix{background:var(--surface);border-radius:8px;box-shadow:0 0 0 1px var(--ring1)}#app .st-ix:hover{color:var(--brand)}
+@media (min-width:761px){
+/* trong cột: chữ lấy hết chỗ còn lại, điều khiển chỉ rộng vừa đủ; điều khiển rộng (mẫu hoạ tiết, bộ đồ, nhiều nút) xuống dòng riêng */
+.st-col .acp-row{gap:8px 14px;padding:10px 0}.st-col .acp-l{flex:1 1 0}.st-col .acp-c{flex:0 1 auto;max-width:62%}.st-col .acp-c>:is(select,input:not([type=checkbox])){flex:0 1 220px;width:220px}
+@container stcol (max-width:640px){.st-card .acp-row:has(.mun-sk,.xm-pick,.pat-sw){flex-wrap:wrap}.st-card .acp-row:has(.mun-sk,.xm-pick,.pat-sw)>*{flex:1 1 100%;max-width:none;justify-content:flex-start}
+  .st-card .bxg{grid-template-columns:minmax(0,1fr)!important}}
+@container stcol (max-width:500px){.st-card .acp-row{flex-wrap:wrap}.st-card .acp-l{flex:1 1 170px}.st-card .acp-c{flex:0 0 auto;max-width:100%}.st-card .acp-c>:is(select,input:not([type=checkbox])){width:200px}.st-card .wx-pl-c,.st-card .acp-c:has(.nl-r){flex:1 1 100%}}      /* cột hẹp: điều khiển không vừa thì tự xuống dòng */
+}
+.acp[data-t="set"] .acp-grid{display:none}
+/* thẻ Binance (dựng từ khung chung) → cùng kiểu với các thẻ cài đặt khác */
+html:not(#v4):not(#v5) #app #pvBx.st-card{padding:18px 20px 16px!important;box-shadow:none!important;background-image:none!important}html:not(#v4):not(#v5) #app #pvBx.st-card::before,html:not(#v4):not(#v5) #app #pvBx.st-card::after{content:none!important}
+#pvBx.st-card .ph{display:block;padding:0;margin:0 0 10px}#pvBx.st-card .ph h2{display:flex;align-items:center;gap:8px;font-size:1.0625rem;margin:0 0 4px}#pvBx.st-card .ph .meta{display:block;text-align:left;margin:0;font-size:.84375rem;color:var(--ink-3)}
+#pvBx .bxh{align-self:start}
+@media (max-width:1099px){#app .st-idx{flex-wrap:nowrap;overflow-x:auto;top:calc(var(--stick,50px) - 1px);margin:0 -10px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--ring1)}}
+.st-srv .sc-ver{padding:12px 0;border-top:1px solid var(--bd-2)}
+.tx-f>select,.tx-f>input,.tx-add :is(select,input),.tx-set :is(select,input:not([type=checkbox])){height:var(--ctl)}      /* trang Thuế: ô chọn / ô nhập cùng chiều cao với nút */
+#app .acp-tabs.in{display:none}
+@media (min-width:1100px){.acp[data-t="set"]>.acp-tabs{display:none!important}#app .st-idx>.acp-tabs.in{display:inline-flex;margin:0 6px 0 0;align-self:center}#app .st-ix{padding:6px 10px}#app .st-idx{align-items:center}}

@@ -6353,7 +6353,7 @@ async function bxPanel() {
     $("[data-acjump]", el).onclick = () => { window.__acJump = "bx"; };
     return;
   }
-  el.innerHTML = `<div class="ph"><h2>Kết nối Binance cho lệnh tay</h2><span class="meta">chỉ dùng ở Sàn thử lệnh tay · khoá mã hoá bằng mật khẩu riêng, chỉ lưu trong trình duyệt này</span></div>
+  el.innerHTML = `<div class="ph"><h2><span class="st-ic" aria-hidden="true">🔑</span>Kết nối Binance cho lệnh tay</h2><span class="meta">chỉ dùng ở Sàn thử lệnh tay · khoá mã hoá bằng mật khẩu riêng, chỉ lưu trong trình duyệt này</span></div>
     <div class="bxg"><div><div class="field"><label>Môi trường</label><select id="bxEnv">${Object.entries(BXE).map(([k, v]) => `<option value="${k}" ${BX.env === k ? "selected" : ""}>${esc(v.n)}</option>`).join("")}</select></div>
       <div class="field"><label>Đường kết nối</label><select id="bxVia"><option value="direct" ${BX.via === "direct" ? "selected" : ""}>Trình duyệt gọi thẳng Binance (khoá IP được)</option><option value="relay" ${BX.via === "relay" ? "selected" : ""}>Qua máy chủ MyBit (khi trình duyệt bị chặn)</option></select></div>
       ${st ? `<p>Đã lưu khoá …${esc(st.tail)} (${new Date(st.at).toLocaleDateString(LOC)}). ${open ? '<b class="up">Đã mở khoá cho phiên này.</b>' : ""}</p>
@@ -7094,13 +7094,14 @@ const SETL = [["Đặt lệnh trên Binance (bật / tắt)", "Trade on Binance 
   ["Số coin tối đa mỗi phương pháp danh mục", "Max coins per portfolio method", "Số coin"], ["Số lần bắt cùng lúc", "Concurrent catches", "cùng lúc"], ["Bắt râu sập – chọn nhanh một mức", "Wick Catcher presets", "Chọn nhanh"], ["Bắt râu sập – cỡ lệnh mỗi lần bắt", "Wick Catcher size per catch", "Mỗi lần bắt"],
   ["Cắt lỗ đuổi", "Trailing stop", "Cắt lỗ đuổi"], ["Giữ lệnh sau khi khớp (phút)", "Hold after fill", "Giữ sau khi khớp"], ["Ra ở đỉnh nhịp nảy", "Exit at bounce top", "nhịp nảy"], ["Tăng cỡ lệnh khi bán tháo mạnh", "Bigger size on heavy selling", "bán tháo"],
   ["Short coin vừa bơm", "Pumped-coin shorts", "Short coin"], ["Lướt giây – mục tiêu ngày", "Scalp daily target", "Mục tiêu"], ["Lưới an toàn lệnh tay", "Manual-trade safety net", "Lưới an toàn"], ["Nhắc lệnh tay nguy hiểm", "Manual-trade danger alerts", "Nhắc"],
-  ["Bản tin sáng 8 giờ", "8 am briefing", "Bản tin"], ["Nơi chạy bot (máy chủ riêng / Cloudflare)", "Where the bot runs", "Nơi chạy"], ["Phạm vi quét coin", "Scan scope", "quét"]];
+  ["Bản tin sáng 8 giờ", "8 am briefing", "Bản tin"], ["Phạm vi quét coin", "Scan scope", "quét"]];
 const setGo = (q) => { window.__scFind = q; window.__scChgOnly = false; const h = "#/bot/scalp/set"; if (location.hash === h) route(); else location.hash = h; };
 function cmdkItems(q) {
   const t = fold(q.trim()), T = q.trim().toUpperCase(), out = [];
   const pages = $$("#tabs a[href^='#/']:not(.nav-cus)").map((a) => ({ g: "Trang", label: (a.querySelector(".nav-t")?.textContent || [...a.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && !n.matches("svg,.nav-s,.nav-d,i,em,small"))).map((n) => n.textContent).join("")).trim(), sub: a.dataset.h || a.title || "", go: () => { location.hash = a.getAttribute("href"); }, icon: a.querySelector("svg")?.outerHTML || "", right: ksHint(a.getAttribute("href")) }));
   pages.push({ g: "Trang", label: "Hồ sơ & gói", sub: "Tên, email, mật khẩu, gói đang dùng", go: () => { location.hash = "#/account"; }, right: ksHint("#/account") });
   pages.push({ g: "Trang", label: "Cài đặt", sub: "Giao diện, khoá Binance, vốn & rủi ro, thông báo", go: () => { location.hash = "#/settings"; }, right: ksHint("#/settings") });
+  pages.push({ g: "Trang", label: bi("Máy chủ bot", "Bot server"), sub: bi("Nơi chạy bot, khoá máy chủ riêng, cập nhật máy chủ VPS", "Where the bot runs, server key, update"), go: () => { location.hash = "#/settings"; let n = 0; const t = setInterval(() => { const e = document.getElementById("st-srv"); if (e || ++n > 40) { clearInterval(t); e?.scrollIntoView({ block: "center" }); } }, 150); } });
   if (!pages.some((p) => p.label === "Phím tắt" || p.label === "Shortcuts")) pages.push({ g: "Trang", label: bi("Phím tắt", "Shortcuts"), sub: bi("Danh sách mọi phím tắt · bấm ? ở bất kỳ đâu", "Every shortcut · press ? anywhere"), go: () => { location.hash = "#/keys"; }, right: ksHint("#/keys") });
   const acts = [...TH_OPT.filter(([k]) => k !== thPref()).map(([k, t]) => ({ g: "Thao tác", label: `Giao diện: ${t}`, go: () => thApply(k) })),
     ...LANGS.filter((l) => l[0] !== I18N.lang).map(([k, nat, vi]) => ({ g: "Thao tác", label: I18N.lang === "vi" ? `Ngôn ngữ: ${vi} (${nat})` : `Language: ${nat}`, go: () => langSet(k) })),
@@ -8786,7 +8787,7 @@ function pgBar(e) {
       for (const k of ["--sbL", "--sbR"]) { const x = tb.style.getPropertyValue(k); if (x && H.style.getPropertyValue(k + "0") !== x) H.style.setProperty(k + "0", x); } }
     const os = !!of && of.getBoundingClientRect().top <= (parseFloat(H.style.getPropertyValue("--oflt")) || 0) + 0.5 && scrollY > 0;
     if (of && !of.__seen) { of.__seen = 1; if (os) { of.classList.add("stk-now"); requestAnimationFrame(() => requestAnimationFrame(() => of.classList.remove("stk-now"))); } }
-    pgBar(of); pgBar(document.querySelector("#scForm .sc-stop"));
+    pgBar(of); pgBar(document.querySelector("#scForm .sc-stop")); pgBar(document.querySelector("#app .st-idx"));
     if (of && of.classList.contains("stuck") !== os) of.classList.toggle("stuck", os); if (H.classList.contains("ofl-stuck") !== os) H.classList.toggle("ofl-stuck", os); };
   window.__stkChk = () => { if (!q) q = requestAnimationFrame(chk); };
   addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(chk); }, { passive: true }); addEventListener("resize", () => { if (!q) q = requestAnimationFrame(chk); }); addEventListener("hashchange", () => setTimeout(chk, 300));

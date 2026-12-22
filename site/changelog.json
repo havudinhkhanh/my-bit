@@ -71,6 +71,34 @@
      "te": "Update server button: clear prompt when setup is incomplete",
      "go": "#/bot/scalp",
      "aud": "admin"
+    },
+    {
+     "c": "imp",
+     "a": "ui",
+     "t": "Trang Cài đặt nhiều cột, đỡ cuộn",
+     "te": "Settings page in columns, less scrolling",
+     "d": "Màn hình rộng chia 2–3 cột thay vì một cột hẹp ở giữa; thanh mục không còn trong mờ đè lên nội dung.",
+     "de": "Wide screens use 2–3 columns; the section bar no longer overlaps content.",
+     "go": "#/settings",
+     "hi": 1
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "t": "Máy chủ bot chuyển vào Cài đặt chung",
+     "te": "Bot server moved to Settings",
+     "d": "Nơi chạy, khoá và nút Cập nhật máy chủ nằm trong Cài đặt → Máy chủ bot. Thiết lập của bot chỉ còn phạm vi quét.",
+     "de": "Location, key and the Update server button are in Settings → Bot server.",
+     "go": "#/settings",
+     "aud": "admin"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Ô nhập và nút không còn bị bẹp",
+     "te": "Inputs and buttons no longer squashed",
+     "d": "Ở Cài đặt, Thuế và thanh Lưu của Thiết lập bot.",
+     "de": "In Settings, Tax and the bot settings save bar."
     }
    ]
   },

@@ -98,10 +98,32 @@ async function lvResume(C) {
 }
 // 🔄 PHIÊN BẢN MÁY CHỦ BOT (Jason 22/12 "bấm 1 nút trên web thay vì lệnh sh"): máy chủ tự báo dấu vân tay mã đang chạy (sys.ver), so với site/vpsver.json
 //   old = đang chạy bản cũ · can = máy chủ đã cài phần tự cập nhật (cần chạy install.sh 1 lần cuối)
-async function scVer(X = window.__scCache?.d?.[1]?.data) {
+async function scVer(X = (/^#\/settings/.test(location.hash) && window.__srvX) || window.__scCache?.d?.[1]?.data) {
   const V = (window.__scVr ||= { t: 0 }); if (Date.now() - V.t > 300e3) { V.t = Date.now(); try { const r = await fetch("vpsver.json?t=" + Math.floor(Date.now() / 3e5)); if (r.ok) V.new = (await r.json()).ver; } catch (e) { /* bỏ qua */ } }
   const s = X?.sys || {}; return { run: s.ver || null, new: V.new || null, old: !!V.new && X?.where === "vps" && s.ver !== V.new, can: !!s.canUpd, last: s.upd || null };
 }
+// 🖥️ thẻ "Máy chủ bot" trong Cài đặt chung (Jason 22/12 "sao không để vào settings luôn"): nơi chạy, khoá, phiên bản + nút cập nhật. app-acct.js gọi qua window.srvCard
+window.srvCard = async function srvCard(o) {
+  if (!o) return; const [rq, rk, rs] = await Promise.all([Store.get("scalp"), Store.get("scalpkey"), Store.get("scalpstate")]); if (!o.isConnected) return;
+  const C = { ...SCALP_DEF, ...scMig(rq.data) }, K = rk.data?.h ? rk.data : null, vps = C.where === "vps"; window.__srvX = rs.data || {};
+  const R = (t, d, c) => `<div class="acp-row"><div class="acp-l"><b>${t}</b><small>${d}</small></div><div class="acp-c">${c}</div></div>`;
+  const at = window.__srvX.at ? Date.parse(window.__srvX.at + "Z") : 0, ok = Date.now() - at < 180e3;
+  o.innerHTML = `${vps ? R(bi("Trạng thái", "Status"), at ? bi(`tin gần nhất ${scDownHM(at)}`, `last seen ${scDownHM(at)}`) : bi("chưa có tin", "no data"), `<b class="${ok ? "up" : "down"}">${ok ? bi("Đang chạy", "Running") : bi("Mất liên lạc", "Unreachable")}</b>`) : ""}
+    ${R(bi("Nơi chạy bot", "Runs on"), vps ? bi("Binance trực tiếp, không giới hạn", "direct to Binance") : bi("miễn phí, ~2 triệu tin nhắn/ngày (hết sau ~nửa giờ quét toàn thị trường)", "free, ~2M messages/day"), `<div class="bseg">${[["vps", bi("Máy chủ riêng", "Private server")], ["cf", "Cloudflare"]].map(([k, t]) => `<button type="button" data-srvw="${k}" class="${C.where === k ? "on" : ""}">${t}</button>`).join("")}</div>`)}
+    ${vps ? R(bi("Khoá máy chủ riêng", "Server key"), K ? bi(`có từ ${dt(K.at)} – tạo mới thì khoá cũ hết hiệu lực`, `since ${dt(K.at)} – a new key disables the old one`) : bi("chưa có – khoá chỉ hiện 1 lần, dán vào tệp .env trên máy chủ", "none yet – shown once"), `<button type="button" class="btn" id="srvKey">🔑 ${K ? bi("Tạo khoá mới", "New key") : bi("Tạo khoá", "Create key")}</button>`) + '<div id="scKeyOut"></div><div id="scVerOut"></div>' : ""}
+    ${vps ? `<p class="acp-d">${bi("Hướng dẫn cài máy chủ", "Setup guide")}: <a href="https://github.com/havudinhkhanh/bot-status/blob/main/my-bit/SETUP.md" target="_blank" rel="noopener">${bi("tài liệu nội bộ (riêng tư)", "private doc")}</a></p>` : ""}`;
+  $$("[data-srvw]", o).forEach((b) => (b.onclick = async () => { const w = b.dataset.srvw; if (w === C.where) return;
+    if (w === "cf" && !(await askOk(bi("Chuyển sang Cloudflare? Bot trên máy chủ riêng sẽ dừng: không mở, không đóng, không canh lệnh trên Binance thật.", "Switch to Cloudflare? The server bot stops: no opening, closing or watching live trades.")))) return;
+    C.where = w; delete C.syms; if (await Store.put("scalp", C)) toast(w === "vps" ? bi("Đã chọn chạy ở máy chủ riêng – bot trên Cloudflare dừng trong ≤ 1 phút", "Now on the private server") : bi("Đã chọn chạy ở Cloudflare", "Now on Cloudflare")); window.__scCache = null; srvCard(o); }));
+  const kb = $("#srvKey"); if (kb) kb.onclick = async () => {
+    if (K && !(await askOk(bi("Tạo khoá mới? Máy chủ riêng đang dùng khoá cũ sẽ bị ngắt cho tới khi anh dán khoá mới.", "Create a new key? The server disconnects until you paste the new one.")))) return;
+    const hex = (u) => [...u].map((x) => x.toString(16).padStart(2, "0")).join(""), k = hex(crypto.getRandomValues(new Uint8Array(32))), h = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k))));
+    if (!(await Store.put("scalpkey", { h, at: new Date().toISOString() }))) return;      // chưa lưu được → không hiện khoá (dán vào cũng không dùng được)
+    $("#scKeyOut").innerHTML = `<div class="sc-kv"><p><b>${bi("Khoá (chỉ hiện lần này):", "Key (shown once):")}</b></p><code id="scKv" data-noi18n>MYBIT_SCALP_KEY=${k}</code><button type="button" class="btn" id="scCopy">📋 ${bi("Chép", "Copy")}</button><p class="faint">${bi("Dán nguyên dòng trên vào tệp .env trên máy chủ riêng.", "Paste the whole line into .env on the server.")}</p></div>`;
+    $("#scCopy").onclick = () => navigator.clipboard?.writeText($("#scKv").textContent).then(() => toast(bi("Đã chép khoá", "Copied"))); };
+  scVerDraw(); clearInterval(window.__srvT);
+  window.__srvT = setInterval(async () => { if (!o.isConnected) { clearInterval(window.__srvT); return; } if (document.hidden) return; try { const d = (await Store.net("scalpstate"))?.data; if (d) window.__srvX = d; } catch (e) { return; } scVerDraw(); }, 8000);
+};
 const scVerCmd = "sudo bash /opt/my-bit/scalper/install.sh";
 async function scVerDraw() {
   const o = document.getElementById("scVerOut"), bar = document.getElementById("scVerBar"), on = /^#\/bot\/scalp/.test(location.hash), v = await scVer(), up = window.__scUpAt && Date.now() - window.__scUpAt < 300e3;
@@ -2431,7 +2453,7 @@ async function viewScalp() { const H0 = location.hash;
     const mslP = +C.lv_mslP > 0 ? +C.lv_mslP : 50, mslOld = !!LV?.man && !(LV.man.cap || []).includes("msl");      // 🛡️ lưới an toàn lệnh tay: máy chủ bản cũ chưa hiểu tuỳ chọn này
     const mslW = !LV?.man ? bi("chỉ chạy khi máy chủ riêng đang nối tài khoản Binance – hiện chưa thấy máy chủ đọc lệnh tay", "needs your private server connected to Binance – none seen yet") : mslOld ? bi("máy chủ riêng chưa có tính năng này – cần cập nhật (" + SRV("", 1) + ")", "your server needs the update first (" + SRV("", 1) + ")") : LV.man.msl?.hedge ? bi("tài khoản đang ở chế độ Hedge (2 chiều) – tính năng này chỉ chạy ở One-way, hiện KHÔNG đặt cắt lỗ", "account is in Hedge mode – this only runs in One-way; no stops are being placed") : "";
     const adv = (k, title, inner) => `<details class="sc-adv sc-sub" data-adv="${k}" ${window.__scAdvO?.[k] ? "open" : ""}><summary>${title} <small class="faint">(nâng cao)</small></summary>${inner}</details>`;
-    const SECS = [["sum", bi("Tổng quan", "Overview")], ["acct", bi("Tài khoản & vốn", "Accounts & capital")], ["safe", bi("Giới hạn an toàn", "Safety limits")], ["meth", bi("Phương pháp", "Methods")], ["man", bi("Lệnh tay & thông báo", "Manual trades & alerts")], ["sys", bi("Máy chủ & quét", "Server & scan")]];      // Jason 20/12: chia theo câu hỏi của người dùng – tiền ở đâu · chốt chặn nào · từng cách vào lệnh · lệnh tay · máy chủ
+    const SECS = [["sum", bi("Tổng quan", "Overview")], ["acct", bi("Tài khoản & vốn", "Accounts & capital")], ["safe", bi("Giới hạn an toàn", "Safety limits")], ["meth", bi("Phương pháp", "Methods")], ["man", bi("Lệnh tay & thông báo", "Manual trades & alerts")], ["sys", bi("Phạm vi quét", "Scan scope")]];      // Jason 20/12: chia theo câu hỏi của người dùng – tiền ở đâu · chốt chặn nào · từng cách vào lệnh · lệnh tay · máy chủ
     const chip = (sec, ic, t, v, cl = "") => `<a href="#scs-${sec}" class="sc-schip ${cl}" data-scjump="${sec}"><span>${ic} ${t}</span><b>${v}</b></a>`;
     // ---- khối dựng giao diện: mỗi thiết lập = 1 dòng (tên + mô tả ngắn bên trái, điều khiển bên phải); giải thích dài nằm trong ⓘ cuối nhóm
     //      k = khoá thiết lập → biết dòng nào đang khác mức chuẩn (chấm + nút "↺ Chuẩn") và tên hiện trong danh sách thay đổi chưa lưu
@@ -2490,9 +2512,8 @@ async function viewScalp() { const H0 = location.hash;
             ${row(bi("☀️ Bản tin sáng 8 giờ", "☀️ 8 am briefing"), bi("hôm qua lời / lỗ · sáng nay danh mục mở / đóng gì · vị thế chưa có cắt lỗ · gần thanh lý nhất – gửi về điện thoại", "yesterday's P/L · this morning's portfolio changes · positions without a stop – pushed to your phone"), sw('data-scmal="lv_mb"', C.lv_mb !== false))}`; })()}`)}
         ${info(`<p><b>🛡️ Lưới an toàn lệnh tay:</b> ngoại lệ duy nhất của nguyên tắc "bot không tự đụng tới lệnh tay", mặc định tắt. Chỉ áp cho lệnh tay <b>Short</b> mở <b>sau khi bật</b> (mở trên MyBit hay trên app Binance); lệnh đang mở lúc bật không bị đụng. Sau 60 giây lệnh chưa có cắt lỗ nào → máy chủ đặt 1 lệnh cắt lỗ trên sàn (đóng cả vị thế, theo giá mark) ở giá vào + mức đã chọn; nếu mức đó nằm sát giá thanh lý thì lùi về 90% quãng tới thanh lý. Anh đã đặt cắt lỗ riêng, hoặc huỷ / sửa lệnh bot đặt → bot không đặt lại. Vào thêm không làm mức cắt tự nới. Giá đã vượt mức lúc xét → bot không đặt, không đóng, chỉ báo. Bot không bao giờ tự đóng lệnh tay bằng lệnh thị trường. Tắt → thôi đặt cho lệnh mới; lệnh đã đặt vẫn nằm trên sàn. Chạy theo công tắc riêng này (kể cả khi "Đặt lệnh trên Binance" đang tắt hay bot đang tạm ngừng mở lệnh); chỉ chạy ở chế độ vị thế One-way; mã bot đang có lệnh thì bỏ qua. Sàn không nhận lệnh hoặc máy chủ không đọc được lệnh đang treo → bot báo, không đặt mù.</p><p><b>Chọn mức nào?</b> Chưa có kiểm chứng. Mức chặt cắt bớt lệnh thua lớn nhưng cũng cắt oan lệnh lẽ ra quay về lời. Xem bảng <a href="#/bot/stats/${LVL ? "live" : "demo"}">Kết quả → "Nếu lệnh tay Short có cắt lỗ"</a>: tính trên chính các lệnh tay đã đóng của anh, mỗi mức cắt oan bao nhiêu lệnh và lời / lỗ thay đổi ra sao. Với Short coin vừa bơm, kiểm chứng vòng 40 cho thấy cắt ở +30…50% làm kết quả xấu đi, +85% thì không.</p>`)}`)}
 
-      ${sec("sys", bi("Máy chủ & phạm vi quét", "Server & scan scope"), "", `${grp("", `${row("Nơi chạy bot", C.where === "vps" ? "Binance trực tiếp, không giới hạn" : "miễn phí, ~2 triệu tin nhắn/ngày (hết sau ~nửa giờ quét toàn thị trường)", seg("data-scw", C.where === "vps" ? "vps" : "cf", [["cf", "Cloudflare"], ["vps", "Máy chủ riêng"]]))}${C.where === "vps" ? row("Khoá máy chủ riêng", KEYH ? `đã có khoá từ ${dt(KEYH.at)} – tạo mới thì khoá cũ hết hiệu lực` : "chưa có khoá – khoá chỉ hiện 1 lần, dán vào tệp .env trên máy chủ", `<button type="button" class="btn sm" id="scKey">🔑 ${KEYH ? "Tạo khoá mới" : "Tạo khoá"}</button>`) + '<div id="scKeyOut"></div>' : ""}${C.where === "vps" ? '<div id="scVerOut"></div>' : ""}`)}
-        ${grp("Phạm vi quét", `${row("Thị trường", "chọn ít nhất 1", `<div class="bseg sc-seg">${[["fut", "Futures"], ["spot", "Spot"]].map(([k, t]) => `<button type="button" data-sct="${k}" class="${C[k] ? "on" : ""}">${C[k] ? "✓ " : ""}${t}</button>`).join("")}</div>`)}${nr("min_vol", "Khối lượng 24h tối thiểu", "", "triệu USD")}${nr("max_mk", "Số thị trường tối đa", "", "")}`)}
-        ${C.where === "vps" ? `<p class="faint sc-foot">Hướng dẫn cài máy chủ: <a href="https://github.com/havudinhkhanh/bot-status/blob/main/my-bit/SETUP.md" target="_blank" rel="noopener">tài liệu nội bộ (riêng tư)</a></p>` : ""}`)}
+      ${sec("sys", bi("Phạm vi quét", "Scan scope"), "", `${grp("", `${row("Thị trường", "chọn ít nhất 1", `<div class="bseg sc-seg">${[["fut", "Futures"], ["spot", "Spot"]].map(([k, t]) => `<button type="button" data-sct="${k}" class="${C[k] ? "on" : ""}">${C[k] ? "✓ " : ""}${t}</button>`).join("")}</div>`)}${nr("min_vol", "Khối lượng 24h tối thiểu", "", "triệu USD")}${nr("max_mk", "Số thị trường tối đa", "", "")}`)}
+        ${grp("", `${row(bi("Máy chủ bot", "Bot server"), bi("nơi chạy, khoá, cập nhật phiên bản: trong Cài đặt chung", "where it runs, key and updates: in Settings"), `<a class="btn sm" href="#/settings" data-hl="st-srv">${bi("Mở Cài đặt", "Open Settings")}</a>`)}`)}`)}
       <div class="sc-savebar"><span id="scDirtyMsg" class="faint">${window.__scDirty ? "● Có thay đổi chưa lưu" : "Chưa có thay đổi"}</span><details class="sc-diff" id="scDiff" hidden><summary>${bi("Xem", "Show")}</summary><div class="sc-diffl"></div></details><button type="button" class="btn" id="scUndo" hidden>${bi("Bỏ thay đổi", "Discard")}</button><button type="button" class="btn" id="scStd" title="${bi("Đưa Bắt râu sập & giới hạn lỗ ngày về mức chuẩn", "Reset Wick Catcher & daily-loss limits to defaults")}">↺ ${bi("Khôi phục chuẩn", "Defaults")}</button><button class="btn primary" id="scSave">💾 Lưu</button></div></div>`;
     // ✨ thiết lập thông minh: dòng khác mức chuẩn (chấm + "↺ Chuẩn") · tìm thiết lập · "Cần để ý" · danh sách thay đổi chưa lưu
     const nv = (v) => (v === undefined || v === null || v === "" ? "" : typeof v === "boolean" ? (v ? "1" : "0") : isFinite(+v) ? String(+v) : String(v));
@@ -2596,21 +2617,8 @@ async function viewScalp() { const H0 = location.hash;
     $$("#scForm [data-sctrm]").forEach((b) => (b.onclick = () => { rd(); C.hk_trm = C.hk_trm !== 0 ? 0 : 1; dirty(); f(); }));
     $$("#scForm [data-sch]").forEach((b) => (b.onclick = () => { rd(); C.hk_on = C.hk_on === false; dirty(); f(); }));
     $$("#scForm [data-scm]").forEach((b) => (b.onclick = () => { rd(); C.mode = b.dataset.scm; dirty(); f(); }));
-    $$("#scForm [data-scw]").forEach((b) => (b.onclick = async () => {      // chọn nơi chạy = lưu ngay
-      rd(); C.where = b.dataset.scw; delete C.syms;
-      if (await Store.put("scalp", C)) toast(C.where === "vps" ? "Đã chọn chạy ở máy chủ riêng – bot trên Cloudflare dừng trong ≤ 1 phút" : "Đã chọn chạy ở Cloudflare");
-      f();
-    }));
     $$("#scForm [data-sct]").forEach((b) => (b.onclick = () => { rd(); C[b.dataset.sct] = !C[b.dataset.sct]; if (!C.fut && !C.spot) C[b.dataset.sct] = true; dirty(); f(); }));
     $$("#scForm .field input").forEach((n) => (n.oninput = dirty));
-    if ($("#scKey")) $("#scKey").onclick = async () => {
-      if (KEYH && !(await askOk("Tạo khoá mới? Máy chủ riêng đang dùng khoá cũ sẽ bị ngắt cho tới khi anh dán khoá mới."))) return;
-      const k = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, "0")).join("");
-      const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)))].map((x) => x.toString(16).padStart(2, "0")).join("");
-      await Store.put("scalpkey", { h, at: new Date().toISOString() });
-      $("#scKeyOut").innerHTML = `<div class="sc-kv"><p><b>Khoá (chỉ hiện lần này):</b></p><code id="scKv" data-noi18n>MYBIT_SCALP_KEY=${k}</code><button type="button" class="btn" id="scCopy">📋 Chép</button><p class="faint">Dán nguyên dòng trên vào tệp <code>.env</code> trên máy chủ riêng.</p></div>`;
-      if ($("#scCopy")) $("#scCopy").onclick = () => navigator.clipboard?.writeText($("#scKv").textContent).then(() => toast("Đã chép khoá"));
-    };
     if ($("#scSave")) $("#scSave").onclick = async () => {
       rd(); delete C.syms;
       // tiền thật: thay đổi làm TĂNG rủi ro phải xác nhận rõ

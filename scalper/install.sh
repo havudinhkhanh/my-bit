@@ -29,7 +29,7 @@ ENVF=/opt/my-bit/scalper/.env; touch "$ENVF"; chmod 600 "$ENVF"
 setenv() { local k="$1" v="$2"; grep -v "^$k=" "$ENVF" > "$ENVF.tmp" || true; echo "$k=$v" >> "$ENVF.tmp"; mv "$ENVF.tmp" "$ENVF"; chmod 600 "$ENVF"; }   # thay đúng 1 dòng, giữ các dòng khác
 NEWKEY=0; BINANCE=0; for a in "$@"; do [ "$a" = "--key" ] && NEWKEY=1; [ "$a" = "--binance" ] && BINANCE=1; done
 if [ "$NEWKEY" = 1 ] || ! grep -q '^MYBIT_SCALP_KEY=[0-9a-f]\{64\}' "$ENVF" 2>/dev/null; then
-  echo "   Trên trang MyBit: Bot Phản Xạ → Thiết lập → Nơi chạy → Máy chủ riêng → Tạo khoá → Chép."
+  echo "   Trên trang MyBit: Cài đặt → Máy chủ bot → Tạo khoá → Chép."
   read -r -p "   Dán dòng MYBIT_SCALP_KEY=... vào đây rồi Enter: " LINE < /dev/tty
   LINE="$(echo "$LINE" | tr -d '[:space:]')"; LINE="${LINE#MYBIT_SCALP_KEY=}"
   echo "$LINE" | grep -q '^[0-9a-f]\{64\}$' || { echo "   Khoá không đúng dạng (64 ký tự 0-9a-f)"; exit 1; }

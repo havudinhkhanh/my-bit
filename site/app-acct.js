@@ -90,8 +90,10 @@ function acTradeBind() {
 //      cỡ chữ thống nhất, công tắc cho loại thông báo, bảng gói căn giữa. Giữ nguyên id các ô để phần lưu không đổi.
 const acRow = (label, help, ctl, cls = "") => `<div class="acp-row ${cls}"><div class="acp-l"><b>${label}</b>${help ? `<small>${help}</small>` : ""}</div><div class="acp-c">${ctl}</div></div>`;
 
-const ST_SEC = [["st-trade", "💹", "Giao dịch"], ["st-bx", "🔑", "Binance"], ["st-nt", "🔔", "Thông báo"], ["st-ui", "🎨", "Hiển thị"], ["st-deco", "✨", "Trang trí & mùa"], ["st-mun", "🐈‍⬛", "Mèo na"]];
+const ST_SEC = [["st-trade", "💹", "Giao dịch"], ["st-bx", "🔑", "Binance"], ["st-srv", "🖥️", "Máy chủ bot"], ["st-nt", "🔔", "Thông báo"], ["st-ui", "🎨", "Hiển thị"], ["st-deco", "✨", "Trang trí"], ["st-wx", "❄️", "Mùa & thời tiết"], ["st-mun", "🐈‍⬛", "Mèo na"]];
 
+// 2 trang con Hồ sơ | Cài đặt. Máy tính ở trang Cài đặt: nằm CHUNG hàng với thanh mục (Jason 22/12 "trống quá") – bản .in; điện thoại vẫn 1 hàng riêng
+const acTabs = (T, c = "") => `<nav class="acp-tabs ${c}" role="tablist" aria-label="${bi("Tài khoản & cài đặt", "Account & settings")}"><a role="tab" href="#/account" class="${T === "me" ? "on" : ""}" aria-selected="${T === "me"}">👤 ${bi("Hồ sơ & bảo mật", "Profile & security")}</a><a role="tab" href="#/settings" class="${T === "set" ? "on" : ""}" aria-selected="${T === "set"}">⚙️ ${bi("Cài đặt", "Settings")}</a></nav>`;
 function acPage(o) {
   const ini = esc(((ME.name || ME.email || "?").trim()[0] || "?").toUpperCase()), pro = ME.eff_plan === "pro";
   const login = [ME.has_pw ? "Mật khẩu" : "", ME.google ? "Google" : ""].filter(Boolean).join(" + ") || "—";
@@ -101,7 +103,7 @@ function acPage(o) {
     : `<span class="acp-st ${ps.on ? "on" : ""}">${ps.on ? "● Đang bật" : ps.perm === "denied" ? "Bị chặn trong trình duyệt" : "Chưa bật"}</span>${ps.on ? '<button class="btn" id="puTest">Gửi thử</button><button class="btn" id="puOff">Tắt</button>' : '<button class="btn primary" id="puOn">Bật</button>'}`;
   const T = window.__acT === "set" ? "set" : "me";
   return `<div class="acp" data-t="${T}">
-  <nav class="acp-tabs" role="tablist" aria-label="${bi("Tài khoản & cài đặt", "Account & settings")}"><a role="tab" href="#/account" class="${T === "me" ? "on" : ""}" aria-selected="${T === "me"}">👤 ${bi("Hồ sơ & bảo mật", "Profile & security")}</a><a role="tab" href="#/settings" class="${T === "set" ? "on" : ""}" aria-selected="${T === "set"}">⚙️ ${bi("Cài đặt", "Settings")}</a></nav>
+  ${acTabs(T)}
   <header class="acp-hero" data-acg="me"><span class="acp-avw"><button type="button" class="acp-av" id="acAv" aria-haspopup="dialog" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện">${ini}</button><i class="acp-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></span><div class="acp-id"><h1>${esc(ME.name || "Tài khoản")}</h1><p>${esc(ME.email)}</p>
     <div class="acp-tags"><span class="acp-tag">${ME.role === "admin" ? "Quản trị viên" : "Thành viên"}</span><span class="acp-tag">Đăng nhập: ${esc(login)}</span></div></div></header>
   <div class="acp-grid">
@@ -120,7 +122,8 @@ function acPage(o) {
   </section>
   </div>
   <div class="st-wrap" data-acg="set">
-  <nav class="st-idx" aria-label="${bi("Các nhóm cài đặt", "Settings sections")}">${ST_SEC.map(([k, ic, t]) => `<a href="#" data-hl="${k}" class="st-ix"><span aria-hidden="true">${ic}</span>${t}</a>`).join("")}</nav>
+  <div class="st-idx">${acTabs("set", "in")}${ST_SEC.map(([k, ic, t]) => `<a href="#" data-hl="${k}" class="st-ix"><span aria-hidden="true">${ic}</span>${t}</a>`).join("")}</div>
+  <div class="st-cols">
   ${(o.extra || "").replace('<section class="acp-card" id="acTrade">', '<section class="acp-card st-card" id="acTrade" data-hl="st-trade">').replace('<section class="panel" id="pvBx">', '<section class="panel st-card" id="pvBx" data-hl="st-bx">')}
   <section class="acp-card st-card" id="st-nt" data-hl="st-nt"><h2><span class="st-ic" aria-hidden="true">🔔</span>Thông báo</h2><p class="acp-d">Chuông trên web luôn bật. Chọn thêm kênh (đẩy, email), mức gửi và loại tin.</p>
     ${acRow("Thông báo đẩy", `Điện thoại / máy tính này${ps.ok && can("notify_push") ? ` · đang bật trên ${nf((subs?.subs || []).length, 0)} thiết bị · ${o.pushWhen}` : ""}`, push)}
@@ -138,15 +141,18 @@ function acPage(o) {
     ${uiPrefHtml()}
     ${acRow("Ánh sáng ấm", "Phủ ánh vàng lên cả trang – dịu mắt khi xem lúc tối, dùng chung với Sáng / Tối", nlHtml())}
   </section>
-  <section class="acp-card st-card" id="st-deco" data-hl="st-deco"><h2><span class="st-ic" aria-hidden="true">✨</span>${bi("Trang trí & mùa", "Decor & seasons")}</h2><p class="acp-d">Hoạ tiết, nền, không khí lễ hội và thời tiết – chỉ để nhìn cho vui mắt, không ảnh hưởng số liệu.</p>
+  <section class="acp-card st-card" id="st-deco" data-hl="st-deco"><h2><span class="st-ic" aria-hidden="true">✨</span>${bi("Trang trí", "Decor")}</h2><p class="acp-d">Hoạ tiết và nền – chỉ để nhìn cho vui mắt, không ảnh hưởng số liệu.</p>
     ${TR[2]}${TR[3]}
-    <h3 class="acp-sub">Mùa & thời tiết</h3>
+  </section>
+  <section class="acp-card st-card" id="st-wx" data-hl="st-wx"><h2><span class="st-ic" aria-hidden="true">❄️</span>${bi("Mùa & thời tiết", "Seasons & weather")}</h2><p class="acp-d">Không khí lễ hội, tuyết và màn hình thời tiết.</p>
     ${TR[4]}${TR[5]}${TR[6]}
     ${wxPlHtml()}
   </section>
   <section class="acp-card st-card" id="st-mun" data-hl="st-mun"><h2><span class="st-ic" aria-hidden="true">🐈‍⬛</span>${bi("Mèo na", "na the cat")}</h2><p class="acp-d">Trợ lý mèo ở góc màn hình. Cài đặt của na chỉ áp dụng cho máy đang dùng – máy khác giữ lựa chọn riêng.</p>
     ${munPrefHtml()}
   </section>`; })()}
+  <section class="acp-card st-card st-srv" id="st-srv" data-hl="st-srv"><h2><span class="st-ic" aria-hidden="true">🖥️</span>${bi("Máy chủ bot", "Bot server")}</h2><p class="acp-d">${bi("Nơi bot chạy, khoá kết nối và cập nhật phiên bản.", "Where the bot runs, its key and updates.")}</p><div id="srvOut"><p class="acp-d">${bi("Đang tải…", "Loading…")}</p></div></section>
+  </div>
   </div>
   </div>`;
 }
@@ -160,6 +166,17 @@ function planTable() {
     <tr><td class="f">Danh mục / theo dõi / cảnh báo</td>${ks.map((k) => { const L = P.plans[k].limits || {}; return `<td${col(k)}><span class="lim">${L.holdings} / ${L.watch} / ${L.alerts}</span></td>`; }).join("")}</tr>
   </tbody></table></div>`;
 }
+
+// chia 8 nhóm vào 1 / 2 / 3 cột theo bề rộng thật (bảng phụ mở / đóng cũng tính) – chuyển nguyên thẻ nên nút, ô đang nhập giữ nguyên
+const ST_LAY = { 1: [["acTrade", "pvBx", "st-srv", "st-nt", "st-ui", "st-deco", "st-wx", "st-mun"]], 2: [["acTrade", "pvBx", "st-srv", "st-ui", "st-mun"], ["st-nt", "st-deco", "st-wx"]], 3: [["acTrade", "pvBx", "st-srv", "st-deco"], ["st-nt", "st-ui"], ["st-wx", "st-mun"]] };
+function stLay() {
+  const g = $(".st-cols"); if (!g) return;
+  const fit = () => { const w = g.clientWidth; if (!w) return; const n = w >= 1180 ? 3 : w >= 760 ? 2 : 1; if (+g.dataset.n === n) return; g.dataset.n = n; g.style.setProperty("--stn", n);
+    const E = Object.fromEntries(ST_LAY[1][0].map((id) => [id, document.getElementById(id)])), cols = ST_LAY[n].map((ids) => { const c = document.createElement("div"); c.className = "st-col"; ids.forEach((id) => E[id] && c.append(E[id])); return c; }); g.replaceChildren(...cols); };
+  fit(); new ResizeObserver(fit).observe(g);
+}
+// 🖥️ Máy chủ bot: phần này nằm trong tệp bot (tải khi cần) → gọi qua cửa window.srvCard
+async function stSrv() { try { await lazyJs("app-bot.js"); await window.srvCard?.($("#srvOut")); } catch (e) { const o = $("#srvOut"); if (o) o.innerHTML = `<p class="acp-d">${bi("Chưa tải được phần máy chủ", "Couldn't load")} – ${esc(e.message)}</p>`; } }
 
 // khung "Kết nối Binance cho lệnh tay" trong trang Tài khoản; đến từ nút "Cài đặt khoá →" thì cuộn thẳng tới khung
 async function acBx() { await bxPanel(); if (window.__acJump === "bx") { window.__acJump = null; setTimeout(() => $("#pvBx")?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); } }
@@ -175,7 +192,7 @@ async function viewAccount(tab) {
   const N = { push: np?.push || "normal", email: np?.email || "important", email_to: np?.email_to || "", kinds: np?.kinds || {} };
   const lv = (k, v) => `<select id="${k}">${[["all", "Tất cả"], ["normal", "Bình thường (bỏ tin nhỏ)"], ["important", "Chỉ việc quan trọng"], ["off", "Tắt"]].map(([a, b]) => `<option value="${a}" ${v === a ? "selected" : ""}>${b}</option>`).join("")}</select>`;
   app().innerHTML = acPage({ N, ps, subs, extra: acTradeHtml() + '<section class="panel" id="pvBx"></section>', pushWhen: "gửi ngay sau mỗi lượt cập nhật", levels: "“Quan trọng” = vị thế gần thanh lý, chạm cắt lỗ, xu hướng coin đang giữ đảo chiều, cảnh báo giá. “Bình thường” thêm đám đông futures cực đoan, mở khoá token lớn, đèn thị trường." });
-  thSegBind(app()); uiPrefBind(); thPrefBind(); munPrefBind(); wxPlBind(); acBx();
+  thSegBind(app()); uiPrefBind(); thPrefBind(); munPrefBind(); wxPlBind(); stLay(); acBx(); if (window.__acT === "set") { stSrv(); window.__stkChk?.(); }
   if ($("#acEmEdit")) { const F = $("#acEmF");
     $("#acEmEdit").onclick = () => { F.hidden = false; $("#acEm").value = ""; $("#acEmPw").value = ""; $("#acEm").focus(); };
     $("#acEmX").onclick = () => { F.hidden = true; };
@@ -323,7 +340,7 @@ function munPrefHtml() {
     + acRow("Tiếng kêu", "na thỉnh thoảng kêu “meo” khi máy đang bật loa", `<div class="bseg" id="munSnd">${[["1", "Bật"], ["0", "Tắt"]].map(([k, t]) => `<button type="button" data-munsnd="${k}" class="${(u.snd !== false) === (k === "1") ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row4")
     + acRow("Cỡ na", "Nhỏ = như bản đầu tiên · Lớn = rõ nhất", `<div class="bseg" id="munSz">${[["s", "Nhỏ"], ["m", "Vừa"], ["l", "Lớn"]].map(([k, t]) => `<button type="button" data-munsz="${k}" class="${(u.size || "l") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row3")
     + acRow("Chuyển động", "Riêng máy này · Luôn mượt: vẽ đủ khung cả lúc cuộn · Tiết kiệm pin: vẽ thưa hơn", `<div class="bseg" id="munEco">${[["auto", "Tự động"], ["smooth", "Luôn mượt"], ["light", "Tiết kiệm pin"]].map(([k, t]) => `<button type="button" data-muneco="${k}" class="${(u.eco || "auto") === k ? "on" : ""}">${t}</button>`).join("")}</div>`, "mun-row5")
-    + acRow("Bộ đồ của na", "Chọn bộ đồ cho na", `<div class="mun-sk" role="radiogroup" aria-label="Bộ đồ của na">${MUN_SK.map(([k, t, p]) => `<button type="button" role="radio" data-munsk="${k}" aria-checked="${sk === k}" class="${sk === k ? "on" : ""}${p && !pro ? " lock" : ""}"><i class="mun-pv" data-munpv="${k}"></i><span>${t}${p ? ` <em>${pro ? "★ Pro" : "🔒 Pro"}</em>` : ""}</span></button>`).join("")}</div>`, "mun-row2");
+    + acRow("Bộ đồ của na", "Chọn bộ đồ cho na", `<div class="mun-sk" role="radiogroup" aria-label="Bộ đồ của na">${MUN_SK.map(([k, t, p]) => `<button type="button" role="radio" data-munsk="${k}" aria-checked="${sk === k}" class="${sk === k ? "on" : ""}${p && !pro ? " lock" : ""}"><i class="mun-pv" data-munpv="${k}"></i><span>${t}</span></button>`).join("")}</div>`, "mun-row2");
 }
 
 function munPrefBind() {
@@ -356,7 +373,8 @@ function thPrefBind() {
   // vẽ lại các dòng cài đặt bằng VÁ (morph): chỉ đổi phần khác – trước thay hết các dòng → các thanh chọn (Giáng sinh, Tuyết…) dựng lại, viên sáng trượt từ chỗ sai ("nháy qua Tắt rồi về Bật"),
   //   chiều cao trang nhảy 1 nhịp → iPhone đẩy thanh tab dưới lên giữa màn hình
   const re = () => { const R = $$(".th-row"); if (!R.length) return; const tmp = document.createElement("div"); tmp.innerHTML = thPrefHtml(); const N = [...tmp.children];
-    if (N.length === R.length) R.forEach((x, i) => { if (x.className !== N[i].className) x.className = N[i].className; morphHtml(x, N[i].innerHTML); });
+    const nm = (x) => x.querySelector(".acp-l b")?.textContent.trim(), P = R.map((x) => [x, N.find((n) => nm(n) === nm(x))]);      // ghép theo TÊN dòng (các thẻ nằm ở nhiều cột nên thứ tự trong trang không cố định)
+    if (N.length === R.length && P.every((p) => p[1])) P.forEach(([x, n]) => { if (x.className !== n.className) x.className = n.className; morphHtml(x, n.innerHTML); });
     else { R.slice(1).forEach((x) => x.remove()); R[0].replaceWith(...N); }
     thPrefBind(); };
   thPrefBind.re = re;      // hàng Vị trí thời tiết đổi nơi → vẽ lại dòng Giao diện tuyết
