@@ -10335,3 +10335,27 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 /* 🔌 máy chủ bot mất liên lạc (22/12) */
 .sc-down{display:flex;flex-direction:column;gap:2px;margin:8px 0 12px;padding:10px 14px;border-radius:10px;background:var(--down);color:#fff;font-size:.875rem;line-height:1.45}
 .sc-down b{font-size:.9375rem}
+/* ===== HÀNG DÍNH TRÊN MÁY TÍNH (Jason 22/12 "thành xám, không tràn hết, hiện ra giật lag"): hàng lọc lệnh & thanh mục Thiết lập mang ĐÚNG nền trang (màu loang cố định theo màn hình)
+   ngay từ đầu → không có tấm xám hiện ra lúc dính, không lộ mép; nội dung cuộn lên thì mờ dần rồi khuất. Trước: tấm var(--bg) đặc hiện dần 0,2 giây trên nền loang. ===== */
+@media (min-width:1100px){
+  html:not(#v4):not(#v5) #app.sx-docked>.sc-tbar.sx-empty{display:none!important}      /* thanh tab rỗng vẫn chừa 12px → hàng lọc trượt 12px rồi mới dính; bỏ → đứng yên, ngang mép thanh bên */
+  html:not(#v4):not(#v5) #app.sx-docked .sc-body>.sc-ofl::before,html:not(#v4):not(#v5) #app.sx-docked .sc-body>.sc-ofl.stuck::before,html:not(#v4):not(#v5) #app.sx-docked #scForm .sc-stop::before{
+    content:""!important;display:block!important;position:absolute!important;z-index:-1!important;pointer-events:none;left:-22px!important;right:-16px!important;top:-8px!important;bottom:-12px!important;
+    opacity:1!important;transition:--mood-c 2.4s ease!important;border:0!important;box-shadow:none!important;
+    background:radial-gradient(110% 65% at 92% -12%,var(--mood-c),transparent 62%),radial-gradient(80% 55% at -8% 108%,var(--mood-c),transparent 64%),
+      radial-gradient(52% 42% at 78% -6%,var(--aur1,transparent),transparent 70%),radial-gradient(42% 38% at 8% -4%,var(--aur2,transparent),transparent 70%),radial-gradient(40% 40% at 50% 110%,var(--aur3,transparent),transparent 70%),var(--bg)!important;
+    background-attachment:fixed!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 10px),transparent)!important;mask-image:linear-gradient(#000 calc(100% - 10px),transparent)!important}
+  html:not(#v4):not(#v5).wx-snow #app.sx-docked .sc-body>.sc-ofl::before,html:not(#v4):not(#v5).wx-snow #app.sx-docked .sc-body>.sc-ofl.stuck::before,html:not(#v4):not(#v5).wx-snow #app.sx-docked #scForm .sc-stop::before{
+    background:radial-gradient(120% 70% at 92% -14%,var(--mood-c),transparent 62%),radial-gradient(90% 60% at -8% 108%,var(--mood-c),transparent 60%),var(--bg)!important;background-attachment:fixed!important}
+  html:not(#v4):not(#v5) #app.sx-docked .sc-body>.sc-ofl.stuck::after{content:none!important}
+  html:not(#v4):not(#v5) #app.sx-docked #scForm .sc-stop{box-shadow:0 0 0 1px var(--ring1)!important;isolation:isolate}
+  :root[data-mood="green"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(16,150,90,.11)}
+  :root[data-mood="yellow"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(214,158,30,.12)}
+  :root[data-mood="red"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(214,48,56,.10)}
+  :root[data-theme="dark"][data-mood="green"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(44,192,138,.09)}
+  :root[data-theme="dark"][data-mood="yellow"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(227,184,58,.08)}
+  :root[data-theme="dark"][data-mood="red"] #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(242,90,96,.085)}
+  :root.mood-off #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(0,0,0,0)}
+  html.wx-snow #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(120,170,235,.16)!important}
+  :root[data-theme="dark"].wx-snow #app :is(.sc-ofl,.sc-stop)::before{--mood-c:rgba(140,190,255,.12)!important}
+}

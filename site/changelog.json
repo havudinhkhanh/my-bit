@@ -16,6 +16,15 @@
      "te": "Alert when the bot server is unreachable",
      "d": "Máy chủ im quá 4 phút: đẩy thông báo về điện thoại, nhắc lại sau 1 giờ, và báo khi máy chủ chạy lại. Trang Bot hiện dải đỏ. Bấm hẹn đóng / đóng / vào lệnh trong lúc đó thì trang nói rõ lệnh CHƯA chạy, thay vì báo \"Đã hẹn\".",
      "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Hàng lọc lệnh trên máy tính: hết tấm xám, hết giật khi cuộn",
+     "te": "Desktop trade filter bar: no more grey slab or jump while scrolling",
+     "d": "Hàng lọc mang đúng màu nền trang từ đầu và đứng yên một chỗ; nội dung cuộn lên thì mờ dần rồi khuất. Thanh mục trong Thiết lập cũng vậy.",
+     "de": "The bar now matches the page background and stays put; content fades out beneath it. Same for the Settings section bar.",
+     "go": "#/bot/scalp"
     }
    ]
   },
