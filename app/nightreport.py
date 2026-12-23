@@ -231,8 +231,8 @@ def run(be, us: list, cfg: dict, deliver, labs: dict | None = None, now: datetim
             slog = json.loads((ls[0].get("lg") if ls else None) or "[]")
             rep = build(ledger, slog, now, labs)
             hist = [h for h in (old.get("hist") or []) if h.get("d") != rep["d"]][-29:] + [{"d": rep["d"], "n": rep["n"], "pnl": rep["pnl"]}]
-            from . import users
-            users.save(be, u["id"], KEY, {"v": 1, "last": rep, "hist": hist})
+            be.q("INSERT INTO user_data(user_id, key, value, updated_at) VALUES(?, ?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+                 [u["id"], KEY, json.dumps({"v": 1, "last": rep, "hist": hist}, ensure_ascii=False, default=str), now.isoformat(timespec="seconds") + "Z"])      # như users.save (không nhập users: cần requests / webpush)
             d = rep["d"][8:10] + "/" + rep["d"][5:7]
             deliver(u, [{"key": f"nightrep:{rep['d']}", "kind": "bot", "sev": 2, "url": "#/bot/stats/live",
                          "title": f"📊 Báo cáo tối {d}: {f2(rep['pnl'])} USDT · {rep['n']} lệnh", "body": rep["text"][:1500]}])
