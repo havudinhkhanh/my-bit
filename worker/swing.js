@@ -158,8 +158,8 @@ export class SwingLab {
     if (!(p > 0)) { this.say(`${R.name}: ${base} chưa có giá – bỏ qua`); B.st.skip++; return; }
     if (Object.keys(B.pos).length >= R.max) { this.say(`${R.name}: ${base} (${why}) – đã đủ ${R.max} lệnh, bỏ qua`); B.st.skip++; return; }
     if (Object.values(B.pos).some((P) => P.sym === sym)) { B.st.skip++; return; }
-    const S = this.core.S, eq = this.core.equity(), N = eq * R.sz / 100 * vm, q = N / p, fee = N * FEE / 100;
-    if (eq - this.core.used() < N) { this.say(`${R.name}: ${base} – tài sản sàn thử còn trống không đủ ${r2(N, 2)} USDT, bỏ qua`); B.st.skip++; return; }
+    const S = this.core.S, eq = this.core.sizeEq(), N = eq * R.sz / 100 * vm, q = N / p, fee = N * FEE / 100;
+    this.core.need(N);      // hết tiền ảo → tự nạp thêm
     const id = `${k}${Date.now() % 1e9}`;
     S.cash -= fee; B.st.fee += fee;
     B.pos[id] = { id, sym, side: -1, e: p, q, N: r2(N, 2), t0: iso(now), t1: iso(now + R.hold * 3600e3), why, fee, fund: 0, fnext: this.px[sym]?.next || 0, frate: this.px[sym]?.r || 0, hi: p, lo: p };

@@ -3,11 +3,21 @@
  "rel": [
   {
    "v": "2026.12.23",
-   "t": "Sửa thẻ lệnh",
-   "te": "Trade card fixes",
-   "s": "Dòng cắt lỗ và chốt lời hiện lại trên thẻ lệnh.",
-   "se": "Stop and target rows are back on trade cards.",
+   "t": "Sàn thử tự nạp tiền ảo, sửa thẻ lệnh",
+   "te": "Paper top-ups and trade card fixes",
+   "s": "Sàn thử hết tiền thì tự nạp thêm $100 ảo. Dòng cắt lỗ và chốt lời hiện lại trên thẻ lệnh.",
+   "se": "The paper account tops itself up by $100 when empty. Stop and target rows are back on trade cards.",
    "it": [
+    {
+     "c": "new",
+     "a": "bot",
+     "t": "Sàn thử không bao giờ hết tiền",
+     "te": "Paper account never runs out of money",
+     "d": "Hết tiền ảo thì sàn thử tự nạp thêm $100 và đánh dấu chấm vàng trên biểu đồ tài sản. Tiền nạp không tính là lời, không làm lệnh to ra. Cần bấm Cập nhật máy chủ. Binance thật không đổi.",
+     "de": "When virtual money runs out, the paper account adds $100 and marks a yellow dot on the equity chart. Top-ups are not counted as profit and do not make trades bigger. Needs a server update. Binance live is unchanged.",
+     "go": "#/bot/scalp",
+     "hi": 1
+    },
     {
      "c": "fix",
      "a": "live",
@@ -22,15 +32,6 @@
      "a": "ui",
      "t": "Thẻ lệnh thẳng hàng hơn, bóng nói của A Mía không tràn mép",
      "te": "Tidier trade cards, kitten bubble stays on screen"
-    },
-    {
-     "c": "imp",
-     "a": "bot",
-     "t": "Sàn thử báo rõ khi hết vốn ảo",
-     "te": "Paper account says when it is out of virtual money",
-     "d": "Khi các phương pháp giữ hết vốn ảo, trang nêu số đang giữ và cho biết Bắt râu sập không đặt được lệnh ảo.",
-     "de": "When methods hold all virtual money, the page shows how much is in use and that Wick Catcher cannot place paper orders.",
-     "go": "#/bot/scalp"
     }
    ]
   },

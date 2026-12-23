@@ -221,11 +221,11 @@ export class QuantLab {
   open(k, B, legs, o) {      // legs: [{sym, side, w}] (w = tỉ trọng giá trị); o: {sl, tp, exp, why, meta}
     const R = this.R(k), now = Date.now(), base = legs.map((L) => L.sym.replace(/USDT$/, "")).join("/");
     if (Object.values(B.pos).some((P) => P.legs.some((L) => legs.some((x) => x.sym === L.sym)))) { B.st.skip++; return null; }
-    const eq = this.core.equity(), N = eq * R.sz / 100;
+    const eq = this.core.sizeEq(), N = eq * R.sz / 100;
     // 👻 sàn thử không đặt được (tắt / đủ số lệnh ảo / hết vốn ảo) mà tiền thật bật → mở lệnh "bóng": KHÔNG tính tiền ảo / ký quỹ / thống kê sàn thử,
     //   chỉ để theo dõi thoát lệnh (cắt lỗ / chốt / tín hiệu thoát) y như lệnh ảo rồi báo tiền thật. Tiền thật tự kiểm vốn & số lệnh thật của nó.
     const real = Object.values(B.pos).filter((P) => !P.ghost).length;
-    const pb = !this.pOn(k) ? "sàn thử tắt" : real >= R.max ? `sàn thử đã đủ ${R.max} lệnh` : eq - this.core.used() < N / 2 ? "tài sản sàn thử còn trống không đủ" : "";
+    const pb = !this.pOn(k) ? "sàn thử tắt" : real >= R.max ? `sàn thử đã đủ ${R.max} lệnh` : "";
     if (pb && !this.lOn(k)) { if (this.pOn(k)) this.say(`${R.name}: ${base} – ${pb}, bỏ qua`); B.st.skip++; return null; }
     const ghost = !!pb;
     const L2 = [];
@@ -233,6 +233,7 @@ export class QuantLab {
       const m = this.mid(L.sym); if (!(m > 0)) { B.st.skip++; return null; }
       const e = m * (1 + L.side * SLIP / 100), n = N * L.w; L2.push({ sym: L.sym, side: L.side, w: L.w, e, q: n / e, last: m, fnext: this.core.sw?.px?.[L.sym]?.next || 0, frate: this.core.sw?.px?.[L.sym]?.r || 0 });
     }
+    if (!ghost) this.core.need(N);      // hết tiền ảo → tự nạp thêm
     const fee = ghost ? 0 : N * FEE / 100, id = `${k}${Date.now() % 1e9}`;
     if (!ghost) { this.core.S.cash -= fee; B.st.fee += fee; }
     const P = { id, k, legs: L2, N: r2(N, 2), t0: iso(now), exp: o.exp || now + 72 * HR, sl: o.sl ?? null, tp: o.tp ?? null, why: o.why, meta: o.meta || null, fee, fund: 0, hi: 0, lo: 0, ...(ghost ? { ghost: 1, pb } : {}) };

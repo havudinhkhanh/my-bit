@@ -129,6 +129,7 @@ export function pzApply(c) {
   for (const k of ["ou", "rsi2", "fund", "orb", "vwap", "liq"]) c["lq_" + k] = false;
   return c;
 }
+const DEP = 100;      // mỗi lần nạp thêm tiền ảo (USDT)
 function newState(c, now) {
   return { v: 2, start: c.capital, cash: c.capital, peak: c.capital, day: { d: vnDay(now), eq0: c.capital }, pos: {}, ord: {}, hk: {}, hkc: {}, byS: {}, trades: [], LP: {}, eq: [], log: [], seq: 1,
     pause: null, kadd: 0, cool: {}, stats: { n: 0, gross: 0, fees: 0, net: 0, win: 0 }, by: { F: { n: 0, net: 0, fees: 0, win: 0 }, S: { n: 0, net: 0, fees: 0, win: 0 } },
@@ -639,15 +640,16 @@ export class ScalpCore {
   second(now) {
     const c = this.cfg, S = this.S;
     try { this.q.tick(now); } catch (e) { this.err("định lượng " + e.message); }      // 📐 chốt/cắt bằng giá trực tiếp mỗi giây; tải dữ liệu chạy nền
-    const day = vnDay(now), eqNow = this.equity();
+    const day = vnDay(now); let eqNow = this.equity();
     if (S.day.d !== day) {
       const D = S.dstat; if (D && D.d === S.day.d && (D.n || D.sh)) this.note(`day:${D.d}`, 2, `📊 Bot Phản Xạ – tổng kết ${D.d}`, `${D.n} lệnh thật · ${(eqNow / S.day.eq0 - 1) * 100 >= 0 ? "+" : ""}${((eqNow / S.day.eq0 - 1) * 100).toFixed(2)}% · ròng ${D.net >= 0 ? "+" : ""}${D.net.toFixed(2)} USDT · phí ${D.fees.toFixed(2)} · thắng ${D.n ? Math.round(D.win / D.n * 100) : 0}%`);
       S.dstat = { d: day, n: 0, net: 0, fees: 0, win: 0 };
       if (S.days) { const P = this.dayRec(0, S.day.d); P.eq0 ??= r2(S.day.eq0, 2); P.eq1 = r2(eqNow, 2); }
       S.day = { d: day, eq0: eqNow, sw0: this.sw.upnl() + this.q.upnl() + this.lx.upnl() }; if (S.pause?.kind === "day" || S.pause?.kind === "target") { S.pause = null; this.say(now, "Sang ngày mới – chạy lại"); }
     }
-    S.peak = Math.max(S.peak, eqNow);
     const m1 = Math.floor(now / 60000);
+    if (S.eq.length && S.eq[S.eq.length - 1][0] < m1 && this.need(0, now)) eqNow = this.equity();      // mỗi phút: danh mục phương pháp / lệnh lỗ ăn quá tài sản → nạp thêm
+    S.peak = Math.max(S.peak, eqNow);
     if (!S.eq.length || S.eq[S.eq.length - 1][0] < m1) {
       S.eq = [...S.eq.slice(-1440), [m1, r2(eqNow, 2)]];
       if (!S.days) this.daysInit();
@@ -870,14 +872,27 @@ export class ScalpCore {
 
   // ---------------------------------------------------------------- vào / ra lệnh (sàn thử, khớp theo sổ lệnh thật)
   used() { let u = (this.sw ? this.sw.margin() : 0) + (this.q ? this.q.margin() : 0) + (this.lx ? this.lx.margin() : 0); for (const P of [...Object.values(this.S.pos), ...Object.values(this.S.ord)]) u += P.q * (P.e || P.px) / (P.t === "F" ? this.cfg.lev : 1); return u; }
+  // 💰 SÀN THỬ KHÔNG BAO GIỜ HẾT TIỀN (Jason 23/12: "mỗi lần hết thì giả lập nạp thêm 100, ghi nhận vô chart"): lệnh ảo cần n USDT mà còn trống không đủ → nạp thêm từng 100 USDT ảo.
+  //   Vốn ban đầu, đỉnh, mốc đầu ngày cùng cộng lên → tiền nạp KHÔNG bị tính là lời. Cỡ lệnh ảo tính trên tài sản KHÔNG gồm tiền nạp (sizeEq) → nạp thêm không làm lệnh phình ra rồi lại hết tiền.
+  //   Chỉ là tiền ảo: tài khoản Binance tự tính cỡ lệnh + kiểm vốn thật ở scalper/live.mjs, không đọc các số này.
+  sizeEq() { return Math.max(this.equity() - (this.S.dep || 0), (this.cfg?.capital || 1000) / 2); }
+  need(n = 0, now = Date.now()) {
+    const S = this.S, short = n - (this.equity() - this.used()); if (!(short > 0) || !Number.isFinite(short)) return 0;
+    const a = Math.min(50, Math.ceil(short / DEP)) * DEP;
+    S.cash += a; S.dep = (S.dep || 0) + a; S.start += a; S.peak += a; if (S.day) S.day.eq0 += a;
+    const D = this.dayRec(now); if (D.eq0 != null) D.eq0 = r2(D.eq0 + a, 2); if (D.pk) D.pk += a; D.dep = (D.dep || 0) + a;
+    S.depL = [...(S.depL || []).slice(-199), [Math.floor(now / 60000), a]];
+    this.say(now, `💰 Sàn thử hết tiền ảo → nạp thêm ${a} USDT ảo (tổng đã nạp thêm ${S.dep} USDT). Tiền thật không liên quan.`, "info");
+    return a;
+  }
   enter(x, side, best, cost, vol, now, mode) {
     if (this.cfg?.sec_on === false) return;      // ⚡ lướt giây tắt trên sàn thử (công tắc ở 🎯 Phương pháp)
-    const c = this.cfg, S = this.S, eq = this.equity(), lev = x.t === "F" ? c.lev : 1;
+    const c = this.cfg, S = this.S, eq = this.sizeEq(), lev = x.t === "F" ? c.lev : 1;
     // thoát chủ yếu theo thời gian (bộ học đo kỳ vọng ở đúng h giây); cắt lỗ chặn rủi ro bất thường (4 lần biến động); chốt sớm khi giá chạy gấp đôi kỳ vọng
     const slb = Math.max(2 * cost, 4 * vol * Math.sqrt(best.h)), tpb = cost + 2 * best.exp;
-    const free = Math.max(0, eq - this.used());
-    const notional = Math.min(free * lev, eq * c.risk / 100 / (slb / 1e4), eq * lev);
+    const notional = Math.min(eq * c.risk / 100 / (slb / 1e4), eq * lev);
     if (notional < 10) return;
+    this.need(notional / lev, now);
     (S.ent ||= []).push(now);
     if ((mode || (c.mode === "maker" ? "M" : "T")) === "M") {
       const px = side > 0 ? x.bid : x.ask;
@@ -1139,15 +1154,16 @@ export class ScalpCore {
   hookPlace(x, side, b, r, R, z, med, now, r15 = null, G = null, pb = "") {
     const c = this.cfg, S = this.S, H = this.hkStat, base = x.id.split(":")[0];
     const ag = b[5] >= 0 && b[5] <= 1 ? (side > 0 ? 1 - b[5] : b[5]) : null, agX = c.hk_ag > 0 && c.hk_agX > 1 && side > 0 && ag != null && ag * 100 >= c.hk_ag ? c.hk_agX : 1;      // 🧪 bán tháo chủ động ≥ hk_ag → cỡ lệnh sàn thử × hk_agX (chỉ Long)
-    const eq = this.equity(), lev = x.t === "F" ? c.lev : 1, free = Math.max(0, eq - this.used()) * lev, notional = Math.min(eq * c.hk_size / 100 * agX, free);
+    const eq = this.sizeEq(), lev = x.t === "F" ? c.lev : 1, notional = eq * c.hk_size / 100 * agX;
     const AD = this.hkLv(now), lvs = AD.lv; if (!lvs.length) { H.last.why = "không có mức chờ"; return; }
     // 🐛 21/12 (ZK 14:01 bị bỏ "không đủ vốn" dù tài khoản Binance còn trống): vốn ẢO của sàn thử hết (các danh mục phòng thử nghiệm 🧪 giữ hết) thì trước đây
     //   hàm dừng luôn → tài khoản Binance không nhận được tín hiệu. Tiền thật tự tính cỡ lệnh + kiểm vốn thật riêng (scalper/live.mjs) → vẫn gửi, chỉ bỏ lệnh ảo.
-    if (!pb && notional < 10) pb = "sàn thử hết vốn ảo – các danh mục 🧪 đang giữ hết";
+    if (!pb && notional < 10) pb = "cỡ lệnh sàn thử dưới 10 USDT";
     const paperOk = !pb;
     const mv = Math.abs(Math.expm1(r)), c0 = b[1], each = notional / lvs.length;
     // vào ngay: chỉ cú SẬP (Long) khi 15 phút trước giá đã giảm ≥ hk_mk15 bps – kiểm chứng vòng 8; Short vào ngay chỉ +29 bps nên không dùng
-    const mk = c.hk_mk && c.hk_mkS > 0 && side > 0 && x.t === "F" && r15 != null && r15 <= -c.hk_mk15 && x.ask > 0, mkN = mk ? Math.min(eq * c.hk_mkS / 100, Math.max(0, free - notional)) : 0;
+    const mk = c.hk_mk && c.hk_mkS > 0 && side > 0 && x.t === "F" && r15 != null && r15 <= -c.hk_mk15 && x.ask > 0, mkN = mk ? eq * c.hk_mkS / 100 : 0;
+    if (c.hk_on && paperOk) this.need((notional + mkN) / lev, now);      // hết tiền ảo → nạp thêm rồi vẫn đặt lệnh ảo
     const LV = lvs.map((d) => { const px = c0 * (1 - side * d * mv); return { d, px, q: each / px, f: 0 }; });
     if (mk && (mkN >= 10 || !paperOk)) LV.unshift({ d: 0, mk: 1, px: x.ask, q: mkN / x.ask, f: 0 });
     // mức chờ gửi TIỀN THẬT: "ngày vắng" tính theo số lần khớp của tài khoản Binance (sàn thử khớp ≠ tiền thật khớp)
@@ -1382,7 +1398,7 @@ export class ScalpCore {
     if (radar.length < 40) radar.push(...L.filter(([, q]) => !q.best).sort((a, b) => b[1].qv - a[1].qv).slice(0, 40 - radar.length));
     const feeds = Object.fromEntries(Object.entries(this.F).map(([t, f]) => [t, { src: f.src, ws: !!f.ws, last: f.last ? iso(f.last) : null, n: f.list.length, rate: r2(f.rate, 0), at: f.at ? iso(f.at) : null }]));
     const out = { v: 2, at: iso(now), enabled: !!this.cfg?.enabled, where: this.where, host: this.io.host || null, sys: this.io.sys ? this.io.sys() : null, feeds, bn: this.bn, diag: { ...this.diag, err: this.diag.err.slice(-8) },
-      eq: r2(eq, 2), start: S.start, peak: r2(S.peak, 2), day: S.day, pause: S.pause, kadd: S.kadd, used: r2(this.used(), 2),
+      eq: r2(eq, 2), start: S.start, peak: r2(S.peak, 2), day: S.day, pause: S.pause, kadd: S.kadd, used: r2(this.used(), 2), dep: S.dep || 0, depL: S.depL || [],
       stats: { ...S.stats, gross: r2(S.stats.gross, 2), fees: r2(S.stats.fees, 2), net: r2(S.stats.net, 2) }, by: S.by, cnt: this.cnt,
       last50: last.length ? { n: last.length, net: r2(last.reduce((a, t) => a + t.net, 0) / last.length, 2), gross: r2(last.reduce((a, t) => a + t.gross, 0) / last.length, 2), fee: r2(last.reduce((a, t) => a + t.fee, 0) / last.length, 2), win: r2(last.filter((t) => t.net > 0).length / last.length * 100, 0) } : null,
       radar, pos: S.pos, ord: S.ord, hk: S.hk || {}, miss: (S.hkMiss || []).slice(-40), byS: S.byS || {}, today: S.days ? { d: vnDay(now), ...this.dayRec(now) } : null, bx: { ...this.bxStat(), act: this.bxActive(), mode: this.cfg.bx_mode, last: S.bxEv || null }, guard: { ent5: (S.ent || []).filter((t) => now - t < 300e3).length, rq: (() => { const b = this.book(); return b.ids.length ? r2(this.corrRisk(b.ids, b.sides, now), 2) : 0; })(), nb: Object.keys(S.pos).length, L: Object.values(S.pos).filter((p) => p.strat !== "hook" && p.side > 0).length, S: Object.values(S.pos).filter((p) => p.strat !== "hook" && p.side < 0).length, brk: S.brk ? iso(S.brk) : null, brk2: S.brk2 ? iso(S.brk2) : null }, hkStat: this.hkStat || null, hkv: { S: S.hkvS || {}, L: (S.hkvL || []).slice(-30), open: Object.keys(S.hkv || {}).length }, trades: T.slice(-80),

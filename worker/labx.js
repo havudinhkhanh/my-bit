@@ -77,7 +77,7 @@ export class LabPort {
     }
   }
   rebalance(k, B, tg, c, day, now, late = false) {
-    const cap = this.core.equity() * c.sz / 100; if (!(cap > 0)) return; B.cap = r2(cap, 2);
+    const cap = this.core.sizeEq() * c.sz / 100; if (!(cap > 0)) return; B.cap = r2(cap, 2);
     const want = {}; for (const [sym, w] of Object.entries(tg.w)) { const m = this.mk(sym)?.m; if (m > 0 && Number.isFinite(+w) && w) want[sym] = w * cap; }
     let nc = 0, no = 0, na = 0;
     for (const P of Object.values(B.pos)) { const n = want[P.sym]; if (!n || Math.sign(n) !== P.side) { this.set(k, B, P.sym, 0, this.mk(P.sym)?.m || P.last || P.e, "REBAL", now); nc++; } }
@@ -86,7 +86,7 @@ export class LabPort {
       if (late && (!P || tgN > cur)) continue;      // 🕙 danh mục tới trễ: không mở / thêm, chỉ đóng / bớt
       if (!P) { this.set(k, B, sym, n, m, "REBAL", now); no++; } else if (Math.abs(tgN - cur) > 0.2 * Math.max(tgN, cur)) { this.set(k, B, sym, n, m, "REBAL", now); na++; }
     }
-    B.id = day;
+    B.id = day; this.core.need?.(0, now);      // giữ quá tài sản sàn thử → tự nạp thêm tiền ảo
     const L = Object.values(B.pos), g = L.reduce((a, P) => a + P.q * (P.last || P.e), 0);
     this.say(`${tg.name}: theo danh mục ngày ${day}${late ? " (tới trễ sau 10:00 – chỉ đóng lệnh hết tín hiệu, không mở mới)" : ""} – ${L.filter((P) => P.side > 0).length} Long / ${L.filter((P) => P.side < 0).length} Short, ${r2(g, 2)} USDT ảo (mở ${no}, đóng ${nc}, chỉnh ${na})`);
   }
