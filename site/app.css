@@ -10499,3 +10499,8 @@ html:not(#v4):not(#v5) .sc-mxr>.oc-clip{margin-left:0!important}
 .sc-lvs.lvg .lv-n{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}.sc-lvs.lvg .lv-n>.sc-topb{margin-left:0}
 /* màn hẹp: nhóm Chờ khớp / Hụt không có lề trong → bỏ nền xám cho khỏi dính sát tiêu đề (nền chỉ dành cho cột phải ở màn rộng) */
 @media (max-width:1279px){html:not(#v4):not(#v5) .sc-lanes.two>.sc-ocg:not(.o){background:transparent!important;border-radius:0!important}}
+/* thông báo sàn thử hết vốn ảo */
+html:not(#v4):not(#v5) .sc-pfull{line-height:1.5}html:not(#v4):not(#v5) .sc-pfull>span{flex:1 1 240px;min-width:0}
+html:not(#v4):not(#v5) .sc-pfull.warn{background:color-mix(in srgb,#E0A23A 14%,var(--surface))!important;color:var(--ink)!important}
+/* nút chỉ đường sang sàn kia: chữ dài thì xuống dòng, không tràn khung */
+html:not(#v4):not(#v5) .sc-more-l>.btn{max-width:100%;height:auto!important;min-height:28px;white-space:normal!important;text-align:left}

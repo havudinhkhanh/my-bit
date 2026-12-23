@@ -22,6 +22,15 @@
      "a": "ui",
      "t": "Thẻ lệnh thẳng hàng hơn, bóng nói của A Mía không tràn mép",
      "te": "Tidier trade cards, kitten bubble stays on screen"
+    },
+    {
+     "c": "imp",
+     "a": "bot",
+     "t": "Sàn thử báo rõ khi hết vốn ảo",
+     "te": "Paper account says when it is out of virtual money",
+     "d": "Khi các phương pháp giữ hết vốn ảo, trang nêu số đang giữ và cho biết Bắt râu sập không đặt được lệnh ảo.",
+     "de": "When methods hold all virtual money, the page shows how much is in use and that Wick Catcher cannot place paper orders.",
+     "go": "#/bot/scalp"
     }
    ]
   },
