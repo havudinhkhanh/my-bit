@@ -15,6 +15,11 @@
 - Cơ chế đã có sẵn và tự động: phương pháp trả ma trận tỉ trọng qua `_out(D, W)` → lab.py ghi `site/lab_targets.json` mỗi ngày → máy chủ riêng giữ danh mục (`worker/labx.js` sàn thử, `scalper/live.mjs` → `lxSync` tiền thật) → web tự hiện 2 công tắc (`lxM` trong `site/app-bot.js`). Thêm phương pháp mới: LUÔN đi qua `_out(D, W)`.
 - Công tắc mặc định TẮT; bật tiền thật luôn qua xác nhận 2 bước, bước cuối là `askHold` (giữ nút 3 giây, nêu số dư / số được dùng / đòn bẩy / mức tự ngừng – Jason 22/12/2026 bỏ gõ chữ). Không tự bật thay Jason.
 
+## Sàn thử là thước đo phương pháp (Jason 23/12/2026)
+- "Không bao giờ được dừng vì lí do hết tiền, nó là ảo mà": lệnh ảo thiếu tiền → `need()` (worker/scalp_core.js) tự nạp thêm từng 100 USDT ảo, ghi `S.depL` để biểu đồ đánh dấu. Không thêm chỗ nào bỏ lệnh ảo vì hết vốn ảo.
+- Tiền nạp không tính là lời (vốn, đỉnh, mốc đầu ngày cùng cộng lên); cỡ lệnh ảo dùng `sizeEq()` (không gồm tiền nạp), không dùng `equity()`.
+- Chỉ sàn thử. Tài khoản Binance thật chạy độc lập, không đọc số dư / tiền nạp của sàn thử.
+
 ## Lệnh tay của Jason trên Binance (✋, scalper/live.mjs → mSync / mHist)
 - Nguyên tắc: bot KHÔNG tự đụng tới lệnh tay (không đóng, không sửa / huỷ lệnh của Jason); mọi thao tác chỉ chạy khi Jason bấm trên trang.
 - Ngoại lệ DUY NHẤT (Jason duyệt 15/12/2026): 🛡️ lưới an toàn `lv_msl` (mặc định TẮT, mức `lv_mslP` %) – `mSafe` chỉ ĐẶT THÊM 1 lệnh cắt lỗ cho lệnh tay Short mở SAU lúc bật mà sau 60 giây chưa có cắt lỗ. Không mở rộng (Long, lệnh mở trước lúc bật, tự đóng, tự dời / đặt lại mức) khi Jason chưa duyệt; không tự bật thay Jason.
