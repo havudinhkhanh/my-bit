@@ -11,6 +11,16 @@
     {
      "c": "new",
      "a": "bot",
+     "t": "📊 Báo cáo tối tự dựng lúc 20:45, gửi lên chuông và điện thoại",
+     "te": "📊 Nightly report built at 20:45, sent to the bell and your phone",
+     "d": "Mỗi tối từ 20:45, máy chủ tự gom lệnh tiền thật đóng trong 24 giờ theo từng cách chơi và phương pháp, các cú sốc Bắt râu sập bỏ qua, 6 chỉ số chính và bài học rút từ số liệu, rồi báo lên chuông và điện thoại. Lịch Báo cáo tối của Claude đọc bản này qua một địa chỉ có khoá riêng, không cần đọc kho riêng tư.",
+     "de": "Every evening from 20:45 the server groups the last 24 hours of closed live trades by strategy and method, the shocks the wick catcher skipped, the 6 key metrics and data-backed lessons, and sends them to the bell and your phone. Claude's evening routine reads it through a private keyed address.",
+     "go": "#/bot/stats/live",
+     "f": "bot"
+    },
+    {
+     "c": "new",
+     "a": "bot",
      "t": "Sàn thử không bao giờ hết tiền",
      "te": "Paper account never runs out of money",
      "d": "Hết tiền ảo thì sàn thử tự nạp thêm $100 và đánh dấu chấm vàng trên biểu đồ tài sản. Tiền nạp không tính là lời, không làm lệnh to ra. Cần bấm Cập nhật máy chủ. Binance thật không đổi.",

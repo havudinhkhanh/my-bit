@@ -174,6 +174,17 @@ def run(notify: bool = False) -> dict:
                         log.info("Bot: đã chạy cho %d người", nb)
                 except Exception as e:  # noqa: BLE001
                     log.warning("bot: %s", e)
+                # ----- 📊 báo cáo tối (tài khoản quản trị, từ 20:45 giờ VN, mỗi ngày 1 lần) – chuông + đẩy + /api/nightreport
+                try:
+                    from . import nightreport
+                    from .config import ROOT
+                    try:
+                        labs = {k: (v or {}).get("name") for k, v in (json.loads((ROOT / "site" / "lab_targets.json").read_text(encoding="utf-8")).get("m") or {}).items()}
+                    except (OSError, ValueError, AttributeError):
+                        labs = {}
+                    nightreport.run(be, us, cfg, lambda u, it: users.deliver(be, cfg, u, it, "MyBit – báo cáo tối"), labs)
+                except Exception as e:  # noqa: BLE001
+                    log.warning("báo cáo tối: %s", e)
         except Exception as e:  # noqa: BLE001
             log.warning("notify live: %s", e)
     log.info("Lượt nhanh: %d coin, %d cơ hội (%d có lợi thế), KV=%s, %.0fs", len(prices), len(items), sum(x["edge"] for x in items), ok, time.time() - t0)
