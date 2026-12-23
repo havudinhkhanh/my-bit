@@ -10,6 +10,15 @@
    "it": [
     {
      "c": "new",
+     "a": "chart",
+     "t": "Đường \"vừa ra\" trên biểu đồ",
+     "te": "Last exit line on charts",
+     "d": "Biểu đồ vẽ giá của lần đóng lệnh gần nhất ở đúng coin đó, kèm lúc đóng và giá hiện tại đang cao hay thấp hơn bao nhiêu. Đóng một phần cũng tính. Sau khi cập nhật máy chủ, đường này đổi sau vài giây kể cả khi anh đóng trên app Binance.",
+     "de": "Charts show the price of your latest close on that coin, when it happened and how far the price is from it. Partial closes count. After the server update it refreshes within seconds, even for closes made in the Binance app.",
+     "hi": 1
+    },
+    {
+     "c": "new",
      "a": "bot",
      "t": "Kết quả: mục 📊 Báo cáo tối – xem lại mọi báo cáo các tối trước",
      "te": "Results: 📊 Nightly reports – browse every past evening report",
@@ -61,6 +70,12 @@
      "a": "ui",
      "t": "Thẻ lệnh thẳng hàng hơn, bóng nói của A Mía không tràn mép",
      "te": "Tidier trade cards, kitten bubble stays on screen"
+    },
+    {
+     "c": "fix",
+     "a": "chart",
+     "t": "Trục giá không còn số âm, nhãn mục tiêu không đè ngày",
+     "te": "No negative prices on the axis, target label no longer overlaps the date"
     }
    ]
   },

@@ -429,7 +429,7 @@ function pxTags(el, c, cs, lines, cur, ext) {
   return TW;
 }
 function candleChart(el, o, opts = {}) {
-  const c = mkChart(el);
+  const pMin = (+o.c[o.c.length - 1] || 0) * 1e-6, c = mkChart(el, { localization: { locale: LOC, priceFormatter: (p) => (p > pMin ? px(p) : "") } });      // giá không bao giờ âm: khung kéo xuống dưới 0 thì trục để trống (trước ghi −0,005 và 0,0000000000)
   const cs = c.addCandlestickSeries({ upColor: css("--up"), downColor: css("--down"), borderVisible: false, wickUpColor: css("--up"), wickDownColor: css("--down"),
     priceFormat: { type: "price", precision: pdec(o.c[o.c.length - 1]), minMove: 10 ** -pdec(o.c[o.c.length - 1]) } });
   cs.setData(o.t.map((t, i) => ({ time: t, open: o.o[i], high: o.h[i], low: o.l[i], close: o.c[i] })));
@@ -3611,6 +3611,7 @@ function drawO(D, el, o, tf, src) {
         if (P.liq > 0) lines.push({ price: P.liq, color: css("--warn"), title: `✋ ${bi("thanh lý", "liq.")}`, style: 2 }); }      // luôn vẽ như biểu đồ lệnh
       manPendOf(sym).forEach((m) => lines.push({ price: m.px, color: css("--ink-2") || css("--ink-3"), title: `✋ ${bi("chờ", "limit")} ${m.sd > 0 ? "L" : "S"}`, style: 1, w: 2 }));      // gồm cả lệnh chờ anh đặt trên app Binance
     } } catch (e) { /* chưa mở trang bot → chưa có dữ liệu lệnh tay */ }
+  { const q = lastExit(D.row?.k || D.k, "live"); if (q) lines.push({ price: q.x, color: LXC, title: bi("vừa ra", "last exit"), style: 3, w: 2 }); }      // 🚪 giá lệnh thật vừa đóng ở mã này
   if (lsGet("showZones", true)) (LV.sup || []).slice(0, 2).concat((LV.res || []).slice(0, 2)).forEach((z) => lines.push({ price: z.p, color: z.n >= 3 ? css("--ref") : css("--ink-3"), title: `${z.side} (${z.n})`, style: 1 }));
   const n = o.t.length, show = { "1s": 300, "5s": 240, "15s": 200, "30s": 180, "1m": 240, "5m": 288, "10m": 288, "15m": 192, "30m": 240, "1h": 240, "4h": 240, "1d": 365 }[tf] || n;
   const ch = candleChart(el, o, { ma: ["1d", "1w"].includes(tf) ? [["ema", 20, css("--brand")], ["ema", 50, css("--ref")], ["sma", 200, css("--ink-3")]] : [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], lines, from: o.t[Math.max(0, n - show)], dkey: D.row?.k });
@@ -3922,8 +3923,30 @@ function ocEnvSw() {
   return `<span class="seg occ-env" role="tablist" aria-label="${bi("Xem lệnh của sàn", "Show trades from")}">${["live", "paper"].map((v) => { const J = A[v], has = J && !J.none;
     return `<button type="button" role="tab" data-ocenv="${v}" aria-selected="${v === cur}" class="${v === cur ? "on" : ""}${has ? "" : " no"}" title="${esc(has ? bi(`Xem lệnh ${OCC.info?.base} trên ${ocEnvLbl(v)}`, `Show ${OCC.info?.base} on ${ocEnvLbl(v)}`) : bi(`${ocEnvLbl(v)} không có lệnh ${OCC.info?.base} đang mở`, `No open ${OCC.info?.base} trade on ${ocEnvLbl(v)}`))}">${EIC[v]}<span class="et">${ocEnvLbl(v)}</span><span class="es">${v === "paper" ? bi("Thử", "Paper") : v === "demo" ? "Demo" : bi("Thật", "Live")}</span>${has ? "" : `<span class="vh"> (${bi("trống", "none")})</span>`}</button>`; }).join("")}</span>`;      // nút luôn có CHỮ (quy ước 30/11): biểu tượng + tên sàn
 }
+// 🚪 GIÁ VỪA RA: giá của lần đóng lệnh gần nhất ở đúng mã + đúng sàn đang xem (đóng 1 phần cũng tính) – Jason 23/12 "vài nhịp nhảy tôi hay vào lại, cần biết giá vừa ra"
+//   nguồn: máy chủ báo ngay lúc sàn khớp (live.xl) + lệnh tay / lệnh bot đã đóng; sàn thử: lệnh bot ảo + danh mục phương pháp
+const LXC = "#E8590C";
+function lastExit(base, env) {
+  const X = window.__scCache?.d?.[1]?.data, L = X?.live, B = LVS.d?.live, sym = base + "USDT", A = [], add = (x, t, sd) => { const T = Date.parse(/Z$/.test(t) ? t : t + "Z"); if (+x > 0 && T > 0) A.push({ x: +x, t: T, sd: +sd > 0 ? 1 : -1 }); };
+  if (env === "paper") {
+    for (const h of X?.trades || []) if (String(h.k).split(":")[0] === base) add(h.x, h.t1, h.side);
+    for (const m of [...Object.values(X?.lx?.m || {}), X?.sw?.pump, X?.sw?.list]) for (const h of m?.hist || []) if (h.sym === sym) add(h.x, h.t2, h.side);
+  } else {
+    const E = L?.env || B?.env || "live";
+    for (const h of L?.mh || []) if (h.sym === sym && (h.env || "live") === E) { const z = h.xs?.length ? h.xs[h.xs.length - 1] : null; add(z?.x ?? h.x, z?.t || h.t2, h.side); }
+    for (const h of L?.hist || []) if (h.sym === sym && (h.env || "demo") === E) add(h.x, h.t2, h.side);
+    for (const Q of [L?.xl?.[sym], (B?.env || E) === E ? B?.xl?.[sym] : null]) if (Q) add(Q.x, Q.t, Q.sd);
+  }
+  return A.sort((a, b) => b.t - a.t)[0] || null;
+}
+function lxAgo(t) { const m = Math.max(0, (Date.now() - t) / 6e4); return m < 1 ? bi("vừa xong", "just now") : m < 60 ? bi(`${Math.floor(m)} phút trước`, `${Math.floor(m)}m ago`) : m < 1440 ? bi(`${Math.floor(m / 60)} giờ trước`, `${Math.floor(m / 60)}h ago`) : new Date(t).toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" }); }
+function lxLg(I) { const q = lastExit(I.base, I.env); if (!q) return ""; let c = null; try { const d = OCC.info === I ? OCC.ch?.cs?.data() : null; c = d?.length ? d[d.length - 1].close : null; } catch (e) { /* biểu đồ chưa dựng */ }
+  const g = c > 0 ? (c / q.x - 1) * 100 : null, w = g == null ? "" : Math.abs(g) < 0.005 ? bi("giá đang ngang mức này", "price is at this level") : g > 0 ? bi(`giá đang cao hơn ${nf(g, 2)}%`, `price is ${nf(g, 2)}% above`) : bi(`giá đang thấp hơn ${nf(-g, 2)}%`, `price is ${nf(-g, 2)}% below`);
+  return `<i></i>${bi("Vừa ra", "Last exit")} <b>${px(q.x)}</b> <small>${q.sd > 0 ? "Long" : "Short"} · ${lxAgo(q.t)}${w ? ` · ${w}` : ""}</small>`; }
+const lxTip = () => bi("Giá của lần đóng lệnh gần nhất ở mã này (đóng một phần cũng tính)", "Price of your latest close on this coin (partial closes count)");
 function ocLgHtml(I) { const lab = (t, v, c) => (v ? `<span class="occ-l ${c}"><i></i>${t} <b>${px(v)}</b></span>` : "");
-  return `${lab(bi("Vào", "Entry"), I.e, "e")}${lab(bi("Cắt lỗ", "Stop"), I.sl, "sl")}${lab(bi("Chốt lời", "Target"), I.tp, "tp")}${(I.lv || []).filter((v) => !I.e || Math.abs(v / I.e - 1) > 1e-4).map((v) => lab(bi("Chờ", "Limit"), v, "lv")).join("")}${I.e ? "" : (I.lf || []).map((v) => lab(bi("Đã khớp", "Filled"), v, "lf")).join("")}<span id="occOb"></span><span id="occPos"></span>`; }
+  return `${lab(bi("Vào", "Entry"), I.e, "e")}${lab(bi("Cắt lỗ", "Stop"), I.sl, "sl")}${lab(bi("Chốt lời", "Target"), I.tp, "tp")}${(I.lv || []).filter((v) => !I.e || Math.abs(v / I.e - 1) > 1e-4).map((v) => lab(bi("Chờ", "Limit"), v, "lv")).join("")}${I.e ? "" : (I.lf || []).map((v) => lab(bi("Đã khớp", "Filled"), v, "lf")).join("")}<span class="occ-l lx" id="occLx" title="${esc(lxTip())}">${lxLg(I)}</span><span id="occOb"></span><span id="occPos"></span>`; }
+function lxDraw() { const e = document.getElementById("occLx"), I = OCC.info; if (!e || !I) return; const h = lxLg(I); if (e.__h !== h) { e.__h = h; e.innerHTML = h; } }
 function ocWhat(I) { return I.none ? bi(`${ocEnvLbl(I.env)} không có lệnh ${I.base} đang mở – biểu đồ chỉ hiện giá`, `No open ${I.base} trade on ${ocEnvLbl(I.env)} – price only`) : I.alt && !I.e ? bi(`${ocEnvLbl(I.env)}: lệnh chờ khớp`, `${ocEnvLbl(I.env)}: pending`) + (I.what ? ` · ${I.what}` : "") : I.what || ""; }
 // mở từ thông báo "lệnh chờ" (Xem lệnh): thêm dòng nhắc + nút [Giữ, chờ tiếp] cạnh [Huỷ chờ] → xem biểu đồ rồi quyết ngay tại đây (Jason 01/12)
 function ocActsHtml(I) { return (I.acts || []).length ? `${I.ntPend ? `<p class="occ-ntp">📍 ${bi("Lệnh đang chờ khớp – xem biểu đồ rồi chọn: giữ chờ tiếp hay huỷ luôn.", "Order is pending – check the chart, then keep waiting or cancel.")}</p>` : ""}<div class="occ-act sc-mxr">${I.ntPend ? `<button type="button" class="sc-mx occ-keep" data-occkeep>${bi("Giữ, chờ tiếp", "Keep waiting")}</button>` : ""}${I.acts.map((a, i) => `<button type="button" class="${esc(a.cls)}" data-occa="${i}"${a.dis ? " disabled" : ""}>${a.html}</button>`).join("")}</div>` : I.alt && !I.none ? `<p class="occ-altn faint">${bi(`Đóng / gia hạn: ở thẻ lệnh ${ocEnvLbl(I.env)} · chuột phải (giữ lâu) trên biểu đồ để đặt cắt lỗ / chốt / hẹn đóng`, `Close / extend: on the ${ocEnvLbl(I.env)} card · right-click (long-press) the chart for stop / target / close-at`)}</p>` : ""; }
@@ -3985,6 +4008,7 @@ function ocOpen(I) {
   m.querySelectorAll("[data-octf]").forEach((b) => (b.onclick = () => { OCC.tf = b.dataset.octf; lsSet("ocTf", OCC.tf); m.querySelectorAll("[data-octf]").forEach((x) => x.classList.toggle("on", x === b)); ocDraw(); }));
   m.querySelector(".occ-tf .on")?.scrollIntoView({ inline: "center", block: "nearest" });
   ocDraw(); ocFund(I);
+  { const iv = setInterval(() => { if (!m.isConnected) { clearInterval(iv); return; } if (document.hidden || !OCC.ch) return; const J = OCC.info, q = J && lastExit(J.base, J.env), k = q ? `${q.x}|${q.t}` : ""; if (k !== OCC.lxK) ocDraw(true); else lxDraw(); }, 3000); }      // vừa đóng lệnh → đường "vừa ra" nhảy sang giá mới, không phải mở lại biểu đồ
   m.querySelector("#occMkD")?.addEventListener("toggle", (e) => { if (e.target.open) ocMkt(OCC.info || I); });
 }
 // ================================================================ 📏 THANG GIÁ TRÊN THẺ LỆNH (27/11/2026, Jason):
@@ -4621,6 +4645,7 @@ async function ocDraw(keep) {
   lvP.filter((v) => !(I.mp || []).some((m) => Math.abs(m.px / v - 1) < 1e-4)).forEach((v) => lines.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 }));      // lệnh chờ thật của anh → vẽ 1 lần bên dưới (có L / S)
   if (!I.e) (I.lf || []).forEach((v) => lines.push({ price: v, color: css("--brand"), title: bi("đã khớp", "filled"), style: 1 }));
   (I.mp || []).filter((m) => !lines.some((l) => Math.abs(l.price / m.px - 1) < 1e-4)).forEach((m) => lines.push({ price: m.px, color: css("--ink-2") || css("--ink-3"), title: `✋ ${bi("chờ", "limit")} ${m.sd > 0 ? "L" : "S"}`, style: 1, w: 2 }));      // lệnh chờ thật của anh ở mã này (trùng mức đã vẽ thì thôi)
+  { const q = lastExit(I.base, I.env); OCC.lxK = q ? `${q.x}|${q.t}` : ""; if (q) lines.push({ price: q.x, color: LXC, title: bi("vừa ra", "last exit"), style: 3, w: 2 }); }      // 🚪 giá lệnh vừa đóng
   if (I.ux) lines.push({ price: I.ux, color: css("--brass") || css("--brand"), title: bi("🏁 hẹn đóng", "🏁 close at"), style: 2, w: 2 });      // lệnh chờ đã khớp 1 phần (chưa có giá vào TB)
   const cur0 = o.c[n - 1];
   if (I.liq > 0) lines.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });      // luôn vẽ (Jason 04/12 "đường thanh lý đâu"): đường không kéo giãn khung giá; ngoài khung thì nhãn ghim ở mép trên/dưới kèm mũi tên
@@ -4640,7 +4665,7 @@ async function ocDraw(keep) {
   const put = (k, v, c) => { const x = LG[k]; if (!x) return; if (x.firstChild.data !== v) x.firstChild.data = v; if (c !== undefined && x.className !== c) x.className = c; };
   const leg = (i) => { if (!oEl || i == null || i < 0) return; const S = OCC.src || o, c0 = S.c[i - 1] ?? S.o[i], d = (S.c[i] / c0 - 1) * 100;
     put("t", fT(S.t[i])); put("o", px(S.o[i])); put("h", px(S.h[i])); put("l", px(S.l[i])); put("c", px(S.c[i]), cls(d)); put("d", `${d >= 0 ? "+" : ""}${nf(d, 2)}%`, cls(d)); put("v", usd(S.v[i] || 0)); put("r", `${nf((S.h[i] / S.l[i] - 1) * 100, 2)}%`); };
-  OCC.src = o; leg(n - 1);
+  OCC.src = o; leg(n - 1); lxDraw();
   OCC.rl = null; let legI = -1; ch.c.subscribeCrosshairMove((pm) => { const i0 = pm?.time != null ? idx.get(pm.time) : null; OCC.rl?.(i0, pm?.time); const i = i0 != null ? i0 : (OCC.src || o).t.length - 1; if (i === legI) return; legI = i; leg(i); });      // cùng nến → không vẽ lại chữ
   try { chartPxMenu(el, ch, () => ({ base: I.base, man: I.man ? I.base + "USDT" : null, side: I.side, e: I.e, q: I.q, f0: I.f0, fr: I.fr, fund: I.fund, rp: I.rp, fut: I.fut, uxRef: I.uxRef, ux: I.ux })); } catch (e) { /* bỏ qua */ }
   // 🧱🔥 tường lệnh + vùng thanh lý ước tính (gói Pro) – bật / tắt chỉ gắn / gỡ LỚP VẼ, không dựng lại biểu đồ (giữ nguyên zoom / khung đang xem)
@@ -10250,7 +10275,8 @@ function paHtml(I, A) {
 function paPx(el, ch) { try { chartPxMenu(el, ch, () => { const c = paCard(PA.k), J = c ? ocInfo(c) : PA.I || {}; return { base: J.base, man: J.man ? J.base + "USDT" : null, side: J.side, e: J.e, q: J.q, f0: J.f0, fr: J.fr, fund: J.fund, rp: J.rp, fut: J.fut, uxRef: J.uxRef, ux: J.ux }; }); } catch (e) { /* bỏ qua */ } }
 function paLines(I) { const L = []; if (I.e) L.push({ price: I.e, color: css("--brand"), title: bi("vào", "entry"), style: 0 }); if (I.sl) L.push({ price: I.sl, color: css("--down"), title: bi("cắt lỗ", "stop") });
   if (I.tp) L.push({ price: I.tp, color: css("--up"), title: bi("chốt", "target") }); if (I.liq > 0) L.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });
-  (I.lv || []).forEach((v) => L.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 })); return L; }
+  (I.lv || []).forEach((v) => L.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 }));
+  { const q = I.base ? lastExit(I.base, I.env || "live") : null; if (q) L.push({ price: q.x, color: LXC, title: bi("vừa ra", "last exit"), style: 3, w: 2 }); } return L; }
 const PA_SHOW = { "1s": 300, "1m": 180, "5m": 160, "15m": 140, "30m": 140, "1h": 140, "4h": 140, "1d": 150, "3d": 120, "1w": 104, "1M": 60 };
 function paBigTf(tf) {
   const m = document.getElementById("paSide"), A = PA.A, I = PA.I; if (!m || !I) return; PA.btf = tf; lsSet("paTf", tf);

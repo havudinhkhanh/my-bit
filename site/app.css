@@ -10513,3 +10513,7 @@ html:not(#v4):not(#v5) .sc-more-l>.btn{max-width:100%;height:auto!important;min-
 .nr-d>summary::-webkit-details-marker{display:none}
 .nr-d>summary small{margin-left:auto}
 .nr-tx{white-space:pre-line;overflow-wrap:anywhere;font-size:.875rem;line-height:1.5;color:var(--ink-2);padding:0 0 12px}
+/* 🚪 giá vừa ra trên biểu đồ lệnh */
+.occ-l.lx i{color:#E8590C;border-top-style:dashed}.occ-l.lx small{color:var(--ink-2);font-size:1em}.occ-l.lx:empty{display:none}
+/* đầu khung biểu đồ lệnh trên điện thoại: tên coin + giá 1 hàng cạnh nút đóng, nút đổi sàn + Phân tích hàng dưới (trước tên coin bị ép thành 4 dòng) */
+@media (max-width:560px){html:not(#v4):not(#v5) .occ-h{flex-wrap:wrap!important;row-gap:8px}html:not(#v4):not(#v5) .occ-h>.occ-t{order:0;flex:1 1 calc(100% - 56px)!important;min-width:0;white-space:nowrap;overflow:hidden}html:not(#v4):not(#v5) .occ-h>.occ-x{order:1}html:not(#v4):not(#v5) .occ-h>.occ-envr{order:2}html:not(#v4):not(#v5) .occ-h>.occ-go{order:3}}

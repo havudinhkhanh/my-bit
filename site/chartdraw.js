@@ -817,8 +817,8 @@
       // mức giá: mục tiêu · chờ vào · sai nếu (từ bây giờ tới hết đường dự kiến)
       const xr = Math.min(P.w - 4, Math.max(xe + 8, x0 + 60)), hl = (p, c, dash, txt, dy) => { const y = Y(p); if (!isFinite(y)) return;
         el2("line", { x1: x0, y1: y, x2: xr, y2: y, stroke: c, "stroke-width": 1.2, "stroke-dasharray": dash }, G); lbl(G, xr - 2, y + dy, txt, c, "end", true, P.w); };
-      const tUp = S.target > S.entry;
-      hl(S.target, col, "5 3", `🎯 Mục tiêu ${fmt(S.target)} (${fsPc(S.target, S.entry)})`, tUp ? -9 : 9);
+      const tUp = S.target > S.entry, endT = Math.abs(Y(S.path[S.path.length - 1][1]) - Y(S.target)) < 26;      // đường dự kiến kết thúc ngay mục tiêu → ghi ngày chung 1 nhãn (trước 2 nhãn đè nhau)
+      hl(S.target, col, "5 3", `🎯 Mục tiêu ${fmt(S.target)} (${fsPc(S.target, S.entry)})${endT ? ` · ~${fsDate(bE)}` : ""}`, tUp ? -9 : 9);
       hl(S.stop, FSC.stop, "2 3", `✕ Sai nếu ${fmt(S.stop)} (${fsPc(S.stop, S.entry)})`, tUp ? 9 : -9);
       if (S.wait) hl(S.wait, FSC.wait, "1 3", `⏳ Chờ vào ${fmt(S.wait)}`, S.wait > S.entry ? -9 : 9);
       // đường đi dự kiến (nét đứt) + điểm mốc
@@ -827,7 +827,7 @@
       el2("polyline", { points: pts, fill: "none", stroke: col, "stroke-width": 2.2, "stroke-dasharray": "7 5", "stroke-linejoin": "round", "stroke-linecap": "round" }, G);
       q.forEach(([x, y], i) => { if (i) el2("circle", { cx: x, cy: y, r: i === q.length - 1 ? 4 : 3, fill: i === q.length - 1 ? col : "var(--surface)", stroke: col, "stroke-width": 1.6 }, G); });
       const [xl, yl] = q[q.length - 1], lastUp = S.path[S.path.length - 1][1] >= S.path[S.path.length - 2][1];
-      lbl(G, xl, yl + (lastUp ? -14 : 14), `~${fsDate(bE)}`, col, "middle", true, P.w);
+      if (!endT) lbl(G, xl, yl + (lastUp ? -14 : 14), `~${fsDate(bE)}`, col, "middle", true, P.w);
     }
     // con số kiểm chứng gộp trên toàn bộ coin (chạy cùng hàm này, 27/11/2026) – để biết kịch bản đáng tin tới đâu, không chỉ trên 1 mã
     const SCG = cfg.scg || null;

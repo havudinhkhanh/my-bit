@@ -294,10 +294,19 @@ export class LiveExec {
       this.req("GET", "/fapi/v1/time", {}, false).then((t) => { const rt = Date.now() - t0; if (rt < 1500) this.off = Math.round(t.serverTime + rt / 2 - Date.now()); /* làm tròn: timestamp lẻ (.5) → sàn báo -1102 */ F.ping = rt; }).catch(() => {});
     }
   }
+  // 🚪 GIÁ VỪA RA (Jason 23/12: hay vào lại sau vài nhịp → cần thấy ngay giá lệnh vừa đóng): sàn báo khớp 1 lệnh ĐÓNG (anh đóng trên app, trên trang, hay bot đóng) → nhớ giá khớp TB theo mã.
+  //   Chỉ ghi để hiện trên biểu đồ + đọc lại vị thế / sổ lệnh tay sớm hơn; không đặt, không sửa lệnh nào.
+  exitSeen(o, T) {
+    if (o.x !== "TRADE" || !(o.R === true || o.cp === true || +o.rp)) return; const x = +o.ap || +o.L; if (!(x > 0)) return;
+    const env = this.fx2?.udsEnv || this.env(), M = ((this.S.xl ||= {})[env] ||= {}), b = /^m[bq]/.test(String(o.c || "")) ? 1 : 0;
+    M[o.s] = { x: +x.toPrecision(10), t: iso(+o.T || +T || Date.now()), q: +o.z || 0, sd: o.S === "SELL" ? 1 : -1, b };
+    const K = Object.keys(M); if (K.length > 80) for (const k of K.sort((p, q) => (M[p].t < M[q].t ? -1 : 1)).slice(0, K.length - 80)) delete M[k];
+    if (!b) { const now = Date.now(); this.mAt = Math.min(this.mAt || 0, now - 17e3); this.mhAt = Math.min(this.mhAt || 0, now - 290e3); this.kick(); }      // vị thế đọc lại sau ~3 giây, sổ lệnh tay sau ~10 giây (trước 20 giây / 5 phút)
+  }
   onUds(d) {
     const F = this.fx2;
     if (d.e === "ORDER_TRADE_UPDATE" && d.o) {
-      const o = d.o; F.lastEv = Date.now();
+      const o = d.o; F.lastEv = Date.now(); this.exitSeen(o, d.T);
       for (const ev of this.active()) {
         if (ev.sym !== o.s) continue;
         if (ev.lv?.some((l) => l.cid === o.c) || o.ot === "STOP_MARKET" || o.o === "STOP_MARKET" || o.R === true) { ev.qAt = 0; ev.pAt = 0; this.kick(); }
@@ -1919,7 +1928,7 @@ export class LiveExec {
       totE: Object.fromEntries(Object.entries(this.S.totE || {}).map(([k, T]) => [k, { ...T, pnl: +T.pnl.toFixed(2), fees: +T.fees.toFixed(2) }])),
       dayE: Object.fromEntries(Object.entries(this.S.dayE || {}).map(([k, D]) => [k, { d: vnDay(Date.now()), pnl: D.d === vnDay(Date.now()) ? +D.pnl.toFixed(2) : 0 }])),      // sang ngày mới chưa có lệnh đóng → 0, không hiện lời ngày cũ tot: { ...this.S.tot, pnl: +this.S.tot.pnl.toFixed(2), fees: +this.S.tot.fees.toFixed(2) },
       ev: this.active().map((e) => ({ id: e.id, m: this.mark(e.k) || null, ux: e.ux || null, keep: e.keep ? 1 : 0, xm: e.xm || null, npk: e.npk ? 1 : 0, xu: e.xu || null, xs: e.xs || null, x0: e.x0 || null, k: e.k, R: e.R, c0: e.c0, fees: +(e.feeA ?? e.fees ?? 0).toFixed(4), fund: e.fundA ?? null, prp: e.prp ? +e.prp.toFixed(4) : 0, sym: e.sym, side: e.side, t0: iso(e.t0), exp: iso(e.exp), lv: e.lv.map((l) => ({ px: l.px, q: l.q, st: l.st, fq: l.fq })), pos: e.pos, stop: e.stop?.px || null, stopKind: e.stop?.kind || null, hold: e.hold })),
-      hist: this.S.hist.slice(-80), log: this.S.log.slice(-200), miss: (this.S.miss || []).slice(-40), eqH: Object.fromEntries(Object.entries(this.S.eqH || {}).map(([k, H]) => [k, H.slice(-2016)])), wal: this.S.wal || null, man: this.S.man || null, cres: (this.S.cres || []).slice(-15), bday: (({ chk, ...b }) => b)(this.S.bday?.[this.env()] || {}), mh: Object.values(this.S.mh?.[this.env()]?.L || {}).slice(-150), walH: Object.fromEntries(Object.entries(this.S.walH || {}).map(([k, H]) => [k, H.slice(-720)])),
+      hist: this.S.hist.slice(-80), log: this.S.log.slice(-200), miss: (this.S.miss || []).slice(-40), eqH: Object.fromEntries(Object.entries(this.S.eqH || {}).map(([k, H]) => [k, H.slice(-2016)])), wal: this.S.wal || null, man: this.S.man || null, xl: this.S.xl?.[this.env()] || null, cres: (this.S.cres || []).slice(-15), bday: (({ chk, ...b }) => b)(this.S.bday?.[this.env()] || {}), mh: Object.values(this.S.mh?.[this.env()]?.L || {}).slice(-150), walH: Object.fromEntries(Object.entries(this.S.walH || {}).map(([k, H]) => [k, H.slice(-720)])),
       eqHr: Object.fromEntries(Object.entries(this.S.eqHr || {}).map(([k, H]) => [k, H.slice(-24 * 45)])), eqDay: this.S.eqDay || {}, flow: Object.fromEntries(Object.entries(this.S.flow || {}).map(([k, F]) => [k, F.L.slice(-300)])) };
   }
 }

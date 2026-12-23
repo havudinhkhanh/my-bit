@@ -123,3 +123,15 @@ test("lỗ trong ngày chạm giới hạn → báo dừng; tắt công tắc th
   L.S.day.pnl = -60;
   assert.equal(L.dayLoss({ ...L.cfg(), lv_daily_on: false }), false);
 });
+
+// ---------------------------------------------------------------- 🚪 giá vừa ra (23/12)
+test("sàn báo khớp lệnh ĐÓNG → nhớ giá vừa ra theo mã; lệnh MỞ không tính; không gửi lệnh nào", () => {
+  const L = mk({ enabled: true, lv_on: true, lv_env: "live", lv_live_ok: true }); let calls = 0; L.req = async () => { calls++; return []; }; L.kick = () => {}; L.fx2 = { udsEnv: "live" }; L.mhAt = L.mAt = Date.now();
+  const ev = (o) => L.onUds({ e: "ORDER_TRADE_UPDATE", T: 1797000000000, o: { x: "TRADE", X: "FILLED", s: "FIGHTUSDT", S: "BUY", ap: "0.0249", L: "0.025", z: "100", rp: "0", R: false, c: "android_x", T: 1797000000000, ...o } });
+  ev({}); assert.equal(L.S.xl?.live?.FIGHTUSDT, undefined, "mở lệnh không phải là ra");
+  ev({ x: "NEW", R: true }); assert.equal(L.S.xl?.live?.FIGHTUSDT, undefined, "mới đặt, chưa khớp");
+  ev({ R: true, rp: "0.4" }); const q = L.S.xl.live.FIGHTUSDT; assert.equal(q.x, 0.0249); assert.equal(q.sd, -1, "mua để đóng = ra khỏi Short"); assert.equal(q.b, 0);
+  assert.ok(Date.now() - L.mhAt > 280e3 && Date.now() - L.mAt > 16e3, "đọc lại sổ sớm"); assert.equal(calls, 0);
+  ev({ S: "SELL", rp: "-1", ap: "0.03", c: "mb12s1" }); assert.equal(L.S.xl.live.FIGHTUSDT.x, 0.03); assert.equal(L.S.xl.live.FIGHTUSDT.b, 1); assert.equal(L.S.xl.live.FIGHTUSDT.sd, 1);
+  for (let i = 0; i < 120; i++) ev({ s: `C${i}USDT`, R: true, T: 1797000000000 + i * 1000 }); assert.ok(Object.keys(L.S.xl.live).length <= 80);
+});
