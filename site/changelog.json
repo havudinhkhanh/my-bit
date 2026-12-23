@@ -13,8 +13,8 @@
      "a": "chart",
      "t": "Đường \"vừa ra\" trên biểu đồ",
      "te": "Last exit line on charts",
-     "d": "Biểu đồ vẽ giá của lần đóng lệnh gần nhất ở đúng coin đó, kèm lúc đóng và giá hiện tại đang cao hay thấp hơn bao nhiêu. Đóng một phần cũng tính. Sau khi cập nhật máy chủ, đường này đổi sau vài giây kể cả khi anh đóng trên app Binance.",
-     "de": "Charts show the price of your latest close on that coin, when it happened and how far the price is from it. Partial closes count. After the server update it refreshes within seconds, even for closes made in the Binance app.",
+     "d": "Biểu đồ vẽ giá của lần đóng lệnh gần nhất ở đúng coin đó, kèm Long hay Short, ra lúc nào và giá hiện tại đang cao hay thấp hơn bao nhiêu. Đóng một phần cũng tính. Sau khi cập nhật máy chủ, đường này đổi sau vài giây kể cả khi anh đóng trên app Binance.",
+     "de": "Charts show the price of your latest close on that coin, whether it was Long or Short, when it happened and how far the price is from it. Partial closes count. After the server update it refreshes within seconds, even for closes made in the Binance app.",
      "hi": 1
     },
     {

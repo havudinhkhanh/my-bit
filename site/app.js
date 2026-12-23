@@ -366,6 +366,10 @@ function pxTags(el, c, cs, lines, cur, ext) {
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
   const box = document.createElement("div"); box.className = "pxtags"; box.style.width = "200px"; el.appendChild(box);      // đo chữ trước khi chốt bề rộng cột
   const tip = document.createElement("div"); tip.className = "pxtip"; tip.hidden = true; el.appendChild(tip);
+  // chữ nằm NGAY TRÊN đường trong khung nến (l.on = hàm trả HTML, vd. "Vừa ra Short · 07/12 16:12") – tự đổi khi thời gian trôi
+  const ON = L.filter((l) => l.on).map((l) => { const d = document.createElement("span"); d.className = "pxon"; d.style.setProperty("--c", l.color); d.hidden = true; el.appendChild(d); return { l, d, h: "", at: 0 }; });
+  const onPut = (H) => ON.forEach((o) => { const y = cs.priceToCoordinate(+o.l.price), hid = !isNum(y) || y < 0 || y > H; if (Date.now() - o.at > 15e3) { o.at = Date.now(); const h = o.l.on(); if (h !== o.h) { o.h = h; o.d.innerHTML = h; } }
+    const ty = `translateY(${Math.round(y < 22 ? y + 4 : y - 21)}px)`; if (!hid && o.y !== ty) { o.y = ty; o.d.style.transform = ty; } if (o.d.hidden !== hid) o.d.hidden = hid; });
   const tg = L.map((l) => { const d = document.createElement("span"); d.className = "pxtag"; d.style.setProperty("--c", l.color || css("--ink-3")); d.textContent = el.clientWidth < 520 ? String(T(l.title)).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "") : T(l.title); d.title = `${T(l.title)} · ${px(+l.price)}`; box.appendChild(d); return { l, d, p: +l.price }; });
   // điện thoại (biểu đồ hẹp): cột tên đường giá tối đa 64px, bỏ biểu tượng đầu tên cho đủ chữ ("hẹn đóng" không còn bị cắt "hẹ…"); chữ dài hơn mới tự "…"
   const TW = Math.min(el.clientWidth < 520 ? 64 : 96, Math.ceil(Math.max(...tg.map((t) => t.d.offsetWidth))) + 16); box.style.width = TW + "px"; c._ptW = TW;      // +10: chỗ cho mũi tên ↑ / ↓ khi đường nằm ngoài khung
@@ -379,6 +383,7 @@ function pxTags(el, c, cs, lines, cur, ext) {
     if (!alive) return; if (!el.isConnected) { el._ptStop?.(); return; }
     if (document.hidden || !vis) return;
     if (!EH) EH = el.clientHeight; let H = EH; try { H -= c.timeScale().height(); } catch (e) { /* bỏ qua */ }      // chiều cao khung đo lúc đổi cỡ (đọc clientHeight mỗi lần = bắt trình duyệt tính lại bố cục cả trang)
+    if (ON.length) onPut(H);
     // đường giá NGOÀI khung đang xem (vd. cắt lỗ / lệnh chờ xa): nhãn ghim ở mép trên / dưới kèm ↑ / ↓ → biết là còn đó, không tưởng mất
     const V = tg.map((t) => { const y0 = cs.priceToCoordinate(t.p); t.y = y0; if (!isNum(y0)) return null; const e = y0 < 0 ? -1 : y0 > H ? 1 : 0; return { t, e, y: e < 0 ? 8 : e > 0 ? H - 8 : y0 }; }).filter(Boolean).sort((a, b) => a.y - b.y || a.e - b.e);
     // xếp ô giá y như thư viện (alignLabels): nửa trên đẩy lên, nửa dưới đẩy xuống, chạm mép thì dồn ngược lại → tên đặt đúng hàng ô giá của nó
@@ -425,7 +430,7 @@ function pxTags(el, c, cs, lines, cur, ext) {
     if (xy !== tipXY) { tipXY = xy; tip.style.transform = `translate(${Math.round(x / 4) * 4}px,${Math.round(y)}px)${fl ? " translateX(-100%)" : ""}`; }
   };
   c.subscribeCrosshairMove(hv);
-  el._ptStop = () => { if (!alive) return; alive = false; cancelAnimationFrame(raf); clearInterval(iv); io?.disconnect(); ro?.disconnect(); el.removeEventListener("pointermove", drg); try { c.unsubscribeCrosshairMove(hv); c.timeScale().unsubscribeVisibleLogicalRangeChange(kick); } catch (e) { /* đã huỷ */ } box.remove(); tip.remove(); };
+  el._ptStop = () => { if (!alive) return; alive = false; cancelAnimationFrame(raf); clearInterval(iv); io?.disconnect(); ro?.disconnect(); el.removeEventListener("pointermove", drg); try { c.unsubscribeCrosshairMove(hv); c.timeScale().unsubscribeVisibleLogicalRangeChange(kick); } catch (e) { /* đã huỷ */ } box.remove(); tip.remove(); ON.forEach((o) => o.d.remove()); };
   return TW;
 }
 function candleChart(el, o, opts = {}) {
@@ -3611,7 +3616,7 @@ function drawO(D, el, o, tf, src) {
         if (P.liq > 0) lines.push({ price: P.liq, color: css("--warn"), title: `✋ ${bi("thanh lý", "liq.")}`, style: 2 }); }      // luôn vẽ như biểu đồ lệnh
       manPendOf(sym).forEach((m) => lines.push({ price: m.px, color: css("--ink-2") || css("--ink-3"), title: `✋ ${bi("chờ", "limit")} ${m.sd > 0 ? "L" : "S"}`, style: 1, w: 2 }));      // gồm cả lệnh chờ anh đặt trên app Binance
     } } catch (e) { /* chưa mở trang bot → chưa có dữ liệu lệnh tay */ }
-  { const q = lastExit(D.row?.k || D.k, "live"); if (q) lines.push({ price: q.x, color: LXC, title: bi("vừa ra", "last exit"), style: 3, w: 2 }); }      // 🚪 giá lệnh thật vừa đóng ở mã này
+  { const q = lastExit(D.row?.k || D.k, "live"); if (q) lines.push(lxLine(q)); }      // 🚪 giá lệnh thật vừa đóng ở mã này
   if (lsGet("showZones", true)) (LV.sup || []).slice(0, 2).concat((LV.res || []).slice(0, 2)).forEach((z) => lines.push({ price: z.p, color: z.n >= 3 ? css("--ref") : css("--ink-3"), title: `${z.side} (${z.n})`, style: 1 }));
   const n = o.t.length, show = { "1s": 300, "5s": 240, "15s": 200, "30s": 180, "1m": 240, "5m": 288, "10m": 288, "15m": 192, "30m": 240, "1h": 240, "4h": 240, "1d": 365 }[tf] || n;
   const ch = candleChart(el, o, { ma: ["1d", "1w"].includes(tf) ? [["ema", 20, css("--brand")], ["ema", 50, css("--ref")], ["sma", 200, css("--ink-3")]] : [["ema", 20, css("--brand")], ["ema", 50, css("--ref")]], lines, from: o.t[Math.max(0, n - show)], dkey: D.row?.k });
@@ -3939,7 +3944,10 @@ function lastExit(base, env) {
   }
   return A.sort((a, b) => b.t - a.t)[0] || null;
 }
-function lxAgo(t) { const m = Math.max(0, (Date.now() - t) / 6e4); return m < 1 ? bi("vừa xong", "just now") : m < 60 ? bi(`${Math.floor(m)} phút trước`, `${Math.floor(m)}m ago`) : m < 1440 ? bi(`${Math.floor(m / 60)} giờ trước`, `${Math.floor(m / 60)}h ago`) : new Date(t).toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" }); }
+const lxHm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), lxDm = (t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
+function lxAgo(t) { const m = Math.max(0, (Date.now() - t) / 6e4); return m < 1 ? bi("vừa xong", "just now") : m < 60 ? bi(`${Math.floor(m)} phút trước`, `${Math.floor(m)}m ago`) + ` (${lxHm(t)})` : m < 1440 ? bi(`${Math.floor(m / 60)} giờ trước`, `${Math.floor(m / 60)}h ago`) + ` (${lxHm(t)})` : `${lxDm(t)} ${lxHm(t)}`; }
+// đường "vừa ra" + chữ ngay trên đường: Long hay Short, ra lúc nào (Jason 23/12) – 3 biểu đồ dùng chung
+const lxLine = (q) => ({ price: q.x, color: LXC, title: bi("vừa ra", "last exit"), style: 3, w: 2, on: () => `${bi("Vừa ra", "Last exit")} <b class="${q.sd > 0 ? "up" : "down"}">${q.sd > 0 ? "Long" : "Short"}</b> · ${lxAgo(q.t)}` });
 function lxLg(I) { const q = lastExit(I.base, I.env); if (!q) return ""; let c = null; try { const d = OCC.info === I ? OCC.ch?.cs?.data() : null; c = d?.length ? d[d.length - 1].close : null; } catch (e) { /* biểu đồ chưa dựng */ }
   const g = c > 0 ? (c / q.x - 1) * 100 : null, w = g == null ? "" : Math.abs(g) < 0.005 ? bi("giá đang ngang mức này", "price is at this level") : g > 0 ? bi(`giá đang cao hơn ${nf(g, 2)}%`, `price is ${nf(g, 2)}% above`) : bi(`giá đang thấp hơn ${nf(-g, 2)}%`, `price is ${nf(-g, 2)}% below`);
   return `<i></i>${bi("Vừa ra", "Last exit")} <b>${px(q.x)}</b> <small>${q.sd > 0 ? "Long" : "Short"} · ${lxAgo(q.t)}${w ? ` · ${w}` : ""}</small>`; }
@@ -4645,7 +4653,7 @@ async function ocDraw(keep) {
   lvP.filter((v) => !(I.mp || []).some((m) => Math.abs(m.px / v - 1) < 1e-4)).forEach((v) => lines.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 }));      // lệnh chờ thật của anh → vẽ 1 lần bên dưới (có L / S)
   if (!I.e) (I.lf || []).forEach((v) => lines.push({ price: v, color: css("--brand"), title: bi("đã khớp", "filled"), style: 1 }));
   (I.mp || []).filter((m) => !lines.some((l) => Math.abs(l.price / m.px - 1) < 1e-4)).forEach((m) => lines.push({ price: m.px, color: css("--ink-2") || css("--ink-3"), title: `✋ ${bi("chờ", "limit")} ${m.sd > 0 ? "L" : "S"}`, style: 1, w: 2 }));      // lệnh chờ thật của anh ở mã này (trùng mức đã vẽ thì thôi)
-  { const q = lastExit(I.base, I.env); OCC.lxK = q ? `${q.x}|${q.t}` : ""; if (q) lines.push({ price: q.x, color: LXC, title: bi("vừa ra", "last exit"), style: 3, w: 2 }); }      // 🚪 giá lệnh vừa đóng
+  { const q = lastExit(I.base, I.env); OCC.lxK = q ? `${q.x}|${q.t}` : ""; if (q) lines.push(lxLine(q)); }      // 🚪 giá lệnh vừa đóng
   if (I.ux) lines.push({ price: I.ux, color: css("--brass") || css("--brand"), title: bi("🏁 hẹn đóng", "🏁 close at"), style: 2, w: 2 });      // lệnh chờ đã khớp 1 phần (chưa có giá vào TB)
   const cur0 = o.c[n - 1];
   if (I.liq > 0) lines.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });      // luôn vẽ (Jason 04/12 "đường thanh lý đâu"): đường không kéo giãn khung giá; ngoài khung thì nhãn ghim ở mép trên/dưới kèm mũi tên
@@ -10276,7 +10284,7 @@ function paPx(el, ch) { try { chartPxMenu(el, ch, () => { const c = paCard(PA.k)
 function paLines(I) { const L = []; if (I.e) L.push({ price: I.e, color: css("--brand"), title: bi("vào", "entry"), style: 0 }); if (I.sl) L.push({ price: I.sl, color: css("--down"), title: bi("cắt lỗ", "stop") });
   if (I.tp) L.push({ price: I.tp, color: css("--up"), title: bi("chốt", "target") }); if (I.liq > 0) L.push({ price: I.liq, color: css("--warn") || css("--down"), title: bi("thanh lý", "liq."), style: 2 });
   (I.lv || []).forEach((v) => L.push({ price: v, color: css("--ink-3"), title: bi("chờ", "limit"), style: 1 }));
-  { const q = I.base ? lastExit(I.base, I.env || "live") : null; if (q) L.push({ price: q.x, color: LXC, title: bi("vừa ra", "last exit"), style: 3, w: 2 }); } return L; }
+  { const q = I.base ? lastExit(I.base, I.env || "live") : null; if (q) L.push(lxLine(q)); } return L; }
 const PA_SHOW = { "1s": 300, "1m": 180, "5m": 160, "15m": 140, "30m": 140, "1h": 140, "4h": 140, "1d": 150, "3d": 120, "1w": 104, "1M": 60 };
 function paBigTf(tf) {
   const m = document.getElementById("paSide"), A = PA.A, I = PA.I; if (!m || !I) return; PA.btf = tf; lsSet("paTf", tf);

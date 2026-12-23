@@ -10517,3 +10517,5 @@ html:not(#v4):not(#v5) .sc-more-l>.btn{max-width:100%;height:auto!important;min-
 .occ-l.lx i{color:#E8590C;border-top-style:dashed}.occ-l.lx small{color:var(--ink-2);font-size:1em}.occ-l.lx:empty{display:none}
 /* đầu khung biểu đồ lệnh trên điện thoại: tên coin + giá 1 hàng cạnh nút đóng, nút đổi sàn + Phân tích hàng dưới (trước tên coin bị ép thành 4 dòng) */
 @media (max-width:560px){html:not(#v4):not(#v5) .occ-h{flex-wrap:wrap!important;row-gap:8px}html:not(#v4):not(#v5) .occ-h>.occ-t{order:0;flex:1 1 calc(100% - 56px)!important;min-width:0;white-space:nowrap;overflow:hidden}html:not(#v4):not(#v5) .occ-h>.occ-x{order:1}html:not(#v4):not(#v5) .occ-h>.occ-envr{order:2}html:not(#v4):not(#v5) .occ-h>.occ-go{order:3}}
+/* chữ ngay trên đường giá trong khung nến ("Vừa ra Short · 07/12 16:12") */
+.pxon{position:absolute;left:8px;top:0;z-index:4;pointer-events:none;white-space:nowrap;font-size:11.5px;line-height:17px;padding:0 6px;border-radius:0 5px 5px 0;background:var(--surface);color:var(--ink);border-left:3px solid var(--c)}.pxon[hidden]{display:none}.pxon b{font-weight:700}
