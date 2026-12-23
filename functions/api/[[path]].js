@@ -217,6 +217,7 @@ async function scalpRunner({ request, env }, sub) {
 //    NIGHT_REPORT_TOKEN = biến bí mật trên Cloudflare Pages (≥ 32 ký tự). Chưa đặt khoá = cổng này tắt hẳn (404). Chỉ đọc báo cáo của tài khoản quản trị.
 //    GET /api/nightreport?k=<khoá>            → JSON (báo cáo gần nhất + lời/lỗ 30 ngày gần đây)
 //    GET /api/nightreport?k=<khoá>&fmt=text   → chữ thường (đúng bản đã gửi lên chuông)
+//    GET /api/nightreport?k=<khoá>&d=YYYY-MM-DD → báo cáo một tối cũ trong nhật ký
 async function nightReport({ request, env }) {
   if (request.method !== "GET") return err("Chỉ đọc", 405);
   const want = String(env.NIGHT_REPORT_TOKEN || "");
@@ -228,9 +229,12 @@ async function nightReport({ request, env }) {
   const r = await env.DB.prepare("SELECT d.value FROM user_data d JOIN users u ON u.id = d.user_id WHERE u.role = 'admin' AND d.key = 'nightrep' ORDER BY d.updated_at DESC LIMIT 1").first();
   let v = null; try { v = r?.value ? JSON.parse(r.value) : null; } catch (e) { v = null; }
   if (!v?.last) return err("Chưa có báo cáo", 404);
+  const day = url.searchParams.get("d");      // ?d=YYYY-MM-DD: báo cáo một tối cũ trong nhật ký
+  const rep = !day ? v.last : v.last.d === day ? v.last : (v.reps || []).find((x) => x.d === day);
+  if (!rep) return err("Không có báo cáo ngày này", 404);
   const h = { "cache-control": "no-store", "x-robots-tag": "noindex" };
-  if (url.searchParams.get("fmt") === "text") return new Response(v.last.text || "", { headers: { ...h, "content-type": "text/plain; charset=utf-8" } });
-  return json({ ...v.last, hist: v.hist || [] }, 200, h);
+  if (url.searchParams.get("fmt") === "text") return new Response(rep.text || "", { headers: { ...h, "content-type": "text/plain; charset=utf-8" } });
+  return json({ ...rep, hist: v.hist || [] }, 200, h);
 }
 
 export async function onRequest(ctx) {

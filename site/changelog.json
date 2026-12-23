@@ -11,6 +11,16 @@
     {
      "c": "new",
      "a": "bot",
+     "t": "Kết quả: mục 📊 Báo cáo tối – xem lại mọi báo cáo các tối trước",
+     "te": "Results: 📊 Nightly reports – browse every past evening report",
+     "d": "Trang mới trong Kết quả & sổ lệnh: tổng lời/lỗ các tối, số tối lời, tối tốt và tệ nhất, đường cộng dồn, rồi từng báo cáo (mới nhất ở trên, bấm để mở). Lần đầu máy chủ dựng lại thêm tới 30 tối trước từ sổ lệnh.",
+     "de": "New page under Results & journal: total P/L across evenings, green evenings, best and worst, a cumulative line, then each report (newest first, tap to open). The first run rebuilds up to 30 earlier evenings from the trade log.",
+     "go": "#/bot/reports",
+     "f": "bot"
+    },
+    {
+     "c": "new",
+     "a": "bot",
      "t": "📊 Báo cáo tối tự dựng lúc 20:45, gửi lên chuông và điện thoại",
      "te": "📊 Nightly report built at 20:45, sent to the bell and your phone",
      "d": "Mỗi tối từ 20:45, máy chủ tự gom lệnh tiền thật đóng trong 24 giờ theo từng cách chơi và phương pháp, các cú sốc Bắt râu sập bỏ qua, 6 chỉ số chính và bài học rút từ số liệu, rồi báo lên chuông và điện thoại. Lịch Báo cáo tối của Claude đọc bản này qua một địa chỉ có khoá riêng, không cần đọc kho riêng tư.",
