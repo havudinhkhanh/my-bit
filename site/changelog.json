@@ -19,6 +19,15 @@
      "hi": 1
     },
     {
+     "c": "imp",
+     "a": "bot",
+     "t": "Sàn thử không dừng khi lỗ ngày, không giới hạn số lần Bắt râu",
+     "te": "Paper account has no daily loss stop and no Wick Catcher cap",
+     "d": "Sàn thử chỉ để đo phương pháp nên chạy liên tục. Giới hạn của Binance thật giữ nguyên. Cần bấm Cập nhật máy chủ.",
+     "de": "The paper account only measures methods, so it keeps running. Binance live limits are unchanged. Needs a server update.",
+     "go": "#/bot/scalp"
+    },
+    {
      "c": "fix",
      "a": "live",
      "t": "Thẻ lệnh hiện lại cắt lỗ, chốt lời, thanh lý",

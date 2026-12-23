@@ -122,17 +122,24 @@ test("tín hiệu gửi tiền thật y hệt nhau dù sàn thử còn tiền, h
   assert.equal(a, b); assert.equal(a, c); assert.equal(a, d);
   const live = (await import("node:fs")).readFileSync(new URL("../scalper/live.mjs", import.meta.url), "utf8"); assert.ok(!/sizeEq|\.dep\b|core\.need/.test(live), "máy đặt lệnh thật không đọc tiền ảo nạp thêm");
 });
-test("Bắt râu sập: giới hạn của SÀN THỬ (lệnh ảo trên coin, dừng lỗ ngày ảo, đủ số lần bắt ảo) chỉ chặn lệnh ảo, vẫn gửi tiền thật", async () => {
+test("Bắt râu sập: giới hạn của SÀN THỬ (đang có lệnh ảo trên coin, cả nhóm sập) chỉ chặn lệnh ảo, vẫn gửi tiền thật", async () => {
   const { ScalpCore } = await import("../worker/scalp_core.js");
   const mk = (S, cfg = {}) => { const sent = [], core = Object.create(ScalpCore.prototype);
     core.io = { onHook: (h) => sent.push(h) }; core.hkStat = { last: {} }; core.S = { hk: {}, hkc: {}, pos: {}, ord: {}, seq: 1, cash: 0, ...S };
     core.cfg = { lv_on: true, lev: 20, hk_size: 7.5, hk_on: true, hk_max: 2, hk_gmax: 1, hk_w: 8, hk_h: 60, hk_stop: 0, hk_mk: 0, hk_mkS: 0, hk_mk15: 300, hk_ag: 0, hk_agX: 1, ...cfg };
     core.equity = () => 1000; core.used = () => 0; core.need = () => 0; core.hkLv = () => ({ ad: false, lv: [1.25, 1.5] }); core.say = () => {}; core.note = () => {}; core.err = (m) => { throw new Error(m); }; core.dayRec = () => ({});
-    return { core, sent, go() { const G = { grp: 0 }; core.hookPlace({ id: "ZK:F", t: "F", ask: 0.05 }, 1, [Date.now(), 0.05, 0, 0, 0, -1], -0.033, 331, 12.6, 1, Date.now(), null, G, core.hkPaperBlock({ id: "ZK:F" }, G)); } }; };
-  for (const S of [{ pos: { "ZK:F": { strat: "sec" } } }, { pause: { kind: "day" } }, { pos: { "A:F": { strat: "hook" }, "B:F": { strat: "hook" } } }]) {
-    const t = mk(S); t.go(); assert.equal(t.sent.length, 1, JSON.stringify(S)); assert.equal(Object.keys(t.core.S.hk).length, 0); assert.match(t.core.hkStat.last.why, /sàn thử/);
+    return { core, sent, go(grp = 0) { const G = { grp }; core.hookPlace({ id: "ZK:F", t: "F", ask: 0.05 }, 1, [Date.now(), 0.05, 0, 0, 0, -1], -0.033, 331, 12.6, 1, Date.now(), null, G, core.hkPaperBlock({ id: "ZK:F" }, G)); } }; };
+  for (const [S, g] of [[{ pos: { "ZK:F": { strat: "sec" } } }, 0], [{ pos: { "A:F": { strat: "hook", grp: 1 } } }, 1]]) {
+    const t = mk(S); t.go(g); assert.equal(t.sent.length, 1, JSON.stringify(S)); assert.equal(Object.keys(t.core.S.hk).length, 0); assert.match(t.core.hkStat.last.why, /sàn thử/);
   }
-  const off = mk({ pause: { kind: "day" } }, { lv_on: false }); off.go(); assert.equal(off.sent.length, 0, "tiền thật tắt → không gửi");
+  // 23/12: sàn thử là thước đo → lỗ trong ngày / quá hk_max vẫn đặt lệnh ảo (đánh dấu ov), tiền thật vẫn nhận đúng 1 tín hiệu và tự giữ giới hạn của nó
+  for (const [S, ov] of [[{ dayHit: "2026-12-23" }, undefined], [{ pos: { "A:F": { strat: "hook" }, "B:F": { strat: "hook" } } }, 1]]) {
+    const t = mk(S); t.go(); assert.equal(t.sent.length, 1); assert.ok(t.core.S.hk["ZK:F"], "vẫn đặt lệnh ảo"); assert.equal(t.core.S.hk["ZK:F"].ov, ov);
+  }
+  const { readFileSync } = await import("node:fs"), live = readFileSync(new URL("../scalper/live.mjs", import.meta.url), "utf8"), src = readFileSync(new URL("../worker/scalp_core.js", import.meta.url), "utf8");
+  assert.match(live, /A\.length >= c\.hk_max\) return skip/, "Binance thật vẫn giữ giới hạn số lần bắt"); assert.match(live, /lv_daily/, "Binance thật vẫn còn mức ngừng khi lỗ ngày riêng");
+  assert.ok(!/kind: "day"/.test(src), "sàn thử không còn dừng vì lỗ ngày"); assert.match(src, /lq_sec && x\.sym && this\.S\.dayHit !== vnDay\(now\)/, "lướt giây tiền thật không vào nhiều hơn trước");
+  const off = mk({ pos: { "ZK:F": { strat: "sec" } } }, { lv_on: false }); off.go(); assert.equal(off.sent.length, 0, "tiền thật tắt → không gửi");
   const ok = mk({}); ok.go(); assert.equal(ok.sent.length, 1); assert.equal(Object.keys(ok.core.S.hk).length, 1, "không bị chặn → đặt cả lệnh ảo");
 });
 test("Định lượng: sàn thử tắt mà tiền thật bật → lệnh 'bóng' gửi tiền thật, không ghi sổ sàn thử; đóng cũng gửi", async () => {

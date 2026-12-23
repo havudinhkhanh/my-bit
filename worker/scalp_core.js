@@ -662,7 +662,10 @@ export class ScalpCore {
     const swU = this.sw.upnl() + this.q.upnl() + this.lx.upnl();
     const dayPct = ((eqNow - (swU - (S.day.sw0 ?? swU))) / S.day.eq0 - 1) * 100;     // cầu dao ngày: bỏ phần lời/lỗ ĐANG MỞ của 🧪 và 📐 (giữ nhiều giờ / ngày)
     S.day.sw0 ??= swU;
-    if (!S.pause && dayPct <= -c.daily_stop) { S.pause = { kind: "day", why: `lỗ ${dayPct.toFixed(2)}% hôm nay (giới hạn ${c.daily_stop}%)`, until: null }; this.say(now, `⛔ Dừng tới hết ngày: ${S.pause.why}`, "stop"); this.note(`stop:${day}`, 2, "⛔ Bot Phản Xạ dừng tới hết ngày", S.pause.why); }
+    // 🧪 sàn thử KHÔNG dừng khi lỗ trong ngày nữa (Jason 23/12: sàn thử là thước đo, chạy không can thiệp). Chỉ ghi lại ngày đã chạm mức: ⚡ lướt giây tiền thật (lq_sec) vốn đi theo lệnh ảo nên
+    //   vẫn ngừng gửi lệnh MỚI từ lúc đó tới hết ngày – y như trước, bỏ giới hạn sàn thử không được làm tiền thật vào nhiều hơn.
+    if (S.pause?.kind === "day") { S.pause = null; S.dayHit = day; }
+    if (S.dayHit !== day && dayPct <= -c.daily_stop) { S.dayHit = day; this.say(now, `Sàn thử lỗ ${dayPct.toFixed(2)}% hôm nay – vẫn chạy tiếp (chỉ để đo)${c.lq_sec ? ". Lướt giây tiền thật ngừng vào lệnh mới tới hết ngày" : ""}`, "info"); }
     if (S.pause?.until && now >= S.pause.until) { this.say(now, "Hết giờ nghỉ – đánh giá lại", "info"); S.pause = null; }
     if (!S.pause && c.day_lock && c.day_target > 0 && dayPct >= c.day_target && !Object.keys(S.pos).length) {     // CHỐT NGÀY: đạt mục tiêu → giữ thành quả
       S.pause = { kind: "target", why: `đạt mục tiêu ngày +${dayPct.toFixed(2)}% (mục tiêu ${c.day_target}%) – chốt lời, ngừng mở lệnh thật tới hết ngày; lệnh ảo vẫn chạy để học`, until: null };
@@ -905,7 +908,7 @@ export class ScalpCore {
     const c = this.cfg, fr = x.t === "F" ? (how === "maker" ? c.fee_m : c.fee_t) : how === "maker" ? c.fee_ms : c.fee_ts, fee = q * px * fr / 100;
     this.S.cash -= fee;
     this.S.pos[x.id] = { id: this.S.seq++, dx: !!best.m?.endsWith?.("D"), t: x.t, side, e: px, q, fee, how, t0: now, h: best.h, sl: px * (1 - side * slb / 1e4), tp: px * (1 + side * tpb / 1e4), exp: best.exp, raw: best.raw, g: x.g, ctx: x.ctx, zone: x.zone, shk: x.shk, cost, slb, tpb };
-    { const P = this.S.pos[x.id]; if (x.t === "F" && this.cfg.lq_sec && x.sym) try { this.io.onQuant?.({ act: "open", id: `sec:${P.id}`, k: "sec", name: "Lướt giây", legs: [{ sym: x.sym, side, w: 1, px }], sl: P.sl, exp: now + (P.h || 60) * 1000, why: `lướt giây ${how}` }); } catch (e) { this.err("lướt giây → tiền thật: " + e.message); } }      // ⚡ tiền thật đi theo lệnh sàn thử (bật riêng: lq_sec)
+    { const P = this.S.pos[x.id]; if (x.t === "F" && this.cfg.lq_sec && x.sym && this.S.dayHit !== vnDay(now)) try { this.io.onQuant?.({ act: "open", id: `sec:${P.id}`, k: "sec", name: "Lướt giây", legs: [{ sym: x.sym, side, w: 1, px }], sl: P.sl, exp: now + (P.h || 60) * 1000, why: `lướt giây ${how}` }); } catch (e) { this.err("lướt giây → tiền thật: " + e.message); } }      // ⚡ tiền thật đi theo lệnh sàn thử (bật riêng: lq_sec)
   }
   onTrade(x, p, q, side, now) {
     const o = this.S?.ord?.[x.id];
@@ -980,7 +983,7 @@ export class ScalpCore {
     delete S.pos[x.id];
     if (c.cool) S.cool[x.id] = now + c.cool * 1000;
     const n0 = P.q * P.e, fund = P.fund || 0, grossB = gross / n0 * 1e4, feeB = (P.fee + fee) / n0 * 1e4, fundB = fund / n0 * 1e4, net = grossB - feeB + fundB, usd = gross - fee - P.fee + fund;      // funding đã cộng/trừ vào tiền mặt lúc chốt
-    const t = { id: P.id, k: x.id, t: P.t, side: P.side, how: P.how, e: r2(P.e, 8), x: r2(px, 8), hold: r2((now - P.t0) / 1000, 1), gross: r2(grossB, 2), fee: r2(feeB, 2), net: r2(net, 2), usd: r2(usd, 3), exp: r2(P.exp, 2), raw: r2(P.raw, 2), cost: r2(P.cost, 2), h: P.h, g: P.g || x.g, ctx: P.ctx || null, zone: P.zone || null, why, fund: fund ? r2(fundB, 2) : undefined, fu: fund ? r2(fund, 4) : undefined, c0: P.c0 ? +P.c0.toPrecision(8) : undefined, ts: P.ts ? iso(P.ts) : undefined, lvp: P.lvp || undefined, val: !!P.shk, strat: P.strat || "sec", lv: P.lv || undefined, shock: P.R || undefined, t0: iso(P.t0), t1: iso(now) };
+    const t = { id: P.id, k: x.id, ov: P.ov, t: P.t, side: P.side, how: P.how, e: r2(P.e, 8), x: r2(px, 8), hold: r2((now - P.t0) / 1000, 1), gross: r2(grossB, 2), fee: r2(feeB, 2), net: r2(net, 2), usd: r2(usd, 3), exp: r2(P.exp, 2), raw: r2(P.raw, 2), cost: r2(P.cost, 2), h: P.h, g: P.g || x.g, ctx: P.ctx || null, zone: P.zone || null, why, fund: fund ? r2(fundB, 2) : undefined, fu: fund ? r2(fund, 4) : undefined, c0: P.c0 ? +P.c0.toPrecision(8) : undefined, ts: P.ts ? iso(P.ts) : undefined, lvp: P.lvp || undefined, val: !!P.shk, strat: P.strat || "sec", lv: P.lv || undefined, shock: P.R || undefined, t0: iso(P.t0), t1: iso(now) };
     S.trades = [...S.trades.slice(-299), t];
     try { this.io.onTrade?.({ env: "paper", strat: P.strat || "sec", k: x.id, side: P.side, q: P.q, e: P.e, x: px, t1: iso(P.t0), t2: iso(now), fee: P.fee + fee, fund, pnl: usd, why, lv: P.lv, R: P.R, mk: P.how }); } catch (e) { /* bỏ qua */ }
     if (!S.days) this.daysInit(); else this.dayAdd(t, P.fee + fee);
@@ -1144,9 +1147,7 @@ export class ScalpCore {
   hkPaperBlock(x, G) {
     const c = this.cfg, S = this.S;
     if (S.hk[x.id] || S.pos[x.id]) return "sàn thử đang có lệnh trên coin này";
-    if (S.pause?.kind === "day") return "sàn thử đang dừng tới hết ngày (lỗ quá giới hạn ngày của sàn thử)";      // chốt mục tiêu ngày KHÔNG dừng Bắt râu: lời của nó dồn vào vài ngày sập mạnh
-    const act = Object.keys(S.hk).length + Object.values(S.pos).filter((p) => p.strat === "hook").length;
-    if (act >= c.hk_max) return `sàn thử đã có ${act}/${c.hk_max} lần bắt râu đang mở`;
+    // không dừng khi lỗ trong ngày, không giới hạn số lần bắt cùng lúc (Jason 23/12). hk_max vẫn áp cho Binance thật ở scalper/live.mjs; lệnh ảo mở quá mức đó được đánh dấu `ov` để tách khi so sánh.
     if (G?.grp && c.hk_gmax > 0) { const ga = Object.values(S.hk).filter((h) => h.grp).length + Object.values(S.pos).filter((p) => p.strat === "hook" && p.grp).length;
       if (ga >= c.hk_gmax) return `cả thị trường đang sập cùng lúc – sàn thử đã có ${ga}/${c.hk_gmax} lần bắt "cả nhóm" đang mở`; }
     return "";
@@ -1175,7 +1176,8 @@ export class ScalpCore {
       this.say(now, `🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(r * 1e4).toFixed(0)} bps → chỉ gửi tài khoản Binance (${c.hk_on ? pb : "sàn thử Bắt râu sập đang tắt"})`, "info");
       return;
     }
-    S.hk[x.id] = { t: x.t, side, t0: now, exp: now + c.hk_w * 60000, mv, R: r2(R, 0), z: r2(z, 1), c0, grp: G?.grp ? 1 : 0, r15: r15 != null ? r2(r15, 0) : null, lv: LV, ag: ag != null ? r2(ag, 3) : null, agX };
+    const ov = Object.keys(S.hk).length + Object.values(S.pos).filter((p) => p.strat === "hook").length >= c.hk_max ? 1 : undefined;      // mở quá mức tối đa của tiền thật
+    S.hk[x.id] = { ov, t: x.t, side, t0: now, exp: now + c.hk_w * 60000, mv, R: r2(R, 0), z: r2(z, 1), c0, grp: G?.grp ? 1 : 0, r15: r15 != null ? r2(r15, 0) : null, lv: LV, ag: ag != null ? r2(ag, 3) : null, agX };
     if (agX > 1) this.say(now, `🧪 ${base}: ${(ag * 100).toFixed(0)}% khối lượng nến sốc là bán tháo chủ động (≥ ${c.hk_ag}%) → cỡ lệnh sàn thử ×${c.hk_agX}`, "info");
     S.hkc[x.id] = now + 30 * 60000; H.placed++; this.dayRec(now).placed++; H.last.why = "đã đặt lệnh chờ"; if (LV[0].mk) H.mk = (H.mk || 0) + 1;
     try { this.io.onHook?.({ id: x.id, side, c0, mv, R: r2(R, 0), z: r2(z, 1), t0: now, exp: now + c.hk_w * 60000, hold: c.hk_h, stop: c.hk_stop, mkS: LV[0].mk ? c.hk_mkS : 0, lv: sigLv, ag, grp: G?.grp ? 1 : 0, brd: G?.brd ?? null }); } catch (e) { this.err("live " + e.message); }
@@ -1199,7 +1201,7 @@ export class ScalpCore {
     S.cash -= fee;
     if (P) { const q = P.q + l.q; P.e = (P.e * P.q + l.px * l.q) / q; P.q = q; P.fee += fee; P.lv = (P.lv || 1) + 1; P.sl = stop(P.e); P.pk = 0; }
     else S.pos[x.id] = { id: S.seq++, t: x.t, side: H.side, e: l.px, q: l.q, fee, how: l.mk ? "taker" : "maker", strat: "hook", mk: l.mk ? 1 : 0, t0: now, h: c.hk_h * 60, sl: stop(l.px), tp: H.side > 0 ? 1e18 : 0,
-      exp: null, raw: null, cost: r2((fr + (x.t === "F" ? c.fee_t : c.fee_ts)) * 100, 1), slb: c.hk_stop * 100, tpb: null, R: H.R, z: H.z, lv: 1, c0: H.c0, ts: H.t0, grp: H.grp || 0, lvp: H.lv.map((q) => +q.px.toPrecision(8)) };
+      exp: null, raw: null, cost: r2((fr + (x.t === "F" ? c.fee_t : c.fee_ts)) * 100, 1), slb: c.hk_stop * 100, tpb: null, R: H.R, z: H.z, lv: 1, c0: H.c0, ts: H.t0, grp: H.grp || 0, ov: H.ov, lvp: H.lv.map((q) => +q.px.toPrecision(8)) };
     const base = x.id.split(":")[0], away = (l.px / H.c0 - 1) * 100;
     this.say(now, `🪝 ${l.mk ? "Mua ngay" : "Khớp " + (H.side > 0 ? "mua" : "bán")} ${base} ở ${+l.px.toPrecision(6)} (${away >= 0 ? "+" : ""}${away.toFixed(1)}% so với giá đóng nến sốc) · giữ ${c.hk_h} phút`, "info");
     this.note(`hkf:${x.id}:${H.t0}:${l.d}`, 2, `🧪 SÀN THỬ · 🪝 Khớp ${H.side > 0 ? "Long" : "Short"} ${base} ở ${+l.px.toPrecision(6)}`, `${away >= 0 ? "+" : ""}${away.toFixed(1)}% so với giá sau cú ${H.side > 0 ? "sập" : "vọt"} · sàn thử · tự đóng sau ${c.hk_h} phút${c.hk_tra ? ` (lời ≥ ${(c.hk_tra / 100).toFixed(1)}% thì đóng khi trả lại ${(c.hk_trg / 100).toFixed(1)}%)` : ""}${c.hk_stop ? `, cắt lỗ thảm hoạ ${c.hk_stop}%` : ""}.`, "#/bot/scalp", `hk:${x.id}:${H.t0}`);
