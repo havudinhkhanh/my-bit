@@ -10504,3 +10504,12 @@ html:not(#v4):not(#v5) .sc-pfull{line-height:1.5}html:not(#v4):not(#v5) .sc-pful
 html:not(#v4):not(#v5) .sc-pfull.warn{background:color-mix(in srgb,#E0A23A 14%,var(--surface))!important;color:var(--ink)!important}
 /* nút chỉ đường sang sàn kia: chữ dài thì xuống dòng, không tràn khung */
 html:not(#v4):not(#v5) .sc-more-l>.btn{max-width:100%;height:auto!important;min-height:28px;white-space:normal!important;text-align:left}
+
+/* 📊 Báo cáo tối (#/bot/reports) */
+.nr-sp{margin-top:10px}.nr-sp svg{width:100%;height:60px}
+.nr-l{display:grid;gap:8px}
+.nr-d{border:1px solid var(--line,rgba(127,127,127,.2));border-radius:12px;padding:0 12px;background:var(--surface,transparent)}
+.nr-d>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:10px 0;cursor:pointer;list-style:none}
+.nr-d>summary::-webkit-details-marker{display:none}
+.nr-d>summary small{margin-left:auto}
+.nr-tx{white-space:pre-line;overflow-wrap:anywhere;font-size:.875rem;line-height:1.5;color:var(--ink-2);padding:0 0 12px}

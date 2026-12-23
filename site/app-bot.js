@@ -3532,7 +3532,7 @@ async function viewSup(OUT) { const H0 = location.hash;
 
 // Kết quả & sổ lệnh: 1 trang 2 phần – Theo ngày | Sổ lệnh & bài học (giữ môi trường đang xem khi chuyển)
 function djSeg(cur, env) {
-  const L = [["days", "Theo ngày", "lịch lời/lỗ · so sánh"], ["journal", "Sổ lệnh", "lệnh đã đóng · bài học"], ["stats", "Phân tích", "thói quen · coin · rủi ro"], ["miss", "Lệnh hụt", "cú sốc không khớp"]];
+  const L = [["days", "Theo ngày", "lịch lời/lỗ · so sánh"], ["journal", "Sổ lệnh", "lệnh đã đóng · bài học"], ["stats", "Phân tích", "thói quen · coin · rủi ro"], ["miss", "Lệnh hụt", "cú sốc không khớp"], ["reports", "Báo cáo tối", "mỗi tối 20:45"]];
   return `<nav class="sc-sub2 dj-seg" aria-label="Kết quả & sổ lệnh">${L.map(([k, t, d]) => `<a href="#/bot/${k}${env ? "/" + env : ""}" class="${k === cur ? "on" : ""}" title="${d}"${k === cur ? ' aria-current="page"' : ""}><span>${t}</span><small>${d}</small></a>`).join("")}</nav>`;
 }
 // ---------------------------------------------------------------- HIỆU SUẤT THEO NGÀY, KHỬ TIỀN NẠP / RÚT
@@ -4491,6 +4491,23 @@ function kpiCards(A0, DD, today) {
       ];
     })(),
   ].filter(Boolean);
+}
+// 📊 BÁO CÁO TỐI – nhật ký (Jason 23/12/2026 "cần có trang ghi lại log tất cả các summary này"): máy chủ dựng mỗi tối 20:45 (app/nightreport.py),
+//    lưu trong dữ liệu riêng "nightrep" (cần đăng nhập). Tối nào không có lệnh thật đóng thì không có báo cáo dựng lại.
+async function viewNightReports() { const H0 = location.hash;
+  const r = await Store.get("nightrep"); if (rStale(H0)) return;
+  const v = r.data || {}, M = new Map();
+  for (const x of [...(v.reps || []), ...(v.last ? [v.last] : [])]) if (x?.d) M.set(x.d, x);
+  const R = [...M.values()].sort((a, b) => (a.d < b.d ? 1 : -1)), up = R.slice().reverse();
+  const head = `<div class="ph"><h1>${bi("Báo cáo tối", "Nightly reports")}</h1><span class="meta">${bi("mỗi tối 20:45 giờ VN · lệnh tiền thật đóng trong 24 giờ", "every evening 20:45 VN · live trades closed in 24 h")}</span></div>${djSeg("reports")}`;
+  if (!R.length) { app().innerHTML = head + panel(bi("Chưa có báo cáo", "No reports yet"), `<p class="muted">${bi("Báo cáo đầu tiên được dựng lúc 20:45 tối nay và gửi lên chuông, điện thoại. Lần đầu máy chủ dựng lại thêm các tối trước từ sổ lệnh.", "The first report is built at 20:45 tonight and sent to the bell and your phone. The first run also rebuilds earlier evenings from the trade log.")}</p>`); return; }
+  const tot = R.reduce((a, x) => a + (+x.pnl || 0), 0), g = R.filter((x) => x.pnl > 0).length, best = R.reduce((a, x) => (x.pnl > a.pnl ? x : a)), worst = R.reduce((a, x) => (x.pnl < a.pnl ? x : a));
+  const dl = (d) => `${ddmm(d)} · ${new Date(d + "T00:00:00Z").toLocaleDateString(LOC, { weekday: "short", timeZone: "UTC" })}`;
+  const sum = kpis([[bi("Số tối", "Evenings"), nf(R.length, 0)], [bi("Tổng lời / lỗ", "Total P/L"), sg$(tot), cls(tot)], [bi("Tối lời", "Green evenings"), `${g}/${R.length}`],
+    [bi("Tốt nhất", "Best"), `${sg$(best.pnl)} <small>${ddmm(best.d)}</small>`, cls(best.pnl)], [bi("Tệ nhất", "Worst"), `${sg$(worst.pnl)} <small>${ddmm(worst.d)}</small>`, cls(worst.pnl)]]);
+  const sp = up.length > 1 ? `<div class="nr-sp">${spark(((c) => up.map((x) => (c += +x.pnl || 0)))(0), { w: 600, h: 60 })}</div>` : "";
+  const items = R.map((x, i) => `<details class="nr-d"${i === 0 ? " open" : ""}><summary><b>${dl(x.d)}</b><span class="${cls(x.pnl)}">${sg$(x.pnl)} USDT</span><small class="faint">${nf(x.n, 0)} ${bi("lệnh", "trades")}${x.backfill ? ` · ${bi("dựng lại từ sổ lệnh", "rebuilt from the trade log")}` : ""}</small></summary><div class="nr-tx">${esc(x.text || "")}</div></details>`).join("");
+  app().innerHTML = head + panel(bi("Tổng quan các tối", "All evenings"), sum + sp) + panel(bi("Từng tối", "By evening"), `<div class="nr-l">${items}</div>`, bi("mới nhất ở trên", "newest first"));
 }
 async function viewStats(envArg) { const H0 = location.hash;
   const [rl, rs] = await Promise.all([Store.get("scalpledger"), Store.get("scalpstate")]);

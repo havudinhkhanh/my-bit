@@ -118,6 +118,16 @@ class Run(unittest.TestCase):
         self.assertTrue(sent[0][1][0]["title"].startswith("📊 Báo cáo tối 23/12"))
         self.assertEqual(json.loads(be.data[(1, "nightrep")])["last"]["n"], 5)
         self.assertEqual(nr.run(be, us, {}, lambda u, it: sent.append(it), now=NOW + timedelta(minutes=15)), 0)     # đã làm hôm nay
+        v = json.loads(be.data[(1, "nightrep")])
+        self.assertEqual([x["d"] for x in v["reps"]], ["2026-12-22", "2026-12-23"])          # lần đầu: dựng lại tối 22/12 (lệnh EEE:F) từ sổ lệnh
+        self.assertTrue(v["reps"][0]["backfill"])
+        self.assertNotIn("trades", v["reps"][-1])                                               # nhật ký bỏ danh sách từng lệnh cho gọn
+        self.assertEqual([h["d"] for h in v["hist"]], ["2026-12-22", "2026-12-23"])
+        # tối hôm sau: thêm vào nhật ký, không dựng lại nữa
+        self.assertEqual(nr.run(be, us, {}, lambda u, it: sent.append(it), now=NOW + timedelta(days=1)), 1)
+        v = json.loads(be.data[(1, "nightrep")])
+        self.assertEqual([x["d"] for x in v["reps"]], ["2026-12-22", "2026-12-23", "2026-12-24"])
+        self.assertEqual(v["last"]["d"], "2026-12-24")
 
 
 if __name__ == "__main__":

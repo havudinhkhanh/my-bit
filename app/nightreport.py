@@ -2,7 +2,7 @@
 
 Chạy trong lượt nhanh 15 phút (GitHub Actions, đã có quyền đọc D1): từ 20:45 giờ VN, mỗi ngày một lần, đọc sổ lệnh
 (`scalpledger`) và nhật ký bot (`scalpstate.log`) của tài khoản quản trị, dựng báo cáo 24 giờ qua rồi
-  - lưu vào D1: user_data `nightrep` của chính tài khoản đó (trang web đọc khi đăng nhập),
+  - lưu vào D1: user_data `nightrep` của chính tài khoản đó = báo cáo mới nhất + nhật ký các tối (trang #/bot/reports, cần đăng nhập),
   - ghi 1 thông báo vào chuông + đẩy lên điện thoại (theo cài đặt thông báo của anh),
   - để lịch "Báo cáo tối" của Claude đọc qua GET /api/nightreport?k=<khoá> (khoá đặt trong Cloudflare: NIGHT_REPORT_TOKEN).
 Chỉ đọc sổ lệnh và nhật ký: không gọi sàn, không đổi thiết lập bot, không đặt / đóng lệnh.
@@ -20,6 +20,13 @@ log = logging.getLogger("nightreport")
 VN = timedelta(hours=7)
 START = (20, 45)          # giờ VN bắt đầu dựng báo cáo trong ngày
 KEY = "nightrep"
+KEEP = 120                # số báo cáo giữ lại trong nhật ký (trang Báo cáo tối)
+BACKFILL = 30             # lần đầu: dựng lại tối đa 30 tối trước từ sổ lệnh
+
+
+def _slim(r: dict) -> dict:
+    """Bản lưu trong nhật ký: bỏ danh sách từng lệnh (đã có trong sổ lệnh) cho gọn."""
+    return {k: v for k, v in r.items() if k != "trades"}
 
 NAMES = {"hook": "🪝 Bắt râu sập", "man": "✋ Lệnh tay", "pump": "🚀 Short coin vừa bơm", "list": "🆕 Short coin mới niêm yết",
          "sec": "⚡ Lướt giây", "lab": "🗂 Danh mục theo ngày"}
@@ -146,6 +153,8 @@ def build(ledger: list, slog: list, now: datetime, labs: dict | None = None, env
             cancel += 1
         elif "chờ mua" in m or "chờ bán" in m:
             wait += 1
+    lt = [t for t in (_t(e.get("t")) for e in slog or [] if isinstance(e, dict)) if t]
+    full = bool(lt) and min(lt) <= t0          # nhật ký bot còn lưu đủ 24 giờ này không (nhật ký chỉ giữ vài trăm dòng gần nhất)
     tot = round(sum(float(x[11] or 0) for x in R), 2)
     today = _vn(now).date().isoformat()
     K = kpis([x for x in rows if (_t(x[8]) or datetime.min) > now - timedelta(days=45)], today)      # 45 ngày như bản chẩn đoán / trang Tổng quan
@@ -167,7 +176,7 @@ def build(ledger: list, slog: list, now: datetime, labs: dict | None = None, env
         les.append(f"Kéo lỗ nhiều nhất hôm nay: {by[-1]['name']} {f2(by[-1]['pnl'])} USDT ({by[-1]['n']} lệnh).")
     rep = {"v": 1, "d": today, "at": now.isoformat(timespec="seconds") + "Z", "from": t0.isoformat(timespec="seconds") + "Z", "env": env,
            "n": len(R), "pnl": tot, "by": by, "trades": tr[-40:],
-           "skips": {"n": sum(why.values()), "why": dict(why), "wait": wait, "cancel": cancel, "ex": ex[-5:]}, "kpi": K, "lessons": les[:4]}
+           "skips": {"n": sum(why.values()), "why": dict(why), "wait": wait, "cancel": cancel, "ex": ex[-5:], "full": full or bool(L)}, "kpi": K, "lessons": les[:4]}
     rep["text"] = text(rep)
     return rep
 
@@ -184,7 +193,9 @@ def text(r: dict) -> str:
         why = ", ".join(f"{WHY.get(k, k)} {v}" for k, v in sorted(g["why"].items(), key=lambda z: -z[1]))
         out.append(f"- {g['name']}: {g['n']} lệnh, {f2(g['pnl'])} USDT (thắng {g['win']}; {why}).")
     s = r["skips"]
-    if s["n"] or s["wait"]:
+    if not s.get("full", True) and not (s["n"] or s["wait"]):
+        out += ["", "Nhật ký bot không còn lưu tới ngày này, nên không xem được tín hiệu Bắt râu sập bỏ qua."]
+    elif s["n"] or s["wait"]:
         out += ["", f"Bắt râu sập bỏ qua {s['n']} cú sốc giá" + (" (" + ", ".join(f"{v} vì {k}" for k, v in sorted(s['why'].items(), key=lambda z: -z[1])) + ")" if s["n"] else "")
                 + f"; đặt {s['wait']} lệnh chờ, {s['cancel']} lệnh bị huỷ vì giá không tới."]
         for e in s["ex"]:
@@ -230,9 +241,19 @@ def run(be, us: list, cfg: dict, deliver, labs: dict | None = None, now: datetim
             ls, _ = be.q("SELECT json_extract(value, '$.log') AS lg FROM user_data WHERE user_id = ? AND key = 'scalpstate'", [u["id"]])
             slog = json.loads((ls[0].get("lg") if ls else None) or "[]")
             rep = build(ledger, slog, now, labs)
-            hist = [h for h in (old.get("hist") or []) if h.get("d") != rep["d"]][-29:] + [{"d": rep["d"], "n": rep["n"], "pnl": rep["pnl"]}]
+            reps = [x for x in (old.get("reps") or []) if x.get("d") != rep["d"]]
+            if "reps" not in old:      # lần đầu có nhật ký: dựng lại các tối trước từ sổ lệnh (sổ lệnh còn đủ; nhật ký bot chỉ còn vài ngày)
+                if old.get("last") and old["last"].get("d") != rep["d"]:
+                    reps.append(old["last"])
+                have = {x.get("d") for x in reps}
+                for i in range(BACKFILL, 0, -1):
+                    b = build(ledger, slog, now - timedelta(days=i), labs)
+                    if b["n"] and b["d"] not in have:
+                        reps.append({**b, "backfill": True})
+            reps = sorted((_slim(x) for x in reps), key=lambda x: x["d"])[-(KEEP - 1):] + [_slim(rep)]
+            hist = [{"d": x["d"], "n": x["n"], "pnl": x["pnl"]} for x in reps]
             be.q("INSERT INTO user_data(user_id, key, value, updated_at) VALUES(?, ?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
-                 [u["id"], KEY, json.dumps({"v": 1, "last": rep, "hist": hist}, ensure_ascii=False, default=str), now.isoformat(timespec="seconds") + "Z"])      # như users.save (không nhập users: cần requests / webpush)
+                 [u["id"], KEY, json.dumps({"v": 2, "last": rep, "reps": reps, "hist": hist}, ensure_ascii=False, default=str), now.isoformat(timespec="seconds") + "Z"])      # như users.save (không nhập users: cần requests / webpush)
             d = rep["d"][8:10] + "/" + rep["d"][5:7]
             deliver(u, [{"key": f"nightrep:{rep['d']}", "kind": "bot", "sev": 2, "url": "#/bot/stats/live",
                          "title": f"📊 Báo cáo tối {d}: {f2(rep['pnl'])} USDT · {rep['n']} lệnh", "body": rep["text"][:1500]}])
