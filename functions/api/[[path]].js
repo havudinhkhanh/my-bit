@@ -213,6 +213,26 @@ async function scalpRunner({ request, env }, sub) {
   return err("Phương thức không hỗ trợ", 405);
 }
 
+// 📊 báo cáo tối (app/nightreport.py dựng lúc 20:45 giờ VN) cho lịch "Báo cáo tối" của Claude – không cần đăng nhập, chỉ cần khoá riêng:
+//    NIGHT_REPORT_TOKEN = biến bí mật trên Cloudflare Pages (≥ 32 ký tự). Chưa đặt khoá = cổng này tắt hẳn (404). Chỉ đọc báo cáo của tài khoản quản trị.
+//    GET /api/nightreport?k=<khoá>            → JSON (báo cáo gần nhất + lời/lỗ 30 ngày gần đây)
+//    GET /api/nightreport?k=<khoá>&fmt=text   → chữ thường (đúng bản đã gửi lên chuông)
+async function nightReport({ request, env }) {
+  if (request.method !== "GET") return err("Chỉ đọc", 405);
+  const want = String(env.NIGHT_REPORT_TOKEN || "");
+  if (want.length < 32) return err("Không có", 404);
+  const url = new URL(request.url), got = url.searchParams.get("k") || (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  const [a, b] = await Promise.all([sha256Hex(got), sha256Hex(want)]);
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);      // so sánh thời gian hằng
+  if (!got || d) return err("Sai khoá", 401);
+  const r = await env.DB.prepare("SELECT d.value FROM user_data d JOIN users u ON u.id = d.user_id WHERE u.role = 'admin' AND d.key = 'nightrep' ORDER BY d.updated_at DESC LIMIT 1").first();
+  let v = null; try { v = r?.value ? JSON.parse(r.value) : null; } catch (e) { v = null; }
+  if (!v?.last) return err("Chưa có báo cáo", 404);
+  const h = { "cache-control": "no-store", "x-robots-tag": "noindex" };
+  if (url.searchParams.get("fmt") === "text") return new Response(v.last.text || "", { headers: { ...h, "content-type": "text/plain; charset=utf-8" } });
+  return json({ ...v.last, hist: v.hist || [] }, 200, h);
+}
+
 export async function onRequest(ctx) {
   const { request, env, params } = ctx;
   const parts = Array.isArray(params.path) ? params.path : [params.path];
@@ -220,6 +240,7 @@ export async function onRequest(ctx) {
   if (!env.DB) return legacy(ctx, key);
   await ensureSchema(env);
   if (key === "scalp-runner") return scalpRunner(ctx, sub);
+  if (key === "nightreport") return nightReport(ctx);
   if (request.method !== "GET" && !sameOrigin(request)) return err("Sai nguồn gửi", 403);
   if (key === "auth") return auth(ctx, sub);
 
