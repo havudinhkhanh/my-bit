@@ -10523,3 +10523,8 @@ html:not(#v4):not(#v5) .sc-more-l>.btn{max-width:100%;height:auto!important;min-
 /* đang dùng nến dự phòng → luôn nói ra, kể cả trên điện thoại */
 html:not(#v4):not(#v5) #occSrc.bak{display:inline!important;color:var(--warn,#B7791F)!important}
 @media (max-width:640px){html:not(#v4):not(#v5) .occ-foot{flex-wrap:wrap}html:not(#v4):not(#v5) .occ-foot>.occ-ohlc{flex:1 1 100%}html:not(#v4):not(#v5) .occ-foot>#occSrc.bak{flex:1 1 100%;order:-1;padding-top:2px}}
+/* 🧭 menu con không có ở đâu cả → bỏ cột dành cho nó và hiện lại hàng tab trong trang (không bao giờ để khoảng trống 250px) */
+@media (min-width:1100px){html:not(#v4) #app.sx-on.sx-nonav{display:block!important}html:not(#v4) #app.sx-on.sx-nonav:not(.sx-docked)>.sc-tbar{display:flex!important}}
+/* màn rất rộng / thu nhỏ trang, Bảng phụ đang ẩn: trang bot giãn tới 2560px thay vì dừng ở 1920px rồi trống 2 bên */
+@media (min-width:2100px){body:not(.pn-on) main#app.sx-on{max-width:2560px}}
+@media (min-width:2100px){html:not(#v4):not(#v5) body:not(.pn-on) #app.sx-on .sc-kp{grid-template-columns:repeat(6,minmax(0,1fr))!important}}      /* màn rất rộng: 6 thẻ / hàng, bớt cuộn */

@@ -24,6 +24,14 @@
      "te": "Lighter requests, fewer loading errors",
      "d": "Dữ liệu bot chưa đổi thì web không mở lại cả khối lớn. Cập nhật máy chủ để nhẹ thêm.",
      "de": "Unchanged bot data is no longer reopened in full. Update the server for a further cut."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Trang Bot Phản Xạ không còn bị dạt sang phải",
+     "te": "Reflex Bot page no longer shifts to the right",
+     "d": "Thanh bên trái vẽ lại làm mất menu con của trang bot và để lại một cột trống. Giờ menu con tự gắn lại. Màn hình rộng dùng hết bề ngang hơn.",
+     "de": "Redrawing the sidebar removed the bot submenu and left an empty column. The submenu now reattaches itself, and wide screens use more of the width."
     }
    ]
   },

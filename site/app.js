@@ -2594,13 +2594,18 @@ function pxBuild() {
 // 🧭 GỘP menu Buồng lái VÀO thanh bên (Jason 20/12 "cockpit với 2 thanh bên trái chả ăn nhập"): máy tính ≥1100px, thanh bên đang mở rộng →
 //   menu của trang nằm lồng ngay dưới mục đang chọn của thanh bên (Bot Phản Xạ → Tổng quan · Lệnh → Tất cả · Đang mở…) = 1 cây duy nhất, không thêm cột.
 //   Thanh bên đang thu gọn (chỉ biểu tượng) → menu quay lại cột riêng trong trang. Di chuyển CHÍNH phần tử (không sao chép) → giữ nguyên bộ xử lý bấm.
+let SX_LAST = null;
 function sxDock() {
   const A = $("#app"), T = $("#tabs"); if (!A || !T) return;
   const wide = matchMedia("(min-width:1100px)").matches && !document.body.classList.contains("rail-auto");
   const inApp = A.querySelector(":scope > .sx-nav"), docked = T.querySelector(".sx-nav");
   if (inApp && docked && docked !== inApp) docked.remove();
-  const nav = inApp || (docked && docked.isConnected ? docked : null);
+  let nav = inApp || (docked && docked.isConnected ? docked : null);
+  // thanh bên vẽ lại (Lối tắt đổi, số lệnh đổi…) cuốn mất menu con đang lồng trong nó → gắn lại đúng phần tử cũ (còn nguyên bộ xử lý bấm). Trước: menu con biến mất, trang vẫn chừa cột 250px trống (Jason 24/12)
+  if (!nav && SX_LAST && SX_LAST.at === location.hash.split("/").slice(0, 3).join("/") && A.classList.contains(SX_LAST.el.classList.contains("px-nav") ? "px-on" : "sx-on")) nav = SX_LAST.el;
+  A.classList.toggle("sx-nonav", !nav);
   if (!nav) { A.classList.remove("sx-docked"); return; }
+  if (!SX_LAST || SX_LAST.el !== nav) SX_LAST = { el: nav, at: location.hash.split("/").slice(0, 3).join("/") };
   const act = T.querySelector("a.on:not([data-sc])") || T.querySelector("a.on");
   const tb = A.querySelector(":scope > .sc-tbar"), env = A.querySelector(".sc-env"), of = A.querySelector(":scope > .sc-body > .sc-ofl"), on = wide && !!act;
   const cx = nav.querySelector(".ctx[data-nd]"); if (on && cx) { A.append(cx); setTimeout(() => { try { ctxPlace(); } catch (e) { /* bỏ qua */ } }, 0); }      // Liên quan không nằm trong thanh bên
@@ -2608,7 +2613,8 @@ function sxDock() {
   if (wide && act) { if (nav.previousElementSibling !== act) { act.after(nav); requestAnimationFrame(() => { const r = act.getBoundingClientRect(), tr = T.getBoundingClientRect(); if (r.top < tr.top + 40 || r.top > tr.bottom - 220) T.scrollTop += r.top - tr.top - 90; }); } nav.classList.add("sx-rail"); A.classList.add("sx-docked"); }
   else { if (nav.parentElement !== A) A.prepend(nav); nav.classList.remove("sx-rail"); A.classList.remove("sx-docked"); if (!nav.classList.contains("px-nav")) setTimeout(() => { try { ctxPlace(); } catch (e) { /* bỏ qua */ } }, 0); }
 }
-{ let t = 0; const r = () => { clearTimeout(t); t = setTimeout(sxDock, 120); }; addEventListener("resize", r); document.addEventListener("click", (e) => { if (e.target.closest?.("#railPin")) setTimeout(sxDock, 60); }); addEventListener("keydown", (e) => { if (e.key === "[") setTimeout(sxDock, 60); }); }
+{ let t = 0; const r = () => { clearTimeout(t); t = setTimeout(sxDock, 120); }; addEventListener("resize", r); document.addEventListener("click", (e) => { if (e.target.closest?.("#railPin")) setTimeout(sxDock, 60); }); addEventListener("keydown", (e) => { if (e.key === "[") setTimeout(sxDock, 60); });
+  const go = () => { const T = document.getElementById("tabs"); if (!T) return setTimeout(go, 300); new MutationObserver(() => { if (document.querySelector("#app.sx-docked") && !T.querySelector(".sx-nav")) sxDock(); }).observe(T, { childList: true, subtree: true }); }; go(); }
 // 🧭 trang có menu Buồng lái (máy tính): "Liên quan" vào menu trái (trên "Kết quả & sổ lệnh") – không chiếm 1 hàng trống phía trên nội dung (Jason 20/12)
 function ctxSx(root, nav) { const sx = root.querySelector(":scope > .sx-nav:not(.px-nav)"); if (!sx || !matchMedia("(min-width:1100px)").matches) return false; nav.classList.remove("ctx-tb", "ctx-ph", "ctx-in"); const go = sx.querySelector(":scope > .sx-go"); if (nav.parentElement !== sx) (go ? go.before(nav) : sx.append(nav)); return true; }
 function ctxPlace() {
@@ -8843,7 +8849,8 @@ function lvwBounds() {
   const W = document.documentElement.clientWidth || innerWidth, H = document.documentElement.clientHeight || innerHeight, mob = MOB.matches,      // clientWidth: trừ thanh cuộn (máy tính) → không lẹm ra ngoài
   hd = document.querySelector("header.top")?.getBoundingClientRect();
   let L = 8, R = W - 8, T = Math.max(8, (hd && hd.bottom > 0 ? hd.bottom : 0) + 8), B = H - 8;
-  if (!mob) { L = (parseFloat(getComputedStyle(document.body).getPropertyValue("--rail")) || 0) + 10; const pn = document.body.classList.contains("pn-on") && document.getElementById("pnav")?.getBoundingClientRect(); if (pn && pn.width > 40 && pn.left > W / 2) R = pn.left - 10; }
+  if (!mob) { L = (parseFloat(getComputedStyle(document.body).getPropertyValue("--rail")) || 0) + 10; const pn = document.body.classList.contains("pn-on") && document.getElementById("pnav")?.getBoundingClientRect(); if (pn && pn.width > 40 && pn.left > W / 2) R = pn.left - 10;
+    const fb = document.getElementById("pnFab")?.getBoundingClientRect(); if (fb && fb.width > 0 && fb.top > H / 2) B = Math.min(B, fb.top - 8); }      // không đè nút "Bảng phụ" ở góc
   const tb = mob && document.getElementById("tabs")?.getBoundingClientRect(); if (tb && tb.height && tb.top < H && tb.top > H / 2) B = tb.top - 8;
   // điện thoại, đường dẫn đã gộp vào thanh trên: viên lệnh ghim mép trên không đè lên thanh tab / hàng lọc đang dính → nằm ngay dưới chúng
   if (mob && document.documentElement.classList.contains("cr-mg")) for (const e of document.querySelectorAll("#app .stuck")) { const r = e.getBoundingClientRect(); if (r.height && r.top < H / 3) T = Math.max(T, r.bottom + 8); }
