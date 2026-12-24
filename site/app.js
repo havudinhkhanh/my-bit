@@ -3584,15 +3584,17 @@ async function liveKlines(r, iv, pages = 1, lim0 = 0) {
   }
   if (r.sp) { tries.push(["https://api.binance.com/api/v3/klines", r.sp, r.sm || 1, "spot"]); tries.push(["https://data-api.binance.vision/api/v3/klines", r.sp, r.sm || 1, "spot"]); }
   if (r.bf) tries.push(["https://fapi.binance.com/fapi/v1/klines", r.bf, r.bfm || 1, "fut"]);
-  for (const [u, sym, m, kind] of tries) {
+  // Binance chưa trả lời sau 4 giây (mạng yếu, nhà mạng chặn) → hỏi thêm OKX song song, bên nào có trước dùng bên đó
+  const bn = async () => { for (const [u, sym, m, kind] of tries) {
     try { const j = await fetchJ(`${u}?symbol=${sym}&interval=${iv}&limit=${lim}`); if (Array.isArray(j) && j.length) return { o: toO(j, m), src: kind === "spot" ? "Binance spot" : "Binance futures", sym, m, kind }; } catch (e) { /* thử nguồn khác */ }
-  }
-  if (OKXB[iv]) {
-    for (const inst of [`${r.k}-USDT`, `${r.k}-USDT-SWAP`]) {
-      try { const j = await fetchJ(`https://www.okx.com/api/v5/market/candles?instId=${inst}&bar=${OKXB[iv]}&limit=${Math.min(300, lim)}`); const d = (j.data || []).slice().reverse(); if (d.length) return { o: toO(d.map((x) => [+x[0], x[1], x[2], x[3], x[4], x[5], 0, x[7]])), src: "OKX", sym: inst, m: 1, kind: "okx" }; } catch (e) { /* thử nguồn khác */ }
+  } return null; };
+  const ok = async () => { if (!OKXB[iv]) return null; const z = /^(1000000|1000)([A-Z0-9]+)$/.exec(r.k), kk = z ? z[2] : r.k, zm = z ? 1 / +z[1] : 1;      // hợp đồng 1000PEPE của Binance = PEPE trên OKX × 1000
+    for (const inst of r.bf && !r.sp ? [`${kk}-USDT-SWAP`, `${kk}-USDT`] : [`${kk}-USDT`, `${kk}-USDT-SWAP`]) {
+      try { const j = await fetchJ(`https://www.okx.com/api/v5/market/candles?instId=${inst}&bar=${OKXB[iv]}&limit=${Math.min(300, lim)}`); const d = (j.data || []).slice().reverse(); if (d.length) return { o: toO(d.map((x) => [+x[0], x[1], x[2], x[3], x[4], x[5], 0, x[7]]), zm), src: "OKX", sym: inst, m: 1, kind: "okx" }; } catch (e) { /* thử nguồn khác */ }
     }
-  }
-  return null;
+    return null; };
+  const P = bn(), a = await Promise.race([P, new Promise((res) => setTimeout(() => res("slow"), 4000))]); if (a && a !== "slow") return a;
+  const Q = ok(); return (await Promise.race([P.then((x) => x || Q), Q.then((x) => x || P)])) || null;
 }
 function serverO(D, tf) {
   const d = D.ohlc?.d;
@@ -3790,7 +3792,7 @@ async function ocRot(on) { const m = document.getElementById("ocChart"), P = m?.
   ocFs(true); if (await lockLand(m)) { m.classList.add("land"); return; }
   m.classList.add("rot"); rotBox(P); P.addEventListener("rotoff", () => ocRot(false), { once: true }); }
 function ocClose() { { const m0 = document.getElementById("ocChart"); if (m0 && (m0.classList.contains("rot") || m0.classList.contains("land"))) { if (ROTB.el && m0.contains(ROTB.el)) rotBox(null); unlockLand(); } }
- clearInterval(OCC.fdT); OCC.fdT = 0; OCC.fd = null; try { OCC.ws?.close(); } catch (e) { /* bỏ qua */ } OCC.ws = null; try { OCC.ob?.(); } catch (e) { /* bỏ qua */ } OCC.ob = null; chartDrop(OCC.ch?.c); chartDrop(OCC.rcC); OCC.rcC = null; OCC.ch = null; const m = document.getElementById("ocChart");
+ clearTimeout(OCC.rtT); clearInterval(OCC.fdT); OCC.fdT = 0; OCC.fd = null; try { OCC.ws?.close(); } catch (e) { /* bỏ qua */ } OCC.ws = null; try { OCC.ob?.(); } catch (e) { /* bỏ qua */ } OCC.ob = null; chartDrop(OCC.ch?.c); chartDrop(OCC.rcC); OCC.rcC = null; OCC.ch = null; const m = document.getElementById("ocChart");
   if (m && !m.classList.contains("out")) { m.removeAttribute("id"); m.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id")); m.classList.add("out"); m.classList.remove("on"); setTimeout(() => { m.remove(); if (!document.querySelector(".occ")) document.body.classList.remove("occ-on"); }, 260); } }
 // 💸 FUNDING + TỈ LỆ LONG/SHORT của mã đang xem (Binance futures): funding dương = phe Long trả phe Short (Long đông hơn), âm = ngược lại.
 //    Tỉ lệ tài khoản Long/Short (5 phút gần nhất) – gói Pro (cùng nhóm dữ liệu phái sinh như tường lệnh / vùng thanh lý). Tự làm mới mỗi phút khi biểu đồ đang mở.
@@ -4630,6 +4632,34 @@ function obLayer(el, ch, o) {      // o: { sym, fut, mm, cur(), ob, lqn, lqf, re
   (async () => { try { await o.ready; } catch (e) { /* bỏ qua */ } await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 300))); if (alive) pull(); })();      // biểu đồ mở xong & trình duyệt rảnh mới tải sổ lệnh / nến 3 ngày – không giành máy với hiệu ứng mở
   return stop;
 }
+// hàng số liệu + giá trên đầu khung: tách khỏi nến → nến chưa / không tải được vẫn thấy giá vào, lời / lỗ, chốt, thanh lý
+function ocStat(I) {
+  const lvP = (I.lv || []).filter((v) => !I.e || Math.abs(v / I.e - 1) > 1e-4);
+  const pEl = document.getElementById("occPx"), stEl = document.getElementById("occSt");
+  const chip = (t, v, c = "", tip = "") => `<span class="occ-k"${tip ? ` title="${esc(tip)}"` : ""}><small>${t}</small><b class="${c}">${v}</b></span>`;
+  const setPx = (v) => {
+    const d = I.e ? I.side * (v / I.e - 1) * 100 : null;
+    if (pEl) pEl.innerHTML = `${px(v)}${isNum(d) ? ` <small class="${cls(d)}">${d >= 0 ? "+" : ""}${nf(d, 2)}%</small>` : ""}`;
+    if (!stEl) return;
+    const pnl = I.e && I.q ? I.side * I.q * (v - I.e) + (I.rp || 0) - I.f0 - I.q * v * I.fr / 100 + (I.fund || 0) : null, dSL = I.sl ? Math.abs(I.sl / v - 1) * 100 : null, dTP = I.tp ? Math.abs(I.tp / v - 1) * 100 : null;
+    const left = I.end ? Math.max(0, I.end - Date.now()) / 1000 : null, lv1 = lvP.length ? lvP.reduce((a, x) => (Math.abs(x - v) < Math.abs(a - v) ? x : a)) : null;
+    const H = [I.e ? chip(bi("Giá vào", "Entry"), px(I.e)) : "", isNum(pnl) ? chip(bi("Lời/lỗ ròng", "Net P/L"), `${pnl >= 0 ? "+" : "−"}$${nf(Math.abs(pnl), 2)}`, cls(pnl), bi(`ước tính theo giá hiện tại, đã trừ phí vào + phí ra${I.fund ? ` và funding đã trả ${I.fund >= 0 ? "+" : "−"}$${nf(Math.abs(I.fund), 2)}` : ""}`, "estimate at the current price, net of fees and funding")) : "",
+      I.q && I.e ? chip(bi("Khối lượng", "Size"), `$${nf(I.q * I.e, 2)} <small>${nf(I.q, I.q < 10 ? 4 : 0)}</small>`) : "", I.sl ? chip(bi("Cắt lỗ", "Stop"), `${px(I.sl)} <small>${nf(dSL, 1)}%</small>`, "down", bi("khoảng cách từ giá hiện tại", "distance from the current price")) : "",
+      I.tp ? chip(bi("Chốt lời", "Target"), `${px(I.tp)} <small>${nf(dTP, 1)}%</small>`, "up") : "", I.liq ? chip(bi("Thanh lý", "Liq."), `${px(I.liq)} <small>${nf(Math.abs(I.liq / v - 1) * 100, 1)}%</small>`, "warn", bi("giá mark chạm mức này thì sàn thanh lý vị thế", "the exchange liquidates at this mark price")) : "", lv1 ? chip(bi("Chờ gần nhất", "Nearest limit"), `${px(lv1)} <small>${nf(Math.abs(lv1 / v - 1) * 100, 2)}%</small>`) : "",
+      isNum(left) ? chip(I.e ? bi("Tự đóng sau", "Auto-close in") : bi("Còn chờ", "Waiting"), left >= 3600 ? `${Math.floor(left / 3600)}h ${Math.floor((left % 3600) / 60)}p` : `${Math.floor(left / 60)}p ${Math.floor(left % 60)}s`) : "", ocFundChips(chip)].join(""); if (H !== stEl.__h) { stEl.__h = H; stEl.innerHTML = H; }      // giống thì không vẽ lại
+  };
+  return setPx;
+}
+// giá sàn báo (mark) của lệnh thật đang mở – máy chủ bot gửi, dùng khi nến chưa tải được
+function ocMark(I) { if (I.env === "paper") return null; const sym = I.base + "USDT", A = window.__scCache?.d?.[1]?.data?.live?.man?.pos, B = LVS.d?.live?.man; const p = (A || []).find((x) => x.sym === sym) || (Array.isArray(B) ? B : []).find((x) => x.sym === sym); return +p?.mk > 0 ? +p.mk : null; }
+// nến đã lưu trên MyBit (ngày / 4 giờ / 1 giờ, gộp tuần – tháng – quý – năm) – dùng khi cả Binance lẫn OKX không trả lời
+async function ocSrv(I, tf) {
+  if (!["1h", "4h", "1d", "1w", "15d", "1M", "3M", "1y"].includes(tf)) return null; const m = /^(1000000|1000)([A-Z0-9]+)$/.exec(I.base), k = BYK?.[I.base] || !m ? I.base : m[2], x = k === I.base ? 1 : +m[1];
+  const D = await tryLoad(`data/c/${enc(k)}.json`), o = D ? serverO(D, tf) : null; if (!o?.t?.length) return null; const z = (a) => (x === 1 ? a : a.map((v) => v * x));
+  const c = o.c[o.c.length - 1] * x, mk = ocMark(I); if (mk && (mk / c > 5 || mk / c < 0.2)) return null;      // lệch quá xa = trùng tên coin khác
+  return { o: { t: [...o.t], o: z(o.o), h: z(o.h), l: z(o.l), c: z(o.c), v: [...(o.v || o.t.map(() => 0))] }, src: "MyBit", sym: k, m: 1, kind: "srv" };
+}
+function ocRetry(ms) { clearTimeout(OCC.rtT); const I = OCC.info; OCC.rtT = setTimeout(() => { if (OCC.info === I && document.getElementById("occC")) { if (document.hidden) ocRetry(ms); else ocDraw(true); } }, ms); }
 async function ocDraw(keep) {
   const I = OCC.info, el = document.getElementById("occC"); if (!I || !el) return;
   // bật / tắt EMA · khối lượng · RSI: nhớ khung đang xem (zoom, kéo) + trục giá anh đã kéo tay → dựng xong đặt lại đúng chỗ, không nháy khung xương
@@ -4639,11 +4669,16 @@ async function ocDraw(keep) {
   // futures: đúng mã hợp đồng (giá khớp giá vào); khung theo giây chỉ có ở spot
   const r = base === "1s" ? { k: I.base, sp: R0.sp || (I.fut ? null : I.base + "USDT"), sm: R0.sm || 1 } : I.fut ? { k: I.base, bf: I.base + "USDT", bfm: 1 } : { k: I.base, sp: R0.sp || I.base + "USDT", sm: R0.sm || 1 };
   if (!KV) { try { OCC.ob?.(); } catch (e) { /* bỏ qua */ } OCC.ob = null; try { el._ptStop?.(); } catch (e) { /* bỏ qua */ } chartDrop(OCC.ch?.c); chartDrop(OCC.rcC); OCC.rcC = null; OCC.ch = null; OCC.mkLayer = null; el.innerHTML = skChart(Math.max(300, el.clientHeight || 420)); }      // dựng mới (đổi khung giờ) → gỡ biểu đồ cũ & lớp vẽ ngay, kể cả khi khung mới không tải được
-  const L = await liveKlines(r, base, base === "1s" ? Math.min(6, Math.max(1, Math.ceil((ag || 1) * 300 / 1000))) : 1);
+  clearTimeout(OCC.rtT); const mk0 = !OCC.ch && ocMark(I); if (mk0) try { ocStat(I)(mk0); } catch (e) { /* chờ nến */ }
+  let L = await liveKlines(r, base, base === "1s" ? Math.min(6, Math.max(1, Math.ceil((ag || 1) * 300 / 1000))) : 1);
+  if (L?.kind === "okx") { const mk = ocMark(I); if (mk && Math.abs(L.o.c[L.o.c.length - 1] / mk - 1) > 0.1) L = null; }      // giá OKX lệch giá Binance > 10% = coin khác trùng tên → không dùng
+  L ||= await ocSrv(I, tf); const srv = L?.kind === "srv", bak = srv || L?.kind === "okx";
   if (OCC.ready) await OCC.ready;      // chờ khung trượt xong rồi mới dựng biểu đồ (tạo biểu đồ nặng → làm khựng hiệu ứng mở)
   if (OCC.info !== I || OCC.tf !== tf || !el.isConnected) return;
-  if (!L) { el.innerHTML = `<p class="muted" style="padding:24px">${base === "1s" ? bi("Nến theo giây chỉ có cho coin niêm yết spot trên Binance.", "Second candles exist only for Binance spot coins.") : bi(`Không lấy được nến ${tf} – thử khung khác.`, `Couldn't load ${tf} candles – try another timeframe.`)}</p>`; return; }
-  const raw = L.o, o = aggO(raw, ag), n = o.t.length, show = { "1s": 300, "5s": 240, "15s": 200, "30s": 180, "1m": 240, "5m": 288, "10m": 288, "15m": 192, "30m": 240, "1h": 240, "4h": 240, "1d": 365 }[tf] || n;
+  if (!L) { const sec = base === "1s", nm = (typeof TFS !== "undefined" && TFS.find((x) => x[0] === tf)?.[1]) || tf; if (OCC.ch) { ocRetry(8000); return; }      // đang có biểu đồ mà lần làm mới hỏng → giữ biểu đồ cũ
+    el.innerHTML = `<div class="occ-err"><b>${sec ? bi("Không có nến theo giây", "No second candles") : bi(`Chưa tải được nến khung ${nm}`, `Couldn't load ${nm} candles`)}</b><p>${sec ? bi("Nến theo giây chỉ có cho coin niêm yết spot trên Binance.", "Second candles exist only for Binance spot coins.") : navigator.onLine === false ? bi("Máy đang mất mạng. Có mạng lại sẽ tự tải.", "You are offline. It will load once you are back.") : bi("Mạng đang dùng không nối được Binance và OKX. Trang tự thử lại sau 8 giây; thử thêm khung khác hoặc đổi Wi-Fi / 4G.", "This network cannot reach Binance or OKX. Retrying in 8 seconds; you can also try another timeframe or network.")}</p>${sec ? "" : `<button type="button" class="btn sm" id="occRt">${bi("Thử lại ngay", "Retry now")}</button>`}</div>`;
+    if (!sec) { const b = document.getElementById("occRt"); if (b) b.onclick = () => ocDraw(); ocRetry(8000); } return; }
+  const raw = L.o, o = srv ? raw : aggO(raw, ag), n = o.t.length, show = { "1s": 300, "5s": 240, "15s": 200, "30s": 180, "1m": 240, "5m": 288, "10m": 288, "15m": 192, "30m": 240, "1h": 240, "4h": 240, "1d": 365 }[tf] || n;
   const lines = [];
   if (I.e) lines.push({ price: I.e, color: css("--brand"), title: bi("vào", "entry"), style: 0 });
   if (I.sl) lines.push({ price: I.sl, color: css("--down"), title: bi("cắt lỗ", "stop") + (I.slP ? " ⏳" : "") });
@@ -4704,22 +4739,10 @@ async function ocDraw(keep) {
     const cur = o.c[n - 1], keep = [I.e, ...lvP, ...[I.sl, I.tp].filter((v) => v && Math.abs(v / cur - 1) < 0.15)].filter(Boolean);
     if (keep.length) ch.cs.applyOptions({ autoscaleInfoProvider: (orig) => { const r0 = orig(); if (!r0?.priceRange) return r0; return { ...r0, priceRange: { minValue: Math.min(r0.priceRange.minValue, ...keep), maxValue: Math.max(r0.priceRange.maxValue, ...keep) } }; } });
   }
-  const sEl = document.getElementById("occSrc"); if (sEl) sEl.textContent = `${L.src} ${L.sym} · ${bi("trực tiếp", "live")}`;
-  const pEl = document.getElementById("occPx"), stEl = document.getElementById("occSt");
-  const chip = (t, v, c = "", tip = "") => `<span class="occ-k"${tip ? ` title="${esc(tip)}"` : ""}><small>${t}</small><b class="${c}">${v}</b></span>`;
-  const setPx = (v) => {
-    const d = I.e ? I.side * (v / I.e - 1) * 100 : null;
-    if (pEl) pEl.innerHTML = `${px(v)}${isNum(d) ? ` <small class="${cls(d)}">${d >= 0 ? "+" : ""}${nf(d, 2)}%</small>` : ""}`;
-    if (!stEl) return;
-    const pnl = I.e && I.q ? I.side * I.q * (v - I.e) + (I.rp || 0) - I.f0 - I.q * v * I.fr / 100 + (I.fund || 0) : null, dSL = I.sl ? Math.abs(I.sl / v - 1) * 100 : null, dTP = I.tp ? Math.abs(I.tp / v - 1) * 100 : null;
-    const left = I.end ? Math.max(0, I.end - Date.now()) / 1000 : null, lv1 = lvP.length ? lvP.reduce((a, x) => (Math.abs(x - v) < Math.abs(a - v) ? x : a)) : null;
-    const H = [I.e ? chip(bi("Giá vào", "Entry"), px(I.e)) : "", isNum(pnl) ? chip(bi("Lời/lỗ ròng", "Net P/L"), `${pnl >= 0 ? "+" : "−"}$${nf(Math.abs(pnl), 2)}`, cls(pnl), bi(`ước tính theo giá hiện tại, đã trừ phí vào + phí ra${I.fund ? ` và funding đã trả ${I.fund >= 0 ? "+" : "−"}$${nf(Math.abs(I.fund), 2)}` : ""}`, "estimate at the current price, net of fees and funding")) : "",
-      I.q && I.e ? chip(bi("Khối lượng", "Size"), `$${nf(I.q * I.e, 2)} <small>${nf(I.q, I.q < 10 ? 4 : 0)}</small>`) : "", I.sl ? chip(bi("Cắt lỗ", "Stop"), `${px(I.sl)} <small>${nf(dSL, 1)}%</small>`, "down", bi("khoảng cách từ giá hiện tại", "distance from the current price")) : "",
-      I.tp ? chip(bi("Chốt lời", "Target"), `${px(I.tp)} <small>${nf(dTP, 1)}%</small>`, "up") : "", I.liq ? chip(bi("Thanh lý", "Liq."), `${px(I.liq)} <small>${nf(Math.abs(I.liq / v - 1) * 100, 1)}%</small>`, "warn", bi("giá mark chạm mức này thì sàn thanh lý vị thế", "the exchange liquidates at this mark price")) : "", lv1 ? chip(bi("Chờ gần nhất", "Nearest limit"), `${px(lv1)} <small>${nf(Math.abs(lv1 / v - 1) * 100, 2)}%</small>`) : "",
-      isNum(left) ? chip(I.e ? bi("Tự đóng sau", "Auto-close in") : bi("Còn chờ", "Waiting"), left >= 3600 ? `${Math.floor(left / 3600)}h ${Math.floor((left % 3600) / 60)}p` : `${Math.floor(left / 60)}p ${Math.floor(left % 60)}s`) : "", ocFundChips(chip)].join(""); if (H !== stEl.__h) { stEl.__h = H; stEl.innerHTML = H; }      // giống thì không vẽ lại
-  };
-  setPx(o.c[n - 1]); OCC.setPx = () => { try { const d = ch.cs.data(); setPx(d[d.length - 1]?.close ?? o.c[n - 1]); } catch (e) { setPx(o.c[n - 1]); } };      // funding về → vẽ lại hàng số liệu
-  if (L.kind === "okx") return;
+  const sEl = document.getElementById("occSrc"); if (sEl) sEl.classList.toggle("bak", bak); if (sEl) sEl.textContent = srv ? bi("Nến đã lưu, không phải trực tiếp. Đang nối lại Binance…", "Saved candles, not live. Reconnecting to Binance…") : L.kind === "okx" ? bi(`Nến OKX ${L.sym}, làm mới mỗi 10 giây`, `OKX ${L.sym} candles, refreshed every 10 s`) : `${L.src} ${L.sym} · ${bi("trực tiếp", "live")}`;
+  const setPx = ocStat(I);
+  setPx(bak ? ocMark(I) || o.c[n - 1] : o.c[n - 1]); OCC.setPx = () => { try { if (bak && ocMark(I)) return setPx(ocMark(I)); const d = ch.cs.data(); setPx(d[d.length - 1]?.close ?? o.c[n - 1]); } catch (e) { setPx(o.c[n - 1]); } };      // funding về → vẽ lại hàng số liệu
+  if (L.kind === "okx" || srv) { ocRetry(srv ? 15000 : 10000); return; }      // nguồn dự phòng không tự chạy → hỏi lại đều, Binance nối được thì quay về trực tiếp
   try {
     const ws = BWS1(L.kind === "spot" ? "wss://stream.binance.com:9443/ws/" : "wss://fstream.binance.com/ws/", `${L.sym.toLowerCase()}@kline_${base}`); OCC.ws = ws;
     ws.onmessage = (ev) => {
@@ -4735,6 +4758,7 @@ async function ocDraw(keep) {
 }
 document.addEventListener("keydown", (e) => { const m = document.getElementById("ocChart"); if (e.key === "Escape" && m) { e.stopPropagation(); if (m.classList.contains("fs")) ocFs(false); else ocClose(); } }, true);      // toàn màn hình: Esc về cỡ thường trước
 addEventListener("hashchange", () => { if (document.getElementById("ocChart")) ocClose(); });
+addEventListener("online", () => { if (document.getElementById("occRt")) ocDraw(); });
 function livePx(k, p) {
   const el = $("#lp"); if (!el || el.dataset.k !== k) return;
   const prev = Number(el.dataset.p || p); el.dataset.p = p;

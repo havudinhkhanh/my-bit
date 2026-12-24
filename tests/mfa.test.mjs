@@ -43,6 +43,6 @@ test("tấn công thường gặp: cookie giả, trang lạ gửi lệnh, xem d�
 test("mọi nơi trang kết nối tới đều nằm trong danh sách cho phép (CSP); không còn tải mã từ trang ngoài", async () => {
   const { readFileSync, readdirSync } = await import("node:fs"), S = new URL("../site/", import.meta.url), mw = readFileSync(new URL("../functions/_middleware.js", import.meta.url), "utf8"), csp = /"connect-src ([^"]+)"/.exec(mw)[1].split(" ").filter((x) => /:\/\//.test(x)), scr = /"script-src ([^"]+)"/.exec(mw)[1];
   assert.ok(!/https:(\s|$)|\*(\s|$)|unsafe-eval|cdnjs|jsdelivr/.test(scr), scr); const ok = (u) => csp.some((c) => { const [p, h] = c.split("://"), [q, g] = u.split("://"); return p === q && (h.startsWith("*.") ? g.endsWith(h.slice(1)) : g === h); });
-  const LINK = /^https:\/\/(www\.binance\.com|www\.okx\.com|github\.com|my-bit\.pages\.dev|demo\.binance\.com|xxxx.*|testnet\.binance\.vision)$/;      // chỉ là liên kết để bấm mở
+  const LINK = /^https:\/\/(www\.binance\.com|github\.com|my-bit\.pages\.dev|demo\.binance\.com|xxxx.*|testnet\.binance\.vision)$/;      // chỉ là liên kết để bấm mở
   for (const f of readdirSync(S).filter((x) => /\.js$/.test(x))) for (const m of readFileSync(new URL(f, S), "utf8").matchAll(/(?:https|wss):\/\/[a-zA-Z0-9.-]+\.[a-z]+/g)) if (!LINK.test(m[0]) && !/w3\.org$/.test(m[0])) assert.ok(ok(m[0]), `${f}: ${m[0]} chưa có trong connect-src của functions/_middleware.js`);
 });

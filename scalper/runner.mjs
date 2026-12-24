@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { ScalpCore, ORD_VPS } from "../worker/scalp_core.js";
 import { LiveExec } from "./live.mjs";
 import { vpsVer } from "./ver.mjs";
+import { alertOf, briefOf } from "../functions/_lib/brief.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // ---------------------------------------------------------------- cấu hình (.env cạnh tệp này, hoặc biến môi trường)
@@ -44,8 +45,8 @@ class FileKV {
 const kv = new FileKV(path.join(DIR, "state.json"));
 
 // ---------------------------------------------------------------- cổng trang MyBit
-async function api(method, body, sub = "", tmo = 20000) {
-  const r = await fetch(`${SITE}/api/scalp-runner${sub}`, { method, headers: { authorization: `Bearer ${KEY}`, "content-type": "application/json", "user-agent": "mybit-scalper" }, body, signal: AbortSignal.timeout(tmo) });
+async function api(method, body, sub = "", tmo = 20000, ctype = "application/json") {
+  const r = await fetch(`${SITE}/api/scalp-runner${sub}`, { method, headers: { authorization: `Bearer ${KEY}`, "content-type": ctype, "user-agent": "mybit-scalper" }, body, signal: AbortSignal.timeout(tmo) });
   const t = await r.text();
   if (!r.ok) { let m = t; try { m = JSON.parse(t).error || t; } catch (e) { /* để nguyên */ } throw new Error(`HTTP ${r.status}: ${String(m).slice(0, 200)}`); }
   if (Date.now() - aliveAt > 5000) { aliveAt = Date.now(); try { fs.writeFileSync(path.join(DIR, "alive"), ""); } catch (e) { /* bỏ qua */ } }      // dấu "nói chuyện được với trang" – scalper/update.sh xem để biết bản mới chạy tốt
@@ -62,7 +63,10 @@ const actOf = (out) => {
   const L = live ? live.active() : [], lo = L.filter((e) => e.pos?.q > 0).length, onL = !!(core?.cfg?.lv_on && live);
   return { n: onL ? L.length : ids.size, paper: ids.size, lw: L.length - lo, lo, src: onL ? live.env() : "paper", at: new Date().toISOString() };
 };
-const writeState = async (uid, out) => { try { ACT = actOf(out); } catch (e) { ACT = null; } return api("POST", JSON.stringify(live ? { ...out, live: live.summary(), act: ACT } : { ...out, act: ACT })); };
+const writeState = async (uid, out) => { try { ACT = actOf(out); } catch (e) { ACT = null; } const X = live ? { ...out, live: live.summary(), act: ACT } : { ...out, act: ACT }, state = JSON.stringify(X);
+  // dòng đầu nhỏ + khối trạng thái: web chép thẳng, không phải mở ~500 KB mỗi 10 giây (trần CPU của Cloudflare). Dựng phần nhỏ lỗi → gửi kiểu cũ, trạng thái vẫn lên.
+  let head = null; try { head = JSON.stringify({ len: state.length, act: ACT, al: alertOf(X), lite: briefOf(X) }); } catch (e) { log("bản gọn:", e.message); }
+  return head ? api("POST", head + "\n" + state, "", 20000, "application/x-mybit-state") : api("POST", state); };
 const loadBrain = async () => api("GET", undefined, "/brain");
 const saveDays = async (uid, paper) => api("POST", JSON.stringify({ v: 1, at: new Date().toISOString(), paper, demo: live?.daysOut("demo"), live: live?.daysOut("live") }), "/days");
 // ---------------------------------------------------------------- 📒 SỔ GIAO DỊCH ĐẦY ĐỦ: mọi lệnh đã đóng (sàn thử / Demo / thật) – giá vào, khối lượng, giá ra, phí, funding, lời/lỗ

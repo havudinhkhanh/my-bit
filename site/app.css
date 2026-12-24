@@ -10519,3 +10519,7 @@ html:not(#v4):not(#v5) .sc-more-l>.btn{max-width:100%;height:auto!important;min-
 @media (max-width:560px){html:not(#v4):not(#v5) .occ-h{flex-wrap:wrap!important;row-gap:8px}html:not(#v4):not(#v5) .occ-h>.occ-t{order:0;flex:1 1 calc(100% - 56px)!important;min-width:0;white-space:nowrap;overflow:hidden}html:not(#v4):not(#v5) .occ-h>.occ-x{order:1}html:not(#v4):not(#v5) .occ-h>.occ-envr{order:2}html:not(#v4):not(#v5) .occ-h>.occ-go{order:3}}
 /* chữ ngay trên đường giá trong khung nến ("Vừa ra Short · 07/12 16:12") */
 .pxon{position:absolute;left:8px;top:0;z-index:4;pointer-events:none;white-space:nowrap;font-size:11.5px;line-height:17px;padding:0 6px;border-radius:0 5px 5px 0;background:var(--surface);color:var(--ink);border-left:3px solid var(--c)}.pxon[hidden]{display:none}.pxon b{font-weight:700}
+.occ-err{padding:24px 16px;display:grid;gap:8px;justify-items:start;max-width:520px}.occ-err p{margin:0;color:var(--ink-2)}
+/* đang dùng nến dự phòng → luôn nói ra, kể cả trên điện thoại */
+html:not(#v4):not(#v5) #occSrc.bak{display:inline!important;color:var(--warn,#B7791F)!important}
+@media (max-width:640px){html:not(#v4):not(#v5) .occ-foot{flex-wrap:wrap}html:not(#v4):not(#v5) .occ-foot>.occ-ohlc{flex:1 1 100%}html:not(#v4):not(#v5) .occ-foot>#occSrc.bak{flex:1 1 100%;order:-1;padding-top:2px}}

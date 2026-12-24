@@ -2,6 +2,32 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.24",
+   "t": "Biểu đồ không còn trống, web ít lỗi hơn",
+   "te": "Charts no longer go blank, fewer web errors",
+   "s": "Binance không trả lời thì biểu đồ lấy nến OKX hoặc nến đã lưu. Web xử lý nhẹ hơn nên ít bị từ chối.",
+   "se": "When Binance does not answer, charts use OKX or saved candles. The site does less work per request and fails less often.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "chart",
+     "t": "Biểu đồ lệnh không còn trống khi Binance không trả lời",
+     "te": "Trade charts no longer go blank when Binance does not answer",
+     "d": "Trang chuyển sang nến OKX, rồi tới nến đã lưu trên MyBit, và tự nối lại Binance. Giá vào, lời lỗ, chốt lời, thanh lý vẫn hiện khi chưa có nến.",
+     "de": "The page switches to OKX candles, then to candles saved on MyBit, and keeps reconnecting to Binance. Entry, profit, target and liquidation stay visible without candles.",
+     "hi": 1
+    },
+    {
+     "c": "perf",
+     "a": "perf",
+     "t": "Web xử lý nhẹ hơn, ít bị lỗi lúc tải",
+     "te": "Lighter requests, fewer loading errors",
+     "d": "Dữ liệu bot chưa đổi thì web không mở lại cả khối lớn. Cập nhật máy chủ để nhẹ thêm.",
+     "de": "Unchanged bot data is no longer reopened in full. Update the server for a further cut."
+    }
+   ]
+  },
+  {
    "v": "2026.12.23",
    "t": "Sàn thử tự nạp tiền ảo, sửa thẻ lệnh",
    "te": "Paper top-ups and trade card fixes",

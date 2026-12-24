@@ -3,6 +3,7 @@
 // Chế độ cũ (chưa gắn D1): một chủ sở hữu, đăng nhập qua Cloudflare Access, dữ liệu trong Workers KV.
 import { admin } from "../_lib/admin.js";
 import { auth } from "../_lib/auth.js";
+import { briefOf } from "../_lib/brief.js";
 import { liveLoosen, sudoNeed } from "../_lib/mfa.js";
 import { notifyNow } from "../_lib/push.js";
 import {
@@ -68,6 +69,8 @@ async function getData(env, uid, key) {
 async function getRow(env, uid, key) {
   return await env.DB.prepare("SELECT value, updated_at FROM user_data WHERE user_id = ? AND key = ?").bind(uid, key).first();
 }
+// chỉ hỏi giờ ghi (vài byte) – so ETag xong mới đọc khối lớn; trước đọc cả ~500 KB rồi mới biết là chưa đổi
+async function atOf(env, uid, key) { return (await env.DB.prepare("SELECT updated_at FROM user_data WHERE user_id = ? AND key = ?").bind(uid, key).first())?.updated_at || null; }
 const etagOf = (uid, key, at) => `"${uid}.${key}.${String(at).replace(/[^0-9A-Za-z:.-]/g, "")}"`;
 // Cloudflare nén JSON có thể đổi ETag thành dạng yếu W/"…" → so sánh bỏ tiền tố W/
 const notModified = (request, tag) => (request.headers.get("if-none-match") || "").split(",").some((t) => t.trim().replace(/^W\//, "") === tag);
@@ -199,8 +202,15 @@ async function scalpRunner({ request, env }, sub) {
   if (request.method === "POST") {
     const text = await request.text();
     if (text.length > 1500000) return err("Dữ liệu quá lớn", 413);
-    let st; try { st = JSON.parse(text); } catch (e) { return err("Dữ liệu không hợp lệ"); }
-    await putData(env, u.id, "scalpstate", text);
+    // máy chủ bản 24/12: dòng đầu = phần nhỏ (độ dài khối lớn, bản gọn, số lệnh, phần báo động) · phần còn lại = khối trạng thái, chép thẳng không mở ra (tốn CPU)
+    let st, state = text, lite = null;
+    if ((request.headers.get("content-type") || "").startsWith("application/x-mybit-state")) {
+      const i = text.indexOf("\n"); let h = null; try { h = i > 0 ? JSON.parse(text.slice(0, i)) : null; } catch (e) { /* hỏng */ }
+      state = text.slice(i + 1); if (!h || h.len !== state.length || state[0] !== "{" || state[state.length - 1] !== "}") return err("Dữ liệu không hợp lệ");      // gửi thiếu / đứt giữa chừng → không ghi đè bản tốt
+      st = { ...(h.al || {}), act: h.act }; lite = h.lite && h.lite.at ? JSON.stringify(h.lite) : null;
+    } else { try { st = JSON.parse(text); } catch (e) { return err("Dữ liệu không hợp lệ"); } }
+    await putData(env, u.id, "scalpstate", state);
+    if (lite) await putData(env, u.id, "scalplite", lite);      // ghi SAU khối lớn → giờ ghi luôn ≥ → web biết bản gọn đi cùng bản mới nhất
     try { await manAlerts(env, u, p, st); } catch (e) { console.log("manAlerts", e.message); }
     // bản tóm tắt nhỏ số lệnh đang chờ / đang mở – chuông đọc mỗi phút để cập nhật số trên biểu tượng app (chỉ ghi khi số đổi)
     if (st && st.act && typeof st.act === "object") {
@@ -341,44 +351,22 @@ export async function onRequest(ctx) {
       return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
     }
     if (key === "scalpbrief" && m === "GET") {      // trạng thái gọn của Bot Phản Xạ cho dải trạng thái ở mọi trang (không tải cả scalpstate ~600 KB)
-      const row = await getRow(env, uid, "scalpstate");
+      // máy chủ bot (bản 24/12) gửi sẵn bản gọn → chép thẳng; máy chủ bản cũ / bot chạy trên Cloudflare: dựng từ khối lớn như trước
+      const [at, lt] = await Promise.all([atOf(env, uid, "scalpstate"), atOf(env, uid, "scalplite")]), lite = !!(lt && at && lt >= at);
       // bản gọn còn phụ thuộc ngày (lời/lỗ "hôm nay" giờ VN) → ETag gồm cả ngày
-      const tag = row && row.updated_at ? etagOf(uid, "brief-" + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), row.updated_at) : null;
+      const tag = at ? etagOf(uid, "brief-" + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), at) : null;
       if (tag && notModified(request, tag)) return notMod(tag);
+      const row = await getRow(env, uid, lite ? "scalplite" : "scalpstate");
+      if (lite && row) return new Response(row.value, { status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...(tag ? { etag: tag } : {}) } });
       let X = null; try { X = row ? JSON.parse(row.value) : null; } catch (e) { /* hỏng: coi như chưa có */ }
       if (!X || !X.at) return json({ at: null });
-      const L = X.live || null, E = L?.env || "demo";
-      const sw = ["pump", "list"].flatMap((k) => (X.sw?.[k]?.pos || []).map((p) => ({ k, sym: p.sym, e: p.e, m: p.m, q: p.q, N: p.N, upnl: p.upnl, t0: p.t0, t1: p.t1, fee: p.fee || 0, fund: p.fund || 0, fr: 0.15 })));      // fr = phí đóng % đúng như lúc sàn thử chốt sổ
-      const qo = Object.entries(X.q || {}).flatMap(([k, B]) => (B?.pos || []).map((p) => ({ k, legs: (p.legs || []).map((l) => ({ sym: l.sym, side: l.side, e: l.e, m: l.m, q: l.q })), N: p.N, xN: p.xN, upnl: p.upnl, pct: p.pct, t0: p.t0, exp: p.exp, fee: p.fee || 0, fund: p.fund || 0, fr: 0.07 })));
-      return json({ at: X.at, srv: X.where === "vps" ? { ver: X.sys?.ver || null, can: !!X.sys?.canUpd } : null,      // phiên bản máy chủ bot (nút Cập nhật máy chủ trong menu ảnh đại diện)
-        paper: { hk: Object.keys(X.hk || {}).length, pos: Object.keys(X.pos || {}).length + sw.length + qo.length, eq: X.eq ?? null, start: X.start ?? null, day: X.today?.usd ?? null,      // lệnh từng cái cho ô trạng thái nổi (góc màn hình)
-          hkL: Object.entries(X.hk || {}).map(([k, h]) => ({ k, side: h.side, R: h.R, c0: h.c0, t0: h.t0, exp: h.exp, lv: (h.lv || []).map((l) => ({ px: l.px, f: l.f ? 1 : 0 })) })),
-          posL: Object.entries(X.pos || {}).map(([k, p]) => ({ k, side: p.side, e: p.e, q: p.q, t0: p.t0, h: p.h, sl: p.sl, strat: p.strat || "sec", fee: p.fee || 0, fund: p.fund || 0, fr: p.t === "S" ? X.cfg?.fee_ts ?? 0.1 : X.cfg?.fee_t ?? 0.05 })), swL: sw, qL: qo,
-          last: (X.trades || []).slice(-5).reverse().map((t) => ({ k: t.k, side: t.side, usd: t.usd, net: t.net, t1: t.t1, why: t.why, strat: t.strat || "sec" })) },
-        live: L ? { on: !!L.on, ready: !!L.ready, env: E, halt: L.halt || null, restr: L.st?.restr ? { w: !!L.st.restr.withdraw, ip: !!L.st.restr.ip } : null, bal: L.st?.bal ?? null, av: L.st?.avail ?? null, cap: L.man?.cap || [], xl: L.xl || null,      // 🚪 giá lệnh vừa đóng theo mã (đường "vừa ra" trên biểu đồ)
-          // 🚨 vị thế có giá thanh lý (cả lệnh bot lẫn lệnh tay) – trang tính độ gần thanh lý & hỏi nạp thêm ký quỹ ngay
-          lq: L.man && L.man.env === E ? (L.man.pos || []).filter((p) => p.liq > 0).map((p) => ({ sym: p.sym, amt: p.amt, ep: p.ep, mk: p.mk, liq: p.liq, mt: p.mt, im: p.im, lev: p.lev, up: p.up, bot: !!p.bot }))
-            : (L.wal?.[E]?.pos || []).filter((x) => x[6] > 0).map(([sym, amt, ep, mk, lev, up, liq, mt, im]) => ({ sym, amt, ep, mk, liq, mt: /iso/i.test(String(mt)) ? "iso" : "cross", im: +im || 0, lev, up })),
-          day: (() => {      // hôm nay (giờ VN) = lệnh bot + ✋ lệnh tay đã đóng hôm nay
-            const td = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), vd = (t) => new Date(Date.parse(String(t).slice(0, 19) + "Z") + 7 * 3600e3).toISOString().slice(0, 10);
-            const b = L.dayE?.[E] ? (L.dayE[E].d === td ? L.dayE[E].pnl : 0) : null, m = (L.mh || []).filter((h) => (h.env || "live") === E && h.t2 && vd(h.t2) === td).reduce((a, h) => a + (+h.pnl || 0), 0);
-            return b == null && !m ? null : +((b || 0) + m).toFixed(4); })(),      // chỉ lời/lỗ HÔM NAY (giờ VN) – ngày cũ chưa có lệnh đóng thì = 0
-          ev: (L.ev || []).map((e) => ({ id: e.id, k: e.k, sym: e.sym, side: e.side, R: e.R, c0: e.c0, t0: e.t0, exp: e.exp, hold: e.hold, stop: e.stop, pos: e.pos, fees: e.fees || 0, fund: e.fund || 0, prp: e.prp || 0, lv: (e.lv || []).map((l) => ({ px: l.px, q: l.q, st: l.st, fq: l.fq })) })),
-          swp: (L.swp?.open || []).map((p) => ({ id: p.id, sym: p.sym, q: p.q, ap: p.ap, m: p.m, N: p.N, upnl: p.upnl, exp: p.exp, t0: p.t0, fee: +(p.fees ?? p.fee) || 0, fund: p.fund || 0 })),      // máy chủ gửi "fees" (trước đọc nhầm "fee" → 0)
-          qp: (L.qp?.open || []).map((p) => ({ id: p.id, k: p.k, name: p.name, legs: (p.legs || []).map((l) => ({ sym: l.sym, side: l.side, e: l.ap ?? l.e, q: l.q, stop: l.stop, m: l.m })), N: p.N, xN: p.xN, upnl: p.upnl, t0: p.t0, fee: +(p.fees ?? p.fee) || 0, fund: p.fund || 0 })),
-          mp: (L.man && L.man.env === E ? L.man.pend || [] : []).map((p) => ({ id: p.id, sym: p.sym, sd: p.sd, px: p.px, q: p.q, usd: p.usd, kind: p.kind, t0: p.t0, vd: p.vd })),      // 📍 lệnh anh HẸN giá (chờ khớp) – hiện ở ô lệnh nổi cùng lệnh bot
-          man: (() => {      // ✋ lệnh tay anh tự mở trên Binance (bỏ mã bot đang có lệnh) – từ máy chủ riêng (20 giây/lần) hoặc ví (5 phút/lần)
-            const bot = new Set([...(L.ev || []).map((e) => e.sym), ...(L.qp?.open || []).flatMap((p) => (p.legs || []).map((l) => l.sym)), ...(L.swp?.open || []).map((p) => p.sym)]);
-            if (L.man && L.man.env === E) return (L.man.pos || []).filter((p) => !p.bot && !bot.has(p.sym)).map((p) => { const O = L.man.ord?.[p.sym] || [], sd = p.amt > 0 ? 1 : -1, sl = O.filter((o) => /^STOP/.test(o.type || "")).sort((a, b) => (sd > 0 ? b.px - a.px : a.px - b.px))[0]?.px || null;
-              return { sym: p.sym, amt: p.amt, ep: p.ep, mk: p.mk, up: p.up, lev: p.lev, sl, lk: L.man.lk?.[p.sym] || null, fund: Number.isFinite(+p.fund) ? +p.fund : 0, fee0: Number.isFinite(+p.fee0) ? +p.fee0 : null }; });      // fee0 = phí mở thật → ô lệnh nổi trừ đúng như thẻ      // funding đã nhận / trả → ô lệnh nổi tính lời/lỗ ròng khớp thẻ lệnh
-            return (L.wal?.[E]?.pos || []).filter((x) => !bot.has(x[0])).map(([sym, amt, ep, mk, lev, up]) => ({ sym, amt, ep, mk, up, lev, sl: null, lk: null }));
-          })(),
-          last: [...(L.hist || []).filter((h) => (h.env || "demo") === E), ...(L.mh || []).filter((h) => (h.env || "live") === E)].sort((a, b) => (String(a.t2) < String(b.t2) ? -1 : 1)).slice(-5).reverse().map((h) => ({ sym: h.sym, side: h.side, pnl: h.pnl, net: h.net, t2: h.t2, why: h.why, strat: h.strat || "hook" })) } : null }, 200, tag ? { etag: tag } : {});
+      return json(briefOf(X), 200, tag ? { etag: tag } : {});
     }
     const tbx = /^taxbook([1-9]|[1-5]\d|6[0-3])$/.exec(key);      // sổ thuế lớn: thêm khoá taxbook6…63 (~24 MB) cho gói có "acct_history" (lịch sử tài khoản đầy đủ); 0…5 cho mọi gói
     if (!USER_KEYS.has(key) && !tbx) return err("Không có API này", 404);
     if (tbx && +tbx[1] >= 6 && m === "PUT" && !can(ses, "acct_history")) return err("Gói hiện tại lưu sổ tối đa ~2 MB – lịch sử đầy đủ có ở gói Pro", 402, { limit: true, feature: "acct_history" });
     if (m === "GET") {
+      if (request.headers.get("if-none-match")) { const at = await atOf(env, uid, key), t = at ? etagOf(uid, key, at) : null; if (t && notModified(request, t)) return notMod(t); }
       const r = await getRow(env, uid, key);
       if (!r || r.value == null || r.value === "null") return json(key === "portfolio" ? { holdings: [], cash: 0, capital: null } : {});
       const tag = r.updated_at ? etagOf(uid, key, r.updated_at) : null;

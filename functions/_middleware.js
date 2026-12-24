@@ -15,7 +15,7 @@ const SEC = {
   "x-frame-options": "SAMEORIGIN",
   // CSP: chỉ chạy mã của chính trang (+ nút Google); chỉ gửi dữ liệu tới danh sách nơi trang thật sự dùng → mã lạ có lọt vào cũng không tuồn dữ liệu ra ngoài được
   "content-security-policy": ["default-src 'self'", "script-src 'self' 'unsafe-inline' https://accounts.google.com", "style-src 'self' 'unsafe-inline' https://accounts.google.com", "img-src 'self' data: blob: https:", "font-src 'self' data:", "media-src 'self' data: blob:",
-    "connect-src 'self' data: blob: https://*.binance.com wss://*.binance.com https://*.binance.vision wss://*.binance.vision https://testnet.binancefuture.com https://api.coingecko.com https://*.open-meteo.com https://api.bigdatacloud.net https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://accounts.google.com",
+    "connect-src 'self' data: blob: https://*.binance.com wss://*.binance.com https://*.binance.vision wss://*.binance.vision https://testnet.binancefuture.com https://www.okx.com https://api.coingecko.com https://*.open-meteo.com https://api.bigdatacloud.net https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://accounts.google.com",
     "frame-src https://accounts.google.com", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'self'"].join("; "),
   "cross-origin-opener-policy": "same-origin-allow-popups",
   "cross-origin-resource-policy": "same-origin",
