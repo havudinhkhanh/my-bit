@@ -4318,7 +4318,7 @@ h1 small,.ph h1 small{font-size:15px!important}
 .sc-oc .r1>b{margin-left:auto;min-width:10ch;text-align:right;box-sizing:content-box}      /* giá giữ bề rộng cố định 10 ký tự số: giá chạy (0,0009990 → 0,001000), "—" lúc mới tải → không làm thẻ đổi 1 dòng ↔ 2 dòng */
 .sc-oc .r1>span>b{flex:none;overflow:visible}
 .sc-oc .r1 .pw{font-style:normal}
-@container (max-width:320px){.sc-oc .r1 .pw{display:none}}
+@container (max-width:250px){.sc-oc .r1 .pw{display:none}}
 /* hàng tab Bot Phản Xạ: nút đang chọn cách đều 4 mép khung (trái = trên = dưới = phải = 5px), bo góc đồng tâm */
 .sc-tabs{padding:5px!important;border-width:0!important}
 .sc-tabs>button{border-radius:9px}
@@ -9912,7 +9912,7 @@ html:not(#v4):not(#v5) .sc-oc{padding:14px 16px 12px 18px!important;color:var(--
 html:not(#v4):not(#v5) .sc-oc>.r1{align-items:center!important;margin:0 0 6px!important}
 html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child{display:inline-flex;align-items:center;gap:8px}
 html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child>b{font:700 1.125rem/1.1 var(--font-d,inherit)!important;letter-spacing:-.01em;color:var(--ink)!important}
-html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child>:is(.up,.down){display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;font:700 .75rem/1 inherit!important;letter-spacing:.02em;color:#fff!important}
+html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child>:is(.up,.down){display:inline-flex;align-items:center;gap:.32em;height:22px;padding:0 9px;border-radius:6px;font-size:.8125rem!important;font-weight:700!important;line-height:1!important;letter-spacing:.02em;white-space:nowrap;color:#fff!important}      /* gap: khoảng trắng giữa "chờ" và "Short" bị flex nuốt → dính chữ; "font:… inherit" là cú pháp sai, trình duyệt bỏ cả dòng */
 html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child>.down{background:var(--down)}
 html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child>.up{background:var(--up)}
 html:not(#v4):not(#v5) .sc-oc>.r1>.lpx{font:600 1rem/1 var(--font-d,inherit)!important;font-variant-numeric:tabular-nums;color:var(--ink)!important}
@@ -10298,7 +10298,7 @@ html:not(#v4):not(#v5) #app .sc-ofl>.sc-om>button.on:not([data-scol="cmp"])::bef
 @keyframes xmWave{from{rotate:-12deg}to{rotate:14deg}}
 @media (prefers-reduced-motion:reduce){.xm-sled .xw{animation:none}}
 /* nền hàng tab chỉ kéo tới ĐÚNG mép trên thanh chip (trước: −12px, nằm đè lên 2px đỉnh chip vì hàng tab ở lớp trên → chip đang chọn như bị cắt viền trên – Jason 20/12) */
-@media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar::before{bottom:-5px!important}}
+@media (max-width:1099px){html:not(#v4):not(#v5) #app.sx-on>.sc-tbar::before{bottom:calc(-1 * var(--oflg,8px) - 2px)!important}}      /* theo ĐÚNG khe đo được giữa 2 thanh (--oflg) + 2px gối lên lề trên của thanh chip: trước cố định 5px → máy có khe rộng hơn (cỡ chữ khác) thì thẻ lệnh lộ ra giữa 2 thanh (Jason 27/12) */
 /* 🎁 quà rơi + ống khói */
 .xm-gift{position:fixed;left:0;top:0;z-index:69;pointer-events:none;animation:xmGx var(--d) linear forwards}
 .xm-gift>i{display:block;animation:xmGy var(--d) cubic-bezier(.5,0,.9,.55) forwards}
@@ -10528,3 +10528,9 @@ html:not(#v4):not(#v5) #occSrc.bak{display:inline!important;color:var(--warn,#B7
 /* màn rất rộng / thu nhỏ trang, Bảng phụ đang ẩn: trang bot giãn tới 2560px thay vì dừng ở 1920px rồi trống 2 bên */
 @media (min-width:2100px){body:not(.pn-on) main#app.sx-on{max-width:2560px}}
 @media (min-width:2100px){html:not(#v4):not(#v5) body:not(.pn-on) #app.sx-on .sc-kp{grid-template-columns:repeat(6,minmax(0,1fr))!important}}      /* màn rất rộng: 6 thẻ / hàng, bớt cuộn */
+/* 🏷️ mọi nhãn trên thẻ lệnh nhỏ gọn & cùng một kiểu: cao 18px, chữ 11px, bo 5px – chiều lệnh (Long / Short / chờ), Futures / Spot, tên tài khoản, đòn bẩy, nhóm coin (Jason 27/12 "các tag có thể nhỏ hơn chút") */
+html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child>:is(.up,.down):not(#_t),html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child .sc-t:not(#_t),html:not(#v4):not(#v5) .sc-oc>.r1s>:is(.sc-acc,.jtag):not(#_t){display:inline-flex!important;align-items:center!important;box-sizing:border-box;height:18px!important;min-height:18px!important;padding:0 6px!important;border-radius:5px!important;font-size:.6875rem!important;line-height:1!important;white-space:nowrap}
+html:not(#v4):not(#v5) .sc-oc>.r1s>:is(.sc-acc,.jtag):not(#_t) svg{width:11px;height:11px}
+html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child .sc-t:not(#_t){vertical-align:middle;margin:0}
+@container (max-width:349px){html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child .sc-t:not(#_t){display:none!important}}
+html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child>b:not(#_t){display:inline-flex!important;align-items:center!important;gap:6px;min-width:0}html:not(#v4):not(#v5) .sc-oc>.r1>span:first-child:not(#_t){gap:6px}      /* tên coin · Futures · chiều lệnh: cùng đường giữa, cách đều 6px */

@@ -2,6 +2,38 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.27",
+   "t": "Thẻ lệnh gọn và đúng số hơn",
+   "te": "Tidier, more accurate trade cards",
+   "s": "Nhãn nhỏ gọn, số tiền thanh lý đúng hơn, hai thanh trên che kín nội dung.",
+   "se": "Smaller tags, correct liquidation loss, solid top bars.",
+   "it": [
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thẻ lệnh: “chờ Short” không còn dính chữ, nhãn gọn hơn",
+     "te": "Trade cards: “pending Short” no longer run together, smaller tags",
+     "d": "Mọi nhãn trên thẻ lệnh (Long / Short, Futures, Binance thật, đòn bẩy…) nhỏ hơn, cùng cỡ, cùng kiểu và thẳng hàng.",
+     "de": "All tags on trade cards (Long / Short, Futures, account, leverage…) are smaller, uniform and aligned.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "fix",
+     "a": "port",
+     "t": "Số tiền mất nếu bị thanh lý tính cả ký quỹ đã nạp thêm",
+     "te": "Liquidation loss now includes margin you added",
+     "d": "Trước đây chỉ tính ký quỹ lúc mở lệnh nên báo thiếu với lệnh đã nạp thêm. Dòng “Lỗ tối đa lệnh tay” cũng tính lại theo số này.",
+     "de": "It used to count only the opening margin, so it was too low for topped-up trades. The manual max-loss line uses the same figure."
+    },
+    {
+     "c": "fix",
+     "a": "ui",
+     "t": "Thẻ lệnh không còn lộ ra giữa hai thanh trên cùng khi cuộn",
+     "te": "Cards no longer show between the two top bars while scrolling"
+    }
+   ]
+  },
+  {
    "v": "2026.12.24",
    "t": "Biểu đồ không còn trống, web ít lỗi hơn",
    "te": "Charts no longer go blank, fewer web errors",
