@@ -430,6 +430,25 @@ def dip10(D):
     return _after(D, +1, lo=-0.10)      # hôm qua giảm ≥ 10% → Long 1 ngày
 
 
+def _dip_rep(D, side, repeat, cap=0.2):
+    """Rút ra từ nhìn lại tuần 21/12/2026 (research/week_scan.py): tuần đó `dip10` lỗ 27,8% còn chiều ngược lại lời – mấy coin sập (BTW, FIGHT…) rơi NỐI nhiều ngày.
+    Tách đúng các lệnh của `dip10` làm hai, theo câu hỏi "đây có phải lần giảm mạnh ĐẦU TIÊN không": hôm qua giảm ≥ 10% (ngưỡng của `dip10`, không đổi) và trong 7 ngày
+    TRƯỚC hôm qua coin đó đã có / chưa có ngày nào khác giảm ≥ 10%. 7 ngày = 1 tuần, đặt trước khi chấm, không dò. Vào giá mở cửa hôm nay, giữ đúng 1 ngày, chia đều,
+    mỗi mã tối đa `cap`. Lưu ý chọn lọc: lúc thêm đã biết tuần 14/12 và 21/12 nghiêng về "rơi nối" – chỉ lịch sử dài + theo dõi trên giấy mới tính."""
+    C = pd.DataFrame(D.C); dn = (C / C.shift(1) - 1) <= -0.10      # NaN → False
+    y = dn.shift(1, fill_value=False).values; prev = (dn.shift(2, fill_value=False).rolling(7, min_periods=1).sum() > 0).values
+    m = (D.rank < 100) & ~_tradfi(D)[None, :] & np.isfinite(D.O) & y & (prev if repeat else ~prev)
+    n = m.sum(1, keepdims=True); return _out(D, side * np.where(m, np.minimum(1.0 / np.maximum(n, 1), cap), 0.0))
+
+
+def dip10f(D):
+    return _dip_rep(D, +1, False)      # lần giảm ≥ 10% ĐẦU TIÊN trong 8 ngày → Long 1 ngày (nghỉ bắt đáy khi coin đang rơi nối)
+
+
+def dip10s(D):
+    return _dip_rep(D, -1, True)      # giảm ≥ 10% lần thứ HAI trở lên trong 8 ngày → Short 1 ngày
+
+
 def fade20(D):
     return _after(D, -1, hi=0.20)      # hôm qua tăng ≥ 20% → Short 1 ngày
 
@@ -769,6 +788,7 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            rmm=dict(t="Yang – Cryptocurrency market risk-managed momentum strategies (Finance Research Letters 85, 2025)", u="https://ideas.repec.org/a/eee/finlet/v85y2025ipas1544612325011377.html"),
            of=dict(t="Anastasopoulos, Gradojevic, Liu, Maynard & Tsiakas – Order flow and cryptocurrency returns (Journal of Financial Markets, 2026)", u="https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2025-Greece/papers/OrderFlowpaper.pdf"),
            wk3=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 14/12/2026", u="#/bot/scalp/cand"),
+           wk4=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 21/12/2026", u="#/bot/scalp/cand"),
            mil=dict(t="Grobys & Shahzad – Cryptocurrency momentum: Is it an illusion? (SSRN 4633099; ý kiến ngược)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4633099"),
            ms=dict(t="Szemerey & Szulyovszky – Microstructure Signals and Crypto Perpetual Futures Returns from Five Minutes to Twenty Days (SSRN 7780918, 12/2026)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7780918"),
            ppc=dict(t="Kim – Price Path Continuity and the Cross-Section of Cryptocurrency Returns (SSRN 6871159, 06/2026)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6871159"),
@@ -894,6 +914,14 @@ METHODS = [
     dict(id="altbtc28", fn=altbtc28, name="Altcoin hay BTC: bên nào đang hơn thì theo bên đó (28 ngày)", name_en="Altcoins vs BTC: follow whichever side has been ahead (28 days)", hold="mỗi ngày đổi 1/7 danh mục, mỗi phần giữ 1 tuần · Long + Short", hold_en="1/7 rebalanced daily, each held a week · long + short",
          desc="Rút ra từ nhìn lại tuần 14/12 (đã biết kết quả – chỉ là giả thuyết): tuần đó BTC giảm trong khi phần lớn altcoin tăng, và altcoin hơn BTC ở 5 trong 6 tuần gần nhất. Luật: so rổ 39 coin lớn nhất ngoài BTC với BTC trong 28 ngày qua – rổ altcoin hơn thì mua rổ altcoin và bán khống BTC, BTC hơn thì làm ngược lại; hai bên bằng tiền nhau nên thị trường lên hay xuống không quan trọng, chỉ ăn phần chênh.",
          desc_en="Derived from the look-back at the week of 14 Dec (hindsight – a hypothesis only): BTC fell that week while most altcoins rose, and altcoins beat BTC in 5 of the last 6 weeks. Rule: compare a basket of the 39 largest coins excluding BTC with BTC over the past 28 days – if the basket is ahead, long the basket and short BTC; if BTC is ahead, do the opposite. Both legs are equal in size, so market direction does not matter, only the gap.", src=[SRC["wk3"]]),
+    dict(id="dip10f", fn=dip10f, name="Bắt đáy chỉ ở lần giảm ≥ 10% đầu tiên (giữ 1 ngày)", name_en="Buy only the first −10% day (1-day hold)", hold="giữ 1 ngày · chỉ Long", hold_en="holds 1 day · long only",
+         desc="Rút ra từ nhìn lại tuần 21/12 (đã biết kết quả – chỉ là giả thuyết): tuần đó bắt đáy sau ngày giảm ≥ 10% lỗ nặng vì vài coin sập rơi nối nhiều ngày liền. Luật: như bản bắt đáy sau ngày giảm ≥ 10%, nhưng chỉ mua khi đó là lần giảm mạnh ĐẦU TIÊN – trong 7 ngày trước đó coin chưa có ngày nào khác giảm ≥ 10%; coin đang rơi nối thì nghỉ. Trong 100 coin lớn nhất, giữ đúng 1 ngày, vốn chia đều, mỗi coin tối đa 20%. Ngưỡng 10% giữ nguyên từ tuần 23/11, 7 ngày đặt trước khi chấm.",
+         desc_en="Derived from the look-back at the week of 21 Dec (hindsight – a hypothesis only): buying after a −10% day lost heavily that week because a few collapsing coins kept falling day after day. Rule: same as the buy-after-a-−10%-day version, but only when it is the FIRST big drop – no other −10% day in the 7 days before it; coins already in a run of drops are skipped. Top 100 coins, exactly one day, equal split, max 20% per coin. The 10% threshold is unchanged since 23 Nov; the 7 days were fixed before scoring.", src=[SRC["wk4"]],
+         warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả, và lúc thêm đã biết hai tuần gần nhất nghiêng về phía này – chỉ kết quả kiểm lịch sử dài và theo dõi trên giấy từ ngày thêm mới có giá trị.", warn_en="The idea comes from looking back at one known week, and it was added knowing the last two weeks leaned this way – only the long history check and paper-tracking from the day it was added count."),
+    dict(id="dip10s", fn=dip10s, name="Short coin đang rơi nối: giảm ≥ 10% lần thứ hai trong 8 ngày (giữ 1 ngày)", name_en="Short coins in a run of drops: second −10% day within 8 days (1-day hold)", hold="giữ 1 ngày · chỉ Short", hold_en="holds 1 day · short only",
+         desc="Rút ra từ nhìn lại tuần 21/12 (đã biết kết quả – chỉ là giả thuyết): tuần đó cách lời nhất là bán khống coin vừa giảm ≥ 10% hôm trước, vì vài coin sập rơi nối nhiều ngày. Luật: trong 100 coin lớn nhất, coin nào hôm qua giảm ≥ 10% VÀ trong 7 ngày trước đó đã có ít nhất một ngày khác giảm ≥ 10% thì sáng nay bán khống, giữ đúng 1 ngày; vốn chia đều, mỗi coin tối đa 20%. Lần giảm mạnh đầu tiên thì không đụng. Không có cắt lỗ trong ngày.",
+         desc_en="Derived from the look-back at the week of 21 Dec (hindsight – a hypothesis only): the most profitable play that week was shorting coins that had fallen 10% or more the day before, as a few collapsing coins kept falling. Rule: among the 100 largest coins, short any coin that fell 10% or more yesterday AND had at least one other −10% day in the 7 days before that; hold exactly one day; equal split, max 20% per coin. A first big drop is left alone. No intraday stop.", src=[SRC["wk4"]],
+         warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả, và lúc thêm đã biết hai tuần gần nhất nghiêng về phía này – chỉ kết quả kiểm lịch sử dài và theo dõi trên giấy từ ngày thêm mới có giá trị.", warn_en="The idea comes from looking back at one known week, and it was added knowing the last two weeks leaned this way – only the long history check and paper-tracking from the day it was added count."),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
