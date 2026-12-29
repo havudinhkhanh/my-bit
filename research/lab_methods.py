@@ -837,7 +837,8 @@ def _unl_fetch():
         with cf.ThreadPoolExecutor(8) as ex:
             for n, r in ex.map(one, names):
                 if r and r["ev"]: tok[n] = r
-        if len(tok) < 20: raise RuntimeError(f"lịch mở khoá: chỉ đọc được {len(tok)}/{len(names)} token")
+        if len(tok) < max(20, 0.8 * len(names), 0.9 * len((old or {}).get("tok") or {})):      # đọc thiếu (mạng chập chờn) thì KHÔNG lưu làm bản mới – tránh danh mục ngày mai lặng lẽ mất lệnh
+            raise RuntimeError(f"lịch mở khoá: chỉ đọc được {len(tok)}/{len(names)} token")
         sm = _unl_symmap(); k0 = next(iter(tok.values()))
         L.log(f"  lịch mở khoá DefiLlama: {len(tok)}/{len(names)} token có sự kiện · {sum(len(r['ev']) for r in tok.values())} sự kiện · bảng ký hiệu {len(sm)} · khoá {k0['keys']} / {k0['mkeys']} · "
               f"hạng mục {sorted({e[2] for r in tok.values() for e in r['ev']})[:12]} · kiểu {sorted({e[3] for r in tok.values() for e in r['ev']})[:8]}")
@@ -847,8 +848,8 @@ def _unl_fetch():
         with open(path, "w", encoding="utf-8") as f: json.dump(new, f)
         return new
     except Exception as e:  # noqa: BLE001
-        if old and old.get("tok"): L.log(f"  lịch mở khoá: làm mới lỗi ({e}) → dùng bộ đệm cũ"); return old
-        raise
+        if old and old.get("tok") and time.time() - old.get("at", 0) < 30 * 86400: L.log(f"  lịch mở khoá: làm mới lỗi ({e}) → dùng bộ đệm cũ"); return old
+        raise      # bộ đệm quá 30 ngày cũng coi như không có: thà báo lỗi (lab.py giữ kết quả lượt trước) còn hơn chấm bằng lịch cũ
 
 
 def _unl_events(D):
@@ -895,8 +896,8 @@ def _unl(D, pick, pre, post, min_age, slot=0.1, half=0.5):
     if not ntr: raise RuntimeError("lịch mở khoá: không có đợt nào khớp luật – kiểm tra lại định dạng dữ liệu")
     import datetime as _dt
     at = _dt.datetime.fromtimestamp(info["at"], _dt.timezone.utc).strftime("%d/%m/%Y") if info.get("at") else "—"
-    return _out(D, W, note=f"Lịch mở khoá lấy từ DefiLlama (bản {at}): {info['tok']} token có hợp đồng Binance, {ntr} lượt bán khống trong giai đoạn kiểm. ⚠️ Lịch QUÁ KHỨ là bản hiện nay của DefiLlama – có thể đã được sửa / bổ sung sau khi sự việc xảy ra, nên kết quả lịch sử có thể đẹp hơn thật; phần theo dõi trên giấy từ ngày thêm mới là số liệu sạch. Không cắt lỗ: coin bị ép Short tăng gấp đôi thì phần vốn ở coin đó mất trắng.",
-                note_en=f"Unlock calendar from DefiLlama (snapshot {at}): {info['tok']} tokens with a Binance contract, {ntr} shorts in the test window. ⚠️ PAST schedules are DefiLlama's current version – they may have been edited or added after the fact, so history can look better than reality; only paper-tracking from the day it was added is clean. No stop: a squeezed coin that doubles wipes the capital in that coin.")
+    return _out(D, W, note=f"Lịch mở khoá lấy từ DefiLlama (bản {at}): {info['tok']} token có hợp đồng Binance, {ntr} lượt bán khống trong giai đoạn kiểm. ⚠️ Lịch QUÁ KHỨ là bản hiện nay của DefiLlama – có thể đã được sửa / bổ sung sau khi sự việc xảy ra, nên kết quả lịch sử có thể đẹp hơn thật; phần theo dõi trên giấy cũng được tính lại mỗi lượt bằng lịch mới nhất nên chưa sạch hẳn. Funding tháng đang chạy của coin nhỏ chưa có (tính 0) → tháng hiện tại hơi đẹp hơn thật tới khi Binance công bố tệp tháng. Không cắt lỗ: coin bị ép Short tăng gấp đôi thì phần vốn ở coin đó mất trắng.",
+                note_en=f"Unlock calendar from DefiLlama (snapshot {at}): {info['tok']} tokens with a Binance contract, {ntr} shorts in the test window. ⚠️ PAST schedules are DefiLlama's current version – they may have been edited or added after the fact, so history can look better than reality; paper-tracking is also recomputed from the latest calendar on every run, so it is not fully clean either. Current-month funding for small coins is missing (counted as 0), so the running month looks slightly better than reality until Binance publishes the monthly file. No stop: a squeezed coin that doubles wipes the capital in that coin.")
 
 
 def unl14(D):
@@ -1080,12 +1081,12 @@ METHODS = [
          hold="giữ 16 ngày quanh ngày mở khoá · Short coin + Long BTC", hold_en="holds 16 days around the unlock · short coin + long BTC",
          desc="Nhiều dự án khoá token của đội ngũ và nhà đầu tư vòng kín rồi trả một cục vào ngày định sẵn – ai cũng biết trước ngày đó sẽ có thêm hàng để bán, nên giá hay yếu dần từ trước. Luật: đợt trả một lần cho đội ngũ / quỹ từ 0,5% tổng cung trở lên → bán khống coin đó từ 14 ngày trước, đóng 2 ngày sau; đồng thời mua BTC bằng đúng số tiền để thị trường chung lên hay xuống không ảnh hưởng. Mỗi coin 10% vốn, không cắt lỗ. Lịch mở khoá lấy từ DefiLlama.",
          desc_en="Many projects lock team and private-investor tokens and release them in one chunk on a scheduled date – everyone knows extra supply is coming, so the price often weakens beforehand. Rule: for a one-off team / investor release of 0.5% of max supply or more, short the coin from 14 days before and cover 2 days after, while buying the same amount of BTC so the overall market direction does not matter. 10% of capital per coin, no stop. Unlock calendar from DefiLlama.", src=[SRC["ul1"], SRC["kr"], SRC["ul3"]],
-         warn="Nguồn là 1 bản kiểm chứng cá nhân trên GitHub (chưa bình duyệt) và chính tác giả ghi phần hơn so với ngày thường CHƯA chắc (khoảng tin cậy chứa 0), lệnh điển hình đi ngược 10,6% trước khi về. Lịch mở khoá quá khứ có thể đã được sửa sau – chỉ phần theo dõi trên giấy từ ngày thêm mới đáng tin.",
-         warn_en="The source is one individual's GitHub backtest (not peer-reviewed); its author notes the excess over ordinary dates is NOT established (interval includes 0) and the median trade first moves 10.6% against the short. Past unlock schedules may have been edited later – only paper-tracking from the day it was added is reliable."),
+         warn="Nguồn là 1 bản kiểm chứng cá nhân trên GitHub (chưa bình duyệt) và chính tác giả ghi phần hơn so với ngày thường CHƯA chắc (khoảng tin cậy chứa 0), lệnh điển hình đi ngược 10,6% trước khi về. Lịch mở khoá quá khứ có thể đã được sửa sau. Rà soát độc lập 29/12/2026: bản này gần như lúc nào cũng đang bán khống (86% vốn, 98% số ngày) nên thực chất là cược \"altcoin thua BTC\" – lời 2024–2025, lỗ 2023 và 2026 đúng theo nhịp đó; CHƯA thấy bằng chứng riêng của hiệu ứng mở khoá.",
+         warn_en="The source is one individual's GitHub backtest (not peer-reviewed); its author notes the excess over ordinary dates is NOT established (interval includes 0) and the median trade first moves 10.6% against the short. Past unlock schedules may have been edited later. Independent review 29 Dec 2026: this version is short almost all the time (86% of capital, 98% of days), so it is effectively an \"altcoins underperform BTC\" bet – profitable in 2024–2025, losing in 2023 and 2026 in step with that; NO separate evidence of an unlock effect yet."),
     dict(id="unl7", fn=unl7, name="Short 7 ngày trước đợt mở khoá làm lượng token lưu hành tăng ≥ 10%, mua BTC đối ứng", name_en="Short for 7 days into unlocks that add ≥ 10% to unlocked supply, hedged with BTC",
          hold="giữ 7 ngày, đóng đúng ngày mở khoá · Short coin + Long BTC", hold_en="holds 7 days, closes on the unlock day · short coin + long BTC",
-         desc="Cùng ý với bản 14 ngày nhưng chỉ chọn đợt THẬT lớn so với lượng đang lưu hành: đợt trả một lần (bất kể cho ai) bằng từ 10% lượng token đã mở khoá trước đó → bán khống coin đó 7 ngày trước, đóng đúng ngày mở khoá, mua BTC bằng đúng số tiền. Mỗi coin 10% vốn, không cắt lỗ. Ít lệnh (nguồn: khoảng 2 lệnh mỗi tháng).",
-         desc_en="Same idea as the 14-day version but only for unlocks that are truly large relative to what already circulates: a one-off release (to anyone) worth 10% or more of the supply unlocked so far → short the coin 7 days before, cover on the unlock day, buy the same amount of BTC. 10% of capital per coin, no stop. Few trades (source: about 2 a month).", src=[SRC["ul2"], SRC["kr"]],
+         desc="Cùng ý với bản 14 ngày nhưng chỉ chọn đợt THẬT lớn so với lượng đang lưu hành: đợt trả một lần (bất kể cho ai) bằng từ 10% lượng token đã mở khoá trước đó → bán khống coin đó 7 ngày trước, đóng ở lần mở cửa 00:00 UTC đầu tiên sau giờ mở khoá, mua BTC bằng đúng số tiền. Mỗi coin 10% vốn, không cắt lỗ. Ít lệnh (nguồn: khoảng 2 lệnh mỗi tháng).",
+         desc_en="Same idea as the 14-day version but only for unlocks that are truly large relative to what already circulates: a one-off release (to anyone) worth 10% or more of the supply unlocked so far → short the coin 7 days before, cover at the first 00:00 UTC open after the unlock, buy the same amount of BTC. 10% of capital per coin, no stop. Few trades (source: about 2 a month).", src=[SRC["ul2"], SRC["kr"]],
          warn="Nguồn là 1 nghiên cứu cá nhân trên GitHub: kết quả trong mẫu, tác giả tự ghi năm 2026 không khác 0 và độ dài 7 ngày được chọn sau khi xem 6 độ dài; bản gốc chạy trên Hyperliquid, ở đây đổi sang Binance. Lịch mở khoá quá khứ có thể đã được sửa sau.",
          warn_en="The source is one individual's GitHub study: in-sample, with 2026 alone not distinguishable from zero and the 7-day window chosen after looking at six; the original trades Hyperliquid, here it is moved to Binance. Past unlock schedules may have been edited later."),
 ]
