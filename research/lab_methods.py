@@ -763,6 +763,156 @@ def ofwo(D):
     return _of(D, True)      # xếp theo OF tuần đã "trực giao" với lợi suất – bài: +1,74%/tuần gộp (t = 2,28), Sharpe 1,79, chưa trừ phí
 
 
+_UNL = {}
+_UNL_LIST = "https://defillama-datasets.llama.fi/emissionsProtocolsList"      # cùng bộ dữ liệu công khai mà trang Coin của MyBit đang dùng (app/data/src.py → ll_emission)
+_UNL_ONE = "https://defillama-datasets.llama.fi/emissions/"
+_UNL_SYM = ("https://api.llama.fi/emissions", "https://api.coingecko.com/api/v3/coins/list")      # gecko_id → ký hiệu coin (thử lần lượt)
+_UNL_DAYS = 6      # lịch mở khoá ít đổi: làm mới bộ đệm mỗi 6 ngày (như app/data/update.py)
+
+
+def _unl_one(name):
+    """1 token của DefiLlama → dict(g = gecko_id, mx = tổng cung tối đa, sym = ký hiệu nếu tệp có, ev = [[giây, lượng token, hạng mục, kiểu, đã mở khoá trước đó]]). Lỗi / thiếu → None."""
+    from urllib.parse import quote
+    b = L.E.get(_UNL_ONE + quote(str(name), safe=""), tries=2)
+    if not b: return None
+    try:
+        j = json.loads(b)
+        if isinstance(j, dict) and isinstance(j.get("body"), str): j = json.loads(j["body"])
+        if not isinstance(j, dict): return None
+        meta = j.get("metadata") or {}; tok = str(meta.get("token") or "")
+        g = j.get("gecko_id") or (tok.split(":", 1)[1] if tok.startswith("coingecko:") else None)
+        num = lambda x: float(x) if isinstance(x, (int, float)) and np.isfinite(x) else 0.0  # noqa: E731
+        secs = []      # mỗi hạng mục: (mốc giây tăng dần, lượng ĐÃ mở khoá cộng dồn)
+        for sec in (j.get("documentedData") or {}).get("data") or j.get("data") or []:
+            p = sorted((int(num(x.get("timestamp"))), num(x.get("unlocked"))) for x in (sec.get("data") or []) if isinstance(x, dict))
+            if p: secs.append((np.array([a for a, _ in p]), np.array([v for _, v in p])))
+        def before(ts):      # tổng đã mở khoá tới 1 ngày TRƯỚC sự kiện (không gồm chính đợt mở khoá đó)
+            tot = 0.0
+            for t, v in secs:
+                i = int(np.searchsorted(t, ts - 86400, side="right")) - 1
+                if i >= 0: tot += v[i]
+            return tot
+        sm = j.get("supplyMetrics") or {}; mx = num(sm.get("maxSupply")) or num(meta.get("total")) or sum(float(v.max()) for _, v in secs)
+        ev = []
+        for e in meta.get("events") or j.get("events") or []:
+            if not isinstance(e, dict): continue
+            ts = int(num(e.get("timestamp"))); n = e.get("noOfTokens"); amt = sum(num(x) for x in n) if isinstance(n, list) else num(n)
+            if ts > 0 and amt > 0: ev.append([ts, amt, str(e.get("category") or ""), str(e.get("unlockType") or ""), before(ts)])
+        sym = next((str(v) for v in (j.get("symbol"), j.get("tSymbol"), meta.get("symbol"), meta.get("tSymbol")) if isinstance(v, str) and v), None)
+        return dict(g=g, mx=mx, sym=sym, ev=ev, keys=sorted(j)[:20], mkeys=sorted(meta)[:20])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _unl_symmap():
+    """gecko_id → ký hiệu (chữ hoa) từ danh sách công khai; nguồn nào lỗi thì thử nguồn kế. Chỉ đọc 2 trường id / ký hiệu."""
+    out = {}
+    for url in _UNL_SYM:
+        b = L.E.get(url, tries=2)
+        if not b: continue
+        try: rows = json.loads(b)
+        except Exception: continue  # noqa: BLE001
+        if isinstance(rows, dict): rows = rows.get("body") if isinstance(rows.get("body"), list) else list(rows.values())
+        for r in rows if isinstance(rows, list) else []:
+            if not isinstance(r, dict): continue
+            g = r.get("gecko_id") or r.get("id"); s = r.get("tSymbol") or r.get("symbol")
+            if isinstance(g, str) and isinstance(s, str) and g and s: out.setdefault(g, s.upper())
+    return out
+
+
+def _unl_fetch():
+    import concurrent.futures as cf
+    import time
+    path = os.path.join(L.CACHE, "unlocks.json"); old = None
+    try:
+        with open(path, encoding="utf-8") as f: old = json.load(f)
+    except Exception: old = None  # noqa: BLE001
+    if old and time.time() - old.get("at", 0) < _UNL_DAYS * 86400 and old.get("tok"): return old
+    try:
+        b = L.E.get(_UNL_LIST, tries=2); names = json.loads(b) if b else None
+        if isinstance(names, dict): names = names.get("body") if isinstance(names.get("body"), list) else None
+        if not isinstance(names, list) or not names: raise RuntimeError("không lấy được danh sách token của lịch mở khoá (DefiLlama)")
+        names = [n for n in names if isinstance(n, str)][:1500]; t0 = time.time(); tok = {}
+        def one(n): return (n, None) if time.time() - t0 > 900 else (n, _unl_one(n))      # quá 15 phút thì thôi – không để lượt chấm hằng ngày bị treo vì nguồn ngoài
+        with cf.ThreadPoolExecutor(8) as ex:
+            for n, r in ex.map(one, names):
+                if r and r["ev"]: tok[n] = r
+        if len(tok) < 20: raise RuntimeError(f"lịch mở khoá: chỉ đọc được {len(tok)}/{len(names)} token")
+        sm = _unl_symmap(); k0 = next(iter(tok.values()))
+        L.log(f"  lịch mở khoá DefiLlama: {len(tok)}/{len(names)} token có sự kiện · {sum(len(r['ev']) for r in tok.values())} sự kiện · bảng ký hiệu {len(sm)} · khoá {k0['keys']} / {k0['mkeys']} · "
+              f"hạng mục {sorted({e[2] for r in tok.values() for e in r['ev']})[:12]} · kiểu {sorted({e[3] for r in tok.values() for e in r['ev']})[:8]}")
+        for r in tok.values():
+            r["sym"] = (r.get("sym") or sm.get(r.get("g") or "") or "").upper() or None; r.pop("keys", None); r.pop("mkeys", None)
+        new = dict(at=time.time(), tok=tok); os.makedirs(L.CACHE, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f: json.dump(new, f)
+        return new
+    except Exception as e:  # noqa: BLE001
+        if old and old.get("tok"): L.log(f"  lịch mở khoá: làm mới lỗi ({e}) → dùng bộ đệm cũ"); return old
+        raise
+
+
+def _unl_events(D):
+    """Sự kiện mở khoá của các token CÓ hợp đồng trên Binance: [(cột mã trong D, giây UTC, phần của tổng cung tối đa, phần so với lượng đã mở khoá trước đó, hạng mục, kiểu)].
+    Ghép mã: gecko_id → ký hiệu → <KÝ HIỆU>USDT (hoặc 1000<KÝ HIỆU>USDT); 2 token DefiLlama trùng 1 mã Binance thì bỏ cả hai (không đoán). Chạy thử không mạng (--synthetic): sự kiện giả ngẫu nhiên."""
+    if id(D) in _UNL: return _UNL[id(D)][0]
+    import fgx
+    if fgx.SYN:
+        rng = np.random.default_rng(int(os.environ.get("UNL_SEED", "11"))); ev = []; t0 = D.day0 * 86400
+        for j in rng.choice(np.arange(2, D.S), 30, replace=False):
+            for _ in range(8):
+                ev.append((int(j), int(t0 + rng.integers(30, D.nd) * 86400 + rng.integers(0, 24) * 3600), float(rng.choice([0.002, 0.008, 0.03])), float(rng.choice([0.02, 0.12, 0.3])), str(rng.choice(["insiders", "privateSale", "airdrop"])), "cliff"))
+        info = dict(tok=30, at=None)
+    else:
+        raw = _unl_fetch(); by = {}
+        for n, r in raw["tok"].items():
+            s = r.get("sym"); j = next((D.ix[c] for c in (f"{s}USDT", f"1000{s}USDT") if c in D.ix), None) if s else None
+            if j is not None and D.syms[j] not in _NONCOIN: by.setdefault(j, []).append(r)
+        ev = []; use = {j: v[0] for j, v in by.items() if len(v) == 1}
+        for j, r in use.items():
+            for ts, amt, cat, typ, unl in r["ev"]:
+                ev.append((j, int(ts), amt / r["mx"] if r.get("mx") else np.nan, amt / unl if unl and unl > 0 else np.nan, cat, typ))
+        info = dict(tok=len(use), at=raw.get("at"))
+        if len(use) < 15: raise RuntimeError(f"lịch mở khoá: chỉ ghép được {len(use)} token với mã Binance – chưa đủ để chấm")
+        L.log(f"  lịch mở khoá: {len(use)} token ghép được với mã Binance ({len(by) - len(use)} mã bị trùng, bỏ) · {len(ev)} sự kiện")
+    _UNL.clear(); _UNL[id(D)] = ((ev, info), D); return ev, info
+
+
+def _unl(D, pick, pre, post, min_age, slot=0.1, half=0.5):
+    """Bán khống trước đợt mở khoá lớn, mua BTC cùng số tiền để khử phần thị trường. pick(sự kiện) chọn đợt nào tính; giữ từ giá mở cửa đầu tiên sau mốc (T − pre ngày) tới giá mở cửa
+    đầu tiên sau mốc (T + post ngày). Mã phải có giá và niêm yết ≥ min_age ngày tại lúc vào. Mỗi mã `slot` vốn; nhiều hơn half / slot mã cùng lúc thì chia đều `half` vốn; BTC mua đúng bằng tổng bán khống
+    (tổng |W| ≤ 1). Không cắt lỗ. Lịch mở khoá được công bố từ trước nên tín hiệu ngày d không cần số liệu nào của ngày d."""
+    (ev, info) = _unl_events(D); nd, S = D.nd, D.S; b = D.ix["BTCUSDT"]; live = np.isfinite(D.O); age = np.cumsum(live, 0)      # số ngày đã có giá tính tới ngày đó
+    on = np.zeros((nd, S), bool); ntr = 0; nev = 0
+    for j, ts, fmax, funl, cat, typ in ev:
+        if j == b or not pick(fmax, funl, cat, typ): continue
+        d0 = -(-(ts - pre * 86400) // 86400) - D.day0; d1 = -(-(ts + post * 86400) // 86400) - D.day0      # làm tròn LÊN tới 00:00 UTC kế tiếp
+        if d1 <= 1 or d0 >= nd: continue
+        nev += 1
+        if d0 < 1 or not live[d0, j] or age[d0 - 1, j] < min_age: continue      # chưa niêm yết đủ lâu lúc vào → bỏ cả đợt (không vào giữa chừng)
+        on[d0:min(d1, nd), j] = True; ntr += d0 >= D.ev0
+    on &= live; n = on.sum(1); per = np.where(n > 0, np.minimum(slot, half / np.maximum(n, 1)), 0.0)
+    W = np.where(on, -per[:, None], 0.0); W[:, b] += np.where(np.isfinite(D.O[:, b]), per * n, 0.0)
+    if not ntr: raise RuntimeError("lịch mở khoá: không có đợt nào khớp luật – kiểm tra lại định dạng dữ liệu")
+    import datetime as _dt
+    at = _dt.datetime.fromtimestamp(info["at"], _dt.timezone.utc).strftime("%d/%m/%Y") if info.get("at") else "—"
+    return _out(D, W, note=f"Lịch mở khoá lấy từ DefiLlama (bản {at}): {info['tok']} token có hợp đồng Binance, {ntr} lượt bán khống trong giai đoạn kiểm. ⚠️ Lịch QUÁ KHỨ là bản hiện nay của DefiLlama – có thể đã được sửa / bổ sung sau khi sự việc xảy ra, nên kết quả lịch sử có thể đẹp hơn thật; phần theo dõi trên giấy từ ngày thêm mới là số liệu sạch. Không cắt lỗ: coin bị ép Short tăng gấp đôi thì phần vốn ở coin đó mất trắng.",
+                note_en=f"Unlock calendar from DefiLlama (snapshot {at}): {info['tok']} tokens with a Binance contract, {ntr} shorts in the test window. ⚠️ PAST schedules are DefiLlama's current version – they may have been edited or added after the fact, so history can look better than reality; only paper-tracking from the day it was added is clean. No stop: a squeezed coin that doubles wipes the capital in that coin.")
+
+
+def unl14(D):
+    """Đợt mở khoá "nội bộ" (đội ngũ / nhà đầu tư vòng kín) dạng trả một lần (cliff) ≥ 0,5% tổng cung tối đa: bán khống từ T − 14 ngày, đóng ở T + 2 ngày – đúng luật của bản kiểm chứng trên hợp đồng Binance
+    (mkmk749278/360-v2 PR #1062: 319 lệnh / 56 token, +5,66%/lệnh sau phí + trượt + funding thật; có mua BTC đối ứng +3,83%; phần hơn so với ngày thường của chính các token đó +2,85 điểm %, khoảng tin cậy [−1,0; +6,1] – CHƯA chắc).
+    Tự điền chỗ nguồn không nêu (ghi rõ, không dò): "nội bộ" = hạng mục insiders + privateSale của DefiLlama; mỗi mã 10% vốn, tối đa 50% vốn bán khống, mua BTC bằng đúng số đó; niêm yết ≥ 30 ngày."""
+    return _unl(D, lambda fmax, funl, cat, typ: typ.lower() == "cliff" and cat.lower() in ("insiders", "privatesale") and np.isfinite(fmax) and fmax >= 0.005, 14, 2, 30)
+
+
+def unl7(D):
+    """Đợt mở khoá trả một lần (cliff, mọi hạng mục) ≥ 10% LƯỢNG ĐÃ MỞ KHOÁ trước đó (tức nguồn cung đang lưu hành tăng mạnh): bán khống 7 ngày trước, đóng đúng ngày mở khoá, mua BTC đối ứng, mỗi mã 10% vốn –
+    theo nvinnikov/token-unlock-study (hợp đồng Hyperliquid, 68 token, 2023–2026: 86 lệnh, +6,3%/lệnh sau funding + phí 0,4%/vòng, 78% thắng, t = 4,0; riêng 2026 15 lệnh +2,6%, khoảng 90% [−1,8; +7,4] – không khác 0;
+    tác giả tự ghi: chọn 7 ngày sau khi xem 6 độ dài, luật chốt 25/11/2026, đang chạy giấy 0/20 lệnh). Ở đây đổi sang hợp đồng Binance; niêm yết ≥ 45 ngày như nguồn; chưa đọc được tệp RULES.md nên mốc vào / ra lấy theo mô tả "khoảng 7 ngày trước, giữ 7 ngày"."""
+    return _unl(D, lambda fmax, funl, cat, typ: typ.lower() == "cliff" and np.isfinite(funl) and funl >= 0.10, 7, 0, 45)
+
+
 SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ideas.py (mẫu hình & luật thoát)", u="#/ideas"),
            coa=dict(t="Cryptocurrency as an Investable Asset Class: Coming of Age (arXiv 2510.14435)", u="https://arxiv.org/abs/2510.14435"),
            at=dict(t="Systematic Trend-Following with Adaptive Portfolio Construction (arXiv 2602.11708)", u="https://arxiv.org/abs/2602.11708"),
@@ -792,12 +942,16 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            mil=dict(t="Grobys & Shahzad – Cryptocurrency momentum: Is it an illusion? (SSRN 4633099; ý kiến ngược)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4633099"),
            ms=dict(t="Szemerey & Szulyovszky – Microstructure Signals and Crypto Perpetual Futures Returns from Five Minutes to Twenty Days (SSRN 7780918, 12/2026)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7780918"),
            ppc=dict(t="Kim – Price Path Continuity and the Cross-Section of Cryptocurrency Returns (SSRN 6871159, 06/2026)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6871159"),
-           apf=dict(t="Cao, Luo, Cheng & Dong – Anatomy of Cryptocurrency Perpetual Futures Returns (SSRN 6365329; Journal of Futures Markets, sắp đăng)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6365329"))
+           apf=dict(t="Cao, Luo, Cheng & Dong – Anatomy of Cryptocurrency Perpetual Futures Returns (SSRN 6365329; Journal of Futures Markets, sắp đăng)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6365329"),
+           msb=dict(t="Aperiodic – We tested 195 microstructure signals across 6 years of crypto perps (12/2026)", u="https://blog.aperiodic.io/p/microstructure-5-minute-vs-daily"),
+           ul1=dict(t="mkmk749278/360-v2 PR #1062 – Shorts from market structure: one edge survives (unlock shorts) – kiểm chứng trên hợp đồng Binance, 319 lệnh / 56 token", u="https://github.com/mkmk749278/360-v2/pull/1062"),
+           ul2=dict(t="nvinnikov/token-unlock-study – Does shorting a token before a large unlock pay after funding and costs? (luật chốt 25/11/2026, đang chạy giấy)", u="https://github.com/nvinnikov/token-unlock-study"),
+           ul3=dict(t="Kim – The 72-Hour Shock? Preliminary Evidence from 52 Token Unlock Events on Binance (SSRN 6632838, 04/2026)", u="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6632838"))
 
 # 🕙 Jason 16/12/2026: danh mục ngày D tới sau 10:00 VN (03:00 UTC) → phương pháp giữ ~1 ngày KHÔNG mở lệnh mới hôm đó (vào lệch giờ kiểm chứng:
 #    vòng 48 – đổi giờ bắt đầu thì mùa vụ theo thứ / bắt đáy 10% / mẫu hình Cơ hội lỗ nặng), chỉ đóng lệnh hết tín hiệu.
 #    Phương pháp giữ nhiều ngày / đổi danh mục theo tuần dưới đây thì vào trễ vẫn được (vòng 48: BTC đà 28 ngày, mạnh mua – yếu bán 2 tuần lời ở mọi giờ).
-LATE_OK = {"trend6h", "dcens", "xmomr", "xmomrf", "xmom14", "xcarry", "hi7", "hi28", "ptv52", "tsm28", "tsm28ls", "pumpred", "negfs", "negfl", "ofw", "ofwo"}
+LATE_OK = {"trend6h", "dcens", "xmomr", "xmomrf", "xmom14", "xcarry", "hi7", "hi28", "ptv52", "tsm28", "tsm28ls", "pumpred", "negfs", "negfl", "ofw", "ofwo", "unl14", "unl7"}
 
 # 🧹 Rà trùng 18/12/2026 (research/r53_overlap.py – tương quan lời/lỗ ngày ≥ 0,7 hoặc trùng / ngược vị thế ≥ 50%) – bỏ khỏi danh sách (hàm vẫn giữ để bản khác dùng):
 #   xmom14v ≈ xmom14
@@ -922,12 +1076,22 @@ METHODS = [
          desc="Rút ra từ nhìn lại tuần 21/12 (đã biết kết quả – chỉ là giả thuyết): tuần đó cách lời nhất là bán khống coin vừa giảm ≥ 10% hôm trước, vì vài coin sập rơi nối nhiều ngày. Luật: trong 100 coin lớn nhất, coin nào hôm qua giảm ≥ 10% VÀ trong 7 ngày trước đó đã có ít nhất một ngày khác giảm ≥ 10% thì sáng nay bán khống, giữ đúng 1 ngày; vốn chia đều, mỗi coin tối đa 20%. Lần giảm mạnh đầu tiên thì không đụng. Không có cắt lỗ trong ngày.",
          desc_en="Derived from the look-back at the week of 21 Dec (hindsight – a hypothesis only): the most profitable play that week was shorting coins that had fallen 10% or more the day before, as a few collapsing coins kept falling. Rule: among the 100 largest coins, short any coin that fell 10% or more yesterday AND had at least one other −10% day in the 7 days before that; hold exactly one day; equal split, max 20% per coin. A first big drop is left alone. No intraday stop.", src=[SRC["wk4"]],
          warn="Ý tưởng đến từ việc nhìn lại 1 tuần đã biết kết quả, và lúc thêm đã biết hai tuần gần nhất nghiêng về phía này – chỉ kết quả kiểm lịch sử dài và theo dõi trên giấy từ ngày thêm mới có giá trị.", warn_en="The idea comes from looking back at one known week, and it was added knowing the last two weeks leaned this way – only the long history check and paper-tracking from the day it was added count."),
+    dict(id="unl14", fn=unl14, name="Short trước đợt mở khoá token của đội ngũ / quỹ (14 ngày trước → 2 ngày sau), mua BTC đối ứng", name_en="Short ahead of insider token unlocks (14 days before → 2 days after), hedged with BTC",
+         hold="giữ 16 ngày quanh ngày mở khoá · Short coin + Long BTC", hold_en="holds 16 days around the unlock · short coin + long BTC",
+         desc="Nhiều dự án khoá token của đội ngũ và nhà đầu tư vòng kín rồi trả một cục vào ngày định sẵn – ai cũng biết trước ngày đó sẽ có thêm hàng để bán, nên giá hay yếu dần từ trước. Luật: đợt trả một lần cho đội ngũ / quỹ từ 0,5% tổng cung trở lên → bán khống coin đó từ 14 ngày trước, đóng 2 ngày sau; đồng thời mua BTC bằng đúng số tiền để thị trường chung lên hay xuống không ảnh hưởng. Mỗi coin 10% vốn, không cắt lỗ. Lịch mở khoá lấy từ DefiLlama.",
+         desc_en="Many projects lock team and private-investor tokens and release them in one chunk on a scheduled date – everyone knows extra supply is coming, so the price often weakens beforehand. Rule: for a one-off team / investor release of 0.5% of max supply or more, short the coin from 14 days before and cover 2 days after, while buying the same amount of BTC so the overall market direction does not matter. 10% of capital per coin, no stop. Unlock calendar from DefiLlama.", src=[SRC["ul1"], SRC["kr"], SRC["ul3"]],
+         warn="Nguồn là 1 bản kiểm chứng cá nhân trên GitHub (chưa bình duyệt) và chính tác giả ghi phần hơn so với ngày thường CHƯA chắc (khoảng tin cậy chứa 0), lệnh điển hình đi ngược 10,6% trước khi về. Lịch mở khoá quá khứ có thể đã được sửa sau – chỉ phần theo dõi trên giấy từ ngày thêm mới đáng tin.",
+         warn_en="The source is one individual's GitHub backtest (not peer-reviewed); its author notes the excess over ordinary dates is NOT established (interval includes 0) and the median trade first moves 10.6% against the short. Past unlock schedules may have been edited later – only paper-tracking from the day it was added is reliable."),
+    dict(id="unl7", fn=unl7, name="Short 7 ngày trước đợt mở khoá làm lượng token lưu hành tăng ≥ 10%, mua BTC đối ứng", name_en="Short for 7 days into unlocks that add ≥ 10% to unlocked supply, hedged with BTC",
+         hold="giữ 7 ngày, đóng đúng ngày mở khoá · Short coin + Long BTC", hold_en="holds 7 days, closes on the unlock day · short coin + long BTC",
+         desc="Cùng ý với bản 14 ngày nhưng chỉ chọn đợt THẬT lớn so với lượng đang lưu hành: đợt trả một lần (bất kể cho ai) bằng từ 10% lượng token đã mở khoá trước đó → bán khống coin đó 7 ngày trước, đóng đúng ngày mở khoá, mua BTC bằng đúng số tiền. Mỗi coin 10% vốn, không cắt lỗ. Ít lệnh (nguồn: khoảng 2 lệnh mỗi tháng).",
+         desc_en="Same idea as the 14-day version but only for unlocks that are truly large relative to what already circulates: a one-off release (to anyone) worth 10% or more of the supply unlocked so far → short the coin 7 days before, cover on the unlock day, buy the same amount of BTC. 10% of capital per coin, no stop. Few trades (source: about 2 a month).", src=[SRC["ul2"], SRC["kr"]],
+         warn="Nguồn là 1 nghiên cứu cá nhân trên GitHub: kết quả trong mẫu, tác giả tự ghi năm 2026 không khác 0 và độ dài 7 ngày được chọn sau khi xem 6 độ dài; bản gốc chạy trên Hyperliquid, ở đây đổi sang Binance. Lịch mở khoá quá khứ có thể đã được sửa sau.",
+         warn_en="The source is one individual's GitHub study: in-sample, with 2026 alone not distinguishable from zero and the 7-day window chosen after looking at six; the original trades Hyperliquid, here it is moved to Binance. Past unlock schedules may have been edited later."),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
 QUEUE = [
-    dict(name="Bán khống trước ngày mở khoá token lớn", name_en="Short ahead of large token unlocks", why="Cần lịch mở khoá QUÁ KHỨ theo từng coin (ngày, % nguồn cung, ai nhận) – web mới có lịch sắp tới.",
-         why_en="Needs historical unlock calendars per coin (date, % of supply, recipient) – the site only has upcoming ones.", src=[SRC["kr"]]),
     dict(name="Đánh ngược tỉ lệ Long/Short của số đông", name_en="Fade the crowd's long/short ratio", why="Dữ liệu tỉ lệ Long/Short 5 phút của Binance chỉ có ~16 tháng; chưa tìm được nghiên cứu độc lập có số liệu sau phí.",
          why_en="Binance long/short ratio data covers only ~16 months; no independent after-cost study found yet.", src=[]),
     dict(name="BTC bám xu hướng trong ngày, chỉ đánh 24 giờ từ sáng thứ Hai giờ châu Á", name_en="BTC intraday trend, only the 24 hours from Monday's Asia open",
@@ -939,8 +1103,8 @@ QUEUE = [
     dict(name="Bán khống coin \"họ hàng\" sau khi 1 coin cùng nhóm sập vì tin riêng", name_en="Short the news-peers of a coin hit by an idiosyncratic crash",
          why="Schwenkler & Zheng (top 100 coin, 10/2017 → 11/2020): coin vừa giảm bất thường (phần riêng, không do thị trường) thì các coin hay được báo chí nhắc cùng và niêm yết cùng sàn lại TĂNG lệch trong tuần đó rồi trôi về trong 4+ tuần; bán khống nhóm này + mua BTC, giữ 6–12 tuần: Sharpe 1,2–2,1 SAU phí theo bài. Cần bản đồ coin nào là \"họ hàng\" của coin nào (dựng từ ~200 nghìn bài báo bằng mô hình ngôn ngữ) – máy chấm chưa có; mẫu dừng 2020.",
          why_en="Schwenkler & Zheng (top 100 coins, Oct 2017 → Nov 2020): after a coin suffers an idiosyncratic crash, coins that the news co-mentions with it and that share its exchanges rise abnormally that week, then drift back over 4+ weeks; shorting them against long BTC for 6–12 weeks had Sharpe 1.2–2.1 after fees per the paper. Needs the news-based peer map (built from ~200k articles with a language model) – the lab has none; sample ends 2020.", src=[SRC["np_"]]),    dict(name="Hợp đồng mở & chuỗi lệnh cùng chiều báo trước coin hơn / kém BTC (khung ngày)", name_en="Open interest and trade-run length predict returns net of Bitcoin (daily bars)",
-         why="Szemerey & Szulyovszky (12/2026, Binance perpetual): thử 195 thước đo dòng lệnh / thanh khoản / vị thế × 5 khung = 975 phép thử, 178 cái còn đứng sau khi chỉnh thử-nhiều-lần. Trong ngày thì tín hiệu đã nằm sẵn trong giá và nhỏ hơn chênh mua-bán (không ăn được); ở nến ngày không thước đo nào báo trước lợi suất tuyệt đối, chỉ hợp đồng mở và độ dài chuỗi lệnh cùng chiều báo trước lợi suất SO VỚI BTC. Mới đọc được tóm tắt: chưa có chiều, độ lớn, số ngày giữ hay số liệu sau phí → chưa viết được luật mà không tự bịa. Hợp đồng mở đã có trong bộ đệm; chuỗi lệnh cần dữ liệu từng lệnh khớp.",
-         why_en="Szemerey & Szulyovszky (Dec 2026, Binance perpetuals): 195 order-flow / liquidity / positioning measures × 5 horizons = 975 tests, 178 survive a multiple-testing correction. Intraday the information is already in the price and smaller than the spread; on daily bars nothing predicts outright returns, only open interest and trade-run length predict returns NET OF BTC. Only the abstract was readable: no sign, size, holding period or after-cost numbers, so no rule can be written without inventing one. Open interest is already cached; trade runs need tick data.", src=[SRC["ms"]]),
+         why="Szemerey & Szulyovszky (12/2026, Binance perpetual): thử 195 thước đo dòng lệnh / thanh khoản / vị thế × 5 khung = 975 phép thử, 178 cái còn đứng sau khi chỉnh thử-nhiều-lần. Trong ngày thì tín hiệu đã nằm sẵn trong giá và nhỏ hơn chênh mua-bán (không ăn được); ở nến ngày không thước đo nào báo trước lợi suất tuyệt đối, chỉ hợp đồng mở và độ dài chuỗi lệnh cùng chiều báo trước lợi suất SO VỚI BTC. Mới đọc được tóm tắt: chưa có chiều, độ lớn, số ngày giữ hay số liệu sau phí → chưa viết được luật mà không tự bịa. Hợp đồng mở đã có trong bộ đệm; chuỗi lệnh cần dữ liệu từng lệnh khớp. Bổ sung 29/12/2026 (bài blog của chính tác giả): tổ hợp 4 thước đo (basis, tỉ lệ khối lượng chờ bán ở giá tốt nhất, chuỗi lệnh bán dài nhất, giá trị hợp đồng mở) đã khử BTC, giữ 15 ngày, 100 mã lớn nhất: Sharpe ngoài mẫu (06/2023 → 11/2026) 1,00 trước phí, 0,80 sau phí 5 bps + funding – tự nó đã dưới cổng 1,0; \"không thước đo nào trong 4 cái có ý nghĩa riêng ở nửa sau\"; bản không khử BTC còn −0,01. Chiều và cách dựng từng thước đo vẫn không công bố; 3 trong 4 cần sổ lệnh / từng lệnh khớp.",
+         why_en="Szemerey & Szulyovszky (Dec 2026, Binance perpetuals): 195 order-flow / liquidity / positioning measures × 5 horizons = 975 tests, 178 survive a multiple-testing correction. Intraday the information is already in the price and smaller than the spread; on daily bars nothing predicts outright returns, only open interest and trade-run length predict returns NET OF BTC. Only the abstract was readable: no sign, size, holding period or after-cost numbers, so no rule can be written without inventing one. Open interest is already cached; trade runs need tick data. Added 29 Dec 2026 (the authors' own blog post): a BTC-hedged composite of 4 measures (basis, best-ask share, longest sell run, open-interest notional), 15-day hold, top 100 contracts: out-of-sample (Jun 2023 → Nov 2026) Sharpe 1.00 gross, 0.80 after 5 bp costs + funding – already below the 1.0 gate; \"none of the four signals is significant alone in the second half\"; unhedged it is −0.01. Signs and constructions are still unpublished; 3 of the 4 need order-book / tick data.", src=[SRC["ms"], SRC["msb"]]),
     dict(name="Coin tăng đều từng chút thì còn tăng, coin tăng giật thì đảo chiều (14 ngày)", name_en="Smooth 14-day price paths continue, jumpy ones reverse",
          why="Kim (SSRN, 06/2026; mẫu coin rộng 01/2020 → 04/2026, hồi quy theo tuần): lợi suất ngắn hạn nhìn chung ĐẢO chiều, nhưng nếu được tích từ nhiều bước nhỏ đều đặn (thước đo \"độ liên tục đường giá có trọng số theo hạng\", 14 ngày) thì lại ĐI TIẾP. Tóm tắt không có con số nào, không có công thức của thước đo, chưa trừ phí; bản tin QuantSeeker ghi hiệu ứng mạnh nhất ở NGOÀI nhóm coin lớn nhất – trong khi máy chấm chỉ đánh 40 mã lớn. Toàn văn chưa mở được (đã thử 2 lượt).",
          why_en="Kim (SSRN, Jun 2026; a broad coin sample Jan 2020 → Apr 2026, weekly regressions): short-term returns reverse on average, but continue when they were accumulated through many small steady steps (a 14-day rank-weighted price-path-continuity measure). The abstract gives no numbers, no formula and no costs; QuantSeeker notes the effect is strongest OUTSIDE the largest coins, while the lab trades the top 40. Full text not accessible (tried in 2 rounds).", src=[SRC["ppc"]]),
