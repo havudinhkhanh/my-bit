@@ -2,6 +2,34 @@
  "v": 1,
  "rel": [
   {
+   "v": "2026.12.29",
+   "t": "Bắt râu sập: luật riêng cho Short",
+   "te": "Wick catch: separate rule for shorts",
+   "s": "Short giữ đủ 60 phút và bắt nhỏ bằng nửa Long, theo kiểm nghiệm 4 năm.",
+   "se": "Shorts hold the full 60 minutes at half size, based on a 4-year test.",
+   "it": [
+    {
+     "c": "imp",
+     "a": "bot",
+     "hi": 1,
+     "t": "Bắt râu sập: Short giữ đủ 60 phút, bắt nhỏ bằng nửa Long",
+     "te": "Wick catch: shorts hold the full 60 minutes at half size",
+     "d": "Kiểm nghiệm 27.529 cú râu từ 2023, thử ra ở từng mốc 15 giây tới 2 giờ: lời gần như chỉ đến từ Long, còn Short thì đuổi lời làm mất phần lời ít ỏi. Áp dụng cho cả Binance thật và Sàn thử; Long giữ nguyên. Vốn nhỏ: Short đặt 1 mức chờ thay vì 2.",
+     "de": "Tested on 27,529 wicks since 2023 with an exit at every 15 seconds up to 2 hours: nearly all profit comes from longs. Applies to both Binance live and paper; longs unchanged. Small accounts place 1 short level instead of 2.",
+     "go": "#/bot/scalp",
+     "aud": "admin"
+    },
+    {
+     "c": "new",
+     "a": "bot",
+     "t": "Thiết lập: công tắc và cỡ lệnh riêng cho Short",
+     "te": "Settings: separate switch and size for shorts",
+     "d": "Trong Bắt râu sập → Cỡ lệnh và Thoát lệnh. Bảng Theo dõi luật thoát có thêm dòng so Short giữ đủ giờ với cắt lỗ đuổi.",
+     "de": "Under Wick catch → Size and Exit. The exit monitor also compares shorts held to time with trailing."
+    }
+   ]
+  },
+  {
    "v": "2026.12.27",
    "t": "Thẻ lệnh gọn và đúng số hơn",
    "te": "Tidier, more accurate trade cards",

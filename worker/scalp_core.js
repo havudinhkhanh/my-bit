@@ -36,6 +36,10 @@ export const SCALP_DEF = { enabled: false, capital: 1000, fut: true, spot: true,
   // hk_gmax: tối đa lần bắt "cả nhóm sập" (≥ 10% coin cùng sập ≥ 1% trong phút đó, hoặc ≥ 2 coin khác cùng sốc trong 2 phút) đang mở cùng lúc.
   //   Đêm 10–11/10/2025 cả 9 chỗ vào trong 4 phút rồi cùng lỗ; giới hạn 5 → +42%, sụt tối đa 17,5%, ngày tệ nhất −5,6%. 0 = không giới hạn.
   hk_trm: 1, hk_gmax: 5,
+  // VÒNG 60 (29/12/2026, research/r60_note.md – 27.529 cú sốc 01/2023–12/2026 theo từng giao dịch thật; Jason duyệt cho CẢ sàn thử lẫn Binance thật 29/12):
+  // lệnh SHORT của Bắt râu (cú vọt) hầu như không có lợi thế khi đuổi lời → hk_sTr = 0: Short không cắt lỗ đuổi, giữ đủ hk_h phút (vẫn còn luật đỉnh nhịp nảy phút 40, cắt lỗ thảm hoạ);
+  // hk_sSz: cỡ mỗi lần bắt Short = % so với Long. Danh mục 4 năm +77% → +112%, sụt tối đa 16,0% → 13,7%. Long giữ nguyên. hk_sTr = 1 & hk_sSz = 100 → như trước 29/12.
+  hk_sTr: 0, hk_sSz: 50,
   // 🧪 CHỈ SÀN THỬ (11/2026, vòng 15 & 16 – research/r15_result.md, r16_result.md). Tài khoản Binance không dùng 2 mục này cho tới khi Jason quyết định.
   // hk_u40: lệnh còn LỖ từ phút hk_u40 → ra ở đỉnh nhịp nảy kế tiếp (đạo hàm bậc 1 của đường lời/lỗ từng phút vừa đổi từ dương sang ≤ 0, đạo hàm bậc 2 < 0;
   //         khớp parabol trượt hk_uw phút) thay vì chờ hết giờ. Kiểm chứng 22 tháng: +154% so với +146%, sụt 9,2% so với 9,4%. 0 = tắt.
@@ -113,7 +117,7 @@ function norm(c) {
   n("hmax", 2, 1800); n("warm", 0, 1440); n("sh_min", 10, 1000); n("day_target", 0, 50); n("cool", 0, 600); n("daily_stop", 0.5, 20); n("max_h", 1, 2000); n("spread_max", 0.2, 100);
   c.mode = ["maker", "taker", "auto"].includes(c.mode) ? c.mode : "auto"; c.day_lock = c.day_lock !== false; c.fut = c.fut !== false; c.spot = c.spot !== false;
   c.where = c.where === "vps" ? "vps" : "cf";
-  n("max_side", 1, 30); n("bx_z", 2, 20); n("bx_r", 5, 500); n("bx_min", 10, 500); c.bx_mode = ["auto", "on", "off"].includes(c.bx_mode) ? c.bx_mode : "auto"; n("burst", 1, 60); n("hk_f6", 0, 48); n("hk_r15", 0, 5000); n("hk_fund", 0, 1000); n("hk_knife", 0, 100); n("hk_size", 0.5, 50); n("hk_z", 2, 30); n("hk_r", 50, 5000); n("hk_v", 1, 50); n("hk_d1", 0, 5); n("hk_d2", 0, 5); n("hk_mk15", 50, 5000); n("hk_mkS", 0, 20); n("hk_w", 1, 120); n("hk_h", 1, 600); n("hk_stop", 0, 95); n("hk_max", 1, 30); n("hk_tra", 0, 5000); n("hk_trg", 10, 5000); n("hk_gmax", 0, 30); c.hk_trm = c.hk_trm === 0 || c.hk_trm === false ? 0 : 1; n("hk_u40", 0, 600); n("hk_uw", 5, 15); n("hk_ub", 0, 3000); if (c.hk_ag > 0 && c.hk_ag <= 1) c.hk_ag *= 100; if (c.hk_ag > 0 && c.hk_ag <= 1) c.hk_ag *= 100; n("hk_ag", 0, 100);      /* bản lưu cũ dùng tỷ lệ 0–1 → % */ n("hk_agX", 1, 3);
+  n("max_side", 1, 30); n("bx_z", 2, 20); n("bx_r", 5, 500); n("bx_min", 10, 500); c.bx_mode = ["auto", "on", "off"].includes(c.bx_mode) ? c.bx_mode : "auto"; n("burst", 1, 60); n("hk_f6", 0, 48); n("hk_r15", 0, 5000); n("hk_fund", 0, 1000); n("hk_knife", 0, 100); n("hk_size", 0.5, 50); n("hk_z", 2, 30); n("hk_r", 50, 5000); n("hk_v", 1, 50); n("hk_d1", 0, 5); n("hk_d2", 0, 5); n("hk_mk15", 50, 5000); n("hk_mkS", 0, 20); n("hk_w", 1, 120); n("hk_h", 1, 600); n("hk_stop", 0, 95); n("hk_max", 1, 30); n("hk_tra", 0, 5000); n("hk_trg", 10, 5000); n("hk_gmax", 0, 30); n("hk_sSz", 10, 100); c.hk_sTr = c.hk_sTr === 1 || c.hk_sTr === true ? 1 : 0; c.hk_trm = c.hk_trm === 0 || c.hk_trm === false ? 0 : 1; n("hk_u40", 0, 600); n("hk_uw", 5, 15); n("hk_ub", 0, 3000); if (c.hk_ag > 0 && c.hk_ag <= 1) c.hk_ag *= 100; if (c.hk_ag > 0 && c.hk_ag <= 1) c.hk_ag *= 100; n("hk_ag", 0, 100);      /* bản lưu cũ dùng tỷ lệ 0–1 → % */ n("hk_agX", 1, 3);
   c.hk_ad = !!c.hk_ad; n("hk_adH", 0, 23); n("hk_adD1", 0, 4); n("hk_adD2", 0, 4); c.hk_on = c.hk_on !== false; c.sec_on = c.sec_on !== false; c.lv_hk = c.lv_hk !== false; c.lq_sec = !!c.lq_sec; c.hk_spot = !!c.hk_spot; c.hk_r15L = !!c.hk_r15L; c.hk_mk = c.hk_mk !== false;
   n("lv_cap", 10, 1e7); n("lv_lev", 1, 5); n("lv_daily", 1, 50); c.lv_daily_on = c.lv_daily_on !== false; c.lv_on = !!c.lv_on; c.lv_all = !!c.lv_all; c.lv_u40 = !!c.lv_u40; c.lv_ag = !!c.lv_ag; c.lv_msl = !!c.lv_msl; n("lv_mslP", 5, 95); n("lx_dsl", 0, 50); n("lx_topk", 0, 10); n("lv_malL", 10, 95); n("lv_malQ", 3, 50); n("lv_malH", 1, 720); c.lv_mal = c.lv_mal !== false; c.lv_mb = c.lv_mb !== false; c.sw_lv_pump = !!c.sw_lv_pump; c.sw_lv_list = !!c.sw_lv_list; n("sw_lv_sz", 1, 25); n("sw_lv_max", 1, 5); c.lv_env = c.lv_env === "live" ? "live" : "demo"; c.lv_small = c.lv_small === "far" ? "far" : "near";
   c.q_on = c.q_on !== false; for (const k of ["ou", "rsi2", "fund", "orb", "vwap", "liq"]) { c["q_" + k] = c["q_" + k] !== false; c["lq_" + k] = !!c["lq_" + k]; } n("lq_sz", 1, 25); n("lq_max", 1, 5); for (const k of ["qx", "swx", "lx"]) c[k] = c[k] && typeof c[k] === "object" && !Array.isArray(c[k]) ? c[k] : {};      // tham số từng phương pháp thử nghiệm (kiểm tra ở quant.js / swing.js)
@@ -932,6 +936,7 @@ export class ScalpCore {
       const pr = P.side * (exitPx / P.e - 1) * 1e4; let tr = false;
       if (this.cfg.hk_trm) { const mi = Math.floor(now / 60e3); if (P.tmi != null && mi > P.tmi && !P.mk) { const pc = P.tlp; if (!(pc <= P.pk)) P.pk = pc; tr = P.pk >= this.cfg.hk_tra && pc <= P.pk - this.cfg.hk_trg; } if (P.tmi !== mi || P.tmi == null) P.tmi = mi; P.tlp = pr; }      // vòng 19: chỉ xét lúc nến phút đóng (lời ở giá cuối phút trước)
       else { if (!(pr <= P.pk)) P.pk = pr; tr = P.pk >= this.cfg.hk_tra && pr <= P.pk - this.cfg.hk_trg; }
+      if (tr && P.side < 0 && !this.cfg.hk_sTr) { if (P.sxp == null) P.sxp = Math.round(pr); tr = false; }      // vòng 60: Short giữ đủ giờ – chỉ ghi lại đuổi lời lẽ ra đóng ở đâu để so
       if (tr) this.close1(x, exitPx, "TRAIL", now);
       else if (!P.xm && !P.npk && this.hookPeak(P, pr, now)) this.close1(x, exitPx, "PEAK", now);      // npk: anh đã bỏ luật này khi gia hạn
     }
@@ -983,7 +988,7 @@ export class ScalpCore {
     delete S.pos[x.id];
     if (c.cool) S.cool[x.id] = now + c.cool * 1000;
     const n0 = P.q * P.e, fund = P.fund || 0, grossB = gross / n0 * 1e4, feeB = (P.fee + fee) / n0 * 1e4, fundB = fund / n0 * 1e4, net = grossB - feeB + fundB, usd = gross - fee - P.fee + fund;      // funding đã cộng/trừ vào tiền mặt lúc chốt
-    const t = { id: P.id, k: x.id, ov: P.ov, t: P.t, side: P.side, how: P.how, e: r2(P.e, 8), x: r2(px, 8), hold: r2((now - P.t0) / 1000, 1), gross: r2(grossB, 2), fee: r2(feeB, 2), net: r2(net, 2), usd: r2(usd, 3), exp: r2(P.exp, 2), raw: r2(P.raw, 2), cost: r2(P.cost, 2), h: P.h, g: P.g || x.g, ctx: P.ctx || null, zone: P.zone || null, why, fund: fund ? r2(fundB, 2) : undefined, fu: fund ? r2(fund, 4) : undefined, c0: P.c0 ? +P.c0.toPrecision(8) : undefined, ts: P.ts ? iso(P.ts) : undefined, lvp: P.lvp || undefined, val: !!P.shk, strat: P.strat || "sec", lv: P.lv || undefined, shock: P.R || undefined, t0: iso(P.t0), t1: iso(now) };
+    const t = { id: P.id, k: x.id, ov: P.ov, t: P.t, side: P.side, how: P.how, e: r2(P.e, 8), x: r2(px, 8), hold: r2((now - P.t0) / 1000, 1), gross: r2(grossB, 2), fee: r2(feeB, 2), net: r2(net, 2), usd: r2(usd, 3), exp: r2(P.exp, 2), raw: r2(P.raw, 2), cost: r2(P.cost, 2), h: P.h, g: P.g || x.g, ctx: P.ctx || null, zone: P.zone || null, why, fund: fund ? r2(fundB, 2) : undefined, fu: fund ? r2(fund, 4) : undefined, c0: P.c0 ? +P.c0.toPrecision(8) : undefined, ts: P.ts ? iso(P.ts) : undefined, lvp: P.lvp || undefined, val: !!P.shk, strat: P.strat || "sec", lv: P.lv || undefined, shock: P.R || undefined, sx: P.sxp ?? undefined, t0: iso(P.t0), t1: iso(now) };
     S.trades = [...S.trades.slice(-299), t];
     try { this.io.onTrade?.({ env: "paper", strat: P.strat || "sec", k: x.id, side: P.side, q: P.q, e: P.e, x: px, t1: iso(P.t0), t2: iso(now), fee: P.fee + fee, fund, pnl: usd, why, lv: P.lv, R: P.R, mk: P.how }); } catch (e) { /* bỏ qua */ }
     if (!S.days) this.daysInit(); else this.dayAdd(t, P.fee + fee);
@@ -1155,7 +1160,7 @@ export class ScalpCore {
   hookPlace(x, side, b, r, R, z, med, now, r15 = null, G = null, pb = "") {
     const c = this.cfg, S = this.S, H = this.hkStat, base = x.id.split(":")[0];
     const ag = b[5] >= 0 && b[5] <= 1 ? (side > 0 ? 1 - b[5] : b[5]) : null, agX = c.hk_ag > 0 && c.hk_agX > 1 && side > 0 && ag != null && ag * 100 >= c.hk_ag ? c.hk_agX : 1;      // 🧪 bán tháo chủ động ≥ hk_ag → cỡ lệnh sàn thử × hk_agX (chỉ Long)
-    const eq = this.sizeEq(), lev = x.t === "F" ? c.lev : 1, notional = eq * c.hk_size / 100 * agX;
+    const eq = this.sizeEq(), lev = x.t === "F" ? c.lev : 1, notional = eq * c.hk_size / 100 * agX * (side < 0 ? (c.hk_sSz > 0 ? c.hk_sSz : 50) / 100 : 1);
     const AD = this.hkLv(now), lvs = AD.lv; if (!lvs.length) { H.last.why = "không có mức chờ"; return; }
     // 🐛 21/12 (ZK 14:01 bị bỏ "không đủ vốn" dù tài khoản Binance còn trống): vốn ẢO của sàn thử hết (các danh mục phòng thử nghiệm 🧪 giữ hết) thì trước đây
     //   hàm dừng luôn → tài khoản Binance không nhận được tín hiệu. Tiền thật tự tính cỡ lệnh + kiểm vốn thật riêng (scalper/live.mjs) → vẫn gửi, chỉ bỏ lệnh ảo.
@@ -1204,7 +1209,7 @@ export class ScalpCore {
       exp: null, raw: null, cost: r2((fr + (x.t === "F" ? c.fee_t : c.fee_ts)) * 100, 1), slb: c.hk_stop * 100, tpb: null, R: H.R, z: H.z, lv: 1, c0: H.c0, ts: H.t0, grp: H.grp || 0, ov: H.ov, lvp: H.lv.map((q) => +q.px.toPrecision(8)) };
     const base = x.id.split(":")[0], away = (l.px / H.c0 - 1) * 100;
     this.say(now, `🪝 ${l.mk ? "Mua ngay" : "Khớp " + (H.side > 0 ? "mua" : "bán")} ${base} ở ${+l.px.toPrecision(6)} (${away >= 0 ? "+" : ""}${away.toFixed(1)}% so với giá đóng nến sốc) · giữ ${c.hk_h} phút`, "info");
-    this.note(`hkf:${x.id}:${H.t0}:${l.d}`, 2, `🧪 SÀN THỬ · 🪝 Khớp ${H.side > 0 ? "Long" : "Short"} ${base} ở ${+l.px.toPrecision(6)}`, `${away >= 0 ? "+" : ""}${away.toFixed(1)}% so với giá sau cú ${H.side > 0 ? "sập" : "vọt"} · sàn thử · tự đóng sau ${c.hk_h} phút${c.hk_tra ? ` (lời ≥ ${(c.hk_tra / 100).toFixed(1)}% thì đóng khi trả lại ${(c.hk_trg / 100).toFixed(1)}%)` : ""}${c.hk_stop ? `, cắt lỗ thảm hoạ ${c.hk_stop}%` : ""}.`, "#/bot/scalp", `hk:${x.id}:${H.t0}`);
+    this.note(`hkf:${x.id}:${H.t0}:${l.d}`, 2, `🧪 SÀN THỬ · 🪝 Khớp ${H.side > 0 ? "Long" : "Short"} ${base} ở ${+l.px.toPrecision(6)}`, `${away >= 0 ? "+" : ""}${away.toFixed(1)}% so với giá sau cú ${H.side > 0 ? "sập" : "vọt"} · sàn thử · tự đóng sau ${c.hk_h} phút${c.hk_tra && (H.side > 0 || c.hk_sTr) ? ` (lời ≥ ${(c.hk_tra / 100).toFixed(1)}% thì đóng khi trả lại ${(c.hk_trg / 100).toFixed(1)}%)` : ""}${c.hk_stop ? `, cắt lỗ thảm hoạ ${c.hk_stop}%` : ""}.`, "#/bot/scalp", `hk:${x.id}:${H.t0}`);
   }
 
   // ---------------------------------------------------------------- VÙNG GIÁ (SMC) & LỆNH ẢO

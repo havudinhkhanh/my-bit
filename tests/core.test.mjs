@@ -171,3 +171,12 @@ test("quản trị: không tự khoá mình; người thường không xem đư�
   const h = await J(await admin(RQ("health"), "health", { r: "admin", u: 1 })); assert.equal(h.bytes, 0); assert.deepEqual(h.attempts, []);
   const k = await admin(RQ("user", { id: 1, status: "disabled" }), "user", { r: "admin", u: 1 }); assert.notEqual(k.status, 200);
 });
+test("sàn thử – Short của Bắt râu: nửa cỡ, không cắt lỗ đuổi (chỉ ghi lại); Long như cũ (vòng 60)", async () => {
+  const { ScalpCore } = await import("../worker/scalp_core.js"), size = async (side, o) => { const t = await PAPER(o); t.core.hookPlace({ id: "ZK:F", t: "F", ask: 0.05 }, side, [Date.now(), 0.05, 0, 0, 0, -1], -side * 0.033, 331, 12.6, 1, Date.now()); return t.core.S.hk["ZK:F"].lv.reduce((a, l) => a + l.q * l.px, 0); };
+  const L = await size(1), S = await size(-1); assert.ok(Math.abs(S / L - 0.5) < 1e-6); assert.ok(Math.abs(await size(-1, { hk_sSz: 100 }) - L) < 1e-6);
+  const run = (side, o = {}) => { const core = Object.create(ScalpCore.prototype), T0 = 6e7 * 1000, P = { strat: "hook", side, e: 100, sl: side > 0 ? 0 : 1e18, tp: side > 0 ? 1e18 : 0, t0: T0, h: 3600 }; let out = null;
+    core.cfg = { hk_tra: 150, hk_trg: 100, hk_trm: 1, hk_u40: 0, ...o }; core.S = { pos: { "A:F": P } }; core.close1 = (_x, _p, w) => { out ||= w; };
+    [0, 300, 300, 150, 150].forEach((g, m) => { const px = 100 * (1 + side * g / 1e4); core.onBook({ id: "A:F", bid: px, ask: px }, T0 + m * 60e3); }); return { out, P }; };
+  assert.equal(run(1).out, "TRAIL"); const s = run(-1); assert.equal(s.out, null); assert.ok(s.P.sxp > 0); assert.equal(run(-1, { hk_sTr: 1 }).out, "TRAIL");
+  const { DEF } = await import("../worker/scalp_core.js"); if (DEF) { assert.equal(DEF.hk_sTr, 0); assert.equal(DEF.hk_sSz, 50); }
+});

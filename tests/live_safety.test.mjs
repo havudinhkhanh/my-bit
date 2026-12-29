@@ -135,3 +135,36 @@ test("sàn báo khớp lệnh ĐÓNG → nhớ giá vừa ra theo mã; lệnh M�
   ev({ S: "SELL", rp: "-1", ap: "0.03", c: "mb12s1" }); assert.equal(L.S.xl.live.FIGHTUSDT.x, 0.03); assert.equal(L.S.xl.live.FIGHTUSDT.b, 1); assert.equal(L.S.xl.live.FIGHTUSDT.sd, 1);
   for (let i = 0; i < 120; i++) ev({ s: `C${i}USDT`, R: true, T: 1797000000000 + i * 1000 }); assert.ok(Object.keys(L.S.xl.live).length <= 80);
 });
+
+// ---------------------------------------------------------------- 🪝 Bắt râu: luật riêng cho Short (vòng 60, Jason duyệt 29/12/2026)
+const { shortLv } = await import("../scalper/live.mjs");
+async function hookEv(side, bal, cfg = {}) {      // đặt 1 lần bắt trên sàn giả → lệnh bot định gửi
+  const L = mk({ enabled: true, lv_on: true, lv_env: "live", lv_live_ok: true, hk_size: 7.5, hk_max: 9, hk_gmax: 5, hk_tra: 150, hk_trg: 100, hk_trm: 1, hk_u40: 0, hk_h: 60, lv_lev: 2, lv_small: "near", lv_daily: 10, ...cfg }, { bal });
+  L.core.M = { "ZK:F": { sym: "ZKUSDT" } }; L.filters = async () => ({ minN: 5, tick: 0.0001, td: 4, step: 1, sd: 0, minQ: 1 }); L.symNo = () => null; L.pos = async () => ({ amt: 0 }); L.req = async () => ({}); L.submitDue = async () => {}; L.save = () => {}; L.mPendSyms = () => new Set(); L.note = () => {};
+  const said = []; L.say = (m) => said.push(m);
+  await L.place({ id: "ZK:F", side, c0: 0.1, mv: 0.04, R: 400, t0: Date.now(), exp: Date.now() + 480e3, hold: 60, stop: 35, mkS: 0, lv: [1.25, 1.5].map((d) => ({ d, px: 0.1 * (1 - side * d * 0.04) })) });
+  return { L, said, ev: Object.values(L.S.ev)[0] };
+}
+const N = (ev) => ev.lv.reduce((a, l) => a + l.px * l.q, 0);
+test("Short bằng nửa Long: vốn nhỏ → bớt 1 mức chờ; vốn đủ → 2 mức nửa cỡ; Long không đổi", async () => {
+  const l1 = await hookEv(1, 100), s1 = await hookEv(-1, 100); assert.equal(l1.ev.lv.length, 2); assert.equal(s1.ev.lv.length, 1, s1.said.join()); assert.equal(s1.ev.lv[0].d, 1.25); assert.ok(N(s1.ev) < N(l1.ev) * 0.56);
+  assert.equal((await hookEv(-1, 100, { lv_small: "far" })).ev.lv[0].d, 1.5);
+  const l2 = await hookEv(1, 1000), s2 = await hookEv(-1, 1000); assert.equal(l2.ev.lv.length, 2); assert.equal(s2.ev.lv.length, 2); assert.ok(Math.abs(N(l2.ev) - 75) < 1); assert.ok(Math.abs(N(s2.ev) - 37.5) < 1);
+  assert.ok(Math.abs(N((await hookEv(-1, 1000, { hk_sSz: 100 })).ev) - 75) < 1, "100% → như trước"); assert.ok(Math.abs(N((await hookEv(-1, 1000, { hk_sSz: undefined })).ev) - 37.5) < 1);
+});
+test("shortLv: không bao giờ lớn hơn cỡ bình thường, mỗi mức ≥ tối thiểu của sàn", () => {
+  const lim = [{ d: 1.25 }, { d: 1.5 }];
+  for (const c of [1, 5, 11, 20, 23, 40, 500]) for (const z of [0.1, 0.25, 0.5, 0.75, 1]) { const r = shortLv(lim, c, 5.5, z, false), full = 2 * Math.max(c / 2, 5.5); assert.ok(r.per >= 5.5 && r.lim.length >= 1); assert.ok(r.per * r.lim.length <= Math.max(full * z, 5.5) + 1e-9, `${c} ${z}`); }
+  assert.deepEqual(shortLv([], 10, 5.5, 0.5, false).lim, []);
+});
+test("Short không cắt lỗ đuổi (chỉ ghi lại), hết giờ vẫn đóng; Long vẫn đuổi; bật lại công tắc thì Short đuổi như cũ", async () => {
+  const run = async (side, cfg, age = 5) => {
+    const { L, ev } = await hookEv(side, 1000, cfg); let out = null, px = 0.1; const t = Date.now();
+    for (const l of ev.lv) { l.st = "filled"; l.fq = l.q; } ev.pos = { q: 100, ap: 0.1, t1: t - age * 60e3 }; ev.qAt = t + 1e9; ev.pAt = t + 1e9;
+    L.ensureStop = async () => {}; L.askNear = () => {}; L.netU = () => 0; L.mark = () => px; L.close = async (_e, w) => { out = w; }; L.trailClose = async () => { out = "TRAIL"; };
+    const D = Date.now; try { let m = 0; Date.now = () => t + m * 60e3; for (const g of [0, 300, 300, 150, 150]) { px = 0.1 * (1 + side * g / 1e4); await L.manage(ev); if (out) break; m++; } } finally { Date.now = D; }
+    return { out, ev };
+  };
+  assert.equal((await run(1)).out, "TRAIL"); const s = await run(-1); assert.equal(s.out, null); assert.ok(s.ev.sxp >= 100 && s.ev.sxp <= 200, "ghi lại mức đuổi lời lẽ ra đóng: " + s.ev.sxp);
+  assert.equal((await run(-1, { hk_sTr: 1 })).out, "TRAIL"); assert.equal((await run(-1, {}, 61)).out, "TIME");
+});

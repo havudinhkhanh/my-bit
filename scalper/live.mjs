@@ -43,6 +43,13 @@ const LTAG = (env) => (env === "live" ? "💰 TIỀN THẬT" : "🟡 DEMO"), coi
 //   dd      – số dư thấp hơn đỉnh cao nhất 30% → ngừng mở mới tới khi anh bấm "Chạy lại" trên trang
 const QNAME = { ou: "Cặp coin O-U", rsi2: "RSI(2) Connors", fund: "Funding âm → Long", orb: "ORB + NR7", vwap: "VWAP ± σ", liq: "Thác thanh lý" };      // tên 📐 định lượng như trên web
 const RISK = { margin: 0.8, notional: 2, worst: 0.35, dd: 0.3 };
+// 🪝 cỡ lệnh SHORT của Bắt râu (vòng 60): tổng cả lần bắt = `sz` × cỡ bình thường. Sàn bắt mỗi lệnh ≥ minPer → không chia đủ các mức thì BỚT MỨC (giữ mức gần / xa theo lv_small)
+//   thay vì đặt đủ mức ở cỡ tối thiểu (khi đó "nửa cỡ" không có tác dụng gì với vốn nhỏ). → { lim: các mức còn đặt, per: giá trị mỗi mức }
+export function shortLv(lim, catchN, minPer, sz, far) {
+  const n0 = lim.length; if (!n0) return { lim, per: minPer };
+  const want = n0 * Math.max(catchN / n0, minPer) * sz, n = Math.max(1, Math.min(n0, Math.floor(want / minPer + 1e-6)));
+  return { lim: n === n0 ? lim : [...lim].sort((a, b) => (far ? b.d - a.d : a.d - b.d)).slice(0, n), per: Math.max(want / n, minPer) };
+}
 export class LiveExec {
   constructor({ core, dir, log }) {
     this.core = core; this.log = log; this.file = path.join(dir, "live.json");
@@ -420,10 +427,12 @@ export class LiveExec {
     // vốn: tổng ký quỹ đang dùng + lần này ≤ vốn tối đa
     const used = A.reduce((a, e) => a + e.lv.reduce((b, l) => b + (l.st === "cxl" ? 0 : l.px * l.q), 0), 0) / c.lv_lev;
     // mức "vào ngay" (mk, lệnh thị trường) dùng hk_mkS % vốn; các mức chờ chia đều hk_size %
-    const lim = h.lv.filter((l) => !l.mk), mkL = h.lv.filter((l) => l.mk);
+    let lim = h.lv.filter((l) => !l.mk); const mkL = h.lv.filter((l) => l.mk);
     // 💰 tuỳ chọn (lv_ag, mặc định tắt): nến sốc có ≥ hk_ag khối lượng là bán tháo chủ động → cỡ lệnh Long × hk_agX (vòng 16). Mọi giới hạn vốn / rủi ro bên dưới vẫn áp như cũ.
     const agX = c.lv_ag && c.hk_ag > 0 && c.hk_agX > 1 && h.side > 0 && h.ag != null && h.ag * 100 >= c.hk_ag ? c.hk_agX : 1;
-    let per = Math.max(B * c.hk_size / 100 * agX / Math.max(1, lim.length), F.minN * 1.1), lv = h.lv, small = false;
+    let per = Math.max(B * c.hk_size / 100 * agX / Math.max(1, lim.length), F.minN * 1.1), small = false;
+    const sS = h.side < 0 ? (c.hk_sSz > 0 ? c.hk_sSz : 50) / 100 : 1; if (sS < 1) { const r = shortLv(lim, B * c.hk_size / 100, F.minN * 1.1, sS, c.lv_small === "far"); lim = r.lim; per = r.per; }      // vòng 60 (Jason duyệt 29/12/2026): Short nhỏ hơn Long
+    let lv = [...mkL, ...lim];
     const perMk = Math.max(B * (h.mkS || 0) / 100 * agX, F.minN * 1.1);
     const tot = (L) => L.reduce((a, l) => a + (l.mk ? perMk : per), 0);
     if (env === "live") {
@@ -440,7 +449,7 @@ export class LiveExec {
       const openN = A.reduce((a, e) => a + e.lv.reduce((b, l) => b + (l.st === "cxl" ? 0 : l.px * l.q), 0), 0);
       if (openN + tot(lv) > B) return skip(`đang mở ${openN.toFixed(2)} USDT giá trị lệnh – thêm lần này vượt 1× vốn ${+B.toFixed(2)} USDT`);
     } else {
-      if (tot(lv) > c.lv_cap * 0.25) { lv = [...mkL, ...lim.slice(0, 1)]; per = Math.max(c.lv_cap * c.hk_size / 100, F.minN * 1.1); }
+      if (tot(lv) > c.lv_cap * 0.25) { lv = [...mkL, ...lim.slice(0, 1)]; per = Math.max(c.lv_cap * c.hk_size / 100 * sS, F.minN * 1.1); }
       if (tot(lv) > c.lv_cap * 0.25) lv = lim.slice(0, 1);
       if (tot(lv) > c.lv_cap * 0.25) return skip(`lệnh nhỏ nhất của ${sym} (${F.minN} USDT) lớn hơn 25% vốn tối đa – tăng "Vốn tối đa"`);
     }
@@ -565,7 +574,8 @@ export class LiveExec {
       const m = this.mark(ev.k), sp = ev.stop?.px;
       if (m && ev.pos.ap > 0) { const pr = ev.side * (m / ev.pos.ap - 1) * 1e4; if (!(pr <= ev.dpk)) ev.dpk = pr; if (!(pr >= ev.dmn)) ev.dmn = pr;
         // 🔬 luật CŨ chạy song song (chỉ ghi, không giao dịch): đuổi lời theo giá giữa từng nhịp → lẽ ra đóng ở bao nhiêu bps, sau bao nhiêu giây
-        if (ev.sxp == null && c.hk_tra > 0) { if (!(pr <= ev.spk)) ev.spk = pr; if (ev.spk >= c.hk_tra && pr <= ev.spk - c.hk_trg) { ev.sxp = Math.round(pr); ev.sxs = Math.round((Date.now() - ev.pos.t1) / 1000); } } }      // 🔬 nhật ký thoát (vòng 19): đỉnh lời / đáy lỗ theo giá giữa
+        if (ev.side < 0 && !c.hk_sTr && c.hk_tra > 0) { if (this.trail(ev, m, c) && ev.sxp == null) { ev.sxp = Math.round(pr); ev.sxs = Math.round((Date.now() - ev.pos.t1) / 1000); } }      // vòng 60: Short không đuổi lời – chỉ ghi đuổi lời lẽ ra đóng ở đâu
+        else if (ev.sxp == null && c.hk_tra > 0) { if (!(pr <= ev.spk)) ev.spk = pr; if (ev.spk >= c.hk_tra && pr <= ev.spk - c.hk_trg) { ev.sxp = Math.round(pr); ev.sxs = Math.round((Date.now() - ev.pos.t1) / 1000); } } }      // 🔬 nhật ký thoát (vòng 19): đỉnh lời / đáy lỗ theo giá giữa
       const hitSoft = m && sp && (ev.side > 0 ? m <= sp * 0.995 : m >= sp * 1.005);      // sàn lẽ ra đã cắt – kiểm tra & đóng dự phòng
       const xw = ev.xm && m && ev.pos.ap > 0 ? extExit(ev, ev.side * (m / ev.pos.ap - 1) * 1e4, now) : null;      // ⏱ gia hạn kiểu đỉnh nhịp nảy / hoà vốn
       if (m && ev.pos.ap > 0) { const u = this.netU(ev, ev.side * ev.pos.q * (m - ev.pos.ap), ev.pos.q * m); this.askNear(ev, "lv", ev.id, ev.sym, ev.pos.t1 + ev.hold * 60e3, ev.hold * 60e3, u, u / (ev.pos.q * ev.pos.ap) * 100); }
@@ -575,7 +585,7 @@ export class LiveExec {
       // cắt lỗ đuổi chỉ cho lệnh CHỜ: với "mua ngay" nó cắt mất cú hồi lớn (vòng 9, 1.863 lệnh: giữ 60 phút +125 bps/lệnh, đuổi 1,5%/1% chỉ +60) – tiền thật giữ đủ giờ
       // ✋ anh chọn "Giữ, tôi tự đóng" (xm = man) → bot KHÔNG tự đóng nữa: tắt cắt lỗ đuổi & ra ở đỉnh nhịp nảy (chỉ còn cắt lỗ thảm hoạ trên sàn)
       //    (trước đây 2 luật này vẫn chạy → BLESS 14/11 bị đóng "ra ở đỉnh nhịp nảy" dù anh đã chọn giữ). Đã chọn kiểu ra riêng (đỉnh nhịp / hoà vốn) → bỏ luật đỉnh nhịp phút 40.
-      else if (c.hk_tra > 0 && ev.xm !== "man" && m && ev.pos.ap > 0 && !ev.trDone && this.trail(ev, m, c)) await this.trailClose(ev);
+      else if (c.hk_tra > 0 && (ev.side > 0 || c.hk_sTr) && ev.xm !== "man" && m && ev.pos.ap > 0 && !ev.trDone && this.trail(ev, m, c)) await this.trailClose(ev);
       else if (c.lv_u40 && c.hk_u40 > 0 && !ev.xm && !ev.npk && m && ev.pos.ap > 0 && this.peak(ev, m, c, now)) await this.close(ev, "PEAK");      // 💰 tuỳ chọn (mặc định tắt): còn lỗ từ phút hk_u40 → ra ở đỉnh nhịp nảy (vòng 15)
       else if (!ev.pAt || now - ev.pAt > 20000) {      // vị thế còn không? (cắt lỗ trên sàn đã chạy / anh tự đóng)
         ev.pAt = now; const p = await this.pos(ev.sym);
@@ -1857,7 +1867,7 @@ export class LiveExec {
       //   hs = giây giữ (từ lúc bot thấy khớp) · lag = giây từ lúc sàn khớp tới lúc bot thấy · dl = giây từ quyết định tới khi đóng xong
       dx: P.ap > 0 ? { pk: isFinite(ev.dpk) ? Math.round(ev.dpk) : null, mn: isFinite(ev.dmn) ? Math.round(ev.dmn) : null, tr: ev.dxp != null ? Math.round(ev.dxp) : null, m: ev.dxm || null,
         sl: ev.dxm ? +(ev.side * (px / ev.dxm - 1) * 1e4).toFixed(1) : null, hs: P.t1 ? Math.round((ev.t2 - P.t1) / 1000) : null, lag: ev.ft && P.t1 ? +((P.t1 - ev.ft) / 1000).toFixed(1) : null, dl: ev.dxt ? +((ev.t2 - ev.dxt) / 1000).toFixed(1) : null,
-        rl: c.hk_trm ? "1m" : "tick", ox: ev.sxp ?? null, os: ev.sxs ?? null, g: ev.grp ? 1 : 0 } : undefined }];
+        rl: ev.side < 0 && !c.hk_sTr ? "hold" : c.hk_trm ? "1m" : "tick", ox: ev.sxp ?? null, os: ev.sxs ?? null, g: ev.grp ? 1 : 0 } : undefined }];
     this.led(this.S.hist[this.S.hist.length - 1]);      // 📒 sổ giao dịch đầy đủ (máy chủ giữ mãi, trang "Sổ lệnh" đọc)
     { const lag = this.S.hist[this.S.hist.length - 1].dx?.lag; if (lag > 6) { this.say(`⚠️ ${coin(ev.sym)}: bot thấy lệnh khớp chậm ${lag} giây (ngưỡng 6 giây) – cắt lỗ đuổi & giờ giữ tính trễ theo`, "warn"); this.note(`lag:${ev.id}`, 1, `${LTAG(ev.env)} · ⚠️ Bot thấy khớp chậm ${lag}s`, `${coin(ev.sym)}: sàn khớp lúc ${iso(ev.ft).slice(11, 19)} UTC, bot thấy sau ${lag} giây. Thường do mạng máy chủ chậm hoặc Binance trả chậm – xem nhật ký nếu lặp lại.`, `lv:${ev.id}`); } }
     const bps = P.ap ? ev.side * (px / P.ap - 1) * 1e4 : 0;

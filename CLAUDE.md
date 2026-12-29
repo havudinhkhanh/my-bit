@@ -62,3 +62,9 @@
 - Kho này CÔNG KHAI: mã, ghi chú, lời commit, nhật ký Actions, artifact và bộ nhớ đệm đều coi như ai cũng đọc được. KHÔNG đưa số dư, lời / lỗ, danh sách lệnh, vị thế, email, IP hay ảnh chụp tài khoản thật vào đó – kể cả làm ví dụ trong ghi chú nghiên cứu.
 - Số liệu bot cần xem lại → ghi vào `priv/` (plog trong app/bot.py) và chỉ đẩy sang kho riêng tư bot-status. tests/privacy.test.mjs kiểm tra.
 - Bảo mật web (22/12/2026): kết nối tới trang ngoài mới → phải thêm vào connect-src trong functions/_middleware.js (tests/mfa.test.mjs kiểm tra); thư viện JS đặt trong site/vendor, không tải từ CDN. API mới làm NỚI tiền thật / đổi khoá / quản trị → gọi `sudoNeed()` (functions/_lib/mfa.js); việc TẮT, giảm, đóng lệnh thì không bao giờ được chặn bằng hỏi mã. Không tự bật / tắt đăng nhập 2 lớp thay Jason.
+
+## Bắt râu sập – luật riêng cho Short (Jason duyệt 29/12/2026: "sửa, chạy sàn thử, sàn thật luôn đi")
+- Short (cú vọt): KHÔNG cắt lỗ đuổi (`hk_sTr` = 0), giữ đủ `hk_h` phút, cỡ mỗi lần bắt = `hk_sSz` % so với Long (50). Áp cho cả sàn thử lẫn Binance thật. Long, "mua ngay", luật đỉnh nhịp nảy, cắt lỗ thảm hoạ giữ nguyên.
+- Vốn nhỏ (tiền thật): sàn bắt mỗi lệnh ≥ ~5,5 USDT → "nửa cỡ" = BỚT MỨC chờ (`shortLv` trong scalper/live.mjs), không đặt đủ mức ở cỡ tối thiểu.
+- Vẫn ghi đuổi lời lẽ ra đóng ở đâu (`dx.ox` khi `rl: "hold"`, sàn thử `sx`) để so lại sau ≥ 30 lệnh Short. Bằng chứng: research/r60_note.md.
+- Mô phỏng danh mục (`port()` trong research/r60_calc.py): giới hạn số cú cùng lúc phải đếm CẢ cú đang chờ khớp – các vòng trước không đếm nên % danh mục cao hơn thực tế.
