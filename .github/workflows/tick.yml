@@ -1,0 +1,53 @@
+name: Nghiên cứu theo từng giao dịch (nhiều máy)
+# Chạy tay: dữ liệu thị trường công khai của Binance (data.binance.vision), không đụng tới tài khoản / thiết lập / máy chủ bot. Kết quả → nhánh research-data (1 commit, ghi đè).
+on:
+  workflow_dispatch:
+    inputs:
+      script: { description: "Tệp trong research/", default: "round60.py" }
+      n: { description: "Danh sách máy (JSON)", default: "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]" }
+      total: { description: "Tổng số máy", default: "20" }
+      limit: { description: "Chỉ chạy thử N mã (0 = tất cả)", default: "0" }
+permissions:
+  contents: write
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env: { R60_LIMIT: "${{ inputs.limit }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q numpy pandas numba
+      - run: python research/${{ inputs.script }} events
+      - uses: actions/upload-artifact@v4
+        with: { name: ev, path: research_out/r60_ev.json.gz, retention-days: 5 }
+  shard:
+    needs: events
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: { i: "${{ fromJSON(inputs.n) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q numpy pandas numba
+      - uses: actions/download-artifact@v4
+        with: { name: ev, path: research_out }
+      - run: python research/${{ inputs.script }} shard ${{ matrix.i }} ${{ inputs.total }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.i }}", path: "research_out/*.npz", retention-days: 5 }
+  push:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/a }
+      - run: |
+          git config user.name "mybit-lab"; git config user.email "lab@users.noreply.github.com"
+          git checkout -q --orphan research-data && git rm -rfq . && find /tmp/a -type f -exec cp {} . \; && ls -la && git add -A && git commit -qm "Dữ liệu nghiên cứu (giá thị trường công khai)" && git push -qf origin research-data
