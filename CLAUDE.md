@@ -68,3 +68,8 @@
 - Vốn nhỏ (tiền thật): sàn bắt mỗi lệnh ≥ ~5,5 USDT → "nửa cỡ" = BỚT MỨC chờ (`shortLv` trong scalper/live.mjs), không đặt đủ mức ở cỡ tối thiểu.
 - Vẫn ghi đuổi lời lẽ ra đóng ở đâu (`dx.ox` khi `rl: "hold"`, sàn thử `sx`) để so lại sau ≥ 30 lệnh Short. Bằng chứng: research/r60_note.md.
 - Mô phỏng danh mục (`port()` trong research/r60_calc.py): giới hạn số cú cùng lúc phải đếm CẢ cú đang chờ khớp – các vòng trước không đếm nên % danh mục cao hơn thực tế.
+
+## Hết tiền trống trên Binance thật (Jason duyệt 29/12/2026: "ok, sửa luôn")
+- Sàn từ chối vì thiếu ký quỹ (-2019 / -2018) lúc MỞ lệnh → `err()` KHÔNG tăng bộ đếm 5 lỗi, chỉ bỏ lệnh đó + `lowNote` (tối đa 1 tin / 6 giờ). Lỗi khác, và lỗi khi đóng / huỷ / đặt cắt lỗ, vẫn đếm và ngừng như cũ – không nới thêm.
+- Bắt râu thiếu tiền cho đủ mức → `fitLv`: bớt mức / bớt cỡ cho vừa 90% tiền trống (mua ngay trước, rồi mức gần / xa theo `lv_small`). Không bao giờ tăng cỡ; mọi giới hạn vốn / rủi ro khác giữ nguyên.
+- `availUse` trừ tạm ký quỹ ngay sau mỗi lệnh mở (số thật đọc lại sau vài giây).

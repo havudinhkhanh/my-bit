@@ -168,3 +168,36 @@ test("Short không cắt lỗ đuổi (chỉ ghi lại), hết giờ vẫn đón
   assert.equal((await run(1)).out, "TRAIL"); const s = await run(-1); assert.equal(s.out, null); assert.ok(s.ev.sxp >= 100 && s.ev.sxp <= 200, "ghi lại mức đuổi lời lẽ ra đóng: " + s.ev.sxp);
   assert.equal((await run(-1, { hk_sTr: 1 })).out, "TRAIL"); assert.equal((await run(-1, {}, 61)).out, "TIME");
 });
+
+// ---------------------------------------------------------------- 💵 hết tiền trống (Jason duyệt 29/12/2026)
+const { fitLv } = await import("../scalper/live.mjs");
+const apiErr = (code, m) => Object.assign(new Error(m), { code });
+test("thiếu ký quỹ khi mở lệnh: không tính vào 5 lỗi, không ngừng tài khoản, báo tối đa 1 lần / 6 giờ", () => {
+  const L = mk({ enabled: true, lv_on: true, lv_env: "live", lv_live_ok: true }), N = []; L.note = (...a) => N.push(a); L.save = () => {}; L.say = () => {}; L.errNote = () => N.push(["err"]);
+  for (let i = 0; i < 12; i++) L.err("📐 X mở ETHUSDT", apiErr(-2019, "-2019 Margin is insufficient."));
+  L.err("đặt lệnh ZKUSDT", apiErr(-2018, "-2018 Balance is insufficient.")); L.err("vào ngay ZKUSDT", apiErr(-2019, "x"));
+  assert.equal(L.S.errs, 0); assert.equal(L.S.halt, null); assert.equal(N.length, 1); assert.equal(L.st.avail, 0, "các lệnh cùng loạt không gửi tiếp");
+  assert.equal(L.lowNote("x", Date.now() + 7 * 3600e3), true);
+});
+test("lỗi API thật vẫn ngừng sau 5 lần liên tiếp, dù xen kẽ lỗi thiếu tiền; thiếu tiền khi đóng / cắt lỗ vẫn tính là lỗi", () => {
+  const go = (f) => { const L = mk({ enabled: true, lv_on: true, lv_env: "live", lv_live_ok: true }); L.note = () => {}; L.save = () => {}; L.say = () => {}; L.errNote = () => {}; f(L); return L; };
+  assert.ok(go((L) => { for (let i = 0; i < 5; i++) { L.err("đặt lệnh A", apiErr(-1001, "disconnected")); L.err("đặt lệnh A", apiErr(-2019, "Margin is insufficient.")); } }).S.halt);
+  assert.equal(go((L) => { for (let i = 0; i < 4; i++) L.err("đặt lệnh A", apiErr(-1001, "disconnected")); }).S.halt, null);
+  for (const w of ["🔬 đóng ETHUSDT", "📐 X cắt lỗ trên sàn ETHUSDT", "📐 X huỷ chân đã mở A"]) assert.ok(go((L) => { for (let i = 0; i < 5; i++) L.err(w, apiErr(-2019, "Margin is insufficient.")); }).S.halt, w);
+  let n = 0; go((L) => { L.errNote = () => n++; L.err("lệnh trên trang", apiErr(-2019, "Margin is insufficient.")); assert.equal(L.S.errs, 0); }); assert.equal(n, 1, "anh tự bấm mà thiếu tiền → báo ngay");
+});
+test("fitLv: vừa tiền trống, không bao giờ tăng cỡ, mua ngay trước rồi tới mức gần / xa", () => {
+  const lv = [{ d: 0, mk: 1 }, { d: 1.25 }, { d: 1.5 }];
+  for (const room of [5.5, 8, 11, 14.65, 16.4, 16.5, 20, 40, 1e4]) for (const per of [5.5, 7.6, 40]) { const f = fitLv(lv, per, 5.5, 5.5, room, false), t = f.lv.reduce((a, l) => a + (l.mk ? f.perMk : f.per), 0);
+    assert.ok(t <= room + 1e-9, `${room} ${per}`); assert.ok(f.per <= per && f.perMk <= 5.5 && f.per >= 5.5 - 1e-9 && f.perMk >= 5.5 - 1e-9); assert.ok(f.lv[0].mk); }
+  assert.deepEqual(fitLv(lv, 5.5, 5.5, 5.5, 14.65, false).lv.map((l) => l.d), [0, 1.25]); assert.deepEqual(fitLv(lv, 5.5, 5.5, 5.5, 14.65, true).lv.map((l) => l.d), [0, 1.5]);
+  assert.equal(fitLv(lv, 5.5, 5.5, 5.5, 5.4, false), null); assert.equal(fitLv(lv, 5.5, 5.5, 5.5, NaN, false), null); assert.equal(fitLv(lv, 5.5, 5.5, 5.5, 0, false), null);
+});
+test("Bắt râu thật: tiền trống 8,14 / vốn 94 (như PLAY 26/12) → vào mua ngay + mức gần; không đủ 1 lệnh → bỏ và báo", async () => {
+  const go = async (avail) => { const L = mk({ enabled: true, lv_on: true, lv_env: "live", lv_live_ok: true, hk_size: 7.5, hk_max: 9, hk_gmax: 5, lv_lev: 2, lv_small: "near", lv_daily: 10 }, { bal: 94 }); L.st.avail = avail;
+    L.core.M = { "P:F": { sym: "PUSDT" } }; L.filters = async () => ({ minN: 5, tick: 1e-6, td: 6, step: 1, sd: 0, minQ: 1, dn: 0.8, up: 1.2 }); L.symNo = () => null; L.pos = async () => ({ amt: 0 }); const sent = []; L.req = async (_m, p, q) => { if (p === "/fapi/v1/order") sent.push(q); return {}; }; L.save = () => {}; L.mPendSyms = () => new Set(); L.mark = () => 0.00745; const N = []; L.note = (...a) => N.push(a[0]); L.say = () => {};
+    await L.place({ id: "P:F", side: 1, c0: 0.00743, mv: 0.0367, R: 367, t0: Date.now(), exp: Date.now() + 480e3, hold: 60, stop: 35, mkS: 2, lv: [{ d: 0, mk: 1, px: 0.00745 }, { d: 1.25, px: 0.0071 }, { d: 1.5, px: 0.00703 }] });
+    return { L, sent, N, ev: Object.values(L.S.ev)[0] }; };
+  const a = await go(8.14); assert.deepEqual(a.ev.lv.map((l) => l.d), [0, 1.25]); assert.equal(a.sent.length, 2); const used = a.ev.lv.reduce((s, l) => s + l.q * l.px, 0) / 2; assert.ok(used <= 8.14 * 0.95, String(used)); assert.ok(Math.abs(a.L.st.avail - (8.14 - used)) < 0.03, "trừ tạm tiền vừa dùng");
+  assert.equal((await go(80)).ev.lv.length, 3, "đủ tiền → như cũ"); const z = await go(1.6); assert.equal(z.ev, undefined); assert.equal(z.sent.length, 0); assert.ok(z.N.some((k) => /^low:/.test(k)));
+});

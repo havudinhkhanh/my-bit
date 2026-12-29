@@ -43,6 +43,15 @@ const LTAG = (env) => (env === "live" ? "💰 TIỀN THẬT" : "🟡 DEMO"), coi
 //   dd      – số dư thấp hơn đỉnh cao nhất 30% → ngừng mở mới tới khi anh bấm "Chạy lại" trên trang
 const QNAME = { ou: "Cặp coin O-U", rsi2: "RSI(2) Connors", fund: "Funding âm → Long", orb: "ORB + NR7", vwap: "VWAP ± σ", liq: "Thác thanh lý" };      // tên 📐 định lượng như trên web
 const RISK = { margin: 0.8, notional: 2, worst: 0.35, dd: 0.3 };
+// 💵 thiếu ký quỹ / số dư: sàn từ chối vì HẾT TIỀN TRỐNG, không phải lỗi kết nối hay lỗi mã (Jason duyệt 29/12/2026: không tính vào 5 lỗi làm ngừng cả tài khoản)
+const NOMARG = (e) => e?.code === -2019 || e?.code === -2018 || /margin is insufficient|balance is (not sufficient|insufficient)/i.test(e?.message || "");
+// 💵 tiền trống không đủ cho mọi mức của 1 lần bắt râu → vào số mức vừa tiền thay vì bỏ cả lần bắt (Jason duyệt 29/12/2026, PLAY 26/12 thiếu ~1 USDT nên bỏ cả 3 mức).
+//   Ưu tiên: mua ngay → mức gần / xa theo lv_small. Chỉ BỚT mức / BỚT cỡ, không bao giờ tăng; mỗi mức ≥ minPer. room = tổng giá trị lệnh tiền trống chịu được. null = không đủ cho 1 mức.
+export function fitLv(lv, per, perMk, minPer, room, far) {
+  const n = Math.min(lv.length, Math.floor(room / minPer + 1e-9)); if (!(n >= 1)) return null;
+  const o = [...lv].sort((a, b) => (b.mk ? 1 : 0) - (a.mk ? 1 : 0) || (far ? b.d - a.d : a.d - b.d)).slice(0, n), cap = room / n;
+  return { lv: lv.filter((l) => o.includes(l)), per: Math.min(per, cap), perMk: Math.min(perMk, cap) };
+}
 // 🪝 cỡ lệnh SHORT của Bắt râu (vòng 60): tổng cả lần bắt = `sz` × cỡ bình thường. Sàn bắt mỗi lệnh ≥ minPer → không chia đủ các mức thì BỚT MỨC (giữ mức gần / xa theo lv_small)
 //   thay vì đặt đủ mức ở cỡ tối thiểu (khi đó "nửa cỡ" không có tác dụng gì với vốn nhỏ). → { lim: các mức còn đặt, per: giá trị mỗi mức }
 export function shortLv(lim, catchN, minPer, sz, far) {
@@ -433,7 +442,7 @@ export class LiveExec {
     let per = Math.max(B * c.hk_size / 100 * agX / Math.max(1, lim.length), F.minN * 1.1), small = false;
     const sS = h.side < 0 ? (c.hk_sSz > 0 ? c.hk_sSz : 50) / 100 : 1; if (sS < 1) { const r = shortLv(lim, B * c.hk_size / 100, F.minN * 1.1, sS, c.lv_small === "far"); lim = r.lim; per = r.per; }      // vòng 60 (Jason duyệt 29/12/2026): Short nhỏ hơn Long
     let lv = [...mkL, ...lim];
-    const perMk = Math.max(B * (h.mkS || 0) / 100 * agX, F.minN * 1.1);
+    let perMk = Math.max(B * (h.mkS || 0) / 100 * agX, F.minN * 1.1);
     const tot = (L) => L.reduce((a, l) => a + (l.mk ? perMk : per), 0);
     if (env === "live") {
       // VỐN NHỎ (chỉ tiền thật): sàn bắt mỗi lệnh ≥ ~5 USDT nên không chia đủ các mức theo 5% được → giữ các mức có lời kỳ vọng cao nhất
@@ -455,7 +464,12 @@ export class LiveExec {
     }
     const capM = env === "live" ? B : c.lv_cap;
     if (used + tot(lv) / c.lv_lev > capM) return skip(`đã dùng ${used.toFixed(2)} / ${+capM.toFixed(2)} USDT ký quỹ`);
-    if (this.st.avail != null && tot(lv) / c.lv_lev > this.st.avail * 0.9) return skip(`số dư khả dụng ${this.st.avail} USDT không đủ`);
+    let fit = "";
+    if (this.st.avail != null && tot(lv) / c.lv_lev > this.st.avail * 0.9) {
+      const n0 = lv.length, f = fitLv(lv, per, perMk, F.minN * 1.1, this.st.avail * 0.9 * c.lv_lev, c.lv_small === "far");
+      if (!f) { this.lowNote(base); return skip(`số dư khả dụng ${this.st.avail} USDT không đủ cho 1 lệnh nhỏ nhất`); }
+      ({ lv, per, perMk } = f); fit = `, tiền trống ${this.st.avail} USDT: vào ${lv.length}/${n0} mức vừa số tiền`;
+    }
     { const why = this.riskOk(tot(lv), c.lv_lev, +h.stop > 0 ? (+h.stop + 0.5) / 100 : 1); if (why) return skip(`🛡️ giới hạn an toàn chung: ${why}`); }
     { const nb = this.symNo(sym); if (nb) return skip(nb); }
     // không đụng coin anh đang có vị thế
@@ -470,7 +484,7 @@ export class LiveExec {
       lv: lv.map((l, i) => { const m0 = l.mk ? this.mark(h.id) || l.px : l.px, px = side > 0 ? fl(m0, F.tick) : ce(m0, F.tick), q = Math.max(fl((l.mk ? perMk : per) / px, F.step), ce(F.minN * 1.02 / px, F.step)); return { d: l.d, mk: l.mk ? 1 : 0, px: +px.toFixed(F.td), q: +q.toFixed(F.sd), pxs: px.toFixed(F.td), qs: q.toFixed(F.sd), cid: `mb${id}x${i}${env[0]}`, st: "wait", fq: 0, ap: 0 }; }).filter((l) => l.q >= F.minQ && l.q * l.px >= F.minN) };
     if (!ev.lv.length) return skip("khối lượng sau làm tròn nhỏ hơn mức tối thiểu của sàn");
     this.S.ev[id] = ev; this.save();
-    this.say(`🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(h.R / 100).toFixed(1)}% → chuẩn bị ${side > 0 ? "mua" : "bán"} ${ev.lv.map((l) => (l.mk ? `${l.q} NGAY (giá thị trường ~${l.px})` : `${l.q} @ ${l.px}`)).join(" và ")} (${env === "live" ? "TIỀN THẬT" : "Demo"}, ký quỹ cô lập x${c.lv_lev}${small ? `, vốn nhỏ ${+B.toFixed(2)} USDT: chỉ giữ mức ${c.lv_small === "far" ? "xa (lời cao hơn)" : "gần (khớp nhiều hơn)"}, cỡ tối thiểu của sàn` : ""})`);
+    this.say(`🪝 ${base} ${side > 0 ? "sập" : "vọt"} ${Math.abs(h.R / 100).toFixed(1)}% → chuẩn bị ${side > 0 ? "mua" : "bán"} ${ev.lv.map((l) => (l.mk ? `${l.q} NGAY (giá thị trường ~${l.px})` : `${l.q} @ ${l.px}`)).join(" và ")} (${env === "live" ? "TIỀN THẬT" : "Demo"}, ký quỹ cô lập x${c.lv_lev}${small ? `, vốn nhỏ ${+B.toFixed(2)} USDT: chỉ giữ mức ${c.lv_small === "far" ? "xa (lời cao hơn)" : "gần (khớp nhiều hơn)"}, cỡ tối thiểu của sàn` : ""}${fit})`);
     await this.submitDue(ev);
     // điện thoại: 1 thông báo cho lần bắt này, các lần khớp / đóng sau sẽ ĐÈ lên (cùng nhóm lv:<id>)
     const wl = ev.lv.filter((l) => !l.mk && l.st !== "cxl"), mkx = ev.lv.find((l) => l.mk);
@@ -486,7 +500,7 @@ export class LiveExec {
       if (l.mk) {      // vào ngay: lệnh thị trường, gửi 1 lần
         try {
           const o = await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "MARKET", quantity: l.qs, newClientOrderId: l.cid, newOrderRespType: "RESULT" });
-          l.st = "open"; l.oAt = Date.now(); this.S.errs = 0; this.say(`Đã ${ev.side > 0 ? "mua" : "bán"} ngay ${coin(ev.sym)} ${l.q} (lệnh thị trường${+o.avgPrice > 0 ? `, giá TB ${+o.avgPrice}` : ""})`);
+          l.st = "open"; l.oAt = Date.now(); this.S.errs = 0; this.availUse(l.q * l.px / (this.lev[ev.sym] || 1)); this.say(`Đã ${ev.side > 0 ? "mua" : "bán"} ngay ${coin(ev.sym)} ${l.q} (lệnh thị trường${+o.avgPrice > 0 ? `, giá TB ${+o.avgPrice}` : ""})`);
         } catch (e) { this.err(`vào ngay ${ev.sym}`, e); l.st = "cxl"; }
         continue;
       }
@@ -495,7 +509,7 @@ export class LiveExec {
       if (!okBand) continue;
       try {
         await this.req("POST", "/fapi/v1/order", { symbol: ev.sym, side: ev.side > 0 ? "BUY" : "SELL", type: "LIMIT", timeInForce: "GTC", quantity: l.qs, price: l.pxs, newClientOrderId: l.cid });
-        l.st = "open"; l.oAt = Date.now(); this.S.errs = 0; this.say(`Đã đặt lệnh chờ ${ev.side > 0 ? "mua" : "bán"} ${coin(ev.sym)} ${l.q} @ ${l.px}`);
+        l.st = "open"; l.oAt = Date.now(); this.S.errs = 0; this.availUse(l.q * l.px / (this.lev[ev.sym] || 1)); this.say(`Đã đặt lệnh chờ ${ev.side > 0 ? "mua" : "bán"} ${coin(ev.sym)} ${l.q} @ ${l.px}`);
       } catch (e) {
         this.err(`đặt lệnh ${ev.sym}`, e);
         // 16/12/2026: -4105 (sàn hạn chế coin) từng làm vòng 2 giây gửi lại hàng trăm lần → đủ 5 lỗi → ngừng mở mới cả tài khoản. Lỗi sàn trả rõ ràng: thôi chân này sau 3 lần
@@ -1629,7 +1643,7 @@ export class LiveExec {
       }
     }
     const p = { id, pid: x.id, k: x.k, lab: x.lab || undefined, name: x.name || x.k, env, legs, N: +legs.reduce((a, L) => a + L.q * L.ap, 0).toFixed(4), lev, worst, sl: x.sl ?? null, t0: now, exp: (x.exp || now + 72 * 3600e3) + 3600e3, why: x.why, done: false, fees: legs.reduce((a, L) => a + L.q * L.ap * c.fee_t / 100, 0), chk: 0 };
-    (this.S.qp ||= {})[id] = p; this.S.errs = 0; this.save();
+    (this.S.qp ||= {})[id] = p; this.S.errs = 0; this.availUse(p.N / lev); this.save();
     if (!(one && x.sl) && dsl <= 0) p.nosl = 1;      // 🔬 anh chọn không đặt cắt lỗ thảm hoạ
     else for (const L of legs) await this.qPutStop(p, L, one && x.sl ? x.sl * (1 - L.side * 0.003) : L.ap * (1 - L.side * dsl / 100), nm);      // cắt lỗ trên sàn: mức của phương pháp (+0,3% đệm) hoặc thảm hoạ (mặc định −20%)
     this.save();
@@ -1907,9 +1921,23 @@ export class LiveExec {
       if (!had) this.say(`⛔ ${what}: ${String(e.message).slice(0, 110)} – sàn đang hạn chế riêng ${coin(e.sym)}, bot bỏ qua coin này 6 giờ (không tính là lỗi tài khoản)`, "warn");
       this.save(); return;
     }
+    // 💵 hết tiền trống khi MỞ lệnh: không tính là lỗi API. Đóng / huỷ / cắt lỗ mà gặp lỗi này thì vẫn xử lý như lỗi thường (đụng tới lệnh đang mở)
+    if (NOMARG(e) && !/đóng|huỷ|cắt lỗ/i.test(what)) {
+      this.st.avail = 0; this.mAt = 0;      // số nhớ đã cũ → coi như hết, mSync đọc lại ngay nhịp kế tiếp (vài giây) trả lại số thật; các lệnh cùng loạt không gửi lên để bị từ chối nữa
+      this.say(`💵 ${what}: thiếu tiền trống (ký quỹ) – sàn không nhận lệnh này, bot bỏ qua và chạy tiếp (không tính là lỗi)`, "warn");
+      if (/lệnh trên trang/i.test(what)) this.errNote(what, e); else this.lowNote(what);      // anh tự bấm → báo ngay như trước
+      return;
+    }
     this.S.errs++; this.say(`⚠️ ${what}: ${e.message}`, "stop");
     this.errNote(what, e);
     if (this.S.errs >= 5 && !this.S.halt) { this.S.halt = `${this.S.errs} lỗi API liên tiếp (gần nhất: ${e.message.slice(0, 80)}) – ngừng mở mới, lệnh đang mở vẫn được quản lý; bấm "Chạy lại" trên trang sau khi xử lý`; this.note(`err:${Date.now()}`, 3, "⚠️ Tài khoản Binance thật: tạm ngừng do lỗi", this.S.halt); }
+  }
+  // 💵 trừ tạm ký quỹ vừa dùng khỏi số tiền trống đang nhớ (sàn trả số mới sau vài giây) → loạt lệnh mở liền nhau không gửi quá số tiền thật có (26/12: 5 lần bị từ chối liên tiếp)
+  availUse(m) { if (this.st.avail != null && m > 0) this.st.avail = +Math.max(0, this.st.avail - m).toFixed(2); }
+  // 💵 báo điện thoại khi bot phải bỏ tín hiệu vì hết tiền trống – tối đa 1 lần / 6 giờ
+  lowNote(what, now = Date.now()) {
+    if (now - (this.S.lowAt || 0) < 6 * 3600e3) return false; this.S.lowAt = now; this.save();
+    this.note(`low:${now}`, 2, `${LTAG(this.env())} · 💵 Hết tiền trống`, `Bot đang bỏ qua tín hiệu mới (${String(what).slice(0, 80)}) vì tiền đang nằm trong các lệnh đã mở. Bot vẫn chạy và quản lý lệnh đang mở; có tiền trống là tự vào lại.`, null, "#/bot/scalp"); return true;
   }
   // 🔔 lỗi KHÔNG im lặng (Jason 22/12): lỗi đụng tới lệnh (đặt / đóng / cắt lỗ / vào ngay / hẹn đóng) → báo ngay; lỗi quản lý, đọc dữ liệu → báo khi lặp lại lần 3 trong 10 phút
   //   (hết giờ chờ 1 lần rồi tự qua thì không làm phiền). Mỗi loại tối đa 1 lần / 30 phút. Mất mạng thì tin nằm chờ, có mạng lại là gửi.

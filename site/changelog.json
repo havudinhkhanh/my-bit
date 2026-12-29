@@ -20,6 +20,26 @@
      "aud": "admin"
     },
     {
+     "c": "fix",
+     "a": "live",
+     "hi": 1,
+     "aud": "admin",
+     "t": "Binance thật: hết tiền trống không còn làm bot tự ngừng",
+     "te": "Binance live: running out of free margin no longer halts the bot",
+     "d": "Lệnh nào không đủ tiền thì bot bỏ qua lệnh đó, báo điện thoại tối đa 1 lần mỗi 6 giờ và chạy tiếp. Lỗi kết nối thật vẫn ngừng sau 5 lần liên tiếp như cũ. Bot cũng trừ ngay số tiền vừa dùng nên không gửi quá số tiền đang có.",
+     "de": "Orders that don't fit are skipped with at most one phone alert every 6 hours. Real API errors still halt after 5 in a row.",
+     "go": "#/bot/scalp"
+    },
+    {
+     "c": "imp",
+     "a": "live",
+     "aud": "admin",
+     "t": "Bắt râu sập: thiếu tiền thì vào ít mức hơn thay vì bỏ cả lần bắt",
+     "te": "Wick catch: fewer levels when cash is short instead of skipping",
+     "d": "Ưu tiên mua ngay, rồi tới mức chờ gần. Chỉ bỏ hẳn khi không đủ cho 1 lệnh nhỏ nhất của sàn.",
+     "de": "Market buy first, then the nearest level. Skips only when even one minimum order doesn't fit."
+    },
+    {
      "c": "new",
      "a": "bot",
      "t": "Thiết lập: công tắc và cỡ lệnh riêng cho Short",
