@@ -39,7 +39,10 @@ jobs:
         with: { name: ev, path: research_out }
       - run: python research/${{ inputs.script }} shard ${{ matrix.i }} ${{ inputs.total }}
       - uses: actions/upload-artifact@v4
-        with: { name: "part-${{ matrix.i }}", path: "research_out/*.npz", retention-days: 5 }
+        with:
+          name: part-${{ matrix.i }}
+          path: research_out/*.npz
+          retention-days: 5
   push:
     needs: shard
     if: always()
