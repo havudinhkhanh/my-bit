@@ -15,6 +15,14 @@ E["ts"] = pd.to_datetime(E["T"] * 60, unit="s", utc=True)
 E["vnday"] = (E.ts + pd.Timedelta(hours=7)).dt.strftime("%Y-%m-%d")
 E["half"] = E.ts.dt.year.astype(str) + np.where(E.ts.dt.month <= 6, "H1", "H2")
 DAYS = (TT.max() - TT.min()) / 1440
+SEX = "t60"    # cách thoát của Short khi EX = "cur"
+SSZ = 0.5      # EX = "cur": thiết lập từ 29/12/2026 – Long đuổi lời tr150, Short giữ đủ 60 phút (hk_sTr 0) với cỡ hk_sSz 50% so với Long
+
+
+def legv(side, l):
+    if EX != "cur":
+        return l[EX], 1.0
+    return (l["tr150"], 1.0) if side > 0 else (l[SEX], SSZ)
 
 
 def run(mask, cap=6, dstop=3.0, name="", sz=0.025):
@@ -38,9 +46,10 @@ def run(mask, cap=6, dstop=3.0, name="", sz=0.025):
         if paused or len(open_) >= cap or not r.res:
             continue
         legs = list(r.res.values())
-        pnl = sum(l[EX] / 1e4 * sz for l in legs)
+        vw = [legv(r.side, l) for l in legs]
+        pnl = sum(v * w / 1e4 * sz for v, w in vw)
         tc = t + max(l["f"] for l in legs) + (61 if EX != "t90" else 91)
-        open_.append((tc, pnl, r.half)); n += len(legs); tr += [l[EX] for l in legs]
+        open_.append((tc, pnl, r.half)); n += len(legs); tr += [v for v, _ in vw]
     for (tc, pnl, hf) in open_:
         eq *= 1 + pnl; peak = max(peak, eq); dd = max(dd, 1 - eq / peak); hv[hf] = hv.get(hf, 1.0) * (1 + pnl)
     a = np.array(tr)
