@@ -156,6 +156,16 @@ def ovn10(D):
                 note_en=f"Before costs: {g[sl].mean() * 100:+.3f}%/day · costs {c[sl].mean() * 100:.3f}%/day · about {tr[sl].sum() / 2 / k * 365:.0f} trades/yr, each held 18 hours (weekend: 66). Timed intraday entries, so no switch yet – live trading would need its own bridge.")
 
 
+def btcmax10(D):
+    """BTC ở đỉnh 10 ngày thì giữ thêm 1 ngày (Quantpedia 03/2022 "Trend-following and Mean-reversion in Bitcoin" – chiến lược "MAX"; bài xét lại 09/2024 của Beluská & Vojtko):
+    mỗi ngày lúc 00:00 UTC, giá BTC là mức CAO NHẤT của 10 mức giá ngày gần nhất (kể cả hôm nay) → giữ BTC trọn ngày đó; không thì đứng ngoài. Chỉ Long, toàn bộ vốn.
+    Tham số đúng theo bài: cửa sổ 10 ngày là bản bài nêu tốt nhất trong 10 / 20 / 30 / 40 / 50; chỉ lấy nửa "MAX" vì bài 2024 ghi nửa "MIN" (mua ở đáy 10 ngày) hỏng ở đoạn ngoài mẫu 02/2022 → 08/2024.
+    Bài không tính phí – ở đây trừ đủ phí + funding. Giá 00:00 UTC của ngày d = giá đóng nến ngày d−1 → chỉ dùng số liệu tới hết hôm trước. Cùng tín hiệu với `ovn10` nhưng giữ cả ngày, mọi thứ trong tuần."""
+    b = D.ix["BTCUSDT"]; c = pd.Series(D.C[:, b].astype(float)); top = (c >= c.rolling(10, min_periods=10).max()).shift(1).fillna(False).values      # top[d]: giá đóng ngày d−1 là đỉnh 10 ngày
+    W = np.zeros((D.nd, D.S)); W[:, b] = np.where(top & np.isfinite(D.O[:, b]), 1.0, 0.0)
+    return _out(D, W)
+
+
 def _noncoin_list():
     """Danh sách mã KHÔNG phải coin theo phân loại chính thức của Binance (research/data/noncoin.json – lấy từ exchangeInfo bằng research/tradfi_check.py)."""
     try:
@@ -926,6 +936,9 @@ SRC = dict(opp=dict(t="Trang Cơ hội hôm nay của MyBit – app/analysis/ide
            mao=dict(t="Concretum – Seasonality in Bitcoin Intraday Trend Trading (Monday Asia Open Effect)", u="https://concretumgroup.com/seasonality-in-bitcoin-intraday-trend-trading/"),
            qh=dict(t="The Quarter-Hour Effect: Periodic Algorithmic Trading and Return Predictability in Cryptocurrency Futures (arXiv 2607.09426)", u="https://arxiv.org/abs/2607.09426"),
            ovn=dict(t="Quantpedia – How To Profitably Trade Bitcoin's Overnight Sessions?", u="https://quantpedia.com/how-to-profitably-trade-bitcoins-overnight-sessions/"),
+           tmr=dict(t="Quantpedia – Trend-following and Mean-reversion in Bitcoin (03/2022)", u="https://quantpedia.com/trend-following-and-mean-reversion-in-bitcoin/"),
+           tmr2=dict(t="Beluská & Vojtko – Revisiting Trend-following and Mean-reversion Strategies in Bitcoin (Quantpedia, 09/2024)", u="https://quantpedia.com/revisiting-trend-following-and-mean-reversion-strategies-in-bitcoin/"),
+           xmq=dict(t="Glenn-So-JH/crypto-momentum-xmom – Market-neutral long-short on crypto perpetual futures: pre-registered design, costs measured from 50M trades, placebo tests", u="https://github.com/Glenn-So-JH/crypto-momentum-xmom"),
            wk=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 23/11/2026", u="#/bot/scalp/cand"),
            wk2=dict(t="MyBit – Nhìn lại từng tuần (research/week_scan.py), tuần 30/11/2026", u="#/bot/scalp/cand"),
            tsm=dict(t="Han, Kang & Ryu – Time-Series and Cross-Sectional Momentum in the Cryptocurrency Market: A Comprehensive Analysis under Realistic Assumptions", u="https://acfr.aut.ac.nz/__data/assets/pdf_file/0009/918729/Time_Series_and_Cross_Sectional_Momentum_in_the_Cryptocurrency_Market_with_IA.pdf"),
@@ -1089,6 +1102,11 @@ METHODS = [
          desc_en="Same idea as the 14-day version but only for unlocks that are truly large relative to what already circulates: a one-off release (to anyone) worth 10% or more of the supply unlocked so far → short the coin 7 days before, cover at the first 00:00 UTC open after the unlock, buy the same amount of BTC. 10% of capital per coin, no stop. Few trades (source: about 2 a month).", src=[SRC["ul2"], SRC["kr"]],
          warn="Nguồn là 1 nghiên cứu cá nhân trên GitHub: kết quả trong mẫu, tác giả tự ghi năm 2026 không khác 0 và độ dài 7 ngày được chọn sau khi xem 6 độ dài; bản gốc chạy trên Hyperliquid, ở đây đổi sang Binance. Lịch mở khoá quá khứ có thể đã được sửa sau.",
          warn_en="The source is one individual's GitHub study: in-sample, with 2026 alone not distinguishable from zero and the 7-day window chosen after looking at six; the original trades Hyperliquid, here it is moved to Binance. Past unlock schedules may have been edited later."),
+    dict(id="btcmax10", fn=btcmax10, name="BTC: đang ở đỉnh 10 ngày thì giữ thêm 1 ngày", name_en="BTC: hold one more day while at a 10-day high", hold="giữ 1 ngày, xét lại mỗi sáng · chỉ Long", hold_en="holds 1 day, re-checked daily · long only",
+         desc="Chỉ BTC. Mỗi sáng 07:00 giờ VN: nếu giá BTC đang là mức cao nhất của 10 ngày gần nhất thì giữ BTC trọn ngày hôm đó, không thì đứng ngoài. Ý: BTC hay đi tiếp khi vừa lập đỉnh ngắn hạn. Bài gốc đo 2015–2022 (xét lại tới 08/2024) và không tính phí – ở đây trừ đủ phí + funding.",
+         desc_en="BTC only. Each day at 00:00 UTC: if BTC is at its highest price of the last 10 days, hold BTC for that day, otherwise stay out. Idea: BTC tends to keep going right after a short-term high. The source covers 2015–2022 (revisited to Aug 2024) and ignores fees – here full costs and funding are charged.",
+         warn="Nguồn không tính phí, và phần kiểm ngoài mẫu của nguồn dừng ở 08/2024. Cùng họ 'bám xu hướng BTC' với các phương pháp đã chấm (đà 28 ngày, giữ qua đêm ở đỉnh 10 ngày) – những cái đó yếu từ 2025.",
+         warn_en="The source ignores fees and its out-of-sample check ends in Aug 2024. Same 'BTC trend' family as methods already scored (28-day momentum, overnight hold at a 10-day high), which have been weak since 2025.", src=[SRC["tmr"], SRC["tmr2"]]),
 ]
 
 # Ý tưởng có nguồn nhưng CHƯA kiểm được (thiếu dữ liệu) – lượt tìm tự động xem ở đây trước để khỏi trùng, có dữ liệu thì chuyển thành hàm ở trên
@@ -1112,4 +1130,7 @@ QUEUE = [
     dict(name="Hai nhân tố riêng của hợp đồng vĩnh cửu: chênh giá với giao ngay + giá–khối lượng", name_en="Two perpetual-futures factors: basis and price-volume",
          why="Cao, Luo, Cheng & Dong (Journal of Futures Markets, sắp đăng; cùng nhóm có bài PERP3, IREF 112, 10/2026): xếp hạng theo 170 đặc trưng, 63 cái cho lợi suất tổng (giá + funding) có ý nghĩa thống kê, và 2 nhân tố – log basis (giá hợp đồng so với giá giao ngay) và một nhân tố giá–khối lượng – giải thích được cả 63. Mới đọc được tóm tắt: chưa biết cách dựng 2 nhân tố, kỳ đổi danh mục, mức lời, có trừ phí hay không. Basis cần giá giao ngay / premium index – máy chấm chưa tải; các vòng cũ thử premium / basis lệch ở khung ngắn đều không đạt.",
          why_en="Cao, Luo, Cheng & Dong (Journal of Futures Markets, in press; same group's PERP3, IREF 112, Oct 2026): of 170 sorting characteristics, 63 earn significant total returns (price + funding), and two factors – log basis (perp vs spot) and a price-volume factor – explain all 63. Only the abstract was readable: factor construction, rebalancing, return size and cost treatment are unknown. Basis needs spot prices / the premium index, which the lab does not load; earlier short-horizon premium/basis rounds failed.", src=[SRC["apf"]]),
+    dict(name="Danh mục trung tính BTC gộp 4 tín hiệu (xu hướng + funding + dòng lệnh + ít biến động), đổi danh mục thật chậm", name_en="BTC-neutral book blending four signals (trend, funding, order flow, low volatility), traded very slowly",
+         why="Glenn-So (GitHub, 2026; ~110 hợp đồng Binance, luật đăng ký trước, phí đo từ 50 triệu lệnh khớp + funding thật): Sharpe 1,54 giai đoạn dựng 2020–2024 → 1,07 giai đoạn kiểm 2025–2026 (khoảng 90% từ −0,14 tới 2,26 – chưa khác 0). Tác giả tự ghi: bỏ tín hiệu xu hướng còn 0,54, bỏ funding nhận được còn 0,43, 39% lời kiểm đến từ việc hơi nghiêng Short altcoin so với BTC. Công thức từng tín hiệu nằm trong mã nguồn chưa đọc được → chưa viết lại mà không tự bịa tham số.",
+         why_en="Glenn-So (GitHub, 2026; ~110 Binance perps, pre-registered rules, costs measured from 50M trades plus actual funding): Sharpe 1.54 in development 2020–2024 → 1.07 in the 2025–2026 test (90% interval −0.14 to 2.26 – not distinguishable from zero). The author notes: 0.54 without the trend signal, 0.43 without funding income, and 39% of the test return comes from a small short-altcoin tilt against BTC. The signal formulas sit in source files not yet readable, so it cannot be rebuilt without inventing parameters.", src=[SRC["xmq"]]),
 ]
